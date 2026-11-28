@@ -1,0 +1,4175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="从 RoPE 的旋转几何、GQA/MLA 的显存预算、MoE 的稀疏激活，到自回归解码的 KV Cache 与 Temperature / Top-K / Top-P 采样：一篇带五个交互实验的现代 LLM 架构长文。">
+<meta name="color-scheme" content="dark">
+<title>每一个 token，都有自己的轨道 · 现代 LLM 架构与解码</title>
+<script>document.documentElement.classList.add("js");</script>
+
+<!-- 唯一外部依赖：KaTeX 公式渲染。离线时公式保留 LaTeX 源码，页面与所有交互照常工作。 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+
+<style>
+/* ============================================================
+   0. Tokens — deep indigo / mint / gold, orbital observatory
+   ============================================================ */
+:root{
+  --bg:#070a18;
+  --bg-2:#0a0e23;
+  --bg-3:#0d122c;
+  --panel:rgba(148,166,255,.055);
+  --panel-2:rgba(148,166,255,.085);
+  --line:rgba(160,180,255,.14);
+  --line-strong:rgba(180,200,255,.28);
+  --text:#e9edff;
+  --muted:#a9b4d4;
+  --dim:#7885ad;
+  --faint:#556083;
+  --mint:#5eead4;
+  --mint-2:#2dd4bf;
+  --mint-deep:#0f766e;
+  --gold:#ffd166;
+  --gold-2:#f5a623;
+  --violet:#a78bfa;
+  --pink:#f472b6;
+  --blue:#7aa2ff;
+  --red:#fb7185;
+  --green:#86efac;
+  --radius:18px;
+  --radius-sm:12px;
+  --max:1200px;
+  --main:824px;
+  --serif:"Iowan Old Style","Palatino Linotype","Songti SC","Noto Serif SC",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --mono:"SFMono-Regular","Cascadia Code",Consolas,"Liberation Mono",Menlo,monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{
+  scroll-behavior:smooth;
+  scroll-padding-top:104px;
+  -webkit-text-size-adjust:100%;
+  overflow-x:hidden;
+}
+body{
+  margin:0;
+  min-height:100vh;
+  color:var(--text);
+  font-family:var(--sans);
+  font-size:16px;
+  line-height:1.72;
+  background:
+    radial-gradient(1300px 820px at 8% -10%,rgba(94,234,212,.085),transparent 58%),
+    radial-gradient(1000px 760px at 94% 2%,rgba(255,209,102,.08),transparent 55%),
+    radial-gradient(1000px 1000px at 50% 108%,rgba(167,139,250,.06),transparent 62%),
+    var(--bg);
+  overflow-x:hidden;
+}
+/* star field + orbital grid */
+body::before{
+  content:"";
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:
+    radial-gradient(1px 1px at 18% 12%,rgba(255,255,255,.55),transparent),
+    radial-gradient(1px 1px at 72% 8%,rgba(255,255,255,.4),transparent),
+    radial-gradient(1.4px 1.4px at 42% 26%,rgba(94,234,212,.55),transparent),
+    radial-gradient(1px 1px at 86% 32%,rgba(255,209,102,.5),transparent),
+    radial-gradient(1px 1px at 28% 58%,rgba(255,255,255,.3),transparent),
+    radial-gradient(1.2px 1.2px at 64% 72%,rgba(167,139,250,.45),transparent),
+    radial-gradient(1px 1px at 12% 84%,rgba(255,255,255,.35),transparent),
+    radial-gradient(1px 1px at 92% 88%,rgba(255,255,255,.28),transparent);
+  background-size:640px 640px,720px 720px,840px 840px,560px 560px,700px 700px,900px 900px,600px 600px,760px 760px;
+  opacity:.75;
+}
+body::after{
+  content:"";
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:
+    linear-gradient(rgba(160,180,255,.028) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(160,180,255,.028) 1px,transparent 1px);
+  background-size:88px 88px;
+  -webkit-mask-image:radial-gradient(ellipse at 50% 0%,#000 0%,transparent 74%);
+  mask-image:radial-gradient(ellipse at 50% 0%,#000 0%,transparent 74%);
+}
+::selection{background:rgba(94,234,212,.26);color:#fff}
+a{color:var(--mint);text-decoration:none}
+a:hover{text-decoration:underline}
+img,svg,canvas{max-width:100%}
+button,input,select{font:inherit}
+button{color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+h1,h2,h3,h4,p{margin-top:0}
+p{color:var(--muted);line-height:1.9;margin-bottom:18px}
+strong{color:#f4f7ff;font-weight:600}
+em{color:#ffe3a3;font-style:normal}
+mark{background:rgba(255,209,102,.16);color:#ffe1a0;padding:.04em .26em;border-radius:4px}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0}
+code{
+  font-family:var(--mono);
+  font-size:.87em;
+  color:#c8f6ec;
+  background:rgba(94,234,212,.075);
+  border:1px solid rgba(94,234,212,.14);
+  border-radius:5px;
+  padding:.1em .36em;
+  white-space:nowrap;
+}
+pre code{background:none;border:0;padding:0;white-space:pre;color:inherit;font-size:inherit}
+.container{max-width:var(--max);margin:0 auto;padding:0 28px}
+.sr-only{
+  position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;
+  overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;
+}
+.small{font-size:.82rem;line-height:1.7;color:var(--dim)}
+.center{text-align:center}
+.mt-0{margin-top:0}
+.mt-24{margin-top:24px}
+.mt-32{margin-top:32px}
+.mb-0{margin-bottom:0}
+
+/* ============================================================
+   1. Chrome: progress, topbar, mobile toc, back-to-top
+   ============================================================ */
+.progress{
+  position:fixed;left:0;right:0;top:0;height:2px;z-index:80;
+  background:rgba(160,180,255,.08);
+}
+.progress span{
+  display:block;height:100%;width:0%;
+  background:linear-gradient(90deg,var(--mint),var(--blue),var(--gold));
+  box-shadow:0 0 16px rgba(94,234,212,.55);
+  transition:width .08s linear;
+}
+.topbar{
+  position:fixed;top:0;left:0;right:0;z-index:70;
+  background:linear-gradient(180deg,rgba(7,10,24,.94),rgba(7,10,24,.62) 72%,rgba(7,10,24,0));
+  -webkit-backdrop-filter:blur(18px);
+  backdrop-filter:blur(18px);
+  border-bottom:1px solid rgba(160,180,255,.07);
+}
+.topbar-inner{
+  max-width:var(--max);margin:0 auto;padding:15px 28px;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+}
+.brand{
+  display:inline-flex;align-items:center;gap:10px;
+  color:#f2f6ff;text-decoration:none;font-family:var(--mono);
+  font-size:.68rem;letter-spacing:.17em;text-transform:uppercase;white-space:nowrap;
+}
+.brand:hover{text-decoration:none}
+.brand-dot{
+  width:9px;height:9px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#d7fff8,var(--mint) 55%,var(--mint-deep));
+  box-shadow:0 0 15px rgba(94,234,212,.85);
+}
+.brand span{color:var(--faint)}
+.brand b{color:var(--mint);font-weight:500}
+.topnav{display:flex;align-items:center;gap:4px}
+.topnav a{
+  color:var(--dim);text-decoration:none;font-size:.76rem;
+  padding:7px 10px;border-radius:999px;transition:color .2s,background .2s;
+}
+.topnav a:hover{color:var(--text);background:rgba(148,166,255,.08);text-decoration:none}
+.print-btn{
+  border:1px solid var(--line);background:rgba(148,166,255,.055);
+  color:var(--muted);font-size:.7rem;border-radius:999px;
+  padding:7px 12px;cursor:pointer;transition:border-color .2s,color .2s,background .2s;
+  white-space:nowrap;
+}
+.print-btn:hover{border-color:var(--line-strong);color:var(--text);background:rgba(148,166,255,.1)}
+.mobile-toc-btn{
+  display:none;border:1px solid var(--line);background:rgba(148,166,255,.06);
+  color:var(--muted);border-radius:999px;padding:7px 11px;font-size:.7rem;cursor:pointer;
+}
+.mobile-toc{
+  display:none;border-top:1px solid var(--line);
+  background:rgba(8,11,28,.97);padding:8px 22px 16px;
+  max-height:60vh;overflow:auto;
+}
+.mobile-toc.open{display:block}
+.mobile-toc a{
+  display:block;padding:7px 2px;color:var(--muted);font-size:.78rem;
+  border-bottom:1px solid rgba(160,180,255,.07);text-decoration:none;
+}
+.mobile-toc a:last-child{border-bottom:0}
+.mobile-toc a:hover{color:var(--mint)}
+.back-top{
+  position:fixed;right:22px;bottom:22px;z-index:55;
+  width:42px;height:42px;border-radius:50%;
+  border:1px solid var(--line-strong);
+  background:rgba(10,14,35,.84);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  color:var(--muted);font-size:1.05rem;cursor:pointer;
+  opacity:0;transform:translateY(10px);pointer-events:none;
+  transition:opacity .25s,transform .25s,color .2s;
+}
+.back-top.show{opacity:1;transform:none;pointer-events:auto}
+.back-top:hover{color:var(--mint)}
+
+/* ============================================================
+   2. Hero
+   ============================================================ */
+.hero{
+  position:relative;z-index:1;
+  min-height:100svh;
+  padding:138px 24px 60px;
+  display:flex;flex-direction:column;justify-content:center;
+  overflow:hidden;
+}
+.hero .orb{
+  position:absolute;border-radius:50%;pointer-events:none;
+  filter:blur(95px);opacity:.3;
+  animation:orb-float 16s ease-in-out infinite;
+}
+.orb-a{width:430px;height:430px;left:-13%;top:14%;background:#0f766e}
+.orb-b{width:390px;height:390px;right:-9%;top:6%;background:#b45309;opacity:.22;animation-delay:-6s}
+.orb-c{width:320px;height:320px;left:40%;bottom:-10%;background:#6d28d9;opacity:.2;animation-delay:-10s}
+@keyframes orb-float{
+  0%,100%{transform:translate3d(0,0,0) scale(1)}
+  50%{transform:translate3d(16px,-20px,0) scale(1.045)}
+}
+.hero-inner{position:relative;z-index:2;max-width:1140px;margin:0 auto;width:100%}
+.kicker{
+  display:flex;align-items:center;gap:12px;margin-bottom:20px;
+  color:var(--mint);font-family:var(--mono);
+  font-size:.67rem;letter-spacing:.2em;text-transform:uppercase;
+}
+.kicker::before{content:"";display:block;width:38px;height:1px;background:var(--mint)}
+.hero h1{
+  margin:0 0 22px;
+  font-family:var(--serif);
+  font-size:clamp(2.6rem,6vw,5.5rem);
+  line-height:1.04;letter-spacing:-.045em;font-weight:600;
+}
+.hero h1 .line{display:block}
+.hero h1 em{
+  font-style:normal;
+  background:linear-gradient(102deg,#a7fff1 0%,#5eead4 34%,#7aa2ff 64%,#ffd166 100%);
+  -webkit-background-clip:text;background-clip:text;
+  color:transparent;-webkit-text-fill-color:transparent;
+}
+.hero-lede{
+  max-width:780px;margin:0;
+  font-size:clamp(1.02rem,1.42vw,1.16rem);
+  line-height:1.92;color:#b9c5e0;
+}
+.hero-lede strong{color:#fff}
+.hero-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.pill{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:6px 11px;border-radius:999px;
+  border:1px solid var(--line);background:rgba(148,166,255,.045);
+  color:var(--dim);font-family:var(--mono);font-size:.64rem;letter-spacing:.04em;
+}
+.pill .dot{width:5px;height:5px;border-radius:50%;background:var(--mint);box-shadow:0 0 8px var(--mint)}
+.pill.gold .dot{background:var(--gold);box-shadow:0 0 8px var(--gold)}
+.pill.violet .dot{background:var(--violet);box-shadow:0 0 8px var(--violet)}
+.pill.pink .dot{background:var(--pink);box-shadow:0 0 8px var(--pink)}
+
+.hero-visual{
+  position:relative;z-index:2;
+  display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);
+  gap:20px;align-items:center;margin-top:46px;
+}
+.orbit-card{
+  position:relative;border:1px solid var(--line);border-radius:24px;
+  background:
+    radial-gradient(circle at 50% 46%,rgba(94,234,212,.10),transparent 50%),
+    radial-gradient(circle at 72% 22%,rgba(255,209,102,.07),transparent 42%),
+    rgba(8,12,30,.55);
+  box-shadow:0 30px 90px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.05);
+  padding:14px;
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+}
+.orbit-card svg{display:block;width:100%;height:auto}
+.orbit-legend{
+  display:flex;flex-wrap:wrap;gap:12px;padding:2px 8px 6px;
+  font-family:var(--mono);font-size:.56rem;letter-spacing:.09em;color:var(--faint);
+  text-transform:uppercase;
+}
+.orbit-legend i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:0}
+.orbit-legend .q i{background:var(--mint);box-shadow:0 0 8px var(--mint)}
+.orbit-legend .k i{background:var(--gold);box-shadow:0 0 8px var(--gold)}
+.orbit-legend .r i{background:var(--violet)}
+.hero-side{display:grid;gap:12px;min-width:0}
+.hero-note{
+  border:1px solid var(--line);border-radius:16px;padding:15px 16px;
+  background:rgba(148,166,255,.035);
+}
+.hero-note .hn-k{font-family:var(--mono);font-size:.55rem;letter-spacing:.15em;text-transform:uppercase;color:var(--gold)}
+.hero-note .hn-v{font-family:var(--serif);font-size:1.06rem;color:#f3f7ff;margin-top:4px;line-height:1.45}
+.hero-note p{font-size:.72rem;line-height:1.6;color:var(--faint);margin:6px 0 0}
+.hero-stats{
+  position:relative;z-index:2;
+  display:grid;grid-template-columns:repeat(4,1fr);
+  margin-top:38px;border:1px solid var(--line);border-radius:16px;overflow:hidden;
+  background:rgba(8,12,30,.6);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+}
+.hero-stat{padding:14px 18px;border-right:1px solid var(--line)}
+.hero-stat:last-child{border-right:0}
+.hero-stat strong{
+  display:block;font-family:var(--mono);font-size:1.22rem;
+  letter-spacing:-.03em;color:#fff;line-height:1.2;
+}
+.hero-stat strong.mint{color:var(--mint)}
+.hero-stat strong.gold{color:var(--gold)}
+.hero-stat span{display:block;margin-top:4px;font-size:.66rem;color:var(--dim);letter-spacing:.02em}
+.scroll-cue{
+  position:relative;z-index:2;display:inline-flex;align-items:center;gap:10px;
+  margin-top:28px;color:var(--dim);font-family:var(--mono);
+  font-size:.63rem;letter-spacing:.13em;text-transform:uppercase;text-decoration:none;
+}
+.scroll-cue:hover{color:var(--mint);text-decoration:none}
+.scroll-cue svg{animation:bob 1.9s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(4px)}}
+@keyframes orbit-spin{to{transform:rotate(360deg)}}
+@keyframes pulse-glow{
+  0%,100%{opacity:.55}
+  50%{opacity:1}
+}
+
+/* ============================================================
+   3. Layout & TOC
+   ============================================================ */
+.layout{
+  position:relative;z-index:1;
+  max-width:var(--max);margin:0 auto;padding:0 28px;
+  display:grid;grid-template-columns:220px minmax(0,1fr);gap:62px;
+  align-items:start;
+}
+.toc{
+  position:sticky;top:92px;padding:26px 0 40px;
+  max-height:calc(100vh - 118px);overflow:auto;
+  scrollbar-width:thin;
+}
+.toc-title{
+  margin:0 0 14px;font-family:var(--mono);
+  font-size:.61rem;letter-spacing:.17em;text-transform:uppercase;color:var(--faint);
+}
+.toc ol{list-style:none;margin:0;padding:0;border-left:1px solid var(--line)}
+.toc li{margin:0}
+.toc a{
+  display:block;margin-left:-1px;padding:6px 0 6px 17px;
+  border-left:1px solid transparent;color:var(--dim);
+  font-size:.78rem;line-height:1.45;text-decoration:none;
+  transition:color .18s,border-color .18s,background .18s;
+}
+.toc a:hover{color:var(--text);text-decoration:none}
+.toc a.active{color:var(--mint);border-left-color:var(--mint);background:linear-gradient(90deg,rgba(94,234,212,.07),transparent)}
+.toc .toc-sep{height:10px}
+main{min-width:0;max-width:var(--main);padding-bottom:110px;overflow-x:clip}
+
+/* ============================================================
+   4. Sections & typography
+   ============================================================ */
+.section{padding:92px 0;border-top:1px solid rgba(160,180,255,.075)}
+.section:first-child{border-top:0;padding-top:24px}
+.section-head{margin-bottom:30px}
+.eyebrow{
+  display:flex;align-items:center;gap:10px;margin-bottom:14px;
+  font-family:var(--mono);font-size:.63rem;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--mint);
+}
+.eyebrow .num{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:25px;height:20px;padding:0 6px;border-radius:5px;
+  background:rgba(94,234,212,.09);border:1px solid rgba(94,234,212,.24);
+  color:var(--mint);font-size:.59rem;letter-spacing:.05em;
+}
+.eyebrow::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+h2{
+  margin:0 0 18px;font-family:var(--serif);
+  font-size:clamp(1.85rem,3.6vw,3rem);line-height:1.15;
+  letter-spacing:-.03em;font-weight:600;color:#f5f8ff;
+}
+h3{
+  margin:0 0 12px;font-family:var(--serif);
+  font-size:clamp(1.22rem,2vw,1.5rem);line-height:1.35;
+  letter-spacing:-.015em;font-weight:600;color:#eef3ff;
+}
+h4{
+  margin:0 0 8px;font-size:.97rem;line-height:1.45;
+  font-weight:600;color:#eaf0ff;
+}
+.section-intro{
+  max-width:706px;font-size:1.02rem;line-height:1.9;color:#b6c2df;
+}
+.section-intro strong{color:#fff}
+.lead-num{
+  font-family:var(--mono);font-size:.9rem;color:var(--gold);
+  border-bottom:1px solid rgba(255,209,102,.3);padding-bottom:1px;
+}
+
+/* ============================================================
+   5. Blocks: cards, callouts, quotes, formulas, code, tables
+   ============================================================ */
+.card{
+  border:1px solid var(--line);border-radius:var(--radius);
+  padding:24px;
+  background:linear-gradient(160deg,rgba(148,166,255,.065),rgba(148,166,255,.022));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.035);
+}
+.card.soft{background:rgba(148,166,255,.032)}
+.card h3{margin-bottom:8px}
+.card h4{margin-bottom:7px}
+.card p:last-child,.card ul:last-child{margin-bottom:0}
+.card p{font-size:.91rem;line-height:1.8}
+.card ul{font-size:.89rem;line-height:1.75;color:var(--muted);padding-left:1.15em;margin:10px 0 0}
+.card li{margin:5px 0}
+.card .tag{margin-bottom:12px}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.grid-2 > *,.grid-3 > *{min-width:0}
+@media(max-width:720px){.grid-2,.grid-3{grid-template-columns:1fr}}
+.callout{
+  position:relative;margin:26px 0;padding:20px 22px 20px 24px;
+  border-left:2px solid var(--gold);border-radius:0 14px 14px 0;
+  background:linear-gradient(90deg,rgba(255,209,102,.09),rgba(255,209,102,.015) 62%,transparent);
+}
+.callout.mint{border-left-color:var(--mint);background:linear-gradient(90deg,rgba(94,234,212,.09),rgba(94,234,212,.015) 62%,transparent)}
+.callout.violet{border-left-color:var(--violet);background:linear-gradient(90deg,rgba(167,139,250,.1),rgba(167,139,250,.015) 62%,transparent)}
+.callout.red{border-left-color:var(--red);background:linear-gradient(90deg,rgba(251,113,133,.09),rgba(251,113,133,.015) 62%,transparent)}
+.callout p{font-size:.92rem;line-height:1.82;margin:0;color:#c9d4ea}
+.callout p + p{margin-top:10px}
+.callout strong{color:#fff}
+.callout .callout-title{
+  display:block;margin-bottom:5px;font-family:var(--mono);
+  font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);
+}
+.callout.mint .callout-title{color:var(--mint)}
+.callout.violet .callout-title{color:var(--violet)}
+.callout.red .callout-title{color:var(--red)}
+.callout ul{margin:6px 0 0;padding-left:1.15em;color:#c9d4ea;font-size:.9rem;line-height:1.78}
+.callout li{margin:4px 0}
+.paper-quote{
+  margin:30px 0;padding:4px 0 4px 24px;
+  border-left:1px solid var(--line-strong);
+  font-family:var(--serif);font-size:1.16rem;line-height:1.7;color:#dbe5f8;
+}
+.paper-quote p{color:inherit;font-size:inherit;line-height:inherit;margin:0}
+.paper-quote cite{
+  display:block;margin-top:10px;font-family:var(--mono);
+  font-size:.61rem;letter-spacing:.08em;color:var(--faint);font-style:normal;
+}
+.formula{
+  margin:24px 0;padding:18px 20px;border:1px solid var(--line);border-radius:14px;
+  background:rgba(3,6,18,.42);overflow-x:auto;
+  font-size:.95rem;
+}
+.formula .katex-display{margin:.35em 0}
+.formula-label{
+  font-family:var(--mono);font-size:.58rem;letter-spacing:.13em;
+  text-transform:uppercase;color:var(--faint);margin-bottom:8px;
+}
+.formula-note{font-size:.75rem;line-height:1.68;color:var(--dim);margin:10px 2px 0}
+.formula-note b{color:var(--mint);font-weight:500}
+.tag{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:4px 9px;border-radius:999px;border:1px solid var(--line);
+  background:rgba(148,166,255,.04);
+  color:var(--dim);font-family:var(--mono);
+  font-size:.58rem;letter-spacing:.08em;text-transform:uppercase;
+}
+.tag.mint{border-color:rgba(94,234,212,.3);background:rgba(94,234,212,.08);color:#b7fff4}
+.tag.gold{border-color:rgba(255,209,102,.3);background:rgba(255,209,102,.08);color:#ffe3a5}
+.tag.violet{border-color:rgba(167,139,250,.3);background:rgba(167,139,250,.08);color:#d6c8ff}
+.tag.red{border-color:rgba(251,113,133,.3);background:rgba(251,113,133,.08);color:#ffc0ca}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:24px 0}
+@media(max-width:720px){.stat-grid{grid-template-columns:repeat(2,1fr)}}
+.stat-card{
+  border:1px solid var(--line);border-radius:14px;padding:16px 16px 14px;
+  background:rgba(148,166,255,.035);
+}
+.stat-card strong{
+  display:block;font-family:var(--mono);font-size:1.3rem;
+  line-height:1.15;letter-spacing:-.035em;color:#fff;
+}
+.stat-card span{display:block;margin-top:6px;font-size:.68rem;line-height:1.45;color:var(--dim)}
+.stat-card.mint strong{color:var(--mint)}
+.stat-card.gold strong{color:var(--gold)}
+.stat-card.violet strong{color:var(--violet)}
+
+/* code blocks */
+.code-block{
+  position:relative;margin:24px 0;border:1px solid var(--line);border-radius:14px;
+  overflow:hidden;background:#050817;
+}
+.code-head{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:9px 13px;border-bottom:1px solid var(--line);
+  background:rgba(148,166,255,.035);
+  font-family:var(--mono);font-size:.63rem;color:var(--dim);letter-spacing:.05em;
+}
+.code-head .dots{display:inline-flex;gap:5px;margin-right:8px;vertical-align:middle}
+.code-head .dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.16)}
+.code-head .dots i:nth-child(1){background:#fb7185}
+.code-head .dots i:nth-child(2){background:#ffd166}
+.code-head .dots i:nth-child(3){background:#5eead4}
+.copy-btn{
+  border:1px solid var(--line);border-radius:7px;background:rgba(148,166,255,.05);
+  color:var(--dim);font-family:var(--mono);font-size:.59rem;
+  padding:4px 8px;cursor:pointer;transition:color .2s,border-color .2s;
+}
+.copy-btn:hover{color:var(--mint);border-color:rgba(94,234,212,.35)}
+.code-block pre{
+  margin:0;padding:18px 18px 20px;overflow-x:auto;
+  font-family:var(--mono);font-size:.77rem;line-height:1.76;color:#d4e1f4;
+  tab-size:4;
+}
+.code-block .cm{color:#6b7ba3}
+.code-block .kw{color:#f0a6c8}
+.code-block .fn{color:#8fdcff}
+.code-block .st{color:#ffd28a}
+.code-block .num{color:#b9e8a8}
+
+/* tables */
+.table-wrap{
+  margin:24px 0;overflow-x:auto;border:1px solid var(--line);border-radius:14px;
+  -webkit-overflow-scrolling:touch;
+}
+table{width:100%;border-collapse:collapse;font-size:.83rem;min-width:540px}
+th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{
+  background:rgba(148,166,255,.05);color:#c3cee8;font-weight:500;
+  font-family:var(--mono);font-size:.62rem;letter-spacing:.06em;text-transform:uppercase;
+}
+td{color:var(--muted);line-height:1.62}
+td strong{color:#f2f6ff}
+tr:last-child td{border-bottom:0}
+td.num,th.num{font-family:var(--mono);white-space:nowrap}
+.table-wrap th:first-child,.table-wrap td:first-child{white-space:nowrap;width:1%}
+td .up{color:var(--green)}
+td .down{color:var(--red)}
+.table-caption{font-size:.71rem;line-height:1.6;color:var(--faint);margin:-12px 2px 22px}
+
+/* details / self-test */
+details{
+  margin:10px 0;border:1px solid var(--line);border-radius:12px;
+  background:rgba(148,166,255,.032);padding:0 16px;
+}
+details summary{
+  cursor:pointer;padding:14px 0;font-size:.9rem;font-weight:600;color:#e6edff;
+  list-style:none;display:flex;align-items:flex-start;gap:10px;line-height:1.55;
+}
+details summary::-webkit-details-marker{display:none}
+details summary::before{
+  content:"+";display:inline-flex;align-items:center;justify-content:center;
+  width:18px;height:18px;border-radius:5px;border:1px solid var(--line);
+  color:var(--mint);font-family:var(--mono);font-size:.75rem;flex:0 0 auto;margin-top:1px;
+}
+details[open] summary::before{content:"−"}
+details .answer{padding:0 0 16px 28px;font-size:.86rem;line-height:1.78;color:var(--muted)}
+details .answer p{font-size:inherit;line-height:inherit;color:inherit;margin:0 0 10px}
+details .answer p:last-child{margin-bottom:0}
+details .answer code{font-size:.82em}
+
+/* ============================================================
+   6. Diagrams (pure CSS / inline SVG)
+   ============================================================ */
+.figure{
+  margin:26px 0;border:1px solid var(--line);border-radius:16px;overflow:hidden;
+  background:rgba(4,8,22,.35);
+}
+.fig-head{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:10px 14px;border-bottom:1px solid var(--line);
+  font-family:var(--mono);font-size:.57rem;letter-spacing:.08em;
+  color:var(--faint);text-transform:uppercase;
+}
+.fig-head b{color:var(--mint);font-weight:500}
+.fig-body{padding:16px}
+.fig-body svg{display:block;width:100%;height:auto}
+.fig-cap{font-size:.7rem;line-height:1.6;color:var(--faint);margin:10px 2px 0}
+
+.pipeline{display:flex;flex-wrap:wrap;align-items:stretch;gap:7px;margin:26px 0}
+.pipe-step{
+  flex:1 1 122px;min-width:0;border:1px solid var(--line);border-radius:12px;
+  padding:12px 12px 11px;background:rgba(148,166,255,.04);
+}
+.pipe-step .n{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:18px;height:18px;border-radius:5px;margin-bottom:7px;
+  background:rgba(94,234,212,.1);border:1px solid rgba(94,234,212,.22);
+  color:var(--mint);font-family:var(--mono);font-size:.57rem;
+}
+.pipe-step strong{display:block;font-size:.78rem;color:#e9f0ff;line-height:1.35}
+.pipe-step small{display:block;margin-top:3px;font-size:.62rem;line-height:1.5;color:var(--faint)}
+.pipe-arrow{display:flex;align-items:center;color:var(--faint);font-family:var(--mono);font-size:.8rem;padding:0 1px}
+@media(max-width:720px){
+  .pipeline{gap:6px}
+  .pipe-step{flex:1 1 42%}
+  .pipe-arrow{display:none}
+}
+.compare-visual{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:26px 0}
+@media(max-width:700px){.compare-visual{grid-template-columns:1fr}}
+.cv-panel{
+  border:1px solid var(--line);border-radius:16px;padding:18px;
+  background:rgba(148,166,255,.035);
+}
+.cv-panel.highlight{border-color:rgba(94,234,212,.32);background:linear-gradient(160deg,rgba(94,234,212,.075),rgba(148,166,255,.03))}
+.cv-label{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-bottom:14px;font-family:var(--mono);font-size:.61rem;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--faint);
+}
+.cv-panel.highlight .cv-label{color:var(--mint)}
+.cv-row{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:8px 0}
+.chip{
+  display:inline-flex;align-items:center;min-height:29px;padding:5px 9px;
+  border:1px solid var(--line);border-radius:8px;
+  background:rgba(148,166,255,.055);color:#dce6fa;
+  font-family:var(--mono);font-size:.64rem;line-height:1.35;
+}
+.chip.mint{border-color:rgba(94,234,212,.3);background:rgba(94,234,212,.08);color:#bafff5}
+.chip.gold{border-color:rgba(255,209,102,.3);background:rgba(255,209,102,.08);color:#ffe3a5}
+.chip.violet{border-color:rgba(167,139,250,.28);background:rgba(167,139,250,.08);color:#d8cbff}
+.chip.muted{color:var(--faint);background:rgba(148,166,255,.025)}
+.cv-arrow{color:var(--faint);font-family:var(--mono);font-size:.8rem;padding:0 1px}
+.cv-note{margin-top:12px;font-size:.74rem;line-height:1.65;color:var(--faint)}
+
+/* bottleneck cards */
+.bottleneck-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:26px 0}
+@media(max-width:760px){.bottleneck-grid{grid-template-columns:1fr}}
+.bn-card{
+  position:relative;border:1px solid var(--line);border-radius:16px;padding:18px 16px;
+  background:linear-gradient(165deg,rgba(148,166,255,.06),rgba(148,166,255,.018));
+  overflow:hidden;
+}
+.bn-card::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:2px;
+  background:linear-gradient(180deg,var(--mint),transparent);
+}
+.bn-card.gold::before{background:linear-gradient(180deg,var(--gold),transparent)}
+.bn-card.violet::before{background:linear-gradient(180deg,var(--violet),transparent)}
+.bn-card .bn-tag{font-family:var(--mono);font-size:.56rem;letter-spacing:.13em;text-transform:uppercase;color:var(--mint)}
+.bn-card.gold .bn-tag{color:var(--gold)}
+.bn-card.violet .bn-tag{color:var(--violet)}
+.bn-card h4{margin:7px 0 5px;font-size:.94rem}
+.bn-card p{font-size:.76rem;line-height:1.66;color:var(--dim);margin:0}
+.bn-card .bn-fix{
+  display:block;margin-top:10px;padding-top:9px;border-top:1px dashed var(--line);
+  font-family:var(--mono);font-size:.62rem;color:#cfdaee;line-height:1.55;
+}
+.bn-card .bn-fix b{color:var(--mint);font-weight:500}
+.bn-card.gold .bn-fix b{color:var(--gold)}
+.bn-card.violet .bn-fix b{color:var(--violet)}
+
+/* head-layout grids for MHA / GQA / MLA */
+.head-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin:12px 0 6px}
+.head-grid i{
+  display:block;height:20px;border-radius:4px;border:1px solid rgba(160,180,255,.12);
+  background:rgba(148,166,255,.06);
+}
+.head-grid i.q{background:rgba(94,234,212,.28);border-color:rgba(94,234,212,.4)}
+.head-grid i.kv{background:rgba(255,209,102,.32);border-color:rgba(255,209,102,.45)}
+.head-grid i.shared{background:rgba(255,209,102,.14);border-color:rgba(255,209,102,.22)}
+.head-grid i.off{opacity:.25}
+.head-legend{display:flex;flex-wrap:wrap;gap:12px;font-family:var(--mono);font-size:.58rem;color:var(--faint)}
+.head-legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:0}
+.head-legend .lq{background:rgba(94,234,212,.5)}
+.head-legend .lkv{background:rgba(255,209,102,.55)}
+.attn-compare{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:22px 0}
+@media(max-width:760px){.attn-compare{grid-template-columns:1fr}}
+.ac-card{border:1px solid var(--line);border-radius:14px;padding:14px;background:rgba(148,166,255,.03)}
+.ac-card h4{font-size:.85rem;margin-bottom:2px}
+.ac-card .ac-sub{font-family:var(--mono);font-size:.56rem;letter-spacing:.08em;color:var(--faint);text-transform:uppercase}
+.ac-card p{font-size:.7rem;line-height:1.6;color:var(--dim);margin:8px 0 0}
+
+/* KV stack visual */
+.kv-stack{display:flex;flex-direction:column;gap:3px;margin:10px 0}
+.kv-stack .kv-layer{
+  display:flex;align-items:center;gap:7px;font-family:var(--mono);
+  font-size:.54rem;color:var(--faint);
+}
+.kv-stack .kv-layer span{width:30px;text-align:right}
+.kv-stack .kv-layer i{flex:1;height:7px;border-radius:3px;background:linear-gradient(90deg,rgba(255,209,102,.55),rgba(255,209,102,.12))}
+
+/* ============================================================
+   7. Shared interactive shell
+   ============================================================ */
+.demo{
+  margin:26px 0;border:1px solid var(--line);border-radius:18px;padding:20px;
+  background:
+    radial-gradient(circle at 14% 0%,rgba(94,234,212,.06),transparent 44%),
+    radial-gradient(circle at 92% 8%,rgba(255,209,102,.04),transparent 40%),
+    rgba(148,166,255,.028);
+}
+.demo-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:16px}
+.demo-head h4{margin:0;font-size:.96rem}
+.demo-head .small{margin:0;text-align:right;max-width:280px}
+@media(max-width:620px){.demo-head{display:block}.demo-head .small{text-align:left;margin-top:6px}}
+.demo-note{font-size:.67rem;line-height:1.62;color:rgba(200,214,240,.4);margin:12px 0 0}
+.demo-readout{
+  display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:15px;padding-top:13px;
+  border-top:1px solid var(--line);font-size:.7rem;color:var(--faint);
+}
+.demo-readout b{color:#eaf1ff;font-family:var(--mono);font-weight:500}
+.demo-readout .accent{color:var(--mint)}
+.demo-readout .warn{color:var(--gold)}
+.slider-row{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;margin:12px 0 4px}
+.slider-row label{
+  display:flex;align-items:center;gap:7px;font-family:var(--mono);
+  font-size:.64rem;letter-spacing:.03em;color:var(--dim);white-space:nowrap;
+}
+.slider-row output{
+  min-width:56px;padding:3px 7px;border-radius:5px;
+  background:rgba(94,234,212,.08);border:1px solid rgba(94,234,212,.2);
+  color:var(--mint);text-align:center;font-size:.63rem;
+}
+input[type="range"]{
+  -webkit-appearance:none;appearance:none;width:min(100%,300px);height:5px;
+  border-radius:999px;background:linear-gradient(90deg,rgba(94,234,212,.5),rgba(255,209,102,.65));
+  outline:none;cursor:pointer;
+}
+input[type="range"]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:16px;height:16px;border-radius:50%;
+  background:#fff;border:2px solid var(--mint);box-shadow:0 0 12px rgba(94,234,212,.5);
+}
+input[type="range"]::-moz-range-thumb{
+  width:14px;height:14px;border-radius:50%;background:#fff;
+  border:2px solid var(--mint);box-shadow:0 0 12px rgba(94,234,212,.5);
+}
+.preset-btns{display:flex;gap:6px;flex-wrap:wrap}
+.preset-btns button,.seg-btn{
+  border:1px solid var(--line);border-radius:7px;background:rgba(148,166,255,.05);
+  color:var(--dim);font-family:var(--mono);font-size:.59rem;padding:5px 8px;cursor:pointer;
+  transition:color .18s,border-color .18s,background .18s;
+}
+.preset-btns button:hover,.seg-btn:hover{color:var(--mint);border-color:rgba(94,234,212,.32)}
+.preset-btns button.active,.seg-btn.active{
+  color:#08201c;background:linear-gradient(180deg,#8ff5e6,var(--mint));
+  border-color:var(--mint);font-weight:600;
+}
+select{
+  -webkit-appearance:none;appearance:none;
+  min-width:150px;max-width:100%;padding:7px 28px 7px 10px;
+  border:1px solid var(--line);border-radius:8px;background:
+    linear-gradient(45deg,transparent 50%,var(--dim) 50%) calc(100% - 14px) 52%/5px 5px no-repeat,
+    linear-gradient(135deg,var(--dim) 50%,transparent 50%) calc(100% - 9px) 52%/5px 5px no-repeat,
+    #0b1026;
+  color:#dbe7fa;font-size:.7rem;cursor:pointer;
+}
+.toggle{
+  display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);
+  font-size:.63rem;color:var(--dim);cursor:pointer;user-select:none;
+}
+.toggle input{
+  -webkit-appearance:none;appearance:none;width:30px;height:16px;border-radius:999px;
+  background:rgba(148,166,255,.16);position:relative;cursor:pointer;transition:background .2s;flex:0 0 auto;
+}
+.toggle input::after{
+  content:"";position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;
+  background:#c9d4ee;transition:transform .2s,background .2s;
+}
+.toggle input:checked{background:rgba(94,234,212,.5)}
+.toggle input:checked::after{transform:translateX(14px);background:#fff}
+
+/* bars */
+.bars{display:grid;gap:8px;margin-top:14px}
+.bar-row{display:grid;grid-template-columns:92px 1fr 60px;gap:10px;align-items:center}
+.bar-row .name{font-size:.7rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar-track{position:relative;height:17px;border-radius:999px;background:rgba(148,166,255,.06);overflow:hidden}
+.bar-fill{
+  height:100%;width:0%;border-radius:999px;
+  background:linear-gradient(90deg,rgba(94,234,212,.7),rgba(255,209,102,.92));
+  transition:width .28s ease;
+}
+.bar-fill.mint{background:linear-gradient(90deg,rgba(94,234,212,.55),rgba(94,234,212,.98))}
+.bar-fill.gold{background:linear-gradient(90deg,rgba(255,209,102,.5),rgba(245,166,35,.98))}
+.bar-fill.violet{background:linear-gradient(90deg,rgba(167,139,250,.55),rgba(167,139,250,.98))}
+.bar-fill.dim{background:linear-gradient(90deg,rgba(120,133,173,.28),rgba(120,133,173,.5))}
+.bar-row .val{font-family:var(--mono);font-size:.64rem;color:var(--dim);text-align:right}
+.bar-row.is-off .name,.bar-row.is-off .val{color:var(--faint)}
+.bar-row.is-off .bar-track{opacity:.55}
+
+/* ============================================================
+   8. RoPE dial
+   ============================================================ */
+.rope-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:20px;align-items:start}
+@media(max-width:760px){.rope-grid{grid-template-columns:1fr}}
+.rope-stage{
+  border:1px solid var(--line);border-radius:16px;padding:8px;
+  background:
+    radial-gradient(circle at 50% 50%,rgba(94,234,212,.06),transparent 60%),
+    rgba(3,6,18,.45);
+}
+.rope-stage svg{display:block;width:100%;height:auto}
+.rope-side{min-width:0}
+.rope-readout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 12px}
+.ro-cell{
+  border:1px solid var(--line);border-radius:10px;padding:8px 10px;
+  background:rgba(3,6,18,.32);
+}
+.ro-cell .k{display:block;font-family:var(--mono);font-size:.53rem;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+.ro-cell .v{display:block;font-family:var(--mono);font-size:.92rem;color:var(--mint);margin-top:2px}
+.ro-cell .v.gold{color:var(--gold)}
+.ro-cell .v.violet{color:var(--violet)}
+.ro-cell .v small{font-size:.58rem;color:var(--faint)}
+.spectrum{display:grid;gap:5px;margin:6px 0 4px}
+.spec-row{display:grid;grid-template-columns:44px 1fr 54px;gap:7px;align-items:center}
+.spec-row .sk{font-family:var(--mono);font-size:.52rem;color:var(--faint);text-align:right}
+.spec-track{position:relative;height:9px;border-radius:999px;background:rgba(148,166,255,.07);overflow:hidden}
+.spec-track .zero{position:absolute;left:50%;top:0;bottom:0;width:1px;background:rgba(200,214,240,.2)}
+.spec-fill{position:absolute;top:0;bottom:0;border-radius:999px;background:rgba(94,234,212,.7);transition:width .25s,left .25s}
+.spec-fill.neg{background:rgba(251,113,133,.7)}
+.spec-row .sv{font-family:var(--mono);font-size:.52rem;color:var(--dim);text-align:right}
+
+/* ============================================================
+   9. KV calculator
+   ============================================================ */
+.kv-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:20px;align-items:start}
+@media(max-width:780px){.kv-grid{grid-template-columns:1fr}}
+.kv-controls{min-width:0}
+.kv-controls .preset-btns{margin:4px 0 12px}
+.kv-readout{
+  border:1px solid var(--line);border-radius:16px;padding:16px;
+  background:
+    radial-gradient(circle at 70% 10%,rgba(255,209,102,.07),transparent 55%),
+    rgba(3,6,18,.4);
+}
+.kv-big{font-family:var(--mono);font-size:2rem;line-height:1.1;letter-spacing:-.04em;color:#fff}
+.kv-big small{font-size:.85rem;color:var(--dim);letter-spacing:0}
+.kv-sub{font-size:.68rem;color:var(--faint);margin:4px 0 12px;line-height:1.5}
+.kv-meter{height:10px;border-radius:999px;background:rgba(148,166,255,.08);overflow:hidden;margin:4px 0 6px}
+.kv-meter i{display:block;height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,var(--mint),var(--gold));transition:width .3s}
+.kv-legend{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.55rem;color:var(--faint)}
+.kv-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.kv-fact{border-top:1px solid var(--line);padding-top:8px}
+.kv-fact .k{font-family:var(--mono);font-size:.52rem;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.kv-fact .v{font-family:var(--mono);font-size:.82rem;color:#eaf1ff;margin-top:2px}
+.kv-fact .v.gold{color:var(--gold)}
+.kv-formula-live{
+  margin-top:12px;padding:9px 10px;border:1px dashed var(--line);border-radius:9px;
+  font-family:var(--mono);font-size:.58rem;line-height:1.6;color:var(--dim);
+  overflow-x:auto;
+}
+.kv-formula-live b{color:var(--mint);font-weight:500}
+
+/* ============================================================
+   10. MoE sandbox
+   ============================================================ */
+.moe-controls{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-bottom:14px}
+.moe-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:760px){.moe-grid{grid-template-columns:1fr}}
+.moe-panel-title{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  font-family:var(--mono);font-size:.56rem;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);
+  margin-bottom:8px;
+}
+.moe-tokens{display:flex;flex-wrap:wrap;gap:5px;min-height:96px;align-content:flex-start}
+.moe-token{
+  font-family:var(--mono);font-size:.58rem;padding:4px 6px;border-radius:6px;
+  border:1px solid var(--line);background:rgba(148,166,255,.05);color:var(--muted);
+  transition:background .2s,border-color .2s,color .2s,opacity .2s;
+}
+.moe-token.dropped{opacity:.32;border-color:rgba(251,113,133,.45);text-decoration:line-through}
+.moe-token.e0{border-color:rgba(94,234,212,.5);background:rgba(94,234,212,.09);color:#bafff5}
+.moe-token.e1{border-color:rgba(255,209,102,.5);background:rgba(255,209,102,.09);color:#ffe6ad}
+.moe-token.e2{border-color:rgba(167,139,250,.5);background:rgba(167,139,250,.1);color:#ddd0ff}
+.moe-token.e3{border-color:rgba(244,114,182,.5);background:rgba(244,114,182,.09);color:#ffc6e0}
+.moe-token.e4{border-color:rgba(122,162,255,.5);background:rgba(122,162,255,.09);color:#c9d9ff}
+.moe-token.e5{border-color:rgba(134,239,172,.45);background:rgba(134,239,172,.08);color:#cdfbd9}
+.moe-token.e6{border-color:rgba(251,113,133,.45);background:rgba(251,113,133,.08);color:#ffc7cf}
+.moe-token.e7{border-color:rgba(255,180,84,.45);background:rgba(255,180,84,.08);color:#ffdfb5}
+.moe-load-row{display:grid;grid-template-columns:52px 1fr 94px;gap:8px;align-items:center;margin:6px 0}
+.moe-load-name{font-family:var(--mono);font-size:.58rem;color:var(--dim)}
+.moe-load-track{position:relative;height:14px;border-radius:999px;background:rgba(148,166,255,.06);overflow:hidden}
+.moe-load-fill{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:linear-gradient(90deg,rgba(94,234,212,.55),rgba(94,234,212,.95));transition:width .3s}
+.moe-load-fill.e1{background:linear-gradient(90deg,rgba(255,209,102,.5),rgba(255,209,102,.95))}
+.moe-load-fill.e2{background:linear-gradient(90deg,rgba(167,139,250,.5),rgba(167,139,250,.95))}
+.moe-load-fill.e3{background:linear-gradient(90deg,rgba(244,114,182,.5),rgba(244,114,182,.95))}
+.moe-load-fill.e4{background:linear-gradient(90deg,rgba(122,162,255,.5),rgba(122,162,255,.95))}
+.moe-load-fill.e5{background:linear-gradient(90deg,rgba(134,239,172,.5),rgba(134,239,172,.95))}
+.moe-load-fill.e6{background:linear-gradient(90deg,rgba(251,113,133,.5),rgba(251,113,133,.95))}
+.moe-load-fill.e7{background:linear-gradient(90deg,rgba(255,180,84,.5),rgba(255,180,84,.95))}
+.moe-load-cap{position:absolute;top:-2px;bottom:-2px;width:1px;background:var(--gold);opacity:.85}
+.moe-load-num{font-family:var(--mono);font-size:.57rem;color:var(--faint);text-align:right;white-space:nowrap}
+.moe-stat-row{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:.7rem;color:var(--faint)}
+.moe-stat-row b{font-family:var(--mono);color:#fff;font-weight:500}
+.moe-stat-row .bad{color:var(--red)}
+.moe-stat-row .good{color:var(--mint)}
+
+/* ============================================================
+   11. Decode demo
+   ============================================================ */
+.decode-track{
+  display:flex;flex-wrap:wrap;gap:4px;align-items:center;
+  padding:12px;border:1px solid var(--line);border-radius:12px;
+  background:rgba(3,6,18,.4);min-height:58px;
+}
+.dt-token{
+  font-family:var(--mono);font-size:.58rem;padding:3px 5px;border-radius:4px;
+  background:rgba(148,166,255,.06);color:var(--dim);position:relative;
+}
+.dt-token.prompt{background:rgba(167,139,250,.1);color:#d8cbff;border:1px solid rgba(167,139,250,.22)}
+.dt-token.gen{background:rgba(94,234,212,.11);color:#bafff5;border:1px solid rgba(94,234,212,.25)}
+.dt-token.new{background:rgba(255,209,102,.16);color:#ffe6ad;border:1px solid rgba(255,209,102,.4)}
+.dt-cursor{width:6px;height:16px;background:var(--gold);border-radius:1px;animation:blink 1.1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.decode-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:14px}
+@media(max-width:700px){.decode-cols{grid-template-columns:1fr}}
+.decode-box{border:1px solid var(--line);border-radius:12px;padding:12px;background:rgba(148,166,255,.028)}
+.decode-box .db-k{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.55rem;letter-spacing:.07em;text-transform:uppercase;color:var(--faint);margin-bottom:7px}
+.decode-box .db-k b{color:var(--mint);font-weight:500}
+.decode-bars{display:grid;gap:5px}
+.decode-bar{display:grid;grid-template-columns:64px 1fr 52px;gap:7px;align-items:center;font-family:var(--mono);font-size:.53rem;color:var(--faint)}
+.decode-bar .track{height:8px;border-radius:999px;background:rgba(148,166,255,.07);overflow:hidden}
+.decode-bar .fill{display:block;height:100%;border-radius:999px;background:var(--mint);transition:width .3s}
+.decode-bar .fill.gold{background:var(--gold)}
+.decode-bar .fill.violet{background:var(--violet)}
+.decode-bar .fill.blue{background:var(--blue)}
+.decode-btns{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.btn{
+  border:1px solid var(--line);border-radius:8px;background:rgba(148,166,255,.055);
+  color:var(--muted);font-family:var(--mono);font-size:.62rem;padding:7px 11px;cursor:pointer;
+  transition:background .2s,border-color .2s,color .2s;
+}
+.btn:hover{border-color:rgba(94,234,212,.4);color:var(--mint);background:rgba(94,234,212,.07)}
+.btn.primary{background:rgba(94,234,212,.12);border-color:rgba(94,234,212,.4);color:#bafff5}
+.btn.primary:hover{background:rgba(94,234,212,.2)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+
+/* ============================================================
+   12. Sampling playground
+   ============================================================ */
+.sample-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:20px;align-items:start}
+@media(max-width:780px){.sample-grid{grid-template-columns:1fr}}
+.sample-controls{min-width:0}
+.sample-result{
+  border:1px solid var(--line);border-radius:16px;padding:16px;
+  background:
+    radial-gradient(circle at 70% 8%,rgba(94,234,212,.08),transparent 55%),
+    rgba(3,6,18,.42);
+}
+.sample-pick{
+  font-family:var(--serif);font-size:1.5rem;line-height:1.3;color:#f5f9ff;
+  min-height:2.1em;display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+}
+.sample-pick .picked{
+  padding:2px 10px;border-radius:8px;background:rgba(255,209,102,.14);
+  border:1px solid rgba(255,209,102,.4);color:#ffe6ad;
+}
+.sample-pick .none{font-family:var(--mono);font-size:.7rem;color:var(--faint)}
+.sample-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.ss-cell{border-top:1px solid var(--line);padding-top:7px}
+.ss-cell .k{font-family:var(--mono);font-size:.51rem;letter-spacing:.07em;text-transform:uppercase;color:var(--faint)}
+.ss-cell .v{font-family:var(--mono);font-size:.88rem;color:#eef3ff;margin-top:2px}
+.ss-cell .v.mint{color:var(--mint)}
+.ss-cell .v.gold{color:var(--gold)}
+.ss-cell .v.red{color:var(--red)}
+.sample-bars .bar-row{grid-template-columns:74px 1fr 56px}
+.sample-bars .bar-row.cut .name{color:var(--faint);text-decoration:line-through;text-decoration-color:rgba(251,113,133,.5)}
+.sample-bars .bar-row.cut .bar-fill{background:linear-gradient(90deg,rgba(120,133,173,.2),rgba(120,133,173,.42))}
+.sample-bars .bar-row.cut .val{color:var(--faint)}
+.sample-legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;font-family:var(--mono);font-size:.55rem;color:var(--faint)}
+.sample-legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:0}
+.sample-legend .k-keep{background:rgba(255,209,102,.6)}
+.sample-legend .k-cut{background:rgba(120,133,173,.35)}
+
+/* ============================================================
+   13. Summary / glossary / refs / footer
+   ============================================================ */
+.summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:24px 0}
+@media(max-width:700px){.summary-grid{grid-template-columns:1fr}}
+.summary-card{
+  border:1px solid var(--line);border-radius:13px;padding:16px;
+  background:linear-gradient(150deg,rgba(148,166,255,.06),rgba(148,166,255,.02));
+}
+.summary-card .k{font-family:var(--mono);font-size:.56rem;letter-spacing:.1em;color:var(--mint);text-transform:uppercase}
+.summary-card.gold .k{color:var(--gold)}
+.summary-card.violet .k{color:var(--violet)}
+.summary-card p{margin:6px 0 0;font-size:.78rem;line-height:1.7;color:var(--muted)}
+.glossary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 20px;margin:20px 0}
+@media(max-width:700px){.glossary{grid-template-columns:1fr}}
+.glossary div{border-bottom:1px solid rgba(160,180,255,.08);padding-bottom:9px}
+.glossary dt{font-family:var(--mono);font-size:.67rem;color:#dce7fb;margin-bottom:2px}
+.glossary dd{margin:0;font-size:.72rem;line-height:1.6;color:var(--faint)}
+
+.refs{list-style:none;margin:18px 0 0;padding:0;counter-reset:ref}
+.refs li{
+  position:relative;padding:0 0 14px 30px;margin:0 0 2px;
+  font-size:.78rem;line-height:1.72;color:var(--dim);
+}
+.refs li::before{
+  counter-increment:ref;content:"["counter(ref)"]";
+  position:absolute;left:0;top:0;font-family:var(--mono);font-size:.61rem;color:rgba(94,234,212,.6);
+}
+.refs a{color:#b9e8f5;text-decoration:none;border-bottom:1px solid rgba(94,234,212,.2)}
+.refs a:hover{color:var(--mint);border-bottom-color:var(--mint);text-decoration:none}
+.refs .ref-title{color:#c9d5ec}
+.footer{
+  position:relative;z-index:1;border-top:1px solid var(--line);
+  padding:34px 28px 58px;background:rgba(0,0,0,.22);
+}
+.footer-inner{
+  max-width:var(--max);margin:0 auto;display:flex;align-items:flex-start;
+  justify-content:space-between;gap:24px;flex-wrap:wrap;
+  font-size:.71rem;line-height:1.7;color:var(--faint);
+}
+.footer-inner p{margin:0;font-size:inherit;color:inherit;max-width:620px}
+.footer-inner .mark{font-family:var(--serif);font-size:1rem;color:#dfe8f9}
+.footer-inner a{color:#a9c6e6}
+
+/* ============================================================
+   14. Reveal, responsive, print
+   ============================================================ */
+.js .reveal{opacity:0;transform:translateY(16px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+.js .reveal.is-visible{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+  .js .reveal{opacity:1;transform:none}
+}
+@media(max-width:1000px){
+  .layout{grid-template-columns:1fr;gap:0;padding:0 24px}
+  .toc{display:none}
+  .mobile-toc-btn{display:inline-flex}
+  main{max-width:none}
+  .hero{padding-top:126px}
+  .hero-visual{grid-template-columns:1fr;max-width:560px}
+  .hero-side{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:620px){
+  .container{padding:0 20px}
+  .topbar-inner{padding:12px 20px}
+  .topnav a{display:none}
+  .hero{padding:112px 20px 50px}
+  .hero h1{font-size:clamp(2.35rem,10.4vw,4.1rem)}
+  .hero-lede{font-size:.97rem}
+  .hero-stats{grid-template-columns:repeat(2,1fr)}
+  .hero-stat:nth-child(2){border-right:0}
+  .hero-stat:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  .hero-side{grid-template-columns:1fr}
+  .section{padding:68px 0}
+  .card{padding:18px}
+  .demo{padding:15px}
+  .bar-row{grid-template-columns:72px 1fr 52px;gap:7px}
+  .back-top{right:14px;bottom:14px}
+  .footer{padding:28px 20px 46px}
+  .kv-facts{grid-template-columns:1fr}
+  .rope-readout{grid-template-columns:1fr 1fr}
+  .moe-load-row{grid-template-columns:44px 1fr 82px}
+}
+@media print{
+  body{background:#fff;color:#111}
+  body::before,body::after,.progress,.topbar,.toc,.back-top,.hero .orb,.scroll-cue,.demo-note,.mobile-toc,.mobile-toc-btn{display:none!important}
+  a{color:#0b5f7a}
+  .hero{min-height:auto;padding:24px 0}
+  .hero h1 em{color:#0f766e;-webkit-text-fill-color:#0f766e;background:none}
+  .hero-lede,p,td{color:#333}
+  .layout{display:block;max-width:100%;padding:0}
+  main{max-width:100%;padding-bottom:0}
+  .section{padding:28px 0;break-inside:avoid}
+  .card,.callout,.demo,.code-block,.table-wrap,.formula,.figure,.hero-note{border:1px solid #ddd;background:#fff;break-inside:avoid}
+  .hero-visual,.hero-stats{display:none}
+  .js .reveal{opacity:1!important;transform:none!important}
+  h2,h3,h4,strong{color:#111}
+  .eyebrow,.tag,.small,.dim,td,.demo-readout{color:#555}
+  .refs a{color:#0b5f7a}
+  .footer{background:#fff;border-top:1px solid #ddd}
+  .section-intro,.callout p,.callout li,.summary-card p,.card p,.formula-note,
+  .fig-cap,.table-caption,.demo-readout,.demo-readout b,.moe-stat-row,.moe-stat-row b,
+  .kv-fact .v,.kv-sub,.sample-stats .v,.ss-cell .v,.glossary dd,.answer{color:#333!important}
+  .stat-card strong,.kv-big,.summary-card .k{color:#111!important}
+  .code-block{background:#fff}
+  .code-block pre{color:#222}
+  .code-block .cm{color:#666}
+  .code-block .kw{color:#9d174d}
+  .code-block .fn{color:#0b5f7a}
+  .code-block .st{color:#92400e}
+  .code-block .num{color:#166534}
+  .formula .katex{color:#111}
+  .callout{border-left-width:3px}
+  code{color:#0b5f7a!important;background:#eef2f7!important;border-color:#ccd6e0!important}
+  pre code{color:inherit!important;background:none!important;border:0!important}
+}
+</style>
+</head>
+<body id="top">
+
+<div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#top"><span class="brand-dot"></span>orbit<b>/</b>notes</a>
+    <nav class="topnav" aria-label="页面导航">
+      <a href="#evolution">演化</a>
+      <a href="#rope">RoPE</a>
+      <a href="#attention">显存</a>
+      <a href="#moe">MoE</a>
+      <a href="#decode">解码</a>
+      <a href="#sampling">采样</a>
+      <button class="mobile-toc-btn" id="mobileTocBtn" type="button" aria-expanded="false" aria-controls="mobileToc">目录</button>
+      <button class="print-btn" id="printBtn" type="button" title="打印或导出 PDF">打印 / PDF</button>
+    </nav>
+  </div>
+  <div class="mobile-toc" id="mobileToc" aria-label="移动端目录">
+    <a href="#evolution">01 · 三大瓶颈</a>
+    <a href="#rope">02 · RoPE 旋转位置</a>
+    <a href="#attention">03 · MHA → GQA → MLA</a>
+    <a href="#moe">04 · MoE 混合专家</a>
+    <a href="#decode">05 · 自回归解码</a>
+    <a href="#sampling">06 · 采样策略</a>
+    <a href="#practice">07 · 工程与数据质量</a>
+    <a href="#summary">08 · 总结与自测</a>
+    <a href="#refs">09 · 参考文献</a>
+  </div>
+</header>
+
+<section class="hero" aria-labelledby="hero-title">
+  <span class="orb orb-a" aria-hidden="true"></span>
+  <span class="orb orb-b" aria-hidden="true"></span>
+  <span class="orb orb-c" aria-hidden="true"></span>
+
+  <div class="hero-inner">
+    <div class="kicker">Modern LLM architecture · field notes</div>
+    <h1 id="hero-title">
+      <span class="line">每一个 token，</span>
+      <span class="line">都有自己的</span>
+      <span class="line"><em>轨道与预算</em></span>
+    </h1>
+    <p class="hero-lede">
+      原始 Transformer 是一张漂亮的设计图，但真正把它推到数十亿参数、上百万上下文的，
+      是一连串关于<strong>位置、显存与算力</strong>的工程演化：RoPE 让位置变成旋转，
+      GQA/MLA 让 KV Cache 瘦身，MoE 让参数变多而计算不变，采样则决定模型如何把概率变成文字。
+      这一章，我们沿着一条推理请求走完全程。
+    </p>
+    <div class="hero-meta">
+      <span class="pill"><span class="dot"></span>RoPE · 2021</span>
+      <span class="pill gold"><span class="dot"></span>GQA · 2023</span>
+      <span class="pill violet"><span class="dot"></span>MoE · 2017 → 2024</span>
+      <span class="pill"><span class="dot"></span>5 个交互实验</span>
+    </div>
+
+    <div class="hero-visual" aria-label="轨道示意：位置旋转、显存预算与专家路由围绕同一个 token">
+      <div class="orbit-card">
+        <svg viewBox="0 0 520 420" role="img" aria-label="深靛色星图：中心 token 被三条椭圆轨道环绕，薄荷色 q 向量与金色 k 向量之间标出旋转夹角">
+          <defs>
+            <radialGradient id="heroGlow" cx=".5" cy=".5" r=".5">
+              <stop offset="0" stop-color="#5eead4" stop-opacity=".55"/>
+              <stop offset=".55" stop-color="#5eead4" stop-opacity=".08"/>
+              <stop offset="1" stop-color="#5eead4" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="heroCore" cx=".38" cy=".34" r=".72">
+              <stop offset="0" stop-color="#eafffb"/>
+              <stop offset=".45" stop-color="#5eead4"/>
+              <stop offset="1" stop-color="#0f766e"/>
+            </radialGradient>
+            <linearGradient id="heroQ" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#5eead4" stop-opacity=".2"/>
+              <stop offset="1" stop-color="#8ff5e6"/>
+            </linearGradient>
+            <linearGradient id="heroK" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#ffd166" stop-opacity=".2"/>
+              <stop offset="1" stop-color="#ffe3a0"/>
+            </linearGradient>
+            <filter id="softGlow" x="-60%" y="-60%" width="220%" height="220%">
+              <feGaussianBlur stdDeviation="3.4" result="b"/>
+              <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+
+          <g opacity=".55" fill="#cdd9ff">
+            <circle cx="48" cy="52" r="1.1"/><circle cx="122" cy="28" r=".8"/><circle cx="208" cy="64" r="1"/>
+            <circle cx="304" cy="36" r=".9"/><circle cx="402" cy="58" r="1.2"/><circle cx="474" cy="32" r=".8"/>
+            <circle cx="64" cy="176" r=".8"/><circle cx="466" cy="168" r="1"/><circle cx="86" cy="350" r="1"/>
+            <circle cx="430" cy="366" r=".9"/><circle cx="262" cy="392" r=".8"/><circle cx="350" cy="388" r="1"/>
+          </g>
+
+          <g fill="none" stroke="#93a4d4" stroke-opacity=".22">
+            <ellipse cx="260" cy="208" rx="196" ry="74" transform="rotate(-16 260 208)"/>
+            <ellipse cx="260" cy="208" rx="158" ry="118" transform="rotate(18 260 208)"/>
+            <ellipse cx="260" cy="208" rx="112" ry="96" transform="rotate(-40 260 208)"/>
+            <circle cx="260" cy="208" r="172" stroke-dasharray="1 7" stroke-opacity=".3"/>
+          </g>
+
+          <g stroke="#93a4d4" stroke-opacity=".45" stroke-width="1">
+            <line x1="260" y1="24" x2="260" y2="34"/><line x1="260" y1="382" x2="260" y2="392"/>
+            <line x1="76" y1="208" x2="86" y2="208"/><line x1="434" y1="208" x2="444" y2="208"/>
+          </g>
+          <g fill="#7885ad" font-family="SFMono-Regular,Consolas,monospace" font-size="8" text-anchor="middle">
+            <text x="260" y="18">m = 0</text>
+            <text x="260" y="406">m = L</text>
+            <text x="62" y="211">−θ</text>
+            <text x="458" y="211">+θ</text>
+          </g>
+
+          <circle cx="260" cy="208" r="112" fill="url(#heroGlow)" opacity=".9"/>
+          <circle cx="260" cy="208" r="19" fill="url(#heroCore)" filter="url(#softGlow)"/>
+          <circle cx="260" cy="208" r="30" fill="none" stroke="#5eead4" stroke-opacity=".4" stroke-dasharray="2 4"/>
+
+          <!-- q vector, mint -->
+          <g filter="url(#softGlow)">
+            <line x1="260" y1="208" x2="374" y2="126" stroke="url(#heroQ)" stroke-width="2.4" stroke-linecap="round"/>
+            <circle cx="374" cy="126" r="4.2" fill="#bafff5"/>
+          </g>
+          <text x="384" y="120" fill="#8ff5e6" font-family="SFMono-Regular,Consolas,monospace" font-size="10">q·R(mθ)</text>
+
+          <!-- k vector, gold -->
+          <g filter="url(#softGlow)">
+            <line x1="260" y1="208" x2="384" y2="252" stroke="url(#heroK)" stroke-width="2.4" stroke-linecap="round"/>
+            <circle cx="384" cy="252" r="4.2" fill="#ffe6ad"/>
+          </g>
+          <text x="396" y="266" fill="#ffe3a0" font-family="SFMono-Regular,Consolas,monospace" font-size="10">k·R(nθ)</text>
+
+          <!-- angle arc -->
+          <path d="M 316 168 A 72 72 0 0 1 328 236" fill="none" stroke="#ffd166" stroke-opacity=".75" stroke-width="1.4" stroke-dasharray="3 3"/>
+          <text x="338" y="200" fill="#ffd166" font-family="SFMono-Regular,Consolas,monospace" font-size="9">Δ=(n−m)θ</text>
+
+          <!-- orbit nodes -->
+          <g filter="url(#softGlow)">
+            <circle cx="118" cy="146" r="3.4" fill="#a78bfa"/>
+            <circle cx="398" cy="318" r="3.4" fill="#5eead4"/>
+            <circle cx="160" cy="300" r="3.4" fill="#ffd166"/>
+          </g>
+
+          <!-- moe satellites -->
+          <g font-family="SFMono-Regular,Consolas,monospace" font-size="7" fill="#7885ad">
+            <circle cx="424" cy="118" r="2.4" fill="#f472b6"/>
+            <circle cx="442" cy="140" r="2.4" fill="#7aa2ff"/>
+            <circle cx="412" cy="152" r="2.4" fill="#86efac"/>
+            <text x="408" y="176">experts</text>
+          </g>
+
+          <!-- memory gauge -->
+          <g transform="translate(52,320)">
+            <text x="0" y="-8" fill="#7885ad" font-family="SFMono-Regular,Consolas,monospace" font-size="8">KV BUDGET</text>
+            <rect x="0" y="0" width="112" height="7" rx="3.5" fill="#93a4d4" fill-opacity=".12"/>
+            <rect x="0" y="0" width="74" height="7" rx="3.5" fill="#ffd166" fill-opacity=".75"/>
+            <text x="0" y="22" fill="#ffe3a0" font-family="SFMono-Regular,Consolas,monospace" font-size="8">O(n) · 线性增长</text>
+          </g>
+        </svg>
+        <div class="orbit-legend">
+          <span class="q"><i></i>query · 旋转 mθ</span>
+          <span class="k"><i></i>key · 旋转 nθ</span>
+          <span class="r"><i></i>相对位置只由 Δ 决定</span>
+        </div>
+      </div>
+
+      <div class="hero-side">
+        <div class="hero-note">
+          <div class="hn-k">POSITION / 位置</div>
+          <div class="hn-v">旋转，而不是加法</div>
+          <p>把 q、k 拆成二维子空间旋转，内积自然只依赖 m−n。绝对坐标消失了，相对距离留下了。</p>
+        </div>
+        <div class="hero-note">
+          <div class="hn-k">MEMORY / 显存</div>
+          <div class="hn-v">每生成一个 token，都要多读一段历史</div>
+          <p>KV Cache 随层数、上下文和 batch 线性膨胀。GQA 让多个 Q 头共享一组 KV，MLA 干脆把它压缩成 latent。</p>
+        </div>
+        <div class="hero-note">
+          <div class="hn-k">COMPUTE / 算力</div>
+          <div class="hn-v">总参数 ≠ 每 token 激活参数</div>
+          <p>MoE 把稠密 FFN 拆成很多专家，每个 token 只走 top-k 条路。模型变大，单 token FLOPs 却基本不变。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-stats" aria-label="关键数字">
+      <div class="hero-stat"><strong class="mint">10000<sup>−2i/d</sup></strong><span>RoPE 多频带基频</span></div>
+      <div class="hero-stat"><strong class="gold">O(n)</strong><span>KV Cache 随上下文线性增长</span></div>
+      <div class="hero-stat"><strong>top-k</strong><span>MoE 每 token 激活的专家数</span></div>
+      <div class="hero-stat"><strong class="mint">T · k · p</strong><span>解码采样的三个旋钮</span></div>
+    </div>
+
+    <a class="scroll-cue" href="#evolution" aria-label="向下阅读">
+      进入轨道
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+        <path d="M7 2v9M3.5 8l3.5 3 3.5-3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </a>
+  </div>
+</section>
+
+<div class="layout">
+  <aside class="toc" aria-label="目录">
+    <p class="toc-title">Orbits / Contents</p>
+    <ol>
+      <li><a href="#evolution">01 · 三大瓶颈</a></li>
+      <li><a href="#rope">02 · RoPE 旋转位置</a></li>
+      <li><a href="#attention">03 · MHA → GQA → MLA</a></li>
+      <li><a href="#moe">04 · MoE 混合专家</a></li>
+      <li><a href="#decode">05 · 自回归解码</a></li>
+      <li><a href="#sampling">06 · 采样策略</a></li>
+      <li><a href="#practice">07 · 工程与数据质量</a></li>
+      <li><a href="#summary">08 · 总结与自测</a></li>
+      <li class="toc-sep" aria-hidden="true"></li>
+      <li><a href="#refs">09 · 参考文献</a></li>
+    </ol>
+  </aside>
+
+  <main>
+    <section class="section reveal" id="evolution">
+      <div class="section-head">
+        <div class="eyebrow"><span class="num">01</span> Pressure map</div>
+        <h2>先看三张预算表</h2>
+        <p class="section-intro">
+          2017 年的 Transformer 是为<strong>翻译</strong>设计的：编码器看完整句，解码器一次生成一个词，
+          序列长度几十到几百。今天的 decoder-only LLM 面对的是完全不同的工作负载：
+          上下文十万 token、batch 里几十个用户、生成过程严格串行。
+          架构演化，本质上是在三张不断超支的预算表之间做交换。
+        </p>
+      </div>
+
+      <p>
+        想象你正在运营一个网页质量打分服务：用户把一篇网页正文贴进来，模型输出“正文是否完整、是否有
+        采集/拼接痕迹、是否低质软文”的判断和理由。这个请求会经过四个阶段：分词、Prefill（把整段输入
+        并行编码）、Decode（逐 token 生成回答）、采样。真正烧钱的不是“参数量”这一个数字，而是
+        <strong>位置、显存、算力</strong>三条彼此纠缠的约束。
+      </p>
+
+      <div class="bottleneck-grid">
+        <div class="bn-card">
+          <span class="bn-tag">Budget 01 · Position</span>
+          <h4>位置表达的天花板</h4>
+          <p>
+            原始正弦 PE 把绝对位置加到 embedding 上；学习式 PE 只认识训练时见过的长度。
+            模型很难从“第 512 个位置”自然外推到“第 8192 个位置”，更难表达“离我 3 个 token”这种相对关系。
+          </p>
+          <span class="bn-fix"><b>RoPE</b> 把位置变成 q/k 的旋转，内积只依赖 m−n；再配 PI / NTK / YaRN 做长度外推。</span>
+        </div>
+        <div class="bn-card gold">
+          <span class="bn-tag">Budget 02 · Memory</span>
+          <h4>KV Cache 的线性膨胀</h4>
+          <p>
+            Decode 每一步都要读取历史所有 token 的 K、V。MHA 为每个 query 头存一份 KV，
+            层数、头数、上下文、batch 任一翻倍，显存都跟着翻倍。
+          </p>
+          <span class="bn-fix"><b>MQA / GQA / MLA</b> 减少 KV 头数或把 KV 压成低秩 latent，把每 token 的缓存从 KB 级降到几百字节。</span>
+        </div>
+        <div class="bn-card violet">
+          <span class="bn-tag">Budget 03 · Compute</span>
+          <h4>稠密 FFN 的“全量激活”</h4>
+          <p>
+            标准 Transformer 每个 token 都要经过同一套 FFN，参数量涨十倍，单 token FLOPs 也涨十倍。
+            但很多 token 并不需要调用全部知识。
+          </p>
+          <span class="bn-fix"><b>MoE</b> 把 FFN 拆成 N 个专家，router 只激活 top-k 个；总参数暴涨，每 token 计算近似不变。</span>
+        </div>
+      </div>
+
+      <p>
+        这三件事并不是孤立的技术点，而是同一条推理链路上的三个旋钮。把它们放进一次请求的生命周期里，
+        关系会清楚很多。下面这张流程图不是“Transformer 结构图”，而是<strong>成本发生图</strong>：
+        每个方框都标出了它主要消耗哪一种资源。
+      </p>
+
+      <div class="pipeline" aria-label="一次自回归请求的成本发生流程">
+        <div class="pipe-step"><span class="n">1</span><strong>Tokenize</strong><small>文本 → token id<br>几乎零成本</small></div>
+        <div class="pipe-arrow" aria-hidden="true">→</div>
+        <div class="pipe-step"><span class="n">2</span><strong>Prefill</strong><small>整段输入并行<br>compute-bound</small></div>
+        <div class="pipe-arrow" aria-hidden="true">→</div>
+        <div class="pipe-step"><span class="n">3</span><strong>Decode × N</strong><small>每步一个 token<br>memory-bound</small></div>
+        <div class="pipe-arrow" aria-hidden="true">→</div>
+        <div class="pipe-step"><span class="n">4</span><strong>Logits</strong><small>词表维度 softmax<br>采样过滤</small></div>
+        <div class="pipe-arrow" aria-hidden="true">→</div>
+        <div class="pipe-step"><span class="n">5</span><strong>Detokenize</strong><small>拼回文本<br>流式返回</small></div>
+      </div>
+
+      <p>
+        Prefill 是一次大矩阵乘法，GPU 的算力能被喂饱；Decode 每步只处理一个新 token，
+        却要读取全部模型权重和 KV Cache，是典型的<strong>访存瓶颈</strong>。这解释了一个反直觉的事实：
+        长上下文推理变慢，往往不是因为“算不过来”，而是因为“搬不过来”。
+      </p>
+
+      <div class="formula">
+        <div class="formula-label">THE THREE BUDGETS / 三条主导成本</div>
+        \[
+        \underbrace{2\,L\,H_{\mathrm{kv}}\,d_{\mathrm{head}}\,S\,B\,b}_{\text{KV Cache 显存}}
+        \qquad
+        \underbrace{N_{\mathrm{active}}\cdot 2}_{\text{每 token 权重读取}}
+        \qquad
+        \underbrace{S^2 d}_{\text{注意力计算}}
+        \]
+        <p class="formula-note">
+          第一项随上下文 \(S\) 和 batch \(B\) 线性增长，是长上下文服务的硬墙；第二项是 Decode 每步读取的
+          权重字节数（FP16 下约 \(2N\) 字节），与 \(S\) 无关；第三项只在 Prefill 或极长上下文时显著。
+          三个预算分别对应本章的 RoPE/GQA、MoE、解码与采样。
+        </p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>瓶颈</th><th>原始 Transformer 的隐含假设</th><th>规模化后发生什么</th><th>现代解法</th><th>本章</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>位置</strong></td>
+              <td>序列几十到几百，绝对位置足够</td>
+              <td>训练 4k、推理 128k，位置分布直接越界</td>
+              <td>RoPE + 位置插值 / NTK / YaRN</td>
+              <td class="num">§02</td>
+            </tr>
+            <tr>
+              <td><strong>显存</strong></td>
+              <td>KV 与 Q 同头数，缓存不是主要开销</td>
+              <td>32k 上下文、batch 32 时 KV 可达数十 GiB</td>
+              <td>MQA → GQA → MLA；PagedAttention</td>
+              <td class="num">§03 §05</td>
+            </tr>
+            <tr>
+              <td><strong>算力</strong></td>
+              <td>每个 token 走同一套 FFN</td>
+              <td>参数涨 10×，单 token FLOPs 也涨 10×</td>
+              <td>MoE top-k 稀疏激活</td>
+              <td class="num">§04</td>
+            </tr>
+            <tr>
+              <td><strong>输出</strong></td>
+              <td>贪心解码就够用</td>
+              <td>重复、退化、缺乏多样性</td>
+              <td>Temperature / top-k / top-p / 惩罚项</td>
+              <td class="num">§06</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-caption">本章的叙事线：位置 → 显存 → 算力 → 解码 → 采样，最后回到网页数据质量的具体工程。</p>
+
+      <div class="callout mint">
+        <span class="callout-title">一句话建立全局观</span>
+        <p>
+          LLM 的“大”不只是参数多，而是<strong>三种资源被重新分配</strong>：RoPE 用旋转换外推，
+          GQA/MLA 用共享或压缩换显存，MoE 用稀疏换参数容量，采样用随机性换多样性。
+          理解每一次交换的代价，比记住某个模型的配置更重要。
+        </p>
+      </div>
+
+      <p>
+        还有一条贯穿全章的暗线：<strong>训练时看到的世界，和推理时面对的世界不一样</strong>。
+        训练可以把整段序列并行摊开，推理却必须一个 token 一个 token 地走；训练时序列长度分布集中，
+        推理时用户可能贴进来一整篇 5 万字的网页。很多“模型效果突然变差”的问题，根因不在权重，
+        而在这条分布缝隙里。后面每讲一个机制，我们都会回到这条缝隙。
+      </p>
+    </section>
+
+    <section class="section reveal" id="rope">
+      <div class="section-head">
+        <div class="eyebrow"><span class="num">02</span> Rotary position</div>
+        <h2>把位置，变成一次旋转</h2>
+        <p class="section-intro">
+          位置编码要回答的问题很简单：<strong>“第 m 个 token 和第 n 个 token，离得有多远？”</strong>
+          绝对位置编码回答“它们各自在哪”，RoPE 直接回答“它们的相对距离是多少”。
+          后者更接近注意力真正需要的东西，也让长度外推有了操作空间。
+        </p>
+      </div>
+
+      <h3><span class="lead-num">2.1</span> 绝对位置的三条路，各自卡在哪</h3>
+      <p>
+        先快速复习三种老办法。它们都能让模型知道顺序，但都没有真正把“相对距离”写进注意力里。
+      </p>
+
+      <div class="compare-visual">
+        <div class="cv-panel">
+          <div class="cv-label"><span>Sinusoidal PE</span><span>Vaswani 2017</span></div>
+          <div class="cv-row"><span class="chip">token emb</span><span class="cv-arrow">+</span><span class="chip gold">sin/cos(pos)</span></div>
+          <div class="cv-row"><span class="chip muted">固定公式，无参数</span></div>
+          <div class="cv-note">
+            每个维度是一个不同频率的正弦波。理论上相对位置可由线性变换得到，但模型要在注意力里
+            “学会”这件事；直接外推到更长位置时，高频维度迅速进入训练没见过的相位。
+          </div>
+        </div>
+        <div class="cv-panel">
+          <div class="cv-label"><span>Learned absolute</span><span>GPT-2 / BERT</span></div>
+          <div class="cv-row"><span class="chip">token emb</span><span class="cv-arrow">+</span><span class="chip violet">embed[pos]</span></div>
+          <div class="cv-row"><span class="chip muted">每个位置一个可学习向量</span></div>
+          <div class="cv-note">
+            简单有效，但位置表在训练时就被钉死。训练 1024，推理 2048 时第 1025 个位置没有向量，
+            只能截断、插值或重新训练。
+          </div>
+        </div>
+      </div>
+
+      <p>
+        如果只问“相对位置怎么进入注意力”，还有第四条路线：<strong>ALiBi</strong> 既不加 embedding 也不旋转，
+        而是直接给注意力 logits 加一个与距离成正比的负偏置。它外推简单、实现极轻，但偏置是固定的线性惩罚，
+        无法表达“某些远距离 token 反而更相关”的内容相关位置关系。四者放在一起看：
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>方案</th><th>位置如何进入注意力</th><th>相对性</th><th>长度外推</th><th>典型使用</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Sinusoidal</strong></td><td>加到 token embedding</td><td>间接，需要模型自己学</td><td>弱，高频相位越界</td><td>原始 Transformer</td></tr>
+            <tr><td><strong>Learned absolute</strong></td><td>位置向量加到 embedding</td><td>无结构保证</td><td>无，超出位置表即失效</td><td>GPT-2 / BERT</td></tr>
+            <tr><td><strong>ALiBi</strong></td><td>注意力 logits 减 \(c\cdot|m-n|\)</td><td>显式、线性</td><td>较好，但偏置固定</td><td>BLOOM 等</td></tr>
+            <tr><td><strong>RoPE</strong></td><td>旋转 q、k 的二维子空间</td><td>显式、相位形式</td><td>配合 PI/NTK/YaRN 可扩展</td><td>Llama / Qwen / Mistral 等主流 decoder</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-caption">ALiBi 的偏置是“距离越远越减分”，RoPE 是“相对位移改变相位”。前者更像硬性先验，后者更像可学习的相对编码。</p>
+
+      <p>
+        RoPE 的出发点不同：它不改 embedding，而是在注意力计算前<strong>按位置旋转 q 和 k</strong>。
+        两个向量都被旋转之后，它们的点积只跟“旋转角之差”有关，也就是只跟 \(m-n\) 有关。
+        这是一种结构性的相对性，而不是让模型自己去学。
+      </p>
+
+      <h3><span class="lead-num">2.2</span> 二维子空间里的旋转</h3>
+      <p>
+        先从最简单的情况开始：头维度 \(d=2\)，只有一对坐标 \((x_0,x_1)\)。把这对坐标看成一个复数
+        \(x_0 + i x_1\)，位置 \(m\) 的旋转就是乘上 \(e^{im\theta}\)。写成实数矩阵：
+      </p>
+
+      <div class="formula">
+        <div class="formula-label">2D ROTATION / 二维旋转矩阵</div>
+        \[
+        R(m\theta)=
+        \begin{pmatrix}
+        \cos m\theta & -\sin m\theta\\
+        \sin m\theta & \cos m\theta
+        \end{pmatrix},
+        \qquad
+        \begin{pmatrix} x_0'\\ x_1'\end{pmatrix}
+        = R(m\theta)\begin{pmatrix} x_0\\ x_1\end{pmatrix}
+        \]
+        <p class="formula-note">
+          旋转不改变向量长度，只改变方向。对 q、k 分别用 \(m\theta\)、\(n\theta\) 旋转，
+          两个向量的夹角就带上了相对位置信息。
+        </p>
+      </div>
+
+      <p>
+        为什么点积只依赖相对位置？把旋转后的 q、k 写出来，利用旋转矩阵的正交性
+        \(R(a)^\top R(b)=R(b-a)\)：
+      </p>
+
+      <div class="formula">
+        <div class="formula-label">RELATIVE PROPERTY / 相对位置性质</div>
+        \[
+        \big(R(m\theta)\,q\big)^\top\big(R(n\theta)\,k\big)
+        = q^\top R(m\theta)^\top R(n\theta)\,k
+        = q^\top R\big((n-m)\theta\big)\,k
+        \]
+        <p class="formula-note">
+          结果只通过 \(n-m\) 依赖两个位置。<b>绝对坐标被旋转“消掉”了，相对距离留了下来。</b>
+          这正是注意力最想要的：判断两个 token 的关系时，不需要知道它们各自在文章的第几行。
+        </p>
+      </div>
+
+      <p>
+        复数视角更直观：\(q_m = q e^{im\theta}\)，\(k_n = k e^{in\theta}\)，内积里的
+        \(e^{im\theta}\overline{e^{in\theta}} = e^{i(m-n)\theta}\)。位置信息变成了一个相位差。
+        如果你熟悉信号处理，这就像两路同频信号做相关，相关结果只取决于相位差。
+      </p>
+
+      <div class="figure">
+        <div class="fig-head"><span><b>FIG 2.1</b> / 旋转与相位差</span><span>ROTATE q AND k, KEEP THE DIFFERENCE</span></div>
+        <div class="fig-body">
+          <svg viewBox="0 0 760 230" role="img" aria-label="左侧 q 与 k 未旋转，中间 q 旋转 mθ、k 旋转 nθ，右侧只有相位差 Δ 影响点积">
+            <defs>
+              <marker id="ropeArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                <path d="M0 0 L10 5 L0 10 z" fill="#93a4d4"></path>
+              </marker>
+              <marker id="ropeArrowMint" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                <path d="M0 0 L10 5 L0 10 z" fill="#5eead4"></path>
+              </marker>
+              <marker id="ropeArrowGold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                <path d="M0 0 L10 5 L0 10 z" fill="#ffd166"></path>
+              </marker>
+            </defs>
+            <g font-family="SFMono-Regular,Consolas,monospace" font-size="9" fill="#7885ad">
+              <text x="24" y="20">ORIGINAL / 原始 q,k</text>
+              <text x="288" y="20">ROTATE / 按位置旋转</text>
+              <text x="552" y="20">INNER PRODUCT / 只剩相位差</text>
+            </g>
+
+            <g transform="translate(100,120)">
+              <line x1="-62" y1="0" x2="72" y2="0" stroke="#93a4d4" stroke-opacity=".2"/>
+              <line x1="0" y1="-72" x2="0" y2="58" stroke="#93a4d4" stroke-opacity=".2"/>
+              <line x1="0" y1="0" x2="54" y2="-26" stroke="#5eead4" stroke-width="2" marker-end="url(#ropeArrowMint)"/>
+              <line x1="0" y1="0" x2="46" y2="36" stroke="#ffd166" stroke-width="2" marker-end="url(#ropeArrowGold)"/>
+              <text x="58" y="-30" fill="#8ff5e6">q</text>
+              <text x="48" y="50" fill="#ffe3a0">k</text>
+              <path d="M 25 -12 A 30 30 0 0 1 26 20" fill="none" stroke="#93a4d4" stroke-dasharray="2 2"/>
+              <text x="34" y="9" fill="#93a4d4" font-size="8">φ</text>
+            </g>
+
+            <line x1="220" y1="110" x2="262" y2="110" stroke="#93a4d4" stroke-opacity=".4" marker-end="url(#ropeArrow)"/>
+            <text x="230" y="128" fill="#556083" font-size="8">R(mθ), R(nθ)</text>
+
+            <g transform="translate(380,120)">
+              <line x1="-68" y1="0" x2="78" y2="0" stroke="#93a4d4" stroke-opacity=".2"/>
+              <line x1="0" y1="-74" x2="0" y2="60" stroke="#93a4d4" stroke-opacity=".2"/>
+              <line x1="0" y1="0" x2="42" y2="-54" stroke="#5eead4" stroke-width="2" marker-end="url(#ropeArrowMint)"/>
+              <line x1="0" y1="0" x2="56" y2="18" stroke="#ffd166" stroke-width="2" marker-end="url(#ropeArrowGold)"/>
+              <text x="46" y="-58" fill="#8ff5e6">q·R(mθ)</text>
+              <text x="60" y="26" fill="#ffe3a0">k·R(nθ)</text>
+              <path d="M 20 -26 A 34 34 0 0 1 30 10" fill="none" stroke="#ffd166" stroke-dasharray="3 2"/>
+              <text x="34" y="-10" fill="#ffd166" font-size="8">Δ</text>
+            </g>
+
+            <line x1="500" y1="110" x2="542" y2="110" stroke="#93a4d4" stroke-opacity=".4" marker-end="url(#ropeArrow)"/>
+
+            <g transform="translate(600,120)">
+              <circle r="54" fill="none" stroke="#93a4d4" stroke-opacity=".18"/>
+              <path d="M 54 0 A 54 54 0 0 0 -20 50" fill="none" stroke="#5eead4" stroke-width="5" stroke-opacity=".5"/>
+              <path d="M 54 0 A 54 54 0 0 0 40 -36" fill="none" stroke="#ffd166" stroke-width="5" stroke-opacity=".8"/>
+              <text x="-16" y="-12" fill="#e9edff" font-size="11">qᵀk · cos(Δ)</text>
+              <text x="-16" y="8" fill="#7885ad" font-size="8">+ cross · sin(Δ)</text>
+              <text x="-26" y="52" fill="#556083" font-size="8">只依赖 n−m</text>
+            </g>
+          </svg>
+        </div>
+        <p class="fig-cap">在二维情形下，旋转后的点积是 \(\|q\|\|k\|\cos(\varphi+\Delta\theta)\)，只通过 \(\Delta=n-m\) 受位置影响。真实模型把 \(d\) 维拆成 \(d/2\) 个二维子空间，每个子空间有自己的频率。</p>
+      </div>
+
+      <h3><span class="lead-num">2.3</span> 多频带：一支由时钟组成的乐队</h3>
+      <p>
+        一个二维子空间只能表达一个频率，显然不够。RoPE 把头维度两两分组，第 \(i\) 对使用频率
+        \(\theta_i\)，构成一个几何级数的“频带”：
+      </p>
+
+      <div class="formula">
+        <div class="formula-label">MULTI-FREQUENCY BANDS / 多频带</div>
+        \[
+        \theta_i = 10000^{-2i/d},
+        \qquad i = 0,1,\dots,\frac{d}{2}-1
+        \]
+        <p class="formula-note">
+          \(i=0\) 时 \(\theta_0=1\)，波长 \(2\pi\approx6.28\) 个 token，负责很近的距离；
+          \(i\) 越大频率越低，最后一对的波长可达数万 token，负责远距离的粗定位。
+          这就像一个时钟同时有秒针、分针、时针：短周期看得细，长周期看得远。
+        </p>
+      </div>
+
+      <p>
+        不同频带对“距离”的敏感区间不同。高频维度在相邻 token 之间就转过大角度，点积迅速变化；
+        低频维度要经过很长距离才转一圈，承担“这段内容大概隔了多远”的职责。
+        把多个频带的贡献加起来，模型既能看到局部的词序，也能感知段落级的相对位置。
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>频带 \(i\)</th><th>\(\theta_i\)（d=128）</th><th>波长（token）</th><th>主要敏感的距离</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>0</td><td class="num">1.000</td><td class="num">6.3</td><td>相邻词、短语内部</td></tr>
+            <tr><td>8</td><td class="num">0.316</td><td class="num">19.9</td><td>短语、短句内部</td></tr>
+            <tr><td>16</td><td class="num">0.100</td><td class="num">62.8</td><td>句子内部</td></tr>
+            <tr><td>32</td><td class="num">0.010</td><td class="num">628</td><td>段落级距离</td></tr>
+            <tr><td>63</td><td class="num">1.2×10⁻⁴</td><td class="num">5.4×10⁴</td><td>长文档 / 章节级，变化最慢</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-caption">表中 d=128，频率按 \(\theta_i=10000^{-2i/d}\) 计算。真实模型的维度、base 与缩放策略会改变这些数字，但“几何级数频带”的结构不变。</p>
+
+      <p>
+        “远程衰减”的直觉也来自这里。对于随机方向的 q、k，高频项的点积会随距离快速振荡并在期望上趋近于 0；
+        低频项变化慢，保留了长程的均值信息。合起来，注意力分数往往表现出“近处更容易高、远处逐渐变平”的趋势。
+        注意这只是<strong>期望上的倾向</strong>，不是硬性的距离惩罚：RoPE 并没有显式地减一个 \(-\lambda|m-n|\)，
+        它只是让相对位置以旋转相位的方式进入内积。
+      </p>
+
+      <div class="callout">
+        <span class="callout-title">常见误解：RoPE 会“衰减远处注意力”</span>
+        <p>
+          严格说，RoPE 不做距离惩罚，它做的是<strong>把相对位移编码成相位</strong>。训练分布内的远距离 token
+          仍然可以被精确attend；真正的问题是超出训练长度后，某些频带的相位进入模型没见过的区间，
+          注意力模式失配。把“远程衰减”当成 RoPE 的硬性质，会在分析长上下文时得出错误结论。
+        </p>
+      </div>
+
+      <h3><span class="lead-num">2.4</span> 长度外推：不改模型，改“尺子”</h3>
+      <p>
+        训练长度 4k、推理长度 32k 时，模型会看到训练时从未出现的绝对位置。直接外推通常会在某个长度后
+        困惑度突然上升。工程上有几种不改权重、只改位置映射的办法：
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>方法</th><th>核心操作</th><th>直觉</th><th>代价 / 边界</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Position Interpolation</strong></td>
+              <td>把 \(m\) 线性缩放到 \(m\cdot L_{\text{train}}/L_{\text{target}}\)</td>
+              <td>把 32k 的新位置“压”回 4k 的旧尺子</td>
+              <td>高频被压缩，局部区分度下降；通常需要少量微调</td>
+            </tr>
+            <tr>
+              <td><strong>NTK-aware</strong></td>
+              <td>按频率调整 base，低频少缩、高频多缩</td>
+              <td>不同频带用不同的缩放，保护局部细节</td>
+              <td>base 变大后高频相位变化更快，需要调参</td>
+            </tr>
+            <tr>
+              <td><strong>YaRN</strong></td>
+              <td>NTK 分频 + 注意力温度缩放</td>
+              <td>补偿外推后注意力分布的“变平”</td>
+              <td>实现更复杂，通常配合少量长文本继续训练</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-caption">这些方法都属于“位置缩放”家族，不是新的位置编码。它们改的是 \(m\theta\) 里的尺子，而不是旋转这件事本身。</p>
+
+      <div class="callout violet">
+        <span class="callout-title">工程落点：先确认 checkpoint 的 RoPE 配方</span>
+        <p>
+          同一个“Llama 架构”可能有不同的 base、不同的 scaling factor、不同的维度排布（interleaved 还是 half-split）。
+          加载权重时如果 RoPE 配置对不上，模型不会报错，只会悄悄变笨。排查长上下文效果时，
+          第一件事应该是把 <code>rope_theta</code>、<code>rope_scaling</code> 和实现里的旋转顺序对齐。
+        </p>
+      </div>
+
+      <h3><span class="lead-num">2.5</span> 最小 PyTorch 实现</h3>
+      <p>
+        下面这段代码刻意写成“可以逐行对照公式”的版本。核心只有三件事：预计算每个位置的 cos/sin，
+        把 q/k 按最后一维两两配对，然后做旋转。注意它旋转的是 \(q\) 和 \(k\)，<strong>不旋转 \(v\)</strong>。
+      </p>
+
+      <div class="code-block">
+        <div class="code-head">
+          <span><span class="dots"><i></i><i></i><i></i></span>MINIMAL / ROTARY EMBEDDING</span>
+          <button class="copy-btn" type="button">复制</button>
+        </div>
+<pre><code><span class="cm"># PyTorch 最小 RoPE：q,k: [B, H, S, D]，D 必须为偶数</span>
+<span class="kw">import</span> torch
+
+<span class="kw">def</span> <span class="fn">build_rope_cache</span>(seq_len, dim, base=<span class="num">10000.0</span>, device=<span class="st">"cpu"</span>):
+    <span class="cm"># 与公式一致：theta_i = base ** (-2i / dim)</span>
+    i = torch.arange(<span class="num">0</span>, dim, <span class="num">2</span>, device=device).float()
+    inv_freq = <span class="num">1.0</span> / (base ** (i / dim))          <span class="cm"># [D/2]</span>
+    pos = torch.arange(seq_len, device=device).float()  <span class="cm"># [S]</span>
+    freqs = torch.outer(pos, inv_freq)                  <span class="cm"># [S, D/2]</span>
+    <span class="kw">return</span> torch.cos(freqs), torch.sin(freqs)          <span class="cm"># 各 [S, D/2]</span>
+
+<span class="kw">def</span> <span class="fn">rotate_half</span>(x):
+    <span class="cm"># 把最后一维拆成前后两半：[-x_{D/2:}, x_{:D/2}]</span>
+    x1, x2 = x.chunk(<span class="num">2</span>, dim=-<span class="num">1</span>)
+    <span class="kw">return</span> torch.cat([-x2, x1], dim=-<span class="num">1</span>)
+
+<span class="kw">def</span> <span class="fn">apply_rope</span>(x, cos, sin, offset=<span class="num">0</span>):
+    <span class="cm"># x: [B, H, S, D]；cos/sin: [S, D/2] → 广播到 [1, 1, S, D]</span>
+    s = x.shape[-<span class="num">2</span>]
+    c = cos[offset:offset + s].repeat(<span class="num">1</span>, <span class="num">2</span>)[<span class="kw">None</span>, <span class="kw">None</span>]
+    sn = sin[offset:offset + s].repeat(<span class="num">1</span>, <span class="num">2</span>)[<span class="kw">None</span>, <span class="kw">None</span>]
+    <span class="kw">return</span> x * c + rotate_half(x) * sn
+
+<span class="cm"># ---- 形状自测 ----</span>
+B, H, S, D = <span class="num">1</span>, <span class="num">8</span>, <span class="num">6</span>, <span class="num">16</span>
+q = torch.randn(B, H, S, D)
+k = torch.randn(B, H, S, D)
+cos, sin = build_rope_cache(S, D)
+q_rot, k_rot = apply_rope(q, cos, sin), apply_rope(k, cos, sin)
+<span class="fn">print</span>(q_rot.shape)   <span class="cm"># torch.Size([1, 8, 6, 16])</span>
+
+<span class="cm"># 验证：平移整段位置，内积矩阵不变（相对位置性质）</span>
+q2 = torch.randn(B, H, S, D)
+k2 = torch.randn(B, H, S, D)
+cos2, sin2 = build_rope_cache(S + <span class="num">10</span>, D)
+base_score = apply_rope(q2, cos, sin) @ apply_rope(k2, cos, sin).transpose(-<span class="num">1</span>, -<span class="num">2</span>)
+shift_score = apply_rope(q2, cos2, sin2, <span class="num">10</span>) @ apply_rope(k2, cos2, sin2, <span class="num">10</span>).transpose(-<span class="num">1</span>, -<span class="num">2</span>)
+<span class="fn">print</span>((base_score - shift_score).abs().max())   <span class="cm"># 约 1e-6</span>
+</code></pre>
+      </div>
+
+      <p>
+        真实实现里，<code>rotate_half</code> 对应“前后半维”排布（GPT-NeoX 风格），和二维子空间逐对旋转是等价的，
+        只是维度顺序不同。另一种实现用 <code>view_as_complex</code> 把相邻两维当复数乘 \(e^{im\theta}\)，
+        数学上完全一样。混用两种排布是加载 RoPE 权重时最常见的形状对得上但结果不对的坑。
+      </p>
+
+      <h3><span class="lead-num">2.6</span> 动手：转动位置盘</h3>
+      <p>
+        下面这个实验把 \(d=16\) 拆成 8 个二维频带。<strong>拖动 m 和 n</strong>，观察薄荷色的 q 和金色的 k
+        如何旋转；右侧的读数会给出相对距离 \(\Delta=n-m\)、每个频带的相位贡献，以及总点积。
+        关键验证：只改变绝对位置、保持 \(\Delta\) 不变时，点积不变。
+      </p>
+
+      <div class="demo" id="ropeDemo">
+        <div class="demo-head">
+          <h4>RoPE 旋转盘</h4>
+          <span class="small">拖动滑块改变位置；点积只应随 Δ=n−m 变化</span>
+        </div>
+        <div class="rope-grid">
+          <div class="rope-stage">
+            <svg id="ropeDial" viewBox="0 0 340 340" role="img" aria-label="二维旋转盘：薄荷色 q 向量与金色 k 向量，标注旋转角与夹角"></svg>
+          </div>
+          <div class="rope-side">
+            <div class="slider-row">
+              <label>m <input id="ropeM" type="range" min="0" max="24" step="1" value="8" aria-label="query 位置 m"><output id="ropeMOut">8</output></label>
+              <label>n <input id="ropeN" type="range" min="0" max="24" step="1" value="11" aria-label="key 位置 n"><output id="ropeNOut">11</output></label>
+            </div>
+            <div class="rope-readout" aria-live="polite">
+              <div class="ro-cell"><span class="k">Δ = n − m</span><span class="v" id="ropeDelta">3</span></div>
+              <div class="ro-cell"><span class="k">θ₀ · Δ（弧度）</span><span class="v gold" id="ropePhase">3.000</span></div>
+              <div class="ro-cell"><span class="k">二维点积（band 0）</span><span class="v" id="ropeDot">—</span></div>
+              <div class="ro-cell"><span class="k">q,k 夹角</span><span class="v violet" id="ropeAngle">—</span></div>
+            </div>
+            <div class="slider-row">
+              <label for="ropeBase">base</label>
+              <select id="ropeBase" aria-label="RoPE base 频率">
+                <option value="1000">1,000</option>
+                <option value="10000" selected>10,000</option>
+                <option value="500000">500,000</option>
+              </select>
+              <label class="toggle"><input type="checkbox" id="ropeMulti" checked> 多频带叠加</label>
+            </div>
+            <div class="spectrum" id="ropeSpectrum" aria-label="各频带点积贡献"></div>
+            <div class="demo-readout">
+              <span>总点积 <b id="ropeTotal">—</b></span>
+              <span>归一化 <b id="ropeNorm">—</b></span>
+              <span>Δ 相同则结果相同</span>
+            </div>
+          </div>
+        </div>
+        <p class="demo-note">
+          教学示意：q、k 在各频带取固定随机方向，长度按频带递减；总点积为 8 个二维子空间贡献之和。
+          真实模型的 q/k 由线性层产生，方向与长度都随 token 变化。把 m、n 同时加 5，点积应保持不变。
+        </p>
+      </div>
+
+      <div class="callout red">
+        <span class="callout-title">四个真实会踩的坑</span>
+        <ul>
+          <li><b>旋转 v 是错的。</b> V 不参与位置内积，旋转它只会破坏值信息。RoPE 只作用于 q、k。</li>
+          <li><b>头维度必须是偶数。</b> 二维子空间两两配对，奇数维无法配对；实现里通常要求 <code>head_dim % 2 == 0</code>。</li>
+          <li><b>排布要和 checkpoint 一致。</b> 相邻两维配对 vs 前后半维配对，形状都对，数值不同。</li>
+          <li><b>缩放因子要全链路一致。</b> 训练、微调、推理、KV Cache 复用如果用的 base 不同，长上下文会悄悄退化。</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section reveal" id="attention">
+      <div class="section-head">
+        <div class="eyebrow"><span class="num">03</span> Memory budget</div>
+        <h2>KV Cache：把“历史”放进显存</h2>
+        <p class="section-intro">
+          Decode 阶段每生成一个 token，都要让它的 query 回看之前所有 token 的 key 和 value。
+          为了不重复计算，我们把历史 K、V 缓存下来。代价是：<strong>上下文每长一个 token，
+          显存就多一截；batch 每多一个用户，显存就多一整份。</strong>
+          现代注意力的演化，几乎都是围绕这笔缓存做减法。
+        </p>
+      </div>
+
+      <h3><span class="lead-num">3.1</span> 从一次注意力，推出缓存公式</h3>
+      <p>
+        先只看一层、一个注意力头、一个序列。对第 \(t\) 步，query \(q_t\) 要与所有历史 key
+        \(k_1,\dots,k_t\) 做点积得到权重，再加权求和所有 value \(v_1,\dots,v_t\)。
+        如果不缓存，每一步都要把历史 token 重新过一遍 K/V 投影；缓存之后，每步只需计算新 token 的
+        \(q_t,k_t,v_t\)，再把 \(k_t,v_t\) 追加到缓存末尾。
+      </p>
+      <p>
+        于是每一层、每个 KV 头、每个 token 要存两份向量（K 和 V），每份 \(d_{\text{head}}\) 个数。
+        再乘上层数、batch、上下文长度和每个数的字节数：
+      </p>
+
+      <div class="formula">
+        <div class="formula-label">KV CACHE SIZE / 缓存显存</div>
+        \[
+        M_{\mathrm{kv}}
+        = 2 \times L \times H_{\mathrm{kv}} \times d_{\mathrm{head}}
+        \times S \times B \times b
+        \]
+        <p class="formula-note">
+          \(L\) 层数，\(H_{\mathrm{kv}}\) KV 头数，\(d_{\mathrm{head}}\) 每头维度，\(S\) 上下文长度，
+          \(B\) batch，\(b\) 每元素字节（FP16/BF16 为 2）。最前面的 <b>2</b> 是 K 和 V 两份。
+          这个式子里的每一项都是乘法关系：任何一项翻倍，显存就翻倍。
+        </p>
+      </div>
+
+      <p>
+        举一个具体数字。Llama 2 7B：32 层、32 个 KV 头、每头 128 维、FP16。单个 token 的 KV 是
+        \(2\times32\times32\times128\times2 = 524{,}288\) 字节，约 <strong>512 KiB</strong>。
+        4k 上下文、batch 1 就是 2 GiB；batch 16 就是 32 GiB。注意这还没算模型权重（7B FP16 约 14 GiB）
+        和激活。一张 24 GiB 的卡，很快就被缓存吃满。
+      </p>
+
+      <div class="stat-grid">
+        <div class="stat-card mint"><strong>512 KiB</strong><span>Llama 2 7B 每 token KV（FP16）</span></div>
+        <div class="stat-card gold"><strong>2 GiB</strong><span>4k 上下文 · batch 1</span></div>
+        <div class="stat-card violet"><strong>32 GiB</strong><span>4k 上下文 · batch 16</span></div>
+        <div class="stat-card"><strong>0.5×</strong><span>FP8 缓存直接减半</span></div>
+      </div>
+
+      <h3><span class="lead-num">3.2</span> MHA → MQA → GQA：共享 KV 头</h3>
+      <p>
+        公式里最容易被动手脚的是 \(H_{\mathrm{kv}}\)。原始 Multi-Head Attention（MHA）让每个 query 头
+        都有自己独立的 K、V 头，头数相同。Multi-Query Attention（MQA）走另一个极端：
+        所有 query 头共享<strong>同一组</strong> K、V。Grouped-Query Attention（GQA）取中间：
+        把 query 头分成若干组，每组共享一组 KV。
+      </p>
+
+      <div class="attn-compare">
+        <div class="ac-card">
+          <h4>MHA</h4>
+          <div class="ac-sub">Hq = Hkv = 8</div>
+          <div class="head-grid" aria-hidden="true">
+            <i class="q"></i><i class="q"></i><i class="q"></i><i class="q"></i><i class="q"></i><i class="q"></i><i class="q"></i><i class="q"></i>
+            <i class="kv"></i><i class="kv"></i><i class="kv"></i><i class="kv"></i><i class="kv"></i><i class="kv"></i><i class="kv"></i><i class="kv"></i>
+          </div>
+          <div class="head-legend"><span><i class="lq"></i>Q 头</span><span><i class="lkv"></i>KV 头</span></div>
+          <p>表达力最强，KV 缓存最大。每 token 缓存 = 2·L·8·d·b。</p>
+        </div>
+        <div class="ac-card">
+          <h4>MQA</h4>
+          <div class="ac-sub">Hq = 8 · Hkv = 1</div>
+          <div class="head-grid" aria-hidden="true">
+            <i class="q"></i><i class="q"></i><i class="q"></i><i class="q"></i><i class="q"></i><i class="q"></i><i class="q"></i><i class="q"></i>
+            <i class="kv"></i><i class="shared"></i><i class="shared"></i><i class="shared"></i><i class="shared"></i><i class="shared"></i><i class="shared"></i><i class="shared"></i>
+          </div>
+          <div class="head-legend"><span><i class="lq"></i>Q 头</span><span><i class="lkv"></i>共享 KV</span></div>
+          <p>缓存缩到 1/8，但所有头争用同一组 KV，表达力和训练稳定性可能受损。</p>
+        </div>
+        <div class="ac-card">
+          <h4>GQA</h4>
+          <div class="ac-sub">Hq = 8 · Hkv = 2</div>
+          <div class="head-grid" aria-hidden="true">
+            <i class="q"></i><i class="q"></i><i class="q"></i><i class="q"></i><i class="q"></i><i class="q"></i><i class="q"></i><i class="q"></i>
+            <i class="kv"></i><i class="shared"></i><i class="shared"></i><i class="shared"></i><i class="kv"></i><i class="shared"></i><i class="shared"></i><i class="shared"></i>
+          </div>
+          <div class="head-legend"><span><i class="lq"></i>Q 头</span><span><i class="lkv"></i>每组 KV</span></div>
+          <p>每 4 个 Q 头共享 1 组 KV。缓存 1/4，质量接近 MHA，是现代模型的默认折中。</p>
+        </div>
+      </div>
+
+      <p>
+        GQA 的关键超参数是“分组数” \(G=H_q/H_{\mathrm{kv}}\)。\(G=1\) 退化为 MHA，\(G=H_q\) 退化为 MQA。
+        Llama 2 70B、Llama 3 全系、Mistral 7B、Qwen2.5 等大量模型都选了 8 个 KV 头；
+        对 64 个 Q 头来说是 8:1 共享，对 32 个 Q 头来说是 4:1。
+        实现上，KV 头需要沿 head 维“重复”到与 Q 头对齐：<code>repeat_kv(k, G)</code>。
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>模型</th><th>层数 L</th><th>Q 头</th><th>KV 头</th><th>头维 d</th><th>每 token KV（FP16）</th><th>相对 MHA</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Llama 2 7B</strong></td><td class="num">32</td><td class="num">32</td><td class="num">32</td><td class="num">128</td><td class="num">512 KiB</td><td class="num">1.00×</td></tr>
+            <tr><td><strong>Llama 2 13B</strong></td><td class="num">40</td><td class="num">40</td><td class="num">40</td><td class="num">128</td><td class="num">800 KiB</td><td class="num">1.00×</td></tr>
+            <tr><td><strong>Llama 3 8B</strong></td><td class="num">32</td><td class="num">32</td><td class="num">8</td><td class="num">128</td><td class="num">128 KiB</td><td class="num">0.25×</td></tr>
+            <tr><td><strong>Mistral 7B</strong></td><td class="num">32</td><td class="num">32</td><td class="num">8</td><td class="num">128</td><td class="num">128 KiB</td><td class="num">0.25×</td></tr>
+            <tr><td><strong>Llama 3 70B</strong></td><td class="num">80</td><td class="num">64</td><td class="num">8</td><td class="num">128</td><td class="num">320 KiB</td><td class="num">0.125×</td></tr>
+            <tr><td><strong>DeepSeek-V2 (MLA)</strong></td><td class="num">60</td><td class="num">128</td><td class="num">—</td><td class="num">576*</td><td class="num">≈67.5 KiB</td><td class="num">≈0.018×</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-caption">参数取公开配置的常见近似值；MLA 的 576 = 512 维 KV latent + 64 维解耦 RoPE key，不乘 2。不同实现可能略有差异，用于量级比较。</p>
+
+      <h3><span class="lead-num">3.3</span> MLA：把 KV 压成 latent，再解压</h3>
+      <p>
+        GQA 是“少存几组 KV”，DeepSeek-V2 的 Multi-head Latent Attention（MLA）走了另一条路：
+        <strong>不直接缓存 K、V，而是缓存一个低秩的联合 latent</strong>。每个 token 的 hidden state
+        先被下投影到一个 512 维的 \(c_t^{\mathrm{KV}}\)，推理时只存这个 latent；
+        计算注意力时再用上投影矩阵现场还原出各头的 K、V。
+      </p>
+
+      <div class="pipeline" aria-label="MLA 的压缩与解压流程">
+        <div class="pipe-step"><span class="n">h</span><strong>hidden state</strong><small>d_model 维</small></div>
+        <div class="pipe-arrow" aria-hidden="true">→</div>
+        <div class="pipe-step"><span class="n">↓</span><strong>W_DKV</strong><small>下投影到 512</small></div>
+        <div class="pipe-arrow" aria-hidden="true">→</div>
+        <div class="pipe-step"><span class="n">c</span><strong>KV latent</strong><small>只缓存这一份</small></div>
+        <div class="pipe-arrow" aria-hidden="true">→</div>
+        <div class="pipe-step"><span class="n">↑</span><strong>W_UK / W_UV</strong><small>现场还原 K、V</small></div>
+        <div class="pipe-arrow" aria-hidden="true">→</div>
+        <div class="pipe-step"><span class="n">A</span><strong>attention</strong><small>与普通注意力相同</small></div>
+      </div>
+
+      <p>
+        但 RoPE 和“低秩压缩”有一个天然冲突：RoPE 要旋转 K，而旋转作用在具体的头上；
+        如果 K 是从 latent 现场还原的，旋转就必须在还原之后做，缓存里存的 latent 没法直接带位置。
+        MLA 的解法是<strong>解耦 RoPE</strong>：额外保留一小段 64 维的 key（\(k_t^{R}\)），
+        专门承载旋转位置信息；这部分不压缩、单独缓存。于是每层每 token 的缓存是
+        \(512+64=576\) 个数，而不是 \(2\times H\times d_{\mathrm{head}}\)。
+      </p>
+
+      <div class="formula">
+        <div class="formula-label">MLA CACHE / 每层每 token 的 latent 缓存</div>
+        \[
+        M_{\mathrm{MLA}} = L \times \big(d_c + d_R\big) \times S \times B \times b,
+        \qquad d_c=512,\; d_R=64
+        \]
+        <p class="formula-note">
+          与 MHA 的 \(2LHd_{\mathrm{head}}\) 相比，MLA 把“按头存”换成了“按 latent 存”。
+          以 DeepSeek-V2 的 128 头、128 维为例，MHA 每层要 \(2\times128\times128=32768\) 个数，
+          MLA 只要 576 个，约 <b>1/57</b>。代价是每次注意力都要多做上投影，算力换显存。
+        </p>
+      </div>
+
+      <div class="callout violet">
+        <span class="callout-title">MLA 的边界：不是“免费压缩”</span>
+        <p>
+          latent 压缩会损失信息，能否恢复取决于训练；上投影增加了每步计算；实现上还要处理
+          “吸收”上投影到 Q/K 的矩阵乘法优化，否则推理并不一定更快。它适合“显存极度紧张、
+          上下文极长”的场景，不代表所有模型都该换成 MLA。GQA 仍然是更简单、更通用的默认选项。
+        </p>
+      </div>
+
+      <h3><span class="lead-num">3.4</span> 为什么 Decode 是 memory-bound</h3>
+      <p>
+        算一笔账。生成一个 token 时，GPU 要把几乎全部模型权重读一遍，还要读全部 KV Cache，
+        但只做一次“向量 × 矩阵”的乘法。算术强度（每读一字节做多少次浮点运算）非常低。
+        现代 GPU 的算力远高于显存带宽，于是时间主要花在<strong>搬数据</strong>上，而不是算数上。
+      </p>
+
+      <div class="formula">
+        <div class="formula-label">DECODE TIME / 访存主导的每步耗时</div>
+        \[
+        t_{\mathrm{step}} \;\approx\; \frac{
+        \underbrace{2N_{\mathrm{active}}}_{\text{权重字节}}
+        + \underbrace{M_{\mathrm{kv}}(S,B)}_{\text{KV 字节}}
+        }{BW_{\mathrm{HBM}}}
+        \]
+        <p class="formula-note">
+          以 7B FP16、H100（约 3.35 TB/s）为例，光权重就要 \(14\ \mathrm{GiB}/3.35\ \mathrm{TB/s}\approx4.5\ \mathrm{ms}\)。
+          短上下文时 KV 只有几 MiB，可以忽略；上下文到 128k、batch 较大时，KV 会变成 GiB 级，
+          开始与权重分庭抗礼。这也解释了 GQA/MLA 为什么在长上下文服务里价值巨大。
+        </p>
+      </div>
+
+      <p>
+        所以“提高吞吐”的第一反应不应该是换更快的 GPU，而是问：<strong>这一步到底在搬什么？</strong>
+        如果搬的是权重，增大 batch 能把同一份权重摊给更多请求，吞吐线性上升；
+        如果搬的是 KV，就要减少头数、压缩缓存、做 prefix 复用，或者用 PagedAttention 减少碎片。
+        第 05 节会把这条线索接到调度层。
+      </p>
+
+      <h3><span class="lead-num">3.5</span> 动手：算一算你的显存预算</h3>
+      <p>
+        下面的计算器直接实现上面的公式。选择预设或拖动滑块，观察总缓存、每 token 增量、
+        相对 MHA 的比例，以及按 H100 带宽估算的“每步纯 KV 读取时间”。
+        把上下文从 4k 拖到 128k，看看哪一项增长最快。
+      </p>
+
+      <div class="demo" id="kvDemo">
+        <div class="demo-head">
+          <h4>KV Cache 显存计算器</h4>
+          <span class="small">公式：2·L·Hkv·d·S·B·bytes</span>
+        </div>
+        <div class="kv-grid">
+          <div class="kv-controls">
+            <div class="preset-btns" id="kvPresets" role="group" aria-label="模型预设">
+              <button type="button" data-preset="llama2-7b">Llama 2 7B</button>
+              <button type="button" data-preset="llama2-13b">Llama 2 13B</button>
+              <button type="button" data-preset="llama3-8b" class="active">Llama 3 8B</button>
+              <button type="button" data-preset="mistral-7b">Mistral 7B</button>
+              <button type="button" data-preset="llama3-70b">Llama 3 70B</button>
+              <button type="button" data-preset="deepseek-v2">DeepSeek-V2 · MLA</button>
+            </div>
+            <div class="slider-row">
+              <label>layers <input id="kvLayers" type="range" min="8" max="100" step="1" value="32" aria-label="层数"><output id="kvLayersOut">32</output></label>
+            </div>
+            <div class="slider-row">
+              <label>Q heads <input id="kvHeads" type="range" min="8" max="128" step="8" value="32" aria-label="Q 头数"><output id="kvHeadsOut">32</output></label>
+            </div>
+            <div class="slider-row">
+              <label>KV heads <input id="kvKv" type="range" min="1" max="32" step="1" value="8" aria-label="KV 头数"><output id="kvKvOut">8</output></label>
+            </div>
+            <div class="slider-row">
+              <label>head dim <input id="kvDim" type="range" min="32" max="192" step="16" value="128" aria-label="每头维度"><output id="kvDimOut">128</output></label>
+            </div>
+            <div class="slider-row">
+              <label>seq <input id="kvSeq" type="range" min="512" max="131072" step="512" value="4096" aria-label="上下文长度"><output id="kvSeqOut">4k</output></label>
+            </div>
+            <div class="slider-row">
+              <label>batch <input id="kvBatch" type="range" min="1" max="64" step="1" value="8" aria-label="batch 大小"><output id="kvBatchOut">8</output></label>
+            </div>
+            <div class="slider-row">
+              <label for="kvDtype">dtype</label>
+              <select id="kvDtype" aria-label="缓存数据类型">
+                <option value="2" selected>FP16 / BF16 · 2 B</option>
+                <option value="1">FP8 · 1 B</option>
+                <option value="0.5">INT4 · 0.5 B</option>
+              </select>
+            </div>
+          </div>
+          <div class="kv-readout">
+            <div class="kv-big" id="kvBig" aria-live="polite">— <small>GiB</small></div>
+            <div class="kv-sub" id="kvSub">选择预设或拖动滑块开始计算。</div>
+            <div class="kv-meter"><i id="kvMeterFill"></i></div>
+            <div class="kv-legend"><span>0</span><span>相对 MHA</span><span id="kvRatioLabel">—</span></div>
+            <div class="kv-facts">
+              <div class="kv-fact"><div class="k">每 token 增量（含 batch）</div><div class="v" id="kvPerToken">—</div></div>
+              <div class="kv-fact"><div class="k">等价 MHA 总量</div><div class="v" id="kvMha">—</div></div>
+              <div class="kv-fact"><div class="k">每步 KV 读取（H100）</div><div class="v gold" id="kvBandwidth">—</div></div>
+              <div class="kv-fact"><div class="k">KV 头 / Q 头</div><div class="v" id="kvHeadRatio">—</div></div>
+            </div>
+            <div class="kv-formula-live" id="kvFormulaLive">—</div>
+          </div>
+        </div>
+        <div class="demo-readout">
+          <span>模型预设参数为公开常见近似值</span>
+          <span>带宽按 H100 SXM 3.35 TB/s 估算</span>
+          <span>不含权重与激活</span>
+        </div>
+        <p class="demo-note">
+          选择 DeepSeek-V2 时按 MLA 公式 \(L\times(512+64)\) 计算，不再乘 2，也不再使用 KV heads。
+          INT4 缓存是研究/实验选项，实际精度损失需要评测，不能只看显存变少。
+        </p>
+      </div>
+
+      <div class="code-block">
+        <div class="code-head">
+          <span><span class="dots"><i></i><i></i><i></i></span>MINIMAL / KV CACHE BUDGET</span>
+          <button class="copy-btn" type="button">复制</button>
+        </div>
+<pre><code><span class="cm"># 纯 Python：估算 KV Cache 显存，不依赖深度学习框架</span>
+<span class="kw">def</span> <span class="fn">kv_cache_gib</span>(layers, kv_heads, head_dim, seq_len,
+                  batch=<span class="num">1</span>, dtype_bytes=<span class="num">2</span>):
+    <span class="cm"># 2 表示 K 和 V 各一份；返回 GiB</span>
+    n_bytes = <span class="num">2</span> * layers * kv_heads * head_dim * seq_len * batch * dtype_bytes
+    <span class="kw">return</span> n_bytes / (<span class="num">1024</span> ** <span class="num">3</span>)
+
+<span class="kw">def</span> <span class="fn">mla_cache_gib</span>(layers, latent=<span class="num">512</span>, rope_key=<span class="num">64</span>,
+                  seq_len=<span class="num">4096</span>, batch=<span class="num">1</span>, dtype_bytes=<span class="num">2</span>):
+    <span class="cm"># MLA：缓存 latent + 解耦 RoPE key，K/V 不分开存</span>
+    n_bytes = layers * (latent + rope_key) * seq_len * batch * dtype_bytes
+    <span class="kw">return</span> n_bytes / (<span class="num">1024</span> ** <span class="num">3</span>)
+
+<span class="cm"># Llama 3 8B: 8 KV heads, 32 layers, d=128</span>
+<span class="fn">print</span>(<span class="st">"Llama3-8B 4k B=8:"</span>, <span class="fn">round</span>(kv_cache_gib(<span class="num">32</span>, <span class="num">8</span>, <span class="num">128</span>, <span class="num">4096</span>, <span class="num">8</span>), <span class="num">2</span>), <span class="st">"GiB"</span>)
+<span class="cm"># → 4.0 GiB</span>
+
+<span class="cm"># 同样的 8 个 KV 头，如果换成 MHA（32 个头）</span>
+<span class="fn">print</span>(<span class="st">"同配置 MHA:"</span>, <span class="fn">round</span>(kv_cache_gib(<span class="num">32</span>, <span class="num">32</span>, <span class="num">128</span>, <span class="num">4096</span>, <span class="num">8</span>), <span class="num">2</span>), <span class="st">"GiB"</span>)
+<span class="cm"># → 16.0 GiB，正好 4 倍</span>
+
+<span class="cm"># DeepSeek-V2 风格 MLA，60 层，4k，batch 8</span>
+<span class="fn">print</span>(<span class="st">"MLA 4k B=8:"</span>, <span class="fn">round</span>(mla_cache_gib(<span class="num">60</span>, seq_len=<span class="num">4096</span>, batch=<span class="num">8</span>), <span class="num">2</span>), <span class="st">"GiB"</span>)
+<span class="cm"># → 2.11 GiB</span>
+
+<span class="cm"># 带宽时间：H100 约 3.35e12 B/s</span>
+<span class="kw">def</span> <span class="fn">kv_read_ms</span>(gib, bw=<span class="num">3.35e12</span>):
+    <span class="kw">return</span> gib * (<span class="num">1024</span> ** <span class="num">3</span>) / bw * <span class="num">1e3</span>
+</code></pre>
+      </div>
+
+      <div class="callout red">
+        <span class="callout-title">KV Cache 的五个隐形坑</span>
+        <ul>
+          <li><b>batch 不是免费的。</b> 显存估算必须乘 batch；线上并发 32 时，单请求 2 GiB 就是 64 GiB。</li>
+          <li><b>beam search 会乘 beam 数。</b> 每个 beam 都要独立缓存，5 个 beam 就是 5 份 KV。</li>
+          <li><b>缓存碎片会浪费 20%–60%。</b> 变长序列按最大长度预分配，短请求留下大量空洞；PagedAttention 用分页解决。</li>
+          <li><b>prefix 可以共享。</b> 相同 system prompt 的请求可复用前缀 KV，但要注意位置和 batch 的边界。</li>
+          <li><b>量化缓存要单独评测。</b> KV 量化对长上下文的影响往往比对权重更大，别只看显存数字。</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section reveal" id="moe">
+      <div class="section-head">
+        <div class="eyebrow"><span class="num">04</span> Sparse capacity</div>
+        <h2>MoE：参数很多，但每次只走几条路</h2>
+        <p class="section-intro">
+          稠密 Transformer 的 FFN 有一个朴素假设：每个 token 都值得经过同一套巨大的前馈网络。
+          Mixture-of-Experts（MoE）把这个假设拆掉：准备很多个专家，每个 token 只被路由到其中少数几个。
+          <strong>总参数可以涨到十倍，单 token 的 FLOPs 却几乎不变。</strong>
+          代价是显存、通信与训练稳定性。
+        </p>
+      </div>
+
+      <h3><span class="lead-num">4.1</span> 从稠密 FFN 到路由</h3>
+      <p>
+        标准 Transformer 的 FFN 对每个 token 做同样的两层变换：\(y=\mathrm{FFN}(x)\)。
+        如果模型有 8 个专家，每个专家都是一套独立的 FFN，那么最直接的想法是“每个 token 过所有专家再平均”，
+        但这等于把计算量乘了 8。MoE 的关键动作是<strong>先选再算</strong>：用一个小得多的 router
+        给每个专家打分，只把 token 送给分数最高的 top-k 个专家。
+      </p>
+
+      <div class="formula">
+        <div class="formula-label">SPARSE MoE / 路由与前向</div>
+        \[
+        s = \operatorname{softmax}\!\big(W_g x\big),\qquad
+        \mathcal{T}=\operatorname{TopK}(s,k),\qquad
+        y=\sum_{i\in\mathcal{T}} \tilde{s}_i\,E_i(x)
+        \]
+        <p class="formula-note">
+          \(W_g\) 是 router 的线性层，输出 \(N\) 个专家的分数；\(\mathcal{T}\) 是 top-k 下标；
+          \(\tilde{s}_i\) 是在 top-k 内重新归一化后的权重；\(E_i\) 是第 \(i\) 个专家 FFN。
+          k=1 是 Switch Transformer 的风格，k=2 是 Mixtral 的风格。
+        </p>
+      </div>
+
+      <p>
+        这里的“专家”不是八个不同领域的符号系统，而是八套可学习的 FFN 参数。训练之后，它们会自发分化：
+        有的专家更常处理代码块，有的更常处理自然语言，有的对数字敏感。但 router 没有任何语义标签，
+        这种分工是<strong>优化过程的副产物</strong>，不是人工指定的。也正因如此，路由会漂移、会坍缩，
+        需要辅助手段维持负载。
+      </p>
+
+      <div class="compare-visual">
+        <div class="cv-panel">
+          <div class="cv-label"><span>Dense FFN</span><span>every token, all weights</span></div>
+          <div class="cv-row"><span class="chip">token x</span><span class="cv-arrow">→</span><span class="chip violet">FFN</span><span class="cv-arrow">→</span><span class="chip">y</span></div>
+          <div class="cv-row"><span class="chip muted">参数量 = 激活参数量</span></div>
+          <div class="cv-note">总参数 46.7B 就是每 token 要过的 46.7B。计算和显存都随参数线性增长。</div>
+        </div>
+        <div class="cv-panel highlight">
+          <div class="cv-label"><span>MoE FFN</span><span>top-2 of 8 experts</span></div>
+          <div class="cv-row"><span class="chip">x</span><span class="cv-arrow">→</span><span class="chip gold">router</span><span class="cv-arrow">→</span><span class="chip mint">E₂ + E₅</span></div>
+          <div class="cv-row"><span class="chip muted">总参数 46.7B · 激活 ≈ 12.9B</span></div>
+          <div class="cv-note">权重都要放进显存，但每个 token 只读其中两个专家。计算按激活参数算，显存按总参数算。</div>
+        </div>
+      </div>
+
+      <h3><span class="lead-num">4.2</span> 总参数、激活参数与 FLOPs</h3>
+      <p>
+        这是 MoE 最容易被误解的地方。模型“有多大”和“每个 token 花多少计算”是两个不同的数字。
+        对 MoE，通常有三个量：
+      </p>
+      <ul>
+        <li><strong>总参数</strong>：所有专家的参数之和，决定显存占用与模型容量。</li>
+        <li><strong>每 token 激活参数</strong>：共享部分 + top-k 个专家的参数，决定单 token FLOPs。</li>
+        <li><strong>平均激活比例</strong>：激活参数 / 总参数，决定“用多少计算换多少容量”。</li>
+      </ul>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>模型</th><th>专家配置</th><th>总参数</th><th>激活参数</th><th>激活比例</th><th>备注</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Switch Transformer</strong></td><td class="num">2048 专家 · top-1</td><td class="num">1.6T</td><td class="num">—</td><td class="num">极低</td><td>验证“稀疏专家可以扩展到万亿参数”</td></tr>
+            <tr><td><strong>GShard</strong></td><td class="num">top-2</td><td class="num">600B</td><td class="num">—</td><td class="num">低</td><td>早期大规模多语言 MoE</td></tr>
+            <tr><td><strong>Mixtral 8×7B</strong></td><td class="num">8 专家 · top-2</td><td class="num">46.7B</td><td class="num">12.9B</td><td class="num">≈28%</td><td>开源 MoE 的代表作</td></tr>
+            <tr><td><strong>DeepSeek-V2</strong></td><td class="num">160 routed + 2 shared · top-6</td><td class="num">236B</td><td class="num">21B</td><td class="num">≈9%</td><td>细粒度专家 + 共享专家</td></tr>
+            <tr><td><strong>DeepSeek-V3</strong></td><td class="num">256 routed + 1 shared · top-8</td><td class="num">671B</td><td class="num">37B</td><td class="num">≈5.5%</td><td>当前超大规模 MoE 的代表</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-caption">数字来自各模型公开技术报告，部分为近似值。激活比例 = 激活参数 / 总参数；注意力层通常仍是稠密共享的。</p>
+
+      <p>
+        用 Mixtral 举例：8 个专家、每个约 5.6B（FFN 部分），总参数 46.7B 中其余约 1.9B 是注意力与 embedding；
+        top-2 时每 token 只激活两个专家，加上共享部分约 12.9B。
+        所以它在“知识容量”上接近 47B 模型，在“单 token 计算”上接近 13B 模型。
+        这就是 MoE 的核心交换：<strong>用显存买容量，用通信买稀疏</strong>。
+      </p>
+
+      <div class="callout gold">
+        <span class="callout-title">不要用总参数估算推理速度</span>
+        <p>
+          一个 671B 的 MoE 不等于“每 token 跑 671B 的计算”，它的单 token FLOPs 更接近 37B 稠密模型。
+          但它仍然需要把 671B 的权重放进显存（或分片到多卡），所以<strong>显存墙比计算墙更早到来</strong>。
+          做容量规划时，把“权重显存按总参数算、吞吐按激活参数算”分开，是基本纪律。
+        </p>
+      </div>
+
+      <h3><span class="lead-num">4.3</span> Capacity factor：给每个专家设一个座位数</h3>
+      <p>
+        训练时，一个 batch 里的 token 会被路由到不同专家。如果某个专家被分到太多 token，
+        它要么排队，要么丢弃。为了让并行计算有固定形状，MoE 通常给每个专家设一个容量上限：
+      </p>
+
+      <div class="formula">
+        <div class="formula-label">EXPERT CAPACITY / 专家容量</div>
+        \[
+        C=\left\lceil \frac{\text{capacity factor}\times T\times k}{N}\right\rceil
+        \]
+        <p class="formula-note">
+          \(T\) 是 batch 内 token 数，\(k\) 是 top-k，\(N\) 是专家数。capacity factor 大于 1 留出缓冲，
+          小于 1 则主动丢弃一部分 token 以节省计算。超过容量的 token 会被 <b>token dropping</b>：
+          它的专家输出被跳过（或只保留残差），相当于这个 token 少学了一点。
+        </p>
+      </div>
+
+      <p>
+        capacity factor 是一个真实的工程旋钮。训练早期路由还不稳定，负载波动大，通常设 1.25–2.0；
+        训练后期或推理时，为了提高吞吐可以降到 1.0 附近。设得太小，大量 token 被丢，效果下降；
+        设得太大，显存和通信按最坏情况预留，浪费严重。它不是“越大越安全”的参数。
+      </p>
+
+      <h3><span class="lead-num">4.4</span> 负载均衡：别让一个专家吃掉所有 token</h3>
+      <p>
+        Router 没有“平均分配”的先天约束。如果某个专家早期稍微强一点，就会吸引更多 token；
+        更多 token 带来更多梯度，它变得更强，形成正反馈，最后所有 token 都涌向少数专家，其余专家饿死。
+        这叫<strong>路由坍缩（router collapse）</strong>。常见解法是在主损失之外加一个辅助负载均衡损失：
+      </p>
+
+      <div class="formula">
+        <div class="formula-label">LOAD BALANCING LOSS / 负载均衡辅助损失</div>
+        \[
+        \mathcal{L}_{\mathrm{aux}}
+        = \alpha\, N \sum_{i=1}^{N} f_i\, p_i,
+        \qquad
+        f_i=\frac{1}{T}\sum_{t=1}^{T}\mathbb{1}\!\left[i\in\operatorname{TopK}(s_t)\right],
+        \quad
+        p_i=\frac{1}{T}\sum_{t=1}^{T}s_{t,i}
+        \]
+        <p class="formula-note">
+          \(f_i\) 是分给专家 \(i\) 的 token 比例，\(p_i\) 是 router 给专家 \(i\) 的平均概率。
+          当某个专家既被分到很多 token、router 又持续给它高概率时，乘积变大，损失上升，梯度把负载推回均匀。
+          \(\alpha\) 通常很小（如 0.01），避免均衡目标压过语言建模目标。
+        </p>
+      </div>
+
+      <p>
+        除了辅助损失，还有几种常见做法：给每个专家加一个可学习的 bias（DeepSeek-V3 的无辅助损失均衡）、
+        用“专家选择 token”而不是“token 选择专家”、或者在推理时做 capacity 重排。
+        它们都在解决同一个问题：<strong>让稀疏路由在统计上稳定</strong>，否则多卡并行会被最热的那张卡拖死。
+      </p>
+
+      <h3><span class="lead-num">4.5</span> 共享专家与细粒度专家</h3>
+      <p>
+        DeepSeekMoE 做了两个重要改动。第一，保留少量<strong>共享专家（shared experts）</strong>，
+        所有 token 都必须经过它们；路由专家只负责“差异化知识”。这避免了每个专家都重复学习通用特征。
+        第二，把专家切得更<strong>细粒度</strong>：不是 8 个大专家选 2 个，而是 64 个小专家选 6 个。
+        同样激活参数下，组合数从 \(C(8,2)=28\) 变成 \(C(64,6)\approx7.5\times10^7\)，路由表达力大幅提升。
+      </p>
+
+      <div class="pipeline" aria-label="DeepSeekMoE 的共享专家与路由专家">
+        <div class="pipe-step"><span class="n">x</span><strong>token</strong><small>进入 MoE 层</small></div>
+        <div class="pipe-arrow" aria-hidden="true">→</div>
+        <div class="pipe-step"><span class="n">S</span><strong>shared experts</strong><small>所有 token 都走</small></div>
+        <div class="pipe-arrow" aria-hidden="true">+</div>
+        <div class="pipe-step"><span class="n">R</span><strong>routed experts</strong><small>细粒度 top-k</small></div>
+        <div class="pipe-arrow" aria-hidden="true">→</div>
+        <div class="pipe-step"><span class="n">y</span><strong>相加</strong><small>共享 + 稀疏</small></div>
+      </div>
+
+      <p>
+        代价是工程复杂度：专家越多，all-to-all 通信的参与者越多；细粒度专家的单个矩阵更小，
+        GPU 利用率可能下降；共享专家则增加了“每 token 必算”的固定成本。MoE 不是“免费扩容”，
+        而是把稠密模型的规则计算，换成了稀疏模型的<strong>路由 + 通信 + 负载管理</strong>。
+      </p>
+
+      <h3><span class="lead-num">4.6</span> 专家并行与 all-to-all</h3>
+      <p>
+        当总参数大到一张卡放不下，专家会被分到不同 GPU 上。一个 token 被路由到专家 \(E_5\) 时，
+        它的隐藏状态必须从当前卡发送到持有 \(E_5\) 的卡，算完再发回来。这就是 <strong>all-to-all</strong> 通信：
+        每张卡都向所有卡发送自己负责的 token，同时接收别人发来的 token。
+      </p>
+      <p>
+        这件事的代价与 batch、序列长度、专家分布都有关。如果路由倾斜，某张卡收到大量 token，
+        其它卡空转，整个 step 的延迟由最慢的那张卡决定。所以 MoE 的训练稳定性不仅是优化问题，
+        也是<strong>系统负载问题</strong>：辅助损失、capacity factor、专家放置策略，都会影响实际吞吐。
+      </p>
+
+      <div class="callout red">
+        <span class="callout-title">MoE 的四个真实代价</span>
+        <ul>
+          <li><b>显存墙。</b> 所有专家都要常驻（或频繁换入换出），总参数决定最低显存，不能按激活参数算。</li>
+          <li><b>通信墙。</b> 专家并行需要 all-to-all；跨节点时，通信可能成为 step 时间的主要部分。</li>
+          <li><b>训练不稳。</b> 路由坍缩、负载震荡、专家冷启动，需要辅助损失、bias、warmup 等一整套配方。</li>
+          <li><b>微调更难。</b> 全量微调 MoE 容易打破路由平衡；LoRA 等参数高效方法需要选择作用在哪些专家上。</li>
+        </ul>
+      </div>
+
+      <h3><span class="lead-num">4.7</span> 动手：路由沙盘</h3>
+      <p>
+        下面有 18 个网页质量场景的 token，每个 token 对 8 个专家有固定偏好。调整专家数、top-k、
+        路由温度和 capacity factor，看每个专家的负载、被丢弃的 token，以及“总参数 vs 激活参数”。
+        打开负载均衡开关，观察负载如何被拉平——以及它并不保证每个 token 都被接住。
+      </p>
+
+      <div class="demo" id="moeDemo">
+        <div class="demo-head">
+          <h4>MoE 路由沙盘</h4>
+          <span class="small">18 个 token · 固定偏好 · 教学模拟</span>
+        </div>
+        <div class="moe-controls">
+          <label class="toggle"><input type="checkbox" id="moeBalance"> 负载均衡</label>
+          <div class="slider-row">
+            <label>experts <input id="moeExperts" type="range" min="2" max="8" step="1" value="8" aria-label="专家数"><output id="moeExpertsOut">8</output></label>
+          </div>
+          <div class="slider-row">
+            <label>top-k <input id="moeTopk" type="range" min="1" max="4" step="1" value="2" aria-label="top-k"><output id="moeTopkOut">2</output></label>
+          </div>
+          <div class="slider-row">
+            <label>temp <input id="moeTemp" type="range" min="0.2" max="2" step="0.1" value="1" aria-label="路由温度"><output id="moeTempOut">1.0</output></label>
+          </div>
+          <div class="slider-row">
+            <label>capacity <input id="moeCap" type="range" min="0.5" max="2" step="0.05" value="1.25" aria-label="capacity factor"><output id="moeCapOut">1.25</output></label>
+          </div>
+        </div>
+        <div class="moe-grid">
+          <div>
+            <div class="moe-panel-title"><span>TOKENS / 路由结果</span><span id="moeTokenCount">18 tokens</span></div>
+            <div class="moe-tokens" id="moeTokens" aria-live="polite"></div>
+            <div class="moe-stat-row">
+              <span>总参数 <b id="moeTotalParams">—</b></span>
+              <span>激活参数 <b id="moeActiveParams">—</b></span>
+              <span>激活比例 <b id="moeActiveRatio">—</b></span>
+              <span>dropped <b id="moeDropped" class="bad">—</b></span>
+            </div>
+          </div>
+          <div>
+            <div class="moe-panel-title"><span>EXPERTS / 负载与容量</span><span id="moeImbalance">—</span></div>
+            <div id="moeLoads"></div>
+            <div class="moe-stat-row">
+              <span>每专家容量 <b id="moeCapacity">—</b></span>
+              <span>最热专家 <b id="moeHot">—</b></span>
+              <span>均衡损失项 <b id="moeAux">—</b></span>
+            </div>
+          </div>
+        </div>
+        <p class="demo-note">
+          路由偏好为固定手写值；容量按 \(\lceil \text{cap}\times T\times k/N\rceil\) 计算，按 router 置信度从高到低分配。
+          均衡开关通过给高负载专家加负 bias 再路由一次来模拟。真实 MoE 还会受 batch 组成、专家并行和实现细节影响。
+        </p>
+      </div>
+
+      <div class="callout mint">
+        <span class="callout-title">MoE 与数据质量的一个连接点</span>
+        <p>
+          如果训练数据里某类网页（比如低质采集站）占比过高，相关专家会被持续喂满，路由分布本身会带上数据偏置。
+          做数据配比时，除了看总 token 数，也值得看<strong>路由后的专家负载分布</strong>：
+          它可能是“某类数据被过度代表”的一个早期信号。当然，这需要能访问训练侧的统计，不是推理 API 能看到的。
+        </p>
+      </div>
+    </section>
+
+    <section class="section reveal" id="decode">
+      <div class="section-head">
+        <div class="eyebrow"><span class="num">05</span> Autoregressive loop</div>
+        <h2>Prefill 一次，Decode 一万次</h2>
+        <p class="section-intro">
+          自回归生成有两个截然不同的阶段。Prefill 把整段输入一次性送进模型，是一次大矩阵乘法；
+          Decode 每次只生成一个 token，却要把历史全部读一遍。前者吃算力，后者吃显存带宽。
+          <strong>理解这条分界线，才能理解 TTFT、TPOT、吞吐这些指标为什么互相拉扯。</strong>
+        </p>
+      </div>
+
+      <h3><span class="lead-num">5.1</span> 两个阶段的形状</h3>
+      <p>
+        假设输入有 \(S\) 个 token，模型隐藏维 \(d\)。Prefill 时，所有 token 的 Q、K、V 可以并行算出来：
+        \(Q,K,V\in\mathbb{R}^{S\times d}\)，注意力矩阵是 \(S\times S\)。这是一次“矩阵 × 矩阵”，
+        GPU 的数千个核心都能被喂饱，算力利用率高。
+      </p>
+      <p>
+        Decode 时，第 \(t\) 步只有<strong>一个</strong>新 token。它的 Q 是 \(1\times d\)，
+        K、V 则是历史缓存加上当前 token：\((t\times d)\)。注意力是“向量 × 矩阵”，
+        大部分时间花在把权重和缓存从 HBM 搬到片上。计算量很小，访存量很大。
+      </p>
+
+      <div class="compare-visual">
+        <div class="cv-panel highlight">
+          <div class="cv-label"><span>Prefill</span><span>prompt → first token</span></div>
+          <div class="cv-row"><span class="chip mint">Q: S×d</span><span class="chip mint">K: S×d</span><span class="chip mint">V: S×d</span></div>
+          <div class="cv-row"><span class="chip">attention: S×S</span><span class="chip">GEMM</span></div>
+          <div class="cv-note">
+            一次处理整段输入，矩阵乘矩阵。算力密集，决定 <strong>TTFT</strong>（Time To First Token）。
+            长 prompt 的 TTFT 随 \(S\) 增长，但通常仍比逐 token 快得多。
+          </div>
+        </div>
+        <div class="cv-panel">
+          <div class="cv-label"><span>Decode</span><span>one token at a time</span></div>
+          <div class="cv-row"><span class="chip gold">q: 1×d</span><span class="chip muted">K/V: t×d（缓存）</span></div>
+          <div class="cv-row"><span class="chip">GEMV</span><span class="chip">append cache</span></div>
+          <div class="cv-note">
+            每步一个 token，矩阵乘向量。访存密集，决定 <strong>TPOT</strong>（Time Per Output Token）。
+            batch 越大，同一份权重摊给越多请求，吞吐越高。
+          </div>
+        </div>
+      </div>
+
+      <div class="formula">
+        <div class="formula-label">DECODE COMPLEXITY / 每步与总成本</div>
+        \[
+        \text{step } t:\;\; O\big(t\cdot d\big)\ \text{读取}
+        \qquad\Longrightarrow\qquad
+        \sum_{t=1}^{S}O(t\cdot d)=O(S^2 d)
+        \]
+        <p class="formula-note">
+          单步注意力只随当前长度 \(t\) 线性增长，但生成完整 \(S\) 个 token 后，累计读取是 \(O(S^2)\)。
+          这就是长上下文“越生成越慢”的来源。KV Cache 省掉了重复的 K/V 投影计算，
+          但没有省掉“每步都要读一遍历史”这件事。
+        </p>
+      </div>
+
+      <p>
+        还有一个经常被忽略的细节：Decode 每步都要读取<strong>全部模型权重</strong>。
+        7B FP16 约 14 GB，哪怕上下文只有 100 token，这一步也要把这 14 GB 从 HBM 搬到计算单元。
+        所以在短上下文、小 batch 时，KV Cache 的读取量远小于权重；只有到很长上下文，
+        KV 才会成为主要访存项。这就是为什么“长上下文优化”和“短请求吞吐优化”经常是两套不同的手段。
+      </p>
+
+      <div class="callout">
+        <span class="callout-title">一个有用的心算</span>
+        <p>
+          单请求 Decode 的每步时间，大约等于<strong>（权重字节 + KV 字节）/ HBM 带宽</strong>。
+          以 7B FP16、3.35 TB/s 为例，权重项约 4.5 ms。若每秒只能生成约 200 个 token，
+          单请求吞吐上限就摆在那里。提高吞吐最有效的办法通常不是换算法，而是<strong>增大 batch</strong>，
+          让同一份权重服务更多请求。
+        </p>
+      </div>
+
+      <h3><span class="lead-num">5.2</span> 缓存的生命周期与显存峰值</h3>
+      <p>
+        一个请求的 KV Cache 从 Prefill 开始分配，随着每个新 token 增长，直到请求结束才释放。
+        服务系统的显存峰值，不是“单个请求的缓存”，而是<strong>所有活跃请求的缓存之和</strong>，
+        再加上权重、激活和碎片。请求长度分布越不均匀，峰值越难预测。
+      </p>
+      <p>
+        传统做法是按“最大可能长度”给每个请求预分配一块连续显存。问题是：大部分请求远短于最大长度，
+        预留的空间被浪费；不同请求结束后留下大小不一的空洞，新请求找不到足够大的连续块。
+        vLLM 的 PagedAttention 借用了操作系统的虚拟内存分页：把 KV Cache 切成固定大小的块，
+        用 block table 把逻辑位置映射到物理块，按需分配、可以离散存放。
+      </p>
+
+      <div class="figure">
+        <div class="fig-head"><span><b>FIG 5.1</b> / 连续 batching 与分页</span><span>ITERATION-LEVEL SCHEDULING + PAGED KV</span></div>
+        <div class="fig-body">
+          <svg viewBox="0 0 760 250" role="img" aria-label="上方是请求 A、B、C 在时间轴上的到达与结束，下方是分页 KV 块被不同请求交错占用">
+            <g font-family="SFMono-Regular,Consolas,monospace" font-size="9" fill="#7885ad">
+              <text x="16" y="22">请求 A</text>
+              <text x="16" y="58">请求 B</text>
+              <text x="16" y="94">请求 C</text>
+              <text x="16" y="140">GPU step</text>
+            </g>
+            <g>
+              <rect x="86" y="8" width="190" height="22" rx="5" fill="#5eead4" fill-opacity=".2" stroke="#5eead4" stroke-opacity=".5"/>
+              <text x="96" y="23" fill="#bafff5" font-family="SFMono-Regular,Consolas,monospace" font-size="8">prefill + decode</text>
+              <rect x="330" y="44" width="220" height="22" rx="5" fill="#ffd166" fill-opacity=".18" stroke="#ffd166" stroke-opacity=".5"/>
+              <text x="340" y="59" fill="#ffe3a0" font-family="SFMono-Regular,Consolas,monospace" font-size="8">prefill + decode</text>
+              <rect x="430" y="80" width="160" height="22" rx="5" fill="#a78bfa" fill-opacity=".18" stroke="#a78bfa" stroke-opacity=".5"/>
+              <text x="440" y="95" fill="#ddd0ff" font-family="SFMono-Regular,Consolas,monospace" font-size="8">prefill + decode</text>
+              <line x1="86" y1="112" x2="700" y2="112" stroke="#93a4d4" stroke-opacity=".25"/>
+            </g>
+            <g font-family="SFMono-Regular,Consolas,monospace" font-size="8" fill="#556083">
+              <text x="86" y="132">t0</text><text x="270" y="132">t1</text><text x="430" y="132">t2</text><text x="600" y="132">t3</text>
+            </g>
+            <g>
+              <rect x="86" y="152" width="54" height="26" rx="4" fill="#5eead4" fill-opacity=".22" stroke="#5eead4" stroke-opacity=".45"/>
+              <rect x="144" y="152" width="54" height="26" rx="4" fill="#ffd166" fill-opacity=".22" stroke="#ffd166" stroke-opacity=".45"/>
+              <rect x="202" y="152" width="54" height="26" rx="4" fill="#a78bfa" fill-opacity=".22" stroke="#a78bfa" stroke-opacity=".45"/>
+              <rect x="260" y="152" width="54" height="26" rx="4" fill="#5eead4" fill-opacity=".22" stroke="#5eead4" stroke-opacity=".45"/>
+              <rect x="318" y="152" width="54" height="26" rx="4" fill="#ffd166" fill-opacity=".22" stroke="#ffd166" stroke-opacity=".45"/>
+              <rect x="376" y="152" width="54" height="26" rx="4" fill="#5eead4" fill-opacity=".22" stroke="#5eead4" stroke-opacity=".45"/>
+              <rect x="434" y="152" width="54" height="26" rx="4" fill="#a78bfa" fill-opacity=".22" stroke="#a78bfa" stroke-opacity=".45"/>
+              <rect x="492" y="152" width="54" height="26" rx="4" fill="#ffd166" fill-opacity=".22" stroke="#ffd166" stroke-opacity=".45"/>
+              <rect x="550" y="152" width="54" height="26" rx="4" fill="#5eead4" fill-opacity=".05" stroke="#93a4d4" stroke-opacity=".25"/>
+              <rect x="608" y="152" width="54" height="26" rx="4" fill="#5eead4" fill-opacity=".05" stroke="#93a4d4" stroke-opacity=".25"/>
+            </g>
+            <g font-family="SFMono-Regular,Consolas,monospace" font-size="8" fill="#556083">
+              <text x="86" y="200">物理 KV 块（固定大小，离散分配）</text>
+              <text x="86" y="224">请求结束 → 释放块；新请求可复用，无需等待连续大块</text>
+            </g>
+            <g>
+              <rect x="560" y="18" width="128" height="18" rx="4" fill="#5eead4" fill-opacity=".15"/>
+              <text x="570" y="31" fill="#bafff5" font-family="SFMono-Regular,Consolas,monospace" font-size="8">A 占用</text>
+              <rect x="560" y="42" width="128" height="18" rx="4" fill="#ffd166" fill-opacity=".15"/>
+              <text x="570" y="55" fill="#ffe3a0" font-family="SFMono-Regular,Consolas,monospace" font-size="8">B 占用</text>
+              <rect x="560" y="66" width="128" height="18" rx="4" fill="#a78bfa" fill-opacity=".15"/>
+              <text x="570" y="79" fill="#ddd0ff" font-family="SFMono-Regular,Consolas,monospace" font-size="8">C 占用</text>
+            </g>
+          </svg>
+        </div>
+        <p class="fig-cap">连续 batching 把调度粒度从“整个请求”降到“每个 decode step”：一个请求结束后，新请求可以在下一个 step 立即插入，而不是等整个 batch 结束。分页 KV 则把显存碎片变成可管理的块。</p>
+      </div>
+
+      <h3><span class="lead-num">5.3</span> 连续 batching 与 PagedAttention</h3>
+      <p>
+        静态 batching 的假设是“同一 batch 的请求同时开始、同时结束”。现实中请求长度差异巨大：
+        一个短问答几秒就结束，一个长文分析要几十秒。静态 batch 里，短请求结束后它的 slot 只能空转，
+        直到最长的请求完成。<strong>连续 batching</strong>（continuous / iteration-level batching）
+        把调度单位改成每一步：每个 step 重新决定哪些请求参与，空出的位置立刻塞进新请求。
+      </p>
+      <p>
+        这和 PagedAttention 是配套的：如果没有分页，新请求找不到连续显存块，连续 batching 也插不进去。
+        两者一起，把“显存浪费”和“算力空转”同时压低。工程上常见的组合拳还有：
+        <strong>prefix caching</strong>（相同 system prompt 的前缀 KV 复用）、
+        <strong>chunked prefill</strong>（把长 prompt 的 prefill 切块，与 decode 交错，避免长 prefill 阻塞所有解码）。
+      </p>
+
+      <div class="callout mint">
+        <span class="callout-title">投机解码，一句话</span>
+        <p>
+          用一个小而快的草稿模型先猜出几个 token，再让大模型一次性并行验证；被接受的 token 直接跳过逐步生成。
+          它优化的是“每步生成一个 token”的串行性，不改变 KV Cache 的本质；细节留到第 16 讲。
+        </p>
+      </div>
+
+      <h3><span class="lead-num">5.4</span> 动手：一步一步看缓存长出来</h3>
+      <p>
+        下面模拟一个 7B 级模型（32 层、8 个 KV 头、头维 128、FP16）的生成过程。
+        每点一次“生成 1 个 token”，序列增长一位，KV Cache 增加 128 KiB。
+        右侧的每步耗时构成会告诉你：为什么短上下文时权重读取占绝对主导，
+        而 128k 上下文时 KV 读取会追上来。
+      </p>
+
+      <div class="demo" id="decodeDemo">
+        <div class="demo-head">
+          <h4>逐 token 解码与缓存增长</h4>
+          <span class="small">7B 级配置 · 每 token KV = 128 KiB</span>
+        </div>
+        <div class="decode-track" id="decodeTrack" aria-live="polite"></div>
+        <div class="decode-btns">
+          <button class="btn primary" id="decodeStep" type="button">生成 1 个 token</button>
+          <button class="btn" id="decodePlay" type="button">连续播放</button>
+          <button class="btn" id="decodeReset" type="button">重置</button>
+        </div>
+        <div class="decode-cols">
+          <div class="decode-box">
+            <div class="db-k"><span>CACHE / KV 显存</span><b id="decodeCache">—</b></div>
+            <div class="decode-bars">
+              <div class="decode-bar"><span>KV 缓存</span><div class="track"><i class="fill" id="decodeCacheFill" style="width:0%"></i></div><span id="decodeCacheVal">0 MiB</span></div>
+              <div class="decode-bar"><span>权重</span><div class="track"><i class="fill violet" style="width:100%"></i></div><span>14 GiB</span></div>
+            </div>
+            <div class="db-k" style="margin-top:10px;margin-bottom:0"><span>条宽按 128 token 归一</span><span>128k 时 ≈ 16 GiB</span></div>
+          </div>
+          <div class="decode-box">
+            <div class="db-k"><span>STEP TIME / 每步构成</span><b id="decodeStepMs">—</b></div>
+            <div class="decode-bars">
+              <div class="decode-bar"><span>权重读取</span><div class="track"><i class="fill violet" id="decodeWeightFill" style="width:0%"></i></div><span id="decodeWeightVal">—</span></div>
+              <div class="decode-bar"><span>KV 读取</span><div class="track"><i class="fill gold" id="decodeKvFill" style="width:0%"></i></div><span id="decodeKvVal">—</span></div>
+              <div class="decode-bar"><span>计算</span><div class="track"><i class="fill" id="decodeComputeFill" style="width:0%"></i></div><span id="decodeComputeVal">—</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="demo-readout">
+          <span>step <b id="decodeStepNum">0</b></span>
+          <span>序列 <b id="decodeSeq">8</b></span>
+          <span>TTFT 估算 <b id="decodeTtft">—</b></span>
+          <span>TPOT <b id="decodeTpot">—</b></span>
+          <span>单请求 ≈ <b id="decodeTps">—</b></span>
+          <span>128k KV 读取 <b id="decodeKv128">4.9 ms</b></span>
+        </div>
+        <p class="demo-note">
+          数值为示意：权重按 7B FP16 约 14 GiB、HBM 3.35 TB/s 估算；计算项取固定 0.55 ms；
+          TTFT 假设短 prompt 由固定启动开销主导。真实延迟受 kernel、batch、并行策略和硬件影响。
+        </p>
+      </div>
+
+      <div class="callout red">
+        <span class="callout-title">推理性能排查的四个常见误判</span>
+        <ul>
+          <li><b>只看平均延迟。</b> 长请求的 TPOT 和短请求差异巨大，平均值会掩盖长尾；要分位数。</li>
+          <li><b>把 batch 当免费。</b> batch 增大提高吞吐，但每个请求的 TPOT 也会变长，交互体验可能下降。</li>
+          <li><b>忽略 prefill 与 decode 混跑。</b> 长 prompt 的 prefill 会阻塞 decode，chunked prefill 是在两者之间做调度。</li>
+          <li><b>把 KV 显存算成常量。</b> 它随请求长度、并发数、beam 数动态变化，容量规划要按峰值。</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section reveal" id="sampling">
+      <div class="section-head">
+        <div class="eyebrow"><span class="num">06</span> From logits to words</div>
+        <h2>采样：模型输出的是分布，不是句子</h2>
+        <p class="section-intro">
+          模型最后一层输出的是词表上的 logits，不是“下一个词”。把一个概率分布变成一个具体 token，
+          中间有一整套旋钮：温度、top-k、top-p、惩罚项。它们决定了输出是<strong>稳定精确</strong>
+          还是<strong>多样冒险</strong>，也决定了合成数据与 LLM-as-judge 的可复现性。
+        </p>
+      </div>
+
+      <h3><span class="lead-num">6.1</span> 温度：给分布调焦</h3>
+      <p>
+        给定 logits \(z\in\mathbb{R}^{V}\)，softmax 把它变成概率。温度 \(T\) 的作用是在 softmax 之前
+        先把 logits 除以 \(T\)：\(T<1\) 放大差距，分布变尖；\(T>1\) 缩小差距，分布变平。
+      </p>
+
+      <div class="formula">
+        <div class="formula-label">TEMPERATURE SOFTMAX / 温度缩放</div>
+        \[
+        p_i(T)=\frac{\exp(z_i/T)}{\sum_{j}\exp(z_j/T)}
+        \]
+        <p class="formula-note">
+          \(T\to 0\) 时，最大 logit 的概率趋近 1，退化为 argmax；\(T\to\infty\) 时趋近均匀分布。
+          温度不改变 logits 的排序，只改变“差距被放大还是压缩”。所以它不能把原本第二名的词变成第一名，
+          但可以让原本不可能的词获得采样机会。
+        </p>
+      </div>
+
+      <p>
+        温度对熵的影响很直接。分布越尖，熵越低，有效候选数 \(\exp(H)\) 越接近 1；分布越平，熵越高，
+        采样越多样。工程上常见的经验是：事实问答、代码、结构化抽取用 0–0.3；开放写作、头脑风暴用
+        0.7–1.0；需要探索的合成数据生成可以用 1.0–1.2，但再高就容易语义漂移。
+      </p>
+
+      <div class="callout">
+        <span class="callout-title">温度不是“创造力旋钮”那么简单</span>
+        <p>
+          高温会让低概率 token 获得机会，其中既有“有趣的多样性”，也有“语法错误、事实错误、格式崩坏”。
+          它改变的是<strong>整个分布的尾部</strong>，不是“只增加好创意”。所以高温通常要配合 top-p / top-k
+          截断，把明显不合理的尾部先切掉，再在合理候选里增加随机性。
+        </p>
+      </div>
+
+      <h3><span class="lead-num">6.2</span> top-k 与 top-p：两种截断哲学</h3>
+      <p>
+        <strong>top-k</strong> 保留概率最高的 \(k\) 个 token，其余置零，再在保留集合上重新归一化。
+        它的优点是简单、候选数固定、计算稳定；缺点是“固定数量”不适应分布形状：
+        分布很尖时，k=50 里可能有 45 个是垃圾；分布很平时，k=50 又可能砍掉了合理的长尾。
+      </p>
+      <p>
+        <strong>top-p</strong>（nucleus sampling）换了一个标准：按概率从高到低累加，保留最小的集合，
+        使累计概率达到 \(p\)，其余置零。分布尖时，集合自动变小；分布平时，集合自动变大。
+        这就是“自适应候选集”。
+      </p>
+
+      <div class="formula">
+        <div class="formula-label">NUCLEUS SET / top-p 的最小核心集合</div>
+        \[
+        \mathcal{S}_p=\operatorname*{arg\,min}_{\mathcal{S}\subseteq V}
+        \left\{|\mathcal{S}|:\sum_{i\in\mathcal{S}}p_i\ge p\right\},
+        \qquad
+        \tilde{p}_i=\frac{p_i\,\mathbb{1}[i\in\mathcal{S}_p]}{\sum_{j\in\mathcal{S}_p}p_j}
+        \]
+        <p class="formula-note">
+          实际实现先按概率降序排列，再取前缀和首次超过 \(p\) 的位置。
+          \(p=1\) 时保留整个词表；\(p=0.9\) 时通常只保留几个到几十个 token。
+          注意重新归一化：截断后的概率必须再除以保留集合的总和，才是真正用于采样的分布。
+        </p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>策略</th><th>候选集合</th><th>优点</th><th>典型失败模式</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Greedy</strong></td><td>1 个（argmax）</td><td>稳定、可复现（近似）</td><td>重复、无聊、容易陷入循环</td></tr>
+            <tr><td><strong>Top-k</strong></td><td>固定 k 个</td><td>实现简单，候选数可控</td><td>分布形状变化时 k 不合适</td></tr>
+            <tr><td><strong>Top-p</strong></td><td>累计概率 ≥ p 的最小集合</td><td>自适应分布，质量通常更稳</td><td>单个 token 概率已超过 p 时退化为 greedy</td></tr>
+            <tr><td><strong>Min-p</strong></td><td>概率 ≥ min_p × 最大概率</td><td>随置信度自适应，低置信时保留更多</td><td>min_p 过高会砍掉合理的次优 token</td></tr>
+            <tr><td><strong>Typical</strong></td><td>信息量接近熵的 token</td><td>避免“太确定”和“太随机”</td><td>实现复杂，调参不直观</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-caption">实际系统经常组合使用：先温度缩放，再 top-k，再 top-p，最后重新归一化采样。顺序会影响结果，必须和实现对齐。</p>
+
+      <h3><span class="lead-num">6.3</span> 重复惩罚：别让模型复读</h3>
+      <p>
+        自回归模型有一个经典退化：越生成越倾向于重复已经出现的词或短语。除了采样策略，
+        还有几类惩罚项直接改 logits：
+      </p>
+      <ul>
+        <li><strong>Repetition penalty</strong>：对已出现的 token，正 logit 除以惩罚系数，负 logit 乘以惩罚系数，把它往下压。</li>
+        <li><strong>Frequency penalty</strong>：按出现次数线性减分，出现越多压得越狠。</li>
+        <li><strong>Presence penalty</strong>：只要出现过就减一个固定分，不看次数。</li>
+      </ul>
+
+      <div class="formula">
+        <div class="formula-label">REPETITION PENALTY / 一种常见形式</div>
+        \[
+        z_i'=
+        \begin{cases}
+        z_i/\rho, & z_i>0 \ \text{且}\ i\in\text{已出现}\\
+        z_i\cdot\rho, & z_i\le 0 \ \text{且}\ i\in\text{已出现}\\
+        z_i, & \text{否则}
+        \end{cases}
+        \qquad \rho>1
+        \]
+        <p class="formula-note">
+          对正负 logit 用不同方向缩放，是为了把“已出现”的 token 整体往下推，而不是简单减一个常数。
+          \(\rho\) 太大（如 1.3 以上）会让模型刻意回避必要的高频词，输出变得别扭；太小则压不住复读。
+        </p>
+      </div>
+
+      <h3><span class="lead-num">6.4</span> Greedy、beam，以及“温度 0 不等于确定”</h3>
+      <p>
+        Greedy 每步取 argmax；beam search 同时保留 \(b\) 条候选序列，按累计对数概率排序，最后选总分最高的一条。
+        Beam 在翻译、摘要这类“有明确参考答案”的任务里仍然有用，但在开放对话里往往生成安全、平庸、
+        甚至重复的文本，因为“概率最高的整句”不一定是“人类觉得最好的回答”。
+      </p>
+      <p>
+        很多人以为 <code>temperature=0</code> 就完全确定。工程上并非如此。浮点加法不满足结合律，
+        GPU 的归约顺序会随 batch 大小、张量形状、kernel 实现变化；MoE 的路由、量化的舍入、
+        分布式 all-reduce 的顺序，都会带来微小差异。两个 token 的 logit 只差 1e-4 时，
+        不同的归约顺序就可能让 argmax 翻转，后面的生成随之分叉。
+      </p>
+
+      <div class="callout red">
+        <span class="callout-title">“温度 0 可复现”是一个危险的假设</span>
+        <p>
+          如果你用 LLM 做质量判定、数据标注或评测，<strong>不要假设同一条输入在温度 0 下永远得到同一条输出</strong>。
+          同一模型在不同 batch、不同硬件、不同推理框架下都可能不同；模型版本更新更会改变结果。
+          需要可复现实验时，固定 seed 只能控制采样随机性，控制不了浮点与并行归约的非确定性。
+          正确做法是记录模型版本、推理参数、请求时间，并对关键判定做多次采样或人工复核。
+        </p>
+      </div>
+
+      <h3><span class="lead-num">6.5</span> 动手：把 logits 变成 token</h3>
+      <p>
+        下面有 12 个候选 token 和一组固定 logits。拖动温度、top-k、top-p，条形图会实时显示
+        截断与重新归一化后的分布；右侧读数给出熵、有效候选数、被裁掉的质量，以及一次实际采样的结果。
+        试试把 top-p 调到 0.5、温度调到 1.5，观察候选集合如何变化。
+      </p>
+
+      <div class="demo" id="sampleDemo">
+        <div class="demo-head">
+          <h4>采样游乐场</h4>
+          <span class="small">固定 logits · 温度 → top-k → top-p → 采样</span>
+        </div>
+        <div class="sample-grid">
+          <div class="sample-controls">
+            <div class="slider-row">
+              <label>temp <input id="sampleTemp" type="range" min="0.1" max="2" step="0.05" value="0.9" aria-label="温度"><output id="sampleTempOut">0.90</output></label>
+            </div>
+            <div class="slider-row">
+              <label>top-k <input id="sampleK" type="range" min="1" max="12" step="1" value="8" aria-label="top-k"><output id="sampleKOut">8</output></label>
+            </div>
+            <div class="slider-row">
+              <label>top-p <input id="sampleP" type="range" min="0.1" max="1" step="0.01" value="0.9" aria-label="top-p"><output id="samplePOut">0.90</output></label>
+            </div>
+            <div class="sample-bars bars" id="sampleBars" aria-live="polite"></div>
+            <div class="sample-legend">
+              <span><i class="k-keep"></i>保留并重归一化</span>
+              <span><i class="k-cut"></i>被截断</span>
+              <span>条宽 = 概率</span>
+            </div>
+          </div>
+          <div class="sample-result">
+            <div class="sample-pick" id="samplePick" aria-live="polite"><span class="none">点击“采样一次”</span></div>
+            <div class="sample-stats">
+              <div class="ss-cell"><div class="k">熵 H（nats）</div><div class="v mint" id="sampleEntropy">—</div></div>
+              <div class="ss-cell"><div class="k">有效候选 exp(H)</div><div class="v" id="sampleEff">—</div></div>
+              <div class="ss-cell"><div class="k">保留 token 数</div><div class="v" id="sampleKept">—</div></div>
+              <div class="ss-cell"><div class="k">被裁掉的质量</div><div class="v red" id="sampleMass">—</div></div>
+              <div class="ss-cell"><div class="k">top-1 概率</div><div class="v gold" id="sampleTop1">—</div></div>
+              <div class="ss-cell"><div class="k">累计采样次数</div><div class="v" id="sampleCount">0</div></div>
+            </div>
+            <div class="decode-btns">
+              <button class="btn primary" id="sampleDraw" type="button">采样一次</button>
+              <button class="btn" id="sampleResetStats" type="button">重置统计</button>
+            </div>
+            <div class="moe-tokens" id="sampleHistory" style="min-height:0;margin-top:10px" aria-label="最近采样结果"></div>
+          </div>
+        </div>
+        <p class="demo-note">
+          实现顺序：温度缩放 → top-k 截断并在保留集合上归一化 → top-p 再截断 → 最终归一化 → 采样。
+          不同框架的顺序可能不同（例如先 top-p 再 top-k），同一组参数也可能得到不同集合。
+        </p>
+      </div>
+
+      <div class="code-block">
+        <div class="code-head">
+          <span><span class="dots"><i></i><i></i><i></i></span>MINIMAL / SAMPLING FILTERS</span>
+          <button class="copy-btn" type="button">复制</button>
+        </div>
+<pre><code><span class="cm"># PyTorch：温度 + top-k + top-p + 一次采样</span>
+<span class="kw">import</span> torch
+
+<span class="kw">def</span> <span class="fn">sample_next</span>(logits, temperature=<span class="num">1.0</span>, top_k=<span class="num">0</span>, top_p=<span class="num">1.0</span>):
+    <span class="cm"># logits: [V]；temperature 很小但不要严格为 0，避免除零</span>
+    z = logits / max(temperature, <span class="num">1e-5</span>)
+    probs = torch.softmax(z, dim=-<span class="num">1</span>)
+
+    <span class="kw">if</span> top_k &gt; <span class="num">0</span>:
+        kth = torch.topk(probs, top_k).values[-<span class="num">1</span>]
+        probs = torch.where(probs &lt; kth, torch.zeros_like(probs), probs)
+        probs = probs / probs.sum()          <span class="cm"># 在 top-k 上重归一化</span>
+
+    <span class="kw">if</span> top_p &lt; <span class="num">1.0</span>:
+        sp, idx = torch.sort(probs, descending=<span class="kw">True</span>)
+        cum = torch.cumsum(sp, dim=-<span class="num">1</span>)
+        <span class="cm"># 保留“前缀和首次达到 top_p”之前的 token</span>
+        cut = cum - sp &gt;= top_p
+        sp = torch.where(cut, torch.zeros_like(sp), sp)
+        probs = torch.zeros_like(probs).scatter(-<span class="num">1</span>, idx, sp)
+        probs = probs / probs.sum()
+
+    <span class="kw">return</span> torch.multinomial(probs, num_samples=<span class="num">1</span>).item()
+
+<span class="cm"># 重复惩罚：对已出现 token 的 logit 做方向性缩放</span>
+<span class="kw">def</span> <span class="fn">apply_repetition_penalty</span>(logits, seen_ids, rho=<span class="num">1.1</span>):
+    <span class="kw">for</span> i <span class="kw">in</span> set(seen_ids):
+        <span class="kw">if</span> logits[i] &gt; <span class="num">0</span>:
+            logits[i] /= rho
+        <span class="kw">else</span>:
+            logits[i] *= rho
+    <span class="kw">return</span> logits
+
+vocab = [<span class="st">"完整"</span>, <span class="st">"导航"</span>, <span class="st">"广告"</span>, <span class="st">"正文"</span>, <span class="st">"采集"</span>, <span class="st">"标题"</span>]
+logits = torch.tensor([<span class="num">3.2</span>, <span class="num">2.9</span>, <span class="num">2.4</span>, <span class="num">2.2</span>, <span class="num">1.9</span>, <span class="num">1.6</span>])
+<span class="fn">print</span>(vocab[<span class="fn">sample_next</span>(logits, temperature=<span class="num">0.7</span>, top_k=<span class="num">4</span>, top_p=<span class="num">0.9</span>)])
+</code></pre>
+      </div>
+
+      <div class="callout violet">
+        <span class="callout-title">采样与数据质量的两个连接点</span>
+        <p>
+          <strong>合成数据生成：</strong>温度太低会得到大量模板化、彼此高度相似的样本；温度太高会引入语义漂移。
+          常见做法是中等温度 + top-p 0.9 左右，再用去重、困惑度过滤和规则校验兜底。
+          <strong>LLM-as-judge：</strong>判定任务需要稳定，通常用低温或 greedy，并固定 prompt 与模型版本；
+          但“稳定”不等于“正确”，还需要人工黄金集校准。第 15 讲会展开 judge 的偏差与一致性。
+        </p>
+      </div>
+    </section>
+
+    <section class="section reveal" id="practice">
+      <div class="section-head">
+        <div class="eyebrow"><span class="num">07</span> Field notes</div>
+        <h2>放回工作：网页质量、合成数据与推理成本</h2>
+        <p class="section-intro">
+          前面六节讲的是机制。这一节把它们翻译成你日常会遇到的判断题：
+          一篇 5 万字的网页要不要整篇送进去？合成数据应该用多高的温度？LLM-as-judge 的结果为什么今天和昨天不一样？
+          推理账单里哪一部分是 KV Cache？
+        </p>
+      </div>
+
+      <h3><span class="lead-num">7.1</span> 先分清三个指标：TTFT、TPOT、吞吐</h3>
+      <p>
+        推理服务的“快”不是一个数。用户感知到的第一段文字，取决于 <strong>TTFT</strong>
+        （Time To First Token，prefill 完成的时间）；后续文字滚动的流畅度，取决于
+        <strong>TPOT</strong>（Time Per Output Token，decode 每步耗时）；系统能服务多少请求，
+        取决于<strong>吞吐</strong>（每秒 token 数或每秒请求数）。三者经常互相冲突。
+      </p>
+
+      <div class="formula">
+        <div class="formula-label">SERVING METRICS / 三个常用指标</div>
+        \[
+        \text{TPOT}\approx\frac{\text{decode 总时间}}{\text{输出 token 数}},
+        \qquad
+        \text{token 吞吐}\approx\frac{B\times 1000}{\text{TPOT}},
+        \qquad
+        \text{并发}\approx\text{请求吞吐}\times\text{平均延迟}
+        \]
+        <p class="formula-note">
+          最后一个式子是 Little 定律的直观版本：系统里同时在处理的请求数，约等于<strong>请求</strong>到达速率
+          乘以平均停留时间。注意单位：token 吞吐是 token/s，不能直接和延迟相乘得到并发。
+          它解释了为什么“提高 batch”能提高 token 吞吐，却可能拉长每个请求的 TPOT：
+          更多请求共享同一份权重读取，单位时间产出更多 token，但每个请求分到的时间片变少。
+        </p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>指标</th><th>主要受什么影响</th><th>优化手段</th><th>网页质量场景</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>TTFT</strong></td><td>prompt 长度、prefill 算力、排队</td><td>chunked prefill、prefix cache、缩短 prompt</td><td>长网页整篇送入时，首字延迟明显变长</td></tr>
+            <tr><td><strong>TPOT</strong></td><td>权重读取、KV 读取、batch</td><td>GQA/MLA、量化、增大 batch、投机解码</td><td>长文摘要逐字输出是否跟得上阅读</td></tr>
+            <tr><td><strong>吞吐</strong></td><td>batch、显存容量、调度</td><td>连续 batching、PagedAttention、多卡并行</td><td>批量跑 10 万网页质量打分时的总成本</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3><span class="lead-num">7.2</span> 长网页：上下文不是免费的</h3>
+      <p>
+        网页正文长度分布非常长尾：大部分页面几千字，少数采集站或文档站能到几万字。把整篇网页送进模型，
+        成本由三部分叠加：prefill 的注意力计算随 \(S^2\) 增长；KV Cache 随 \(S\) 线性增长；
+        生成阶段每步读取的历史也随 \(S\) 增长。即使模型支持 128k，也不代表“整篇塞进去”是最优解。
+      </p>
+      <ul>
+        <li><strong>先做结构抽取。</strong> 用 DOM、正文抽取、去导航去广告，把 5 万字压到 5 千字，往往比换更长上下文的模型更划算。</li>
+        <li><strong>分段 + 聚合。</strong> 按标题层级切块，分别判定再汇总；块之间共享同一段 system prompt，可用 prefix cache 复用。</li>
+        <li><strong>把长度当特征。</strong> 页面长度、段落数、链接密度本身就是质量信号；不要让模型从零“读出来”。</li>
+        <li><strong>监控 p95，而不是均值。</strong> 少数超长页面会主导显存峰值和尾延迟，均值会把它藏起来。</li>
+      </ul>
+
+      <div class="callout">
+        <span class="callout-title">一个成本心算</span>
+        <p>
+          对同一模型，把上下文从 8k 拉到 128k，KV Cache 约涨 16 倍；如果并发不变，显存里仅缓存就可能从
+          几 GiB 涨到上百 GiB。这就是为什么长上下文服务通常要配 GQA/MLA、KV 量化、分页和更激进的
+          prefix 复用，而不是“把窗口开大就完事”。
+        </p>
+      </div>
+
+      <h3><span class="lead-num">7.3</span> 合成数据：温度决定多样性，也决定噪声</h3>
+      <p>
+        用 LLM 生成网页质量标注、改写样本、难例时，采样策略直接决定数据分布。温度太低，
+        模型反复走最可能的路径，生成结果高度模板化，去重后所剩无几；温度太高，语法和事实开始漂移，
+        你需要花更多成本过滤。一个实用的起点是：温度 0.7–1.0、top-p 0.9、top-k 不设或设得较宽，
+        再配合去重、长度过滤、困惑度过滤和规则校验。
+      </p>
+      <p>
+        更重要的是<strong>记录采样参数</strong>。同一批 prompt、不同温度，生成的数据分布不同；
+        如果不记录，后续无法复现、无法比较、无法定位“为什么这批数据训出来的模型更爱说套话”。
+        合成数据管线里，采样参数应该和 prompt 模板、模型版本一样，被视为数据 schema 的一部分。
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>任务</th><th>建议温度</th><th>截断</th><th>原因</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>结构化抽取 / 分类判定</td><td class="num">0–0.2</td><td>greedy 或 top-p 0.9</td><td>需要稳定、可复现，格式不能漂</td></tr>
+            <tr><td>网页质量理由生成</td><td class="num">0.3–0.6</td><td>top-p 0.9</td><td>保留一定表达多样性，但不偏离判断</td></tr>
+            <tr><td>合成改写 / 多样本生成</td><td class="num">0.7–1.0</td><td>top-p 0.9–0.95</td><td>需要覆盖不同表达，后续再去重过滤</td></tr>
+            <tr><td>头脑风暴 / 难例挖掘</td><td class="num">1.0–1.2</td><td>top-p 0.95 + top-k</td><td>主动探索尾部，但必须人工/规则兜底</td></tr>
+            <tr><td>LLM-as-judge</td><td class="num">0–0.1</td><td>greedy</td><td>判定稳定优先；仍需人工黄金集校准</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-caption">温度建议是起点，不是定律。真正该做的是在固定评测集上比较不同采样配置的多样性、准确率和成本。</p>
+
+      <h3><span class="lead-num">7.4</span> LLM-as-judge：稳定性和正确性是两件事</h3>
+      <p>
+        用大模型给网页质量打分时，常见做法是温度 0、固定 prompt、固定模型版本。这能减少采样随机性，
+        但不能消除非确定性：batch 组成、GPU 归约顺序、MoE 路由、量化 kernel 都可能让同一输入得到
+        略微不同的 logits。更麻烦的是，<strong>稳定不等于正确</strong>：一个总是给出相同错误答案的 judge，
+        比一个偶尔波动的 judge 更危险，因为它看起来“很可靠”。
+      </p>
+      <p>
+        实践上建议：对边界样本做多次采样，观察判定一致性；用人工标注的黄金集估计准确率和偏差；
+        把 judge 的模型版本、温度、prompt 哈希、请求时间写进日志；对高风险判定保留人工复核。
+        这些做法比“把温度调成 0 就以为可复现”可靠得多。
+      </p>
+
+      <div class="callout violet">
+        <span class="callout-title">MoE 服务时的路由倾斜</span>
+        <p>
+          如果一个 batch 里同类网页特别多，router 可能把大量 token 送到同一批专家，导致这些专家所在 GPU
+          成为瓶颈，其它 GPU 空转。这不是模型效果问题，而是<strong>服务负载问题</strong>。
+          缓解手段包括：打散 batch、限制单请求长度、监控专家负载、在推理侧使用更均衡的路由策略。
+          做容量规划时，要按“最坏路由分布”而不是平均值预留显存。
+        </p>
+      </div>
+
+      <h3><span class="lead-num">7.5</span> 量化、batch 与数据配比</h3>
+      <p>
+        量化同时影响权重和 KV Cache。权重 INT8/INT4 能显著降低显存和带宽，但离群值可能破坏精度；
+        KV Cache 量化对长上下文尤其敏感，因为误差会随着注意力读取累积。一个常见的误区是
+        “权重量化后效果没掉，所以 KV 也可以同样量化”——两者的误差传播路径不同，必须分别评测。
+      </p>
+      <p>
+        batch 组织也影响成本。把长度相近的请求放在一起，可以减少 padding 浪费；把长 prefill 和短 decode
+        混在一起，需要用 chunked prefill 或优先级调度避免互相阻塞。数据配比同样会反馈到推理成本：
+        如果训练数据里长网页占比高，模型可能更擅长长文，但服务时的平均 prompt 也更长，
+        TTFT 和 KV 压力都会上升。数据决策和推理成本不是两张独立的表。
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>你观察到的现象</th><th>可能相关的机制</th><th>先查什么</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>首字很慢，后面正常</td><td>Prefill / 长 prompt / 排队</td><td>TTFT 分位数、prompt 长度分布、prefix cache 命中率</td></tr>
+            <tr><td>输出越到后面越慢</td><td>KV 读取随 \(S\) 增长</td><td>上下文长度、KV 量化、GQA/MLA 配置</td></tr>
+            <tr><td>并发一高就 OOM</td><td>KV Cache 随 batch 线性增长</td><td>峰值并发、最大长度、分页碎片、beam 数</td></tr>
+            <tr><td>同一输入结果不稳定</td><td>温度/采样、浮点非确定性、MoE 路由</td><td>温度、batch 组成、模型版本、是否 greedy</td></tr>
+            <tr><td>吞吐上不去但 GPU 没满</td><td>memory-bound decode、路由倾斜</td><td>HBM 带宽利用率、batch、专家负载</td></tr>
+            <tr><td>长文质量突然下降</td><td>RoPE 外推、位置缩放不匹配</td><td>rope_theta / scaling、训练长度、评测长度</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-caption">这张表可以作为排查推理问题的第一张检查单：先把现象映射到机制，再看对应的指标，而不是直接换模型。</p>
+
+      <div class="callout mint">
+        <span class="callout-title">给数据质量工程师的一句话</span>
+        <p>
+          你不需要自己实现 RoPE 或 MoE，但你需要知道<strong>哪些参数会改变你看到的结果</strong>：
+          上下文长度会改变位置分布和显存，采样参数会改变数据分布，量化会改变数值稳定性，
+          batch 和路由会改变可复现性。把这些写进实验记录，比记住某个模型的参数量更有用。
+        </p>
+      </div>
+    </section>
+
+    <section class="section reveal" id="summary">
+      <div class="section-head">
+        <div class="eyebrow"><span class="num">08</span> Wrap up</div>
+        <h2>如果只记五件事</h2>
+        <p class="section-intro">
+          这一章从位置讲到采样，线索很多。收束成五句话，再用 8 个问题检查自己是不是真的理解了机制，
+          而不是记住了名词。
+        </p>
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary-card">
+          <div class="k">01 · RoPE</div>
+          <p>位置不是加在 embedding 上的坐标，而是 q/k 的旋转。内积只依赖 \(m-n\)，多频带负责从局部词序到长程距离。</p>
+        </div>
+        <div class="summary-card gold">
+          <div class="k">02 · KV Cache</div>
+          <p>Decode 每步都要读历史。缓存大小 \(2LH_{\mathrm{kv}}dSBb\) 随上下文和 batch 线性增长，是长上下文服务的硬约束。</p>
+        </div>
+        <div class="summary-card">
+          <div class="k">03 · GQA / MLA</div>
+          <p>GQA 让多个 Q 头共享一组 KV；MLA 把 KV 压成 latent + 解耦 RoPE key。两者都是“用少量表达力换大量显存”。</p>
+        </div>
+        <div class="summary-card violet">
+          <div class="k">04 · MoE</div>
+          <p>总参数决定显存和容量，激活参数决定单 token FLOPs。路由、capacity、负载均衡和 all-to-all 是它的真实成本。</p>
+        </div>
+        <div class="summary-card">
+          <div class="k">05 · 采样</div>
+          <p>模型输出分布，采样把分布变成 token。温度调形状，top-k/top-p 调候选集，惩罚项调重复；温度 0 也不保证完全确定。</p>
+        </div>
+        <div class="summary-card gold">
+          <div class="k">+1 · 工程</div>
+          <p>TTFT、TPOT、吞吐互相拉扯；长上下文、量化、batch、路由都会改变你看到的质量与成本。记录参数，分开评测。</p>
+        </div>
+      </div>
+
+      <h3><span class="lead-num">8.1</span> 术语小抄</h3>
+      <dl class="glossary">
+        <div><dt>RoPE</dt><dd>Rotary Position Embedding，把 q/k 按位置旋转，使内积只依赖相对距离。</dd></div>
+        <div><dt>MHA / MQA / GQA</dt><dd>多头注意力 / 多查询注意力 / 分组查询注意力，区别在 KV 头是否共享。</dd></div>
+        <div><dt>MLA</dt><dd>Multi-head Latent Attention，把 KV 压缩成低秩 latent，并用解耦 key 承载 RoPE。</dd></div>
+        <div><dt>KV Cache</dt><dd>缓存历史 token 的 K、V，避免 decode 每步重算；显存随上下文线性增长。</dd></div>
+        <div><dt>Prefill / Decode</dt><dd>并行编码整段 prompt / 逐 token 自回归生成。前者 compute-bound，后者 memory-bound。</dd></div>
+        <div><dt>TTFT / TPOT</dt><dd>首 token 延迟 / 每个输出 token 的耗时，分别对应 prefill 与 decode。</dd></div>
+        <div><dt>MoE</dt><dd>Mixture-of-Experts，多个 FFN 专家 + router，每 token 只激活 top-k 个。</dd></div>
+        <div><dt>Capacity factor</dt><dd>每个专家允许接收的 token 上限系数；过小会丢 token，过大浪费显存。</dd></div>
+        <div><dt>Router collapse</dt><dd>路由坍缩：token 持续涌向少数专家，其余专家得不到训练。</dd></div>
+        <div><dt>Top-p / Nucleus</dt><dd>保留累计概率达到 p 的最小候选集合，自适应分布形状。</dd></div>
+        <div><dt>PagedAttention</dt><dd>把 KV Cache 分页管理，减少碎片并支持连续 batching / prefix 复用。</dd></div>
+        <div><dt>Speculative decoding</dt><dd>小模型草稿 + 大模型并行验证，减少逐 token 生成的串行步数。</dd></div>
+      </dl>
+
+      <h3><span class="lead-num">8.2</span> 8 个自测问题</h3>
+      <details>
+        <summary>1. 为什么 RoPE 旋转后的点积只依赖 \(m-n\)？请用旋转矩阵或复数说明。</summary>
+        <div class="answer">
+          <p>
+            旋转矩阵满足 \(R(a)^\top R(b)=R(b-a)\)。因此
+            \((R(m\theta)q)^\top(R(n\theta)k)=q^\top R((n-m)\theta)k\)，只通过 \(n-m\) 依赖位置。
+            复数视角下，\(q e^{im\theta}\) 与 \(k e^{in\theta}\) 的内积包含 \(e^{i(m-n)\theta}\)，
+            相位差就是相对位置。
+          </p>
+        </div>
+      </details>
+      <details>
+        <summary>2. 一个 32 层、32 个 KV 头、头维 128 的模型，FP16、4k 上下文、batch 8，KV Cache 多大？</summary>
+        <div class="answer">
+          <p>
+            \(2\times32\times32\times128\times4096\times8\times2\) 字节。
+            每个 token 有 \(2\times32\times32\times128=262{,}144\) 个数，FP16 下 \(524{,}288\) 字节 = 512 KiB；
+            乘 4096 再乘 8，约 \(1.72\times10^{10}\) 字节，约 <strong>16 GiB</strong>。
+            如果把 KV 头改成 8（GQA），就是 <strong>4 GiB</strong>。
+          </p>
+        </div>
+      </details>
+      <details>
+        <summary>3. 为什么说 Decode 是 memory-bound？这对 batch 策略意味着什么？</summary>
+        <div class="answer">
+          <p>
+            每步只处理一个 token，计算量很小，却要读取全部模型权重和历史 KV。算术强度低，
+            时间主要由 HBM 带宽决定。增大 batch 可以让同一份权重服务多个请求，提高吞吐；
+            但每个请求的 TPOT 可能变长，所以交互式服务要在吞吐和延迟之间取舍。
+          </p>
+        </div>
+      </details>
+      <details>
+        <summary>4. MoE 的“总参数”和“激活参数”分别影响什么？为什么不能用总参数估算单 token 延迟？</summary>
+        <div class="answer">
+          <p>
+            总参数决定显存占用和模型容量；激活参数（共享部分 + top-k 专家）决定单 token 的 FLOPs 和权重读取量。
+            单 token 延迟更接近激活参数，而不是总参数。但显存必须按总参数准备，所以 MoE 的“显存墙”通常比“计算墙”更早出现。
+          </p>
+        </div>
+      </details>
+      <details>
+        <summary>5. capacity factor 设得太小或太大会分别发生什么？</summary>
+        <div class="answer">
+          <p>
+            太小：每个专家能接收的 token 少，超过容量的 token 被丢弃，训练信号缺失，效果下降。
+            太大：按最坏情况预留显存和通信缓冲，浪费资源，吞吐下降。它需要在负载稳定性和资源利用率之间调，
+            不是越大越安全。
+          </p>
+        </div>
+      </details>
+      <details>
+        <summary>6. top-k 和 top-p 的核心区别是什么？top-p 在什么情况下会退化成 greedy？</summary>
+        <div class="answer">
+          <p>
+            top-k 保留固定数量的候选；top-p 保留累计概率达到 p 的最小集合，候选数随分布形状自适应。
+            当最大 token 的概率已经超过 p 时，top-p 的最小集合只包含它，退化为 greedy。
+          </p>
+        </div>
+      </details>
+      <details>
+        <summary>7. 为什么 temperature=0 在工程上不保证完全可复现？这对 LLM-as-judge 有什么影响？</summary>
+        <div class="answer">
+          <p>
+            浮点归约顺序、batch 组成、GPU kernel、MoE 路由、量化舍入都会带来微小数值差异；
+            logits 接近时 argmax 可能翻转。对 judge 来说，同一输入可能在不同 batch/硬件/版本下给出不同判定，
+            所以需要记录版本与参数、做多次采样一致性检查，并用人工黄金集校准，而不能假设温度 0 就等于确定。
+          </p>
+        </div>
+      </details>
+      <details>
+        <summary>8. 长上下文请求变慢，可能来自哪三个不同的成本项？分别怎么缓解？</summary>
+        <div class="answer">
+          <p>
+            （1）Prefill 注意力计算随 \(S^2\) 增长 → 切块、缩短 prompt、chunked prefill；
+            （2）KV Cache 显存随 \(S\) 线性增长 → GQA/MLA、KV 量化、分页、prefix 复用；
+            （3）Decode 每步读取历史随 \(S\) 增长 → 减少 KV 头/压缩缓存、提高 batch 摊薄、投机解码。
+            三者要分开测量，不能只看一个“总延迟”。
+          </p>
+        </div>
+      </details>
+
+      <div class="callout mint">
+        <span class="callout-title">下一步</span>
+        <p>
+          这一章解释了现代 LLM 的“骨架与预算”。下一讲（第 11 讲）会把镜头转向数据：
+          Chinchilla 的算力最优配比、MinHash 去重、困惑度过滤与数据配比。
+          你会看到，今天讲的推理成本，最终会反过来约束训练数据的选择。
+        </p>
+      </div>
+    </section>
+
+    <section class="section reveal" id="refs">
+      <div class="section-head">
+        <div class="eyebrow"><span class="num">09</span> References</div>
+        <h2>一手文献与延伸阅读</h2>
+        <p class="section-intro">
+          关键机制均来自下列论文与官方技术报告。互动实验为教学示意，不替代原文实验；
+          模型配置数字为公开常见近似值。
+        </p>
+      </div>
+
+      <ol class="refs">
+        <li>
+          <span class="ref-title">Vaswani, A., Shazeer, N., Parmar, N., et al. (2017).</span>
+          <a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener">Attention Is All You Need</a>.
+          <em>NeurIPS 2017.</em> 原始 Transformer：多头注意力、正弦位置编码、编码器-解码器结构。
+        </li>
+        <li>
+          <span class="ref-title">Su, J., Lu, Y., Pan, S., et al. (2021).</span>
+          <a href="https://arxiv.org/abs/2104.09864" target="_blank" rel="noopener">RoFormer: Enhanced Transformer with Rotary Position Embedding</a>.
+          RoPE 原论文：旋转位置编码、相对位置性质与长文本实验。
+        </li>
+        <li>
+          <span class="ref-title">Shazeer, N. (2019).</span>
+          <a href="https://arxiv.org/abs/1911.02150" target="_blank" rel="noopener">Fast Transformer Decoding: One Write-Head is All You Need</a>.
+          Multi-Query Attention：所有 query 头共享一组 KV，显著降低 decode 缓存。
+        </li>
+        <li>
+          <span class="ref-title">Ainslie, J., Lee-Thorp, J., de Jong, M., et al. (2023).</span>
+          <a href="https://arxiv.org/abs/2305.13245" target="_blank" rel="noopener">GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints</a>.
+          Grouped-Query Attention：分组共享 KV，以及从 MHA checkpoint 转换的方法。
+        </li>
+        <li>
+          <span class="ref-title">DeepSeek-AI (2024).</span>
+          <a href="https://arxiv.org/abs/2405.04434" target="_blank" rel="noopener">DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model</a>.
+          MLA、DeepSeekMoE、细粒度专家与共享专家的工程实践。
+        </li>
+        <li>
+          <span class="ref-title">DeepSeek-AI (2024).</span>
+          <a href="https://arxiv.org/abs/2412.19437" target="_blank" rel="noopener">DeepSeek-V3 Technical Report</a>.
+          671B 总参数 / 37B 激活参数的 MoE、无辅助损失负载均衡与训练系统。
+        </li>
+        <li>
+          <span class="ref-title">Shazeer, N., Mirhoseini, A., Maziarz, K., et al. (2017).</span>
+          <a href="https://arxiv.org/abs/1701.06538" target="_blank" rel="noopener">Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer</a>.
+          MoE 的早期大规模工作：稀疏门控、负载均衡与容量控制。
+        </li>
+        <li>
+          <span class="ref-title">Fedus, W., Zoph, B., &amp; Shazeer, N. (2021).</span>
+          <a href="https://arxiv.org/abs/2101.03961" target="_blank" rel="noopener">Switch Transformers: Scaling to Trillion Parameter Models with Simple and Efficient Sparsity</a>.
+          top-1 路由、capacity factor、训练稳定性与万亿参数实验。
+        </li>
+        <li>
+          <span class="ref-title">Jiang, A. Q., Sablayrolles, A., Roux, A., et al. (2024).</span>
+          <a href="https://arxiv.org/abs/2401.04088" target="_blank" rel="noopener">Mixtral of Experts</a>.
+          8 专家 top-2、46.7B 总参数 / 12.9B 激活参数的开源 MoE。
+        </li>
+        <li>
+          <span class="ref-title">Kwon, W., Li, Z., Zhuang, S., et al. (2023).</span>
+          <a href="https://arxiv.org/abs/2309.06180" target="_blank" rel="noopener">Efficient Memory Management for Large Language Model Serving with PagedAttention</a>.
+          vLLM / PagedAttention：KV Cache 分页、连续 batching 与高吞吐服务。
+        </li>
+        <li>
+          <span class="ref-title">Holtzman, A., Buys, J., Du, L., et al. (2019).</span>
+          <a href="https://arxiv.org/abs/1904.09751" target="_blank" rel="noopener">The Curious Case of Neural Text Degeneration</a>.
+          Nucleus sampling（top-p）的提出与对退化文本的分析。
+        </li>
+        <li>
+          <span class="ref-title">Chen, S., Wong, S., Chen, L., &amp; Tian, Y. (2023).</span>
+          <a href="https://arxiv.org/abs/2306.15595" target="_blank" rel="noopener">Extending Context Window of Large Language Models via Positional Interpolation</a>.
+          位置插值：把长位置线性压缩回训练区间。
+        </li>
+        <li>
+          <span class="ref-title">Peng, B., Quesnelle, J., Fan, H., &amp; Shippole, E. (2023).</span>
+          <a href="https://arxiv.org/abs/2309.00071" target="_blank" rel="noopener">YaRN: Efficient Context Window Extension of Large Language Models</a>.
+          NTK 分频缩放与注意力温度补偿的长上下文外推方法。
+        </li>
+        <li>
+          <span class="ref-title">Keskar, N. S., McCann, B., Varshney, L. R., et al. (2019).</span>
+          <a href="https://arxiv.org/abs/1909.05858" target="_blank" rel="noopener">CTRL: A Conditional Transformer Language Model for Controllable Generation</a>.
+          重复惩罚（repetition penalty）的常见工程形式之一。
+        </li>
+        <li>
+          <span class="ref-title">Leviathan, Y., Kalman, M., &amp; Matias, Y. (2022).</span>
+          <a href="https://arxiv.org/abs/2211.17192" target="_blank" rel="noopener">Fast Inference from Transformers via Speculative Decoding</a>.
+          投机解码的经典表述，第 16 讲会展开。
+        </li>
+      </ol>
+
+      <p class="small mt-24">
+        注：本文的旋转盘、KV 计算器、路由沙盘、解码步进与采样游乐场均为手写教学示意，
+        用于解释机制，不代表任何真实模型 checkpoint 的输出。模型配置、显存与延迟数字为近似估算，
+        实际结果请以官方技术报告、推理框架与你自己的压测为准。
+      </p>
+    </section>
+  </main>
+</div>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div>
+      <div class="mark">每一个 token，都有自己的轨道与预算。</div>
+      <p>写于 2026-11 · 基于 RoFormer、GQA、DeepSeek-V2、Switch Transformer、PagedAttention 等公开论文。页面中的互动实验均为手写教学示意，数值用于解释机制，不代表任何真实 checkpoint 的输出。</p>
+    </div>
+    <div>
+      <a href="#top">回到顶部 ↑</a><br>
+      <span>orbit / notes · modern llm architecture</span>
+    </div>
+  </div>
+</footer>
+
+<button class="back-top" id="backTop" type="button" aria-label="回到顶部">↑</button>
+
+<script>
+(function () {
+  'use strict';
+
+  var $ = function (sel, root) { return (root || document).querySelector(sel); };
+  var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+  function fmt(v, d) { return Number(v).toFixed(d == null ? 2 : d); }
+
+  /* ---------- progress + back to top ---------- */
+  var progressBar = $('#progressBar');
+  var backTop = $('#backTop');
+  var ticking = false;
+
+  function updateToc() {
+    var sectionEls = $$('main section[id]');
+    var tocLinks = $$('.toc a');
+    if (!sectionEls.length) return;
+    var y = window.scrollY || document.documentElement.scrollTop || 0;
+    var marker = y + Math.min(190, window.innerHeight * 0.23);
+    var current = null;
+    sectionEls.forEach(function (s) {
+      var top = s.getBoundingClientRect().top + y;
+      if (top <= marker) current = s.id;
+    });
+    tocLinks.forEach(function (a) {
+      a.classList.toggle('active', !!current && a.getAttribute('href') === '#' + current);
+    });
+  }
+
+  function updateChrome() {
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    var y = window.scrollY || document.documentElement.scrollTop || 0;
+    if (progressBar) progressBar.style.width = (max > 0 ? clamp((y / max) * 100, 0, 100) : 0) + '%';
+    if (backTop) backTop.classList.toggle('show', y > 760);
+    updateToc();
+    ticking = false;
+  }
+  function onScroll() {
+    if (!ticking) {
+      ticking = true;
+      window.requestAnimationFrame(updateChrome);
+    }
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+
+  var printBtn = $('#printBtn');
+  if (printBtn) printBtn.addEventListener('click', function () { window.print(); });
+  if (backTop) backTop.addEventListener('click', function () {
+    window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+  });
+
+  /* ---------- mobile toc ---------- */
+  var mobileTocBtn = $('#mobileTocBtn');
+  var mobileToc = $('#mobileToc');
+  if (mobileTocBtn && mobileToc) {
+    mobileTocBtn.addEventListener('click', function () {
+      var open = mobileToc.classList.toggle('open');
+      mobileTocBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    $$('a', mobileToc).forEach(function (a) {
+      a.addEventListener('click', function () {
+        mobileToc.classList.remove('open');
+        mobileTocBtn.setAttribute('aria-expanded', 'false');
+      });
+    });
+  }
+
+  /* ---------- reveal ---------- */
+  if ('IntersectionObserver' in window) {
+    var revealObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: '0px 0px -7% 0px', threshold: 0.04 });
+    $$('.reveal').forEach(function (el) { revealObserver.observe(el); });
+  } else {
+    $$('.reveal').forEach(function (el) { el.classList.add('is-visible'); });
+  }
+
+  /* ---------- copy code ---------- */
+  function legacyCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+  $$('.code-block').forEach(function (block) {
+    var btn = $('.copy-btn', block);
+    var code = $('pre code', block);
+    if (!btn || !code) return;
+    btn.addEventListener('click', function () {
+      var text = code.innerText;
+      var reset = function () {
+        btn.textContent = '已复制';
+        window.setTimeout(function () { btn.textContent = '复制'; }, 1400);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(reset).catch(function () {
+          legacyCopy(text); reset();
+        });
+      } else {
+        legacyCopy(text); reset();
+      }
+    });
+  });
+
+  /* ---------- shared math helpers ---------- */
+  function softmax(values) {
+    var m = Math.max.apply(null, values);
+    var exps = values.map(function (v) { return Math.exp(v - m); });
+    var sum = exps.reduce(function (a, b) { return a + b; }, 0);
+    return exps.map(function (v) { return v / sum; });
+  }
+  function entropyNats(probs) {
+    return probs.reduce(function (acc, p) {
+      return p > 1e-12 ? acc - p * Math.log(p) : acc;
+    }, 0);
+  }
+  function escapeHTML(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  /* ---------- RoPE dial ---------- */
+  var ropeDial = $('#ropeDial');
+  if (ropeDial) {
+    var ropeM = $('#ropeM');
+    var ropeN = $('#ropeN');
+    var ropeMOut = $('#ropeMOut');
+    var ropeNOut = $('#ropeNOut');
+    var ropeBase = $('#ropeBase');
+    var ropeMulti = $('#ropeMulti');
+    var ropeDeltaEl = $('#ropeDelta');
+    var ropePhaseEl = $('#ropePhase');
+    var ropeDotEl = $('#ropeDot');
+    var ropeAngleEl = $('#ropeAngle');
+    var ropeTotalEl = $('#ropeTotal');
+    var ropeNormEl = $('#ropeNorm');
+    var ropeSpectrum = $('#ropeSpectrum');
+
+    var BANDS = 8;
+    var qAng = [-22, 8, 34, -58, 66, 14, -31, 48];
+    var kAng = [26, -14, 4, 41, -21, 58, 9, -44];
+    var qLen = [1.0, 0.92, 0.84, 0.78, 0.7, 0.64, 0.58, 0.52];
+    var kLen = [0.96, 0.9, 0.83, 0.75, 0.69, 0.62, 0.57, 0.51];
+
+    function deg2rad(d) { return d * Math.PI / 180; }
+    function rad2deg(r) { return r * 180 / Math.PI; }
+    function normAngle(d) { return ((d + 180) % 360 + 360) % 360 - 180; }
+    function thetaFor(i, base) { return Math.pow(base, -2 * i / 16); }
+
+    function polar(cx, cy, r, a) {
+      return [cx + r * Math.cos(a), cy - r * Math.sin(a)];
+    }
+
+    function arcPath(cx, cy, r, a0, a1) {
+      var diff = normAngle(rad2deg(a1 - a0));
+      var steps = 22;
+      var pts = [];
+      for (var s = 0; s <= steps; s++) {
+        var a = a0 + (a1 - a0) * (s / steps);
+        pts.push(polar(cx, cy, r, a));
+      }
+      return 'M ' + pts.map(function (p) { return p[0].toFixed(2) + ' ' + p[1].toFixed(2); }).join(' L ');
+    }
+
+    function renderRope() {
+      var m = Number(ropeM.value);
+      var n = Number(ropeN.value);
+      var base = Number(ropeBase.value);
+      var multi = ropeMulti.checked;
+      var theta0 = thetaFor(0, base);
+      var delta = n - m;
+      var phase = delta * theta0;
+      var aq = deg2rad(qAng[0]) + m * theta0;
+      var ak = deg2rad(kAng[0]) + n * theta0;
+      var cx = 170, cy = 170, R = 118;
+
+      ropeMOut.textContent = m;
+      ropeNOut.textContent = n;
+      ropeDeltaEl.textContent = (delta > 0 ? '+' : '') + delta;
+      ropePhaseEl.textContent = phase.toFixed(3);
+
+      var dot2d = qLen[0] * kLen[0] * Math.cos(ak - aq);
+      var angBetween = rad2deg(Math.acos(Math.max(-1, Math.min(1, Math.cos(ak - aq)))));
+      ropeDotEl.textContent = dot2d.toFixed(3);
+      ropeAngleEl.textContent = angBetween.toFixed(1) + '°';
+
+      var tick = '';
+      for (var t = 0; t < 24; t++) {
+        var ta = deg2rad(t * 15 - 90);
+        var p1 = polar(cx, cy, R + 7, ta);
+        var p2 = polar(cx, cy, R + (t % 6 === 0 ? 14 : 10), ta);
+        tick += '<line x1="' + p1[0].toFixed(1) + '" y1="' + p1[1].toFixed(1) +
+          '" x2="' + p2[0].toFixed(1) + '" y2="' + p2[1].toFixed(1) +
+          '" stroke="#93a4d4" stroke-opacity="' + (t === m % 24 || t === n % 24 ? '.85' : '.25') + '" stroke-width="1"/>';
+      }
+      var mTick = polar(cx, cy, 26, deg2rad(m * 15 - 90));
+      var nTick = polar(cx, cy, 26, deg2rad(n * 15 - 90));
+
+      var qp = polar(cx, cy, 108, aq);
+      var kp = polar(cx, cy, 108, ak);
+      var qGhost = polar(cx, cy, 108, deg2rad(qAng[0]));
+      var kGhost = polar(cx, cy, 108, deg2rad(kAng[0]));
+
+      /* draw the shorter arc between the two vectors */
+      var aShort = ak;
+      while (aShort - aq > Math.PI) aShort -= 2 * Math.PI;
+      while (aShort - aq < -Math.PI) aShort += 2 * Math.PI;
+      var mid = aq + (aShort - aq) / 2;
+      var label = polar(cx, cy, 62, mid);
+
+      ropeDial.innerHTML =
+        '<defs>' +
+        '<marker id="rpQ" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">' +
+        '<path d="M0 0 L10 5 L0 10 z" fill="#5eead4"/></marker>' +
+        '<marker id="rpK" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">' +
+        '<path d="M0 0 L10 5 L0 10 z" fill="#ffd166"/></marker>' +
+        '<radialGradient id="rpGlow" cx=".5" cy=".5" r=".5">' +
+        '<stop offset="0" stop-color="#5eead4" stop-opacity=".16"/>' +
+        '<stop offset="1" stop-color="#5eead4" stop-opacity="0"/></radialGradient>' +
+        '</defs>' +
+        '<circle cx="170" cy="170" r="132" fill="url(#rpGlow)"/>' +
+        tick +
+        '<circle cx="170" cy="170" r="118" fill="none" stroke="#93a4d4" stroke-opacity=".22"/>' +
+        '<circle cx="170" cy="170" r="108" fill="none" stroke="#93a4d4" stroke-opacity=".12" stroke-dasharray="2 5"/>' +
+        '<line x1="44" y1="170" x2="296" y2="170" stroke="#93a4d4" stroke-opacity=".13"/>' +
+        '<line x1="170" y1="44" x2="170" y2="296" stroke="#93a4d4" stroke-opacity=".13"/>' +
+        '<circle cx="' + mTick[0].toFixed(1) + '" cy="' + mTick[1].toFixed(1) + '" r="2.2" fill="#5eead4" opacity=".7"/>' +
+        '<circle cx="' + nTick[0].toFixed(1) + '" cy="' + nTick[1].toFixed(1) + '" r="2.2" fill="#ffd166" opacity=".7"/>' +
+        '<line x1="170" y1="170" x2="' + qGhost[0].toFixed(1) + '" y2="' + qGhost[1].toFixed(1) + '" stroke="#5eead4" stroke-opacity=".16" stroke-dasharray="3 4"/>' +
+        '<line x1="170" y1="170" x2="' + kGhost[0].toFixed(1) + '" y2="' + kGhost[1].toFixed(1) + '" stroke="#ffd166" stroke-opacity=".16" stroke-dasharray="3 4"/>' +
+        '<path d="' + arcPath(cx, cy, 46, aq, aShort) + '" fill="none" stroke="#ffd166" stroke-opacity=".9" stroke-width="1.5" stroke-dasharray="3 3"/>' +
+        '<line x1="170" y1="170" x2="' + qp[0].toFixed(1) + '" y2="' + qp[1].toFixed(1) + '" stroke="#5eead4" stroke-width="2.6" stroke-linecap="round" marker-end="url(#rpQ)"/>' +
+        '<line x1="170" y1="170" x2="' + kp[0].toFixed(1) + '" y2="' + kp[1].toFixed(1) + '" stroke="#ffd166" stroke-width="2.6" stroke-linecap="round" marker-end="url(#rpK)"/>' +
+        '<circle cx="170" cy="170" r="4" fill="#eafffb"/>' +
+        '<text x="' + (qp[0] + 8).toFixed(1) + '" y="' + (qp[1] - 6).toFixed(1) + '" fill="#8ff5e6" font-family="SFMono-Regular,Consolas,monospace" font-size="10">q·R(mθ)</text>' +
+        '<text x="' + (kp[0] + 8).toFixed(1) + '" y="' + (kp[1] + 14).toFixed(1) + '" fill="#ffe3a0" font-family="SFMono-Regular,Consolas,monospace" font-size="10">k·R(nθ)</text>' +
+        '<text x="' + (label[0] - 16).toFixed(1) + '" y="' + label[1].toFixed(1) + '" fill="#ffd166" font-family="SFMono-Regular,Consolas,monospace" font-size="9">Δ·θ₀</text>' +
+        '<text x="18" y="330" fill="#93a4d4" font-family="SFMono-Regular,Consolas,monospace" font-size="9">m=' + m + ' · n=' + n + ' · Δ=' + delta + '</text>';
+
+      var total = 0;
+      var normBase = 0;
+      var rows = '';
+      var maxAbs = 0.0001;
+      var contribs = [];
+      for (var i = 0; i < BANDS; i++) {
+        var th = thetaFor(i, base);
+        var dlt = (n - m) * th;
+        var aq0 = deg2rad(qAng[i]);
+        var ak0 = deg2rad(kAng[i]);
+        var qx = qLen[i] * Math.cos(aq0), qy = qLen[i] * Math.sin(aq0);
+        var kx = kLen[i] * Math.cos(ak0), ky = kLen[i] * Math.sin(ak0);
+        var qk = qx * kx + qy * ky;
+        var cross = qx * ky - qy * kx;
+        var c = qk * Math.cos(dlt) - cross * Math.sin(dlt);
+        contribs.push(c);
+        maxAbs = Math.max(maxAbs, Math.abs(c));
+        normBase += qLen[i] * kLen[i];
+        if (multi || i === 0) total += c;
+      }
+      for (var j = 0; j < BANDS; j++) {
+        var w = Math.abs(contribs[j]) / maxAbs * 50;
+        var positive = contribs[j] >= 0;
+        rows += '<div class="spec-row" style="opacity:' + (multi ? '1' : (j === 0 ? '1' : '.28')) + '">' +
+          '<span class="sk">i=' + j + '</span>' +
+          '<span class="spec-track"><span class="zero"></span>' +
+          '<span class="spec-fill' + (positive ? '' : ' neg') + '" style="left:' + (positive ? 50 : 50 - w).toFixed(2) + '%;width:' + w.toFixed(2) + '%"></span></span>' +
+          '<span class="sv">' + contribs[j].toFixed(2) + '</span></div>';
+      }
+      ropeSpectrum.innerHTML = rows;
+      ropeTotalEl.textContent = total.toFixed(3);
+      ropeNormEl.textContent = (total / normBase).toFixed(3);
+    }
+
+    ropeM.addEventListener('input', renderRope);
+    ropeN.addEventListener('input', renderRope);
+    ropeBase.addEventListener('change', renderRope);
+    ropeMulti.addEventListener('change', renderRope);
+    renderRope();
+  }
+
+  /* ---------- KV cache calculator ---------- */
+  var kvLayers = $('#kvLayers');
+  if (kvLayers) {
+    var kvHeads = $('#kvHeads');
+    var kvKv = $('#kvKv');
+    var kvDim = $('#kvDim');
+    var kvSeq = $('#kvSeq');
+    var kvBatch = $('#kvBatch');
+    var kvDtype = $('#kvDtype');
+    var kvLayersOut = $('#kvLayersOut');
+    var kvHeadsOut = $('#kvHeadsOut');
+    var kvKvOut = $('#kvKvOut');
+    var kvDimOut = $('#kvDimOut');
+    var kvSeqOut = $('#kvSeqOut');
+    var kvBatchOut = $('#kvBatchOut');
+    var kvBig = $('#kvBig');
+    var kvSub = $('#kvSub');
+    var kvMeterFill = $('#kvMeterFill');
+    var kvRatioLabel = $('#kvRatioLabel');
+    var kvPerToken = $('#kvPerToken');
+    var kvMha = $('#kvMha');
+    var kvBandwidth = $('#kvBandwidth');
+    var kvHeadRatio = $('#kvHeadRatio');
+    var kvFormulaLive = $('#kvFormulaLive');
+    var kvPresetWrap = $('#kvPresets');
+
+    var kvMla = false;
+    var kvLabel = 'Llama 3 8B';
+    var GIB = Math.pow(1024, 3);
+    var BW = 3.35e12;
+
+    var kvPresets = {
+      'llama2-7b': { name: 'Llama 2 7B', layers: 32, heads: 32, kv: 32, dim: 128, seq: 4096, batch: 8, mla: false },
+      'llama2-13b': { name: 'Llama 2 13B', layers: 40, heads: 40, kv: 40, dim: 128, seq: 4096, batch: 8, mla: false },
+      'llama3-8b': { name: 'Llama 3 8B', layers: 32, heads: 32, kv: 8, dim: 128, seq: 4096, batch: 8, mla: false },
+      'mistral-7b': { name: 'Mistral 7B', layers: 32, heads: 32, kv: 8, dim: 128, seq: 8192, batch: 8, mla: false },
+      'llama3-70b': { name: 'Llama 3 70B', layers: 80, heads: 64, kv: 8, dim: 128, seq: 8192, batch: 8, mla: false },
+      'deepseek-v2': { name: 'DeepSeek-V2 (MLA)', layers: 60, heads: 128, kv: 1, dim: 128, seq: 8192, batch: 8, mla: true }
+    };
+
+    function fmtSeq(v) {
+      return v >= 1024 ? (v / 1024).toFixed(v % 1024 === 0 ? 0 : 1) + 'k' : String(v);
+    }
+    function fmtBytes(bytes) {
+      var gib = bytes / GIB;
+      if (gib >= 1) return gib.toFixed(2) + ' GiB';
+      return (bytes / (1024 * 1024)).toFixed(1) + ' MiB';
+    }
+    function fmtMs(ms) {
+      if (ms >= 1) return ms.toFixed(2) + ' ms';
+      return (ms * 1000).toFixed(0) + ' µs';
+    }
+
+    function renderKv() {
+      var layers = Number(kvLayers.value);
+      var heads = Number(kvHeads.value);
+      var kvh = Math.min(Number(kvKv.value), heads);
+      var dim = Number(kvDim.value);
+      var seq = Number(kvSeq.value);
+      var batch = Number(kvBatch.value);
+      var bytes = Number(kvDtype.value);
+
+      kvLayersOut.textContent = layers;
+      kvHeadsOut.textContent = heads;
+      kvKvOut.textContent = kvMla ? '—' : kvh;
+      kvDimOut.textContent = dim;
+      kvSeqOut.textContent = fmtSeq(seq);
+      kvBatchOut.textContent = batch;
+      kvKv.disabled = kvMla;
+      kvKv.style.opacity = kvMla ? '.35' : '1';
+
+      var kvBytes = kvMla
+        ? layers * (512 + 64) * seq * batch * bytes
+        : 2 * layers * kvh * dim * seq * batch * bytes;
+      var mhaBytes = 2 * layers * heads * dim * seq * batch * bytes;
+      var perToken = (kvMla ? layers * (512 + 64) : 2 * layers * kvh * dim) * batch * bytes;
+      var ratio = mhaBytes > 0 ? kvBytes / mhaBytes : 0;
+      var bwMs = kvBytes / BW * 1000;
+
+      kvBig.innerHTML = fmtBytes(kvBytes).replace(/ (GiB|MiB)$/, ' <small>$1</small>');
+      kvSub.textContent = kvLabel + ' 近似 · ' + fmtSeq(seq) + ' 上下文 · batch ' + batch + ' · ' +
+        (bytes === 2 ? 'FP16/BF16' : bytes === 1 ? 'FP8' : 'INT4') + ' · ' + (kvMla ? 'MLA latent' : 'GQA/MHA');
+      kvMeterFill.style.width = clamp(ratio * 100, 1.5, 100).toFixed(1) + '%';
+      kvRatioLabel.textContent = (ratio * 100 < 1 ? (ratio * 100).toFixed(2) : (ratio * 100).toFixed(1)) + '%';
+      kvPerToken.textContent = fmtBytes(perToken);
+      kvMha.textContent = fmtBytes(mhaBytes);
+      kvBandwidth.textContent = fmtMs(bwMs);
+      kvHeadRatio.textContent = kvMla ? 'MLA · 576 / 层' : kvh + ' / ' + heads + ' (' + (heads / kvh).toFixed(1) + '× 共享)';
+
+      kvFormulaLive.innerHTML = kvMla
+        ? '<b>M</b> = ' + layers + ' × (512 + 64) × ' + fmtSeq(seq) + ' × ' + batch + ' × ' + bytes + ' B = ' + fmtBytes(kvBytes)
+        : '<b>M</b> = 2 × ' + layers + ' × ' + kvh + ' × ' + dim + ' × ' + fmtSeq(seq) + ' × ' + batch + ' × ' + bytes + ' B = ' + fmtBytes(kvBytes);
+    }
+
+    function applyKvPreset(key) {
+      var p = kvPresets[key];
+      if (!p) return;
+      kvMla = p.mla;
+      kvLabel = p.name;
+      kvLayers.value = p.layers;
+      kvHeads.value = p.heads;
+      kvKv.max = String(Math.max(p.heads, 1));
+      kvKv.value = p.kv;
+      kvDim.value = p.dim;
+      kvSeq.value = p.seq;
+      kvBatch.value = p.batch;
+      $$('button', kvPresetWrap).forEach(function (b) {
+        b.classList.toggle('active', b.dataset.preset === key);
+      });
+      renderKv();
+    }
+
+    $$('button', kvPresetWrap).forEach(function (btn) {
+      btn.addEventListener('click', function () { applyKvPreset(btn.dataset.preset); });
+    });
+
+    [kvLayers, kvHeads, kvKv, kvDim, kvSeq, kvBatch].forEach(function (el) {
+      el.addEventListener('input', function () {
+        if (kvMla) {
+          kvMla = false;
+          kvLabel = '自定义配置';
+          $$('button', kvPresetWrap).forEach(function (b) { b.classList.remove('active'); });
+        }
+        if (el === kvHeads) {
+          var h = Number(kvHeads.value);
+          kvKv.max = String(h);
+          if (Number(kvKv.value) > h) kvKv.value = String(h);
+        }
+        renderKv();
+      });
+    });
+    kvDtype.addEventListener('change', renderKv);
+    applyKvPreset('llama3-8b');
+  }
+
+  /* ---------- MoE routing sandbox ---------- */
+  var moeTokensEl = $('#moeTokens');
+  if (moeTokensEl) {
+    var moeExperts = $('#moeExperts');
+    var moeTopk = $('#moeTopk');
+    var moeTemp = $('#moeTemp');
+    var moeCap = $('#moeCap');
+    var moeBalance = $('#moeBalance');
+    var moeExpertsOut = $('#moeExpertsOut');
+    var moeTopkOut = $('#moeTopkOut');
+    var moeTempOut = $('#moeTempOut');
+    var moeCapOut = $('#moeCapOut');
+    var moeLoads = $('#moeLoads');
+    var moeTotalParams = $('#moeTotalParams');
+    var moeActiveParams = $('#moeActiveParams');
+    var moeActiveRatio = $('#moeActiveRatio');
+    var moeDropped = $('#moeDropped');
+    var moeImbalance = $('#moeImbalance');
+    var moeCapacityEl = $('#moeCapacity');
+    var moeHot = $('#moeHot');
+    var moeAux = $('#moeAux');
+    var moeTokenCount = $('#moeTokenCount');
+
+    var moeWords = ['正文', '导航', '广告', '标题', '版权', '评论', '链接', '图片', '摘要',
+      '作者', '时间', '标签', '推荐', '页脚', '面包屑', '弹窗', '分页', '目录'];
+    var moeAff = moeWords.map(function (w, i) {
+      var e1 = i % 8;
+      var e2 = (i * 3 + 2) % 8;
+      var row = [];
+      for (var j = 0; j < 8; j++) {
+        var h = Math.abs(Math.sin((i + 1) * 12.9898 + (j + 1) * 78.233) * 43758.5453) % 1;
+        var v = 0.12 + h * 0.55;
+        if (j === e1) v = 2.75 + h * 0.5;
+        if (j === e2) v = 1.6 + h * 0.35;
+        row.push(v);
+      }
+      return row;
+    });
+
+    function moeRoute(E, K, temp, capFactor, bias) {
+      var T = moeWords.length;
+      var cap = Math.max(1, Math.ceil(capFactor * T * K / E));
+      var probs = [];
+      var tops = [];
+      var conf = [];
+      for (var t = 0; t < T; t++) {
+        var logits = [];
+        for (var e = 0; e < E; e++) logits.push(moeAff[t][e % 8] - (bias ? bias[e] : 0));
+        var pr = softmax(logits.map(function (v) { return v / temp; }));
+        var idx = pr.map(function (v, i) { return i; }).sort(function (a, b) { return pr[b] - pr[a]; }).slice(0, K);
+        var c = idx.reduce(function (acc, i) { return acc + pr[i]; }, 0);
+        probs.push(pr);
+        tops.push(idx);
+        conf.push(c);
+      }
+      var order = probs.map(function (_, i) { return i; }).sort(function (a, b) {
+        return conf[b] - conf[a] || a - b;
+      });
+      var load = new Array(E).fill(0);
+      var assign = new Array(T).fill(null);
+      var dropped = [];
+      order.forEach(function (t) {
+        var placed = [];
+        for (var j = 0; j < tops[t].length; j++) {
+          var e = tops[t][j];
+          if (load[e] < cap) {
+            load[e]++;
+            placed.push(e);
+          }
+        }
+        if (placed.length === 0) dropped.push(t);
+        assign[t] = placed;
+      });
+      return { cap: cap, load: load, assign: assign, dropped: dropped, probs: probs, tops: tops, capFactor: capFactor };
+    }
+
+    function renderMoe() {
+      var E = Number(moeExperts.value);
+      var K = Math.min(Number(moeTopk.value), E);
+      var temp = Number(moeTemp.value);
+      var capFactor = Number(moeCap.value);
+      moeTopk.max = String(E);
+      if (Number(moeTopk.value) > E) moeTopk.value = String(E);
+      K = Math.min(Number(moeTopk.value), E);
+
+      moeExpertsOut.textContent = E;
+      moeTopkOut.textContent = K;
+      moeTempOut.textContent = temp.toFixed(1);
+      moeCapOut.textContent = capFactor.toFixed(2);
+
+      var result;
+      if (moeBalance.checked) {
+        var bias = new Array(E).fill(0);
+        for (var it = 0; it < 3; it++) {
+          var r0 = moeRoute(E, K, temp, capFactor, bias);
+          var avg = r0.load.reduce(function (a, b) { return a + b; }, 0) / E;
+          for (var e = 0; e < E; e++) {
+            bias[e] += 0.7 * (r0.load[e] - avg) / Math.max(1, r0.cap);
+          }
+        }
+        result = moeRoute(E, K, temp, capFactor, bias);
+      } else {
+        result = moeRoute(E, K, temp, capFactor, null);
+      }
+
+      var chips = moeWords.map(function (w, i) {
+        var a = result.assign[i] || [];
+        var dropped = result.dropped.indexOf(i) !== -1;
+        var cls = 'moe-token';
+        if (dropped) cls += ' dropped';
+        else if (a.length) cls += ' e' + a[0];
+        var title = w + ' → ' + (dropped ? 'dropped' : 'E' + a.join(', E'));
+        return '<span class="' + cls + '" title="' + escapeHTML(title) + '">' + escapeHTML(w) + '</span>';
+      }).join('');
+      moeTokensEl.innerHTML = chips;
+      moeTokenCount.textContent = moeWords.length + ' tokens · top-' + K;
+
+      var maxLoad = Math.max.apply(null, result.load.concat([result.cap, 1]));
+      var rows = '';
+      for (var i = 0; i < E; i++) {
+        var w = result.load[i] / maxLoad * 100;
+        var capPos = result.cap / maxLoad * 100;
+        var hue = i % 8;
+        rows += '<div class="moe-load-row">' +
+          '<span class="moe-load-name">E' + i + '</span>' +
+          '<span class="moe-load-track"><span class="moe-load-fill e' + hue + '" style="width:' + w.toFixed(1) + '%"></span>' +
+          '<span class="moe-load-cap" style="left:' + capPos.toFixed(1) + '%"></span></span>' +
+          '<span class="moe-load-num">' + result.load[i] + ' / ' + result.cap + '</span></div>';
+      }
+      moeLoads.innerHTML = rows;
+
+      var total = 2.0 + E * 5.6;
+      var active = 2.0 + K * 5.6;
+      moeTotalParams.textContent = total.toFixed(1) + 'B';
+      moeActiveParams.textContent = active.toFixed(1) + 'B';
+      moeActiveRatio.textContent = (active / total * 100).toFixed(1) + '%';
+      moeDropped.textContent = String(result.dropped.length);
+      moeDropped.className = result.dropped.length ? 'bad' : 'good';
+      moeCapacityEl.textContent = String(result.cap);
+
+      var mean = result.load.reduce(function (a, b) { return a + b; }, 0) / E;
+      var variance = result.load.reduce(function (a, b) { return a + (b - mean) * (b - mean); }, 0) / E;
+      var cv = mean > 0 ? Math.sqrt(variance) / mean * 100 : 0;
+      moeImbalance.textContent = 'CV ' + cv.toFixed(0) + '%';
+      var hotIdx = 0;
+      result.load.forEach(function (v, idx) { if (v > result.load[hotIdx]) hotIdx = idx; });
+      moeHot.textContent = 'E' + hotIdx + ' · ' + result.load[hotIdx] + ' tokens';
+
+      var aux = 0;
+      for (var e2 = 0; e2 < E; e2++) {
+        var f = result.load[e2] / moeWords.length;
+        var pAvg = 0;
+        for (var t2 = 0; t2 < moeWords.length; t2++) pAvg += result.probs[t2][e2];
+        pAvg /= moeWords.length;
+        aux += f * pAvg;
+      }
+      aux *= E;
+      moeAux.textContent = aux.toFixed(3);
+    }
+
+    [moeExperts, moeTopk, moeTemp, moeCap].forEach(function (el) {
+      el.addEventListener('input', renderMoe);
+    });
+    moeBalance.addEventListener('change', renderMoe);
+    renderMoe();
+  }
+
+  /* ---------- decode stepper ---------- */
+  var decodeTrack = $('#decodeTrack');
+  if (decodeTrack) {
+    var decodeStep = $('#decodeStep');
+    var decodePlay = $('#decodePlay');
+    var decodeReset = $('#decodeReset');
+    var decodeCacheEl = $('#decodeCache');
+    var decodeCacheFill = $('#decodeCacheFill');
+    var decodeCacheVal = $('#decodeCacheVal');
+    var decodeStepMs = $('#decodeStepMs');
+    var decodeWeightFill = $('#decodeWeightFill');
+    var decodeWeightVal = $('#decodeWeightVal');
+    var decodeKvFill = $('#decodeKvFill');
+    var decodeKvVal = $('#decodeKvVal');
+    var decodeComputeFill = $('#decodeComputeFill');
+    var decodeComputeVal = $('#decodeComputeVal');
+    var decodeStepNum = $('#decodeStepNum');
+    var decodeSeq = $('#decodeSeq');
+    var decodeTtft = $('#decodeTtft');
+    var decodeTpot = $('#decodeTpot');
+    var decodeTps = $('#decodeTps');
+    var decodeKv128 = $('#decodeKv128');
+
+    var dPrompt = ['&lt;bos&gt;', '判断', '这篇', '网页', '正文', '是否', '完整', '？'];
+    var dGen = ['正文', '包含', '导航', '、', '广告', '与', '页脚', '，', '主体', '段落',
+      '只有', '两句', '，', '疑似', '由', '模板', '采集', '生成', '，', '建议',
+      '标记', '为', '低质', '页面', '。', '此外', '图片', '缺失', 'alt', '文本'];
+    var dState = { gen: 0, timer: null };
+    var dKvPerToken = 2 * 32 * 8 * 128 * 2; /* 131072 B = 128 KiB */
+    var dBW = 3.35e12;
+    var dWeightBytes = 14 * Math.pow(1024, 3);
+    var dWeightMs = dWeightBytes / dBW * 1000;
+    var dComputeMs = 0.55;
+
+    function renderDecode() {
+      var totalTokens = dPrompt.length + dState.gen;
+      var cacheBytes = totalTokens * dKvPerToken;
+      var cacheMiB = cacheBytes / (1024 * 1024);
+      var kvMs = cacheBytes / dBW * 1000;
+      var totalMs = dWeightMs + kvMs + dComputeMs;
+
+      var html = dPrompt.map(function (t) {
+        return '<span class="dt-token prompt">' + t + '</span>';
+      }).join('');
+      html += dGen.slice(0, dState.gen).map(function (t, i) {
+        var isNew = i === dState.gen - 1;
+        return '<span class="dt-token gen' + (isNew ? ' new' : '') + '">' + t + '</span>';
+      }).join('');
+      if (dState.gen < dGen.length) {
+        html += '<span class="dt-cursor" aria-hidden="true"></span>';
+      } else {
+        html += '<span class="dt-token" style="background:rgba(255,209,102,.12);color:#ffe6ad">[EOS]</span>';
+      }
+      decodeTrack.innerHTML = html;
+
+      decodeCacheEl.textContent = cacheMiB.toFixed(2) + ' MiB';
+      decodeCacheVal.textContent = cacheMiB.toFixed(2) + ' MiB';
+      decodeCacheFill.style.width = clamp(totalTokens / 128 * 100, 0.6, 100).toFixed(1) + '%';
+      decodeStepMs.textContent = totalMs.toFixed(2) + ' ms';
+
+      var scale = Math.max(5.2, totalMs);
+      decodeWeightFill.style.width = (dWeightMs / scale * 100).toFixed(1) + '%';
+      decodeWeightVal.textContent = dWeightMs.toFixed(2) + ' ms';
+      decodeKvFill.style.width = (kvMs / scale * 100).toFixed(1) + '%';
+      decodeKvVal.textContent = kvMs < 0.01 ? '<0.01 ms' : kvMs.toFixed(2) + ' ms';
+      decodeComputeFill.style.width = (dComputeMs / scale * 100).toFixed(1) + '%';
+      decodeComputeVal.textContent = dComputeMs.toFixed(2) + ' ms';
+
+      decodeStepNum.textContent = dState.gen;
+      decodeSeq.textContent = totalTokens;
+      decodeTtft.textContent = (8 + 0.045 * dPrompt.length).toFixed(1) + ' ms';
+      decodeTpot.textContent = totalMs.toFixed(2) + ' ms';
+      decodeTps.textContent = (1000 / totalMs).toFixed(0) + ' tok/s';
+      decodeKv128.textContent = (131072 * dKvPerToken / dBW * 1000).toFixed(2) + ' ms';
+
+      decodeStep.disabled = dState.gen >= dGen.length;
+      decodeStep.textContent = dState.gen >= dGen.length ? '已生成完毕' : '生成 1 个 token';
+    }
+
+    function stopDecode() {
+      if (dState.timer) {
+        window.clearInterval(dState.timer);
+        dState.timer = null;
+      }
+      decodePlay.textContent = '连续播放';
+    }
+
+    decodeStep.addEventListener('click', function () {
+      if (dState.gen < dGen.length) {
+        dState.gen++;
+        renderDecode();
+      }
+    });
+    decodePlay.addEventListener('click', function () {
+      if (dState.timer) {
+        stopDecode();
+        return;
+      }
+      if (dState.gen >= dGen.length) return;
+      decodePlay.textContent = '暂停';
+      dState.timer = window.setInterval(function () {
+        if (dState.gen >= dGen.length) {
+          stopDecode();
+          renderDecode();
+          return;
+        }
+        dState.gen++;
+        renderDecode();
+      }, reduceMotion ? 700 : 420);
+    });
+    decodeReset.addEventListener('click', function () {
+      stopDecode();
+      dState.gen = 0;
+      renderDecode();
+    });
+
+    renderDecode();
+  }
+
+  /* ---------- sampling playground ---------- */
+  var sampleBars = $('#sampleBars');
+  if (sampleBars) {
+    var sampleTemp = $('#sampleTemp');
+    var sampleK = $('#sampleK');
+    var sampleP = $('#sampleP');
+    var sampleTempOut = $('#sampleTempOut');
+    var sampleKOut = $('#sampleKOut');
+    var samplePOut = $('#samplePOut');
+    var samplePick = $('#samplePick');
+    var sampleEntropy = $('#sampleEntropy');
+    var sampleEff = $('#sampleEff');
+    var sampleKept = $('#sampleKept');
+    var sampleMass = $('#sampleMass');
+    var sampleTop1 = $('#sampleTop1');
+    var sampleCount = $('#sampleCount');
+    var sampleHistory = $('#sampleHistory');
+    var sampleDraw = $('#sampleDraw');
+    var sampleResetStats = $('#sampleResetStats');
+
+    var sw = ['完整', '导航', '广告', '正文', '采集', '标题', '页脚', '图片', '模板', '低质', '推荐', '评论'];
+    var sl = [3.2, 2.9, 2.4, 2.2, 1.9, 1.6, 1.3, 1.1, 0.8, 0.5, 0.1, -0.4];
+    var sState = { finalProbs: [], history: [], count: 0 };
+
+    function computeSample() {
+      var T = Number(sampleTemp.value);
+      var K = Number(sampleK.value);
+      var P = Number(sampleP.value);
+      sampleTempOut.textContent = T.toFixed(2);
+      sampleKOut.textContent = K;
+      samplePOut.textContent = P.toFixed(2);
+
+      var probs = softmax(sl.map(function (v) { return v / T; }));
+      var order = probs.map(function (_, i) { return i; })
+        .sort(function (a, b) { return probs[b] - probs[a]; });
+      var topkIdx = order.slice(0, K);
+      var sumK = topkIdx.reduce(function (acc, i) { return acc + probs[i]; }, 0);
+      var normK = probs.map(function (p, i) {
+        return topkIdx.indexOf(i) !== -1 ? p / sumK : 0;
+      });
+
+      var kept = [];
+      var cum = 0;
+      for (var j = 0; j < topkIdx.length; j++) {
+        var idx = topkIdx[j];
+        kept.push(idx);
+        cum += normK[idx];
+        if (cum >= P) break;
+      }
+      var sumF = kept.reduce(function (acc, i) { return acc + normK[i]; }, 0);
+      var final = probs.map(function (_, i) {
+        return kept.indexOf(i) !== -1 ? normK[i] / sumF : 0;
+      });
+
+      var H = entropyNats(final);
+      var mass = Math.max(0, 1 - kept.reduce(function (acc, i) { return acc + probs[i]; }, 0));
+      var maxP = Math.max.apply(null, final);
+
+      sampleEntropy.textContent = H.toFixed(3);
+      sampleEff.textContent = Math.exp(H).toFixed(2);
+      sampleKept.textContent = kept.length + ' / ' + sw.length;
+      sampleMass.textContent = (mass * 100).toFixed(1) + '%';
+      sampleTop1.textContent = (maxP * 100).toFixed(1) + '%';
+
+      sampleBars.innerHTML = sw.map(function (w, i) {
+        var isKept = final[i] > 0;
+        var width = isKept ? final[i] * 100 : probs[i] * 100;
+        return '<div class="bar-row' + (isKept ? '' : ' cut') + '" title="' +
+          escapeHTML(w) + '：原始 ' + (probs[i] * 100).toFixed(1) + '%，最终 ' + (final[i] * 100).toFixed(1) + '%">' +
+          '<span class="name">' + w + '</span>' +
+          '<div class="bar-track"><div class="bar-fill ' + (isKept ? 'gold' : 'dim') + '" style="width:' +
+          width.toFixed(2) + '%"></div></div>' +
+          '<span class="val">' + (isKept ? (final[i] * 100).toFixed(1) + '%' : '—') + '</span></div>';
+      }).join('');
+
+      sState.finalProbs = final;
+      return final;
+    }
+
+    function clearSampleState() {
+      sState.history = [];
+      sState.count = 0;
+      sampleCount.textContent = '0';
+      sampleHistory.innerHTML = '';
+      samplePick.innerHTML = '<span class="none">分布已更新，点击“采样一次”</span>';
+    }
+
+    function drawSample() {
+      var final = computeSample();
+      var r = Math.random();
+      var acc = 0;
+      var chosen = final.length - 1;
+      for (var i = 0; i < final.length; i++) {
+        acc += final[i];
+        if (r <= acc) { chosen = i; break; }
+      }
+      var p = final[chosen];
+      samplePick.innerHTML = '下一个 token：<span class="picked">' + sw[chosen] + '</span>' +
+        '<span class="none">p = ' + (p * 100).toFixed(1) + '%</span>';
+      sState.count++;
+      sampleCount.textContent = String(sState.count);
+      sState.history.unshift({ word: sw[chosen], p: p });
+      if (sState.history.length > 10) sState.history.pop();
+      sampleHistory.innerHTML = sState.history.map(function (h) {
+        return '<span class="moe-token" title="p = ' + (h.p * 100).toFixed(1) + '%">' + h.word + '</span>';
+      }).join('');
+    }
+
+    [sampleTemp, sampleK, sampleP].forEach(function (el) {
+      el.addEventListener('input', function () {
+        computeSample();
+        clearSampleState();
+      });
+    });
+    sampleDraw.addEventListener('click', drawSample);
+    sampleResetStats.addEventListener('click', function () {
+      computeSample();
+      clearSampleState();
+    });
+    computeSample();
+  }
+
+  updateChrome();
+})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+<script>
+/* KaTeX 自动渲染需要等外部脚本加载完；主交互逻辑不依赖它。 */
+(function () {
+  var hasKatex = typeof window.renderMathInElement === 'function';
+  document.documentElement.classList.add(hasKatex ? 'katex-ready' : 'no-katex');
+  if (!hasKatex) return;
+  try {
+    window.renderMathInElement(document.body, {
+      delimiters: [
+        { left: '$$', right: '$$', display: true },
+        { left: '\\(', right: '\\)', display: false },
+        { left: '\\[', right: '\\]', display: true }
+      ],
+      throwOnError: false
+    });
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>

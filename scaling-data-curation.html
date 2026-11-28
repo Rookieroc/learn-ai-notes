@@ -1,0 +1,3818 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="从 Kaplan 到 Chinchilla，再到 FineWeb、DCLM 与 MinHash/LSH：一篇关于 Scaling Laws、网页语料提纯、PPL 过滤、分类器打分与数据误杀的交互长文。">
+<meta name="color-scheme" content="dark">
+<title>把互联网过一遍筛子 · Scaling Laws 与预训练数据提纯</title>
+<script>document.documentElement.classList.add("js");</script>
+
+<!-- KaTeX 仅用于公式排版；离线时公式保留 LaTeX 源码，全部交互不依赖它。 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+
+<style>
+/* ============================================================
+   00 · REFINERY TOKENS
+   ============================================================ */
+:root{
+  --bg:#071013;
+  --bg-deep:#050b0e;
+  --bg-2:#0a151a;
+  --surface:#0c191e;
+  --surface-2:#10232a;
+  --surface-3:#132a31;
+  --text:#e9e2d6;
+  --text-bright:#fbf6ec;
+  --muted:#a5b2ae;
+  --dim:#6f8583;
+  --faint:#4e625f;
+  --amber:#e8a854;
+  --amber-hi:#ffd79a;
+  --amber-deep:#b77a3c;
+  --verd:#3dd6b5;
+  --verd-dim:#1d8f78;
+  --steel:#728d9d;
+  --red:#f06464;
+  --red-soft:#ff9d91;
+  --line:rgba(211,234,225,.115);
+  --line-strong:rgba(211,234,225,.24);
+  --line-amber:rgba(232,168,84,.28);
+  --serif:"Iowan Old Style","Baskerville","Palatino Linotype","Songti SC","STSong","Noto Serif SC",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+  --mono:"SFMono-Regular","Cascadia Code","Liberation Mono",Menlo,Consolas,monospace;
+  --max:1240px;
+  --measure:840px;
+  --radius:3px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{
+  scroll-behavior:smooth;
+  scroll-padding-top:96px;
+  -webkit-text-size-adjust:100%;
+}
+body{
+  margin:0;
+  min-height:100vh;
+  color:var(--text);
+  background:
+    radial-gradient(1000px 680px at 92% -8%,rgba(232,168,84,.095),transparent 58%),
+    radial-gradient(900px 760px at -8% 24%,rgba(61,214,181,.055),transparent 62%),
+    radial-gradient(720px 560px at 60% 108%,rgba(114,141,157,.06),transparent 60%),
+    var(--bg);
+  font-family:var(--sans);
+  font-size:16px;
+  line-height:1.7;
+  overflow-x:hidden;
+}
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  opacity:.42;
+  background-image:
+    radial-gradient(circle at 1px 1px,rgba(211,234,225,.14) 1px,transparent 1.2px),
+    linear-gradient(rgba(211,234,225,.018) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(211,234,225,.018) 1px,transparent 1px);
+  background-size:32px 32px,128px 128px,128px 128px;
+  -webkit-mask-image:radial-gradient(ellipse at 50% 0%,#000 0%,transparent 78%);
+  mask-image:radial-gradient(ellipse at 50% 0%,#000 0%,transparent 78%);
+}
+::selection{background:rgba(232,168,84,.28);color:#fff}
+a{color:var(--verd);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+img,svg{max-width:100%}
+button,input,select,textarea{font:inherit}
+button{color:inherit}
+textarea{resize:vertical}
+:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+h1,h2,h3,h4,p{margin-top:0}
+p{color:var(--muted);line-height:1.92;margin-bottom:18px}
+strong{color:var(--text-bright);font-weight:650}
+em{color:var(--amber-hi);font-style:normal}
+mark{background:rgba(232,168,84,.14);color:var(--amber-hi);padding:.04em .25em}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0}
+code{
+  font-family:var(--mono);
+  font-size:.88em;
+  color:#d8eee7;
+  background:rgba(61,214,181,.07);
+  border:1px solid rgba(61,214,181,.13);
+  border-radius:2px;
+  padding:.11em .35em;
+  white-space:nowrap;
+}
+pre code{background:none;border:0;padding:0;white-space:pre;color:inherit}
+.container{max-width:var(--max);margin:0 auto;padding:0 28px}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.mono{font-family:var(--mono)}
+.small{font-size:.82rem;line-height:1.72;color:var(--dim)}
+.dim{color:var(--dim)}
+.amber-text{color:var(--amber)}
+.verd-text{color:var(--verd)}
+.noscript-note{border:1px solid var(--line);padding:14px 16px;background:rgba(240,100,100,.05);color:var(--muted);font-size:.85rem}
+
+/* ============================================================
+   01 · CHROME
+   ============================================================ */
+.progress{
+  position:fixed;left:0;right:0;top:0;height:2px;z-index:90;
+  background:rgba(211,234,225,.055);
+}
+.progress span{
+  display:block;height:100%;width:0;
+  background:linear-gradient(90deg,var(--verd),var(--amber) 58%,var(--red));
+  box-shadow:0 0 16px rgba(232,168,84,.48);
+  transition:width .1s linear;
+}
+.topbar{
+  position:fixed;top:0;left:0;right:0;z-index:80;
+  border-bottom:1px solid rgba(211,234,225,.075);
+  background:rgba(6,14,17,.82);
+  -webkit-backdrop-filter:blur(18px) saturate(120%);
+  backdrop-filter:blur(18px) saturate(120%);
+}
+.topbar-inner{
+  max-width:var(--max);margin:0 auto;padding:0 28px;height:58px;
+  display:flex;align-items:center;justify-content:space-between;gap:20px;
+}
+.brand{
+  display:inline-flex;align-items:center;gap:11px;flex:0 0 auto;
+  color:var(--text-bright);font-family:var(--mono);
+  font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;
+}
+.brand:hover{text-decoration:none}
+.brand-mark{
+  position:relative;width:22px;height:22px;border:1px solid var(--amber);
+  transform:rotate(45deg);display:inline-block;
+}
+.brand-mark::before,.brand-mark::after{
+  content:"";position:absolute;background:var(--amber);opacity:.8;
+}
+.brand-mark::before{left:4px;right:4px;top:10px;height:1px}
+.brand-mark::after{top:4px;bottom:4px;left:10px;width:1px}
+.brand b{font-weight:500;letter-spacing:.06em}
+.brand span{color:var(--dim);letter-spacing:.1em}
+.topnav{display:flex;align-items:center;gap:4px}
+.topnav a{
+  color:var(--dim);font-size:.75rem;padding:8px 10px;border-radius:2px;
+  transition:color .2s,background .2s;white-space:nowrap;
+}
+.topnav a:hover{color:var(--text);background:rgba(211,234,225,.05);text-decoration:none}
+.print-btn{
+  border:1px solid var(--line);background:transparent;border-radius:2px;
+  color:var(--muted);font-family:var(--mono);font-size:.64rem;
+  letter-spacing:.06em;padding:7px 10px;cursor:pointer;margin-left:8px;
+  transition:border-color .2s,color .2s,background .2s;
+}
+.print-btn:hover{border-color:var(--line-amber);color:var(--amber);background:rgba(232,168,84,.05)}
+.mobile-toc{display:none;position:relative}
+.mobile-toc summary{
+  list-style:none;cursor:pointer;border:1px solid var(--line);padding:7px 10px;
+  font-family:var(--mono);font-size:.64rem;color:var(--muted);letter-spacing:.08em;
+}
+.mobile-toc summary::-webkit-details-marker{display:none}
+.mobile-toc[open] summary{border-color:var(--line-amber);color:var(--amber)}
+.mobile-toc .mt-panel{
+  position:fixed;left:12px;right:12px;top:64px;width:auto;max-height:calc(100vh - 78px);
+  overflow:auto;
+  background:rgba(8,20,24,.98);border:1px solid var(--line-strong);
+  padding:8px;box-shadow:0 24px 70px rgba(0,0,0,.45);
+}
+@media(min-width:721px){
+  .mobile-toc .mt-panel{left:auto;right:0;top:calc(100% + 10px);width:300px;max-height:calc(100vh - 90px)}
+}
+.mobile-toc .mt-panel a{
+  display:block;padding:8px 10px;font-size:.8rem;color:var(--muted);
+  border-bottom:1px solid rgba(211,234,225,.06);
+}
+.mobile-toc .mt-panel a:last-child{border-bottom:0}
+.mobile-toc .mt-panel a:hover{color:var(--amber);text-decoration:none}
+.back-top{
+  position:fixed;right:22px;bottom:22px;z-index:70;
+  width:42px;height:42px;border-radius:50%;
+  border:1px solid var(--line-strong);background:rgba(9,21,26,.88);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  color:var(--muted);font-family:var(--mono);font-size:.9rem;cursor:pointer;
+  opacity:0;transform:translateY(10px);pointer-events:none;
+  transition:opacity .25s,transform .25s,color .2s,border-color .2s;
+}
+.back-top.show{opacity:1;transform:none;pointer-events:auto}
+.back-top:hover{color:var(--amber);border-color:var(--line-amber)}
+
+/* ============================================================
+   02 · HERO
+   ============================================================ */
+.hero{
+  position:relative;z-index:1;min-height:100svh;
+  padding:114px 28px 46px;display:flex;flex-direction:column;justify-content:center;
+  overflow:hidden;
+}
+.hero::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:
+    linear-gradient(90deg,transparent 0 49.93%,rgba(232,168,84,.06) 49.93% 50%,transparent 50%),
+    radial-gradient(ellipse at 70% 50%,rgba(232,168,84,.055),transparent 48%);
+}
+.hero-inner{position:relative;z-index:2;width:100%;max-width:var(--max);margin:0 auto}
+.hero-grid{
+  display:grid;grid-template-columns:minmax(0,1.08fr) minmax(360px,.86fr);
+  gap:clamp(26px,5vw,74px);align-items:center;
+}
+.hero-copy{min-width:0}
+.kicker{
+  display:flex;align-items:center;gap:12px;margin:0 0 22px;
+  color:var(--amber);font-family:var(--mono);font-size:.65rem;
+  letter-spacing:.19em;text-transform:uppercase;
+}
+.kicker::before{content:"";width:36px;height:1px;background:var(--amber);flex:0 0 auto}
+.kicker .k-sep{color:var(--faint)}
+.kicker .k-status{color:var(--verd)}
+.hero h1{
+  margin:0 0 25px;font-family:var(--serif);font-weight:600;
+  font-size:clamp(2.8rem,5.7vw,5.2rem);line-height:1.03;letter-spacing:-.05em;
+  color:var(--text-bright);
+}
+.hero h1 .line{display:block}
+.hero h1 .accent{
+  background:linear-gradient(102deg,var(--amber-hi) 0%,var(--amber) 46%,#c88b47 82%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  -webkit-text-fill-color:transparent;
+}
+.hero h1 .sieve-word{
+  display:inline-block;position:relative;
+}
+.hero h1 .sieve-word::after{
+  content:"";position:absolute;left:.02em;right:.02em;bottom:.04em;height:.07em;
+  background:repeating-linear-gradient(90deg,var(--verd) 0 2px,transparent 2px 7px);
+  opacity:.5;
+}
+.hero-lede{
+  max-width:680px;font-size:clamp(1rem,1.3vw,1.12rem);line-height:1.92;
+  color:#bcc7c1;margin:0;
+}
+.hero-lede strong{color:#fff8ec}
+.hero-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.meta-chip{
+  display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);
+  font-size:.6rem;letter-spacing:.06em;color:var(--dim);
+  border:1px solid var(--line);padding:6px 9px;background:rgba(9,21,26,.46);
+}
+.meta-chip i{width:4px;height:4px;background:var(--amber);display:inline-block}
+.meta-chip.verd i{background:var(--verd)}
+.meta-chip.red i{background:var(--red)}
+.hero-ticket{
+  margin-top:34px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  border:1px dashed rgba(232,168,84,.25);background:rgba(232,168,84,.025);
+  max-width:620px;
+}
+.hero-ticket div{padding:11px 13px;border-right:1px dashed rgba(232,168,84,.18)}
+.hero-ticket div:last-child{border-right:0}
+.hero-ticket b{display:block;font-family:var(--mono);font-size:.7rem;letter-spacing:.04em;color:var(--amber-hi);font-weight:500}
+.hero-ticket span{display:block;margin-top:3px;font-size:.62rem;color:var(--dim);line-height:1.4}
+
+/* hero instrument */
+.instrument{
+  position:relative;isolation:isolate;min-width:0;
+  border:1px solid rgba(211,234,225,.16);
+  background:
+    linear-gradient(160deg,rgba(16,35,42,.82),rgba(6,14,17,.72)),
+    var(--surface);
+  padding:15px;
+  box-shadow:0 42px 110px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.045);
+}
+.instrument::before,.instrument::after{
+  content:"";position:absolute;width:20px;height:20px;pointer-events:none;z-index:3;
+}
+.instrument::before{left:-1px;top:-1px;border-left:1px solid var(--amber);border-top:1px solid var(--amber)}
+.instrument::after{right:-1px;bottom:-1px;border-right:1px solid var(--verd);border-bottom:1px solid var(--verd)}
+.inst-head{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  border-bottom:1px solid rgba(211,234,225,.1);padding:0 2px 11px;margin-bottom:4px;
+  font-family:var(--mono);font-size:.56rem;letter-spacing:.12em;color:var(--dim);
+}
+.inst-head b{font-weight:500;color:var(--amber);letter-spacing:.1em}
+.inst-head .live{display:inline-flex;align-items:center;gap:6px;color:var(--verd)}
+.inst-head .live i{width:5px;height:5px;background:var(--verd);border-radius:50%;box-shadow:0 0 9px var(--verd);animation:pulse 2.2s ease-in-out infinite}
+.inst-svg{display:block;width:100%;height:auto}
+.inst-foot{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:1px;
+  background:rgba(211,234,225,.1);border-top:1px solid rgba(211,234,225,.1);
+  margin-top:2px;
+}
+.inst-foot div{background:#09181d;padding:9px 10px}
+.inst-foot strong{display:block;color:var(--amber-hi);font-family:var(--mono);font-size:.76rem;font-weight:500}
+.inst-foot span{display:block;color:var(--faint);font-family:var(--mono);font-size:.52rem;letter-spacing:.09em;margin-top:2px}
+.hero-ledger{
+  position:relative;z-index:2;max-width:var(--max);margin:38px auto 0;width:100%;
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+}
+.ledger-cell{padding:14px 16px;border-right:1px solid var(--line)}
+.ledger-cell:last-child{border-right:0}
+.ledger-cell b{
+  display:block;font-family:var(--mono);font-size:1.22rem;line-height:1.2;
+  letter-spacing:-.03em;color:var(--text-bright);font-weight:500;
+}
+.ledger-cell b .u{font-size:.62em;color:var(--dim);letter-spacing:0;margin-left:2px}
+.ledger-cell span{display:block;margin-top:4px;font-size:.63rem;color:var(--dim);line-height:1.45}
+.ledger-cell:nth-child(2) b{color:var(--amber)}
+.ledger-cell:nth-child(3) b{color:var(--verd)}
+.scroll-cue{
+  position:relative;z-index:2;display:inline-flex;align-items:center;gap:10px;
+  margin-top:26px;color:var(--dim);font-family:var(--mono);font-size:.6rem;
+  letter-spacing:.13em;text-transform:uppercase;text-decoration:none;
+}
+.scroll-cue:hover{color:var(--amber);text-decoration:none}
+.scroll-cue svg{animation:bob 2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(4px)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+@keyframes grain-fall{
+  0%{transform:translateY(-16px);opacity:0}
+  16%{opacity:.95}
+  82%{opacity:.75}
+  100%{transform:translateY(150px);opacity:0}
+}
+.grain{animation:grain-fall 3.6s linear infinite;transform-box:fill-box;transform-origin:center}
+.grain.g2{animation-delay:-.9s}.grain.g3{animation-delay:-1.8s}.grain.g4{animation-delay:-2.7s}
+.grain.g5{animation-delay:-2.1s}.grain.g6{animation-delay:-.5s}.grain.g7{animation-delay:-3.1s}
+.grain.g8{animation-delay:-1.3s}
+.inst-ring{transform-box:fill-box;transform-origin:center;animation:ring-turn 34s linear infinite}
+.inst-ring.rev{animation-direction:reverse;animation-duration:48s}
+@keyframes ring-turn{to{transform:rotate(360deg)}}
+
+/* ============================================================
+   03 · LAYOUT / TOC
+   ============================================================ */
+.layout{
+  position:relative;z-index:1;max-width:var(--max);margin:0 auto;padding:0 28px;
+  display:grid;grid-template-columns:214px minmax(0,1fr);gap:clamp(36px,5vw,66px);
+  align-items:start;
+}
+.toc{
+  position:sticky;top:91px;padding:36px 0 46px;
+  max-height:calc(100vh - 120px);overflow:auto;scrollbar-width:thin;
+  scrollbar-color:var(--line-strong) transparent;
+}
+.toc-title{
+  margin:0 0 15px;color:var(--faint);font-family:var(--mono);
+  font-size:.56rem;letter-spacing:.18em;text-transform:uppercase;
+}
+.toc-title b{color:var(--amber);font-weight:500}
+.toc ol{list-style:none;margin:0;padding:0 0 0 13px;border-left:1px solid rgba(211,234,225,.11)}
+.toc li{position:relative;margin:0}
+.toc a{
+  display:block;position:relative;color:var(--dim);font-size:.75rem;
+  line-height:1.55;padding:6px 0 6px 12px;margin-left:-14px;
+  border-left:1px solid transparent;transition:color .18s,border-color .18s,background .18s;
+}
+.toc a::before{
+  content:"";position:absolute;left:-3px;top:13px;width:5px;height:5px;
+  background:var(--bg);border:1px solid var(--faint);transform:rotate(45deg);
+  transition:background .18s,border-color .18s;
+}
+.toc a:hover{color:var(--text);text-decoration:none}
+.toc a.active{color:var(--amber-hi);border-left-color:var(--amber);background:linear-gradient(90deg,rgba(232,168,84,.055),transparent)}
+.toc a.active::before{background:var(--amber);border-color:var(--amber)}
+.toc .num{font-family:var(--mono);font-size:.52rem;letter-spacing:.09em;color:var(--faint);display:block}
+.toc a.active .num{color:var(--amber-deep)}
+.toc-sep{height:13px}
+.toc-foot{
+  margin:22px 0 0;padding:12px 0 0 12px;border-top:1px solid var(--line);
+  color:var(--faint);font-family:var(--mono);font-size:.53rem;line-height:1.7;
+}
+.toc-foot b{color:var(--dim);font-weight:500}
+main{min-width:0;max-width:var(--measure);padding:12px 0 96px;overflow-x:clip}
+
+/* ============================================================
+   04 · SECTIONS & TYPE
+   ============================================================ */
+.section{position:relative;padding:86px 0 74px;border-top:1px solid var(--line)}
+.section:first-child{border-top:0;padding-top:32px}
+.section-head{
+  display:grid;grid-template-columns:54px minmax(0,1fr);gap:18px;
+  align-items:start;margin-bottom:30px;
+}
+.sec-no{
+  position:relative;font-family:var(--mono);font-size:1.05rem;color:var(--amber);
+  letter-spacing:.04em;padding-top:8px;line-height:1;
+}
+.sec-no::after{content:"";position:absolute;left:0;top:35px;width:28px;height:1px;background:var(--amber-deep);opacity:.55}
+.sec-head-copy{min-width:0}
+.eyebrow{
+  display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin:0 0 12px;
+  color:var(--dim);font-family:var(--mono);font-size:.56rem;
+  letter-spacing:.18em;text-transform:uppercase;
+}
+.eyebrow .slash{color:var(--faint)}
+.eyebrow .tone{color:var(--amber)}
+.eyebrow .dot{width:4px;height:4px;background:var(--verd);display:inline-block}
+h2{
+  margin:0 0 16px;font-family:var(--serif);font-weight:600;
+  font-size:clamp(1.95rem,3.6vw,3rem);line-height:1.15;letter-spacing:-.035em;
+  color:var(--text-bright);
+}
+h2 .thin{color:var(--muted);font-weight:400}
+h3{
+  margin:38px 0 12px;font-family:var(--serif);font-weight:600;
+  font-size:clamp(1.24rem,2vw,1.54rem);line-height:1.35;
+  letter-spacing:-.018em;color:#f4eee2;
+}
+h3 .h3-no{
+  font-family:var(--mono);font-size:.58em;color:var(--amber);letter-spacing:.02em;
+  margin-right:8px;vertical-align:.08em;
+}
+h4{margin:0 0 7px;font-size:.96rem;line-height:1.5;font-weight:650;color:#f0eadf}
+.section-intro{
+  max-width:730px;font-family:var(--serif);font-size:clamp(1.04rem,1.5vw,1.16rem);
+  line-height:1.87;color:#bdc9c3;
+}
+.section-intro strong{color:#fff8ec}
+.lead-open::first-letter{
+  float:left;font-family:var(--serif);font-size:3.2em;line-height:.82;
+  padding:.08em .13em 0 0;color:var(--amber);font-weight:600;
+}
+.sec-rule{
+  display:flex;align-items:center;gap:11px;margin:38px 0 24px;
+  color:var(--faint);font-family:var(--mono);font-size:.55rem;letter-spacing:.14em;
+  text-transform:uppercase;
+}
+.sec-rule::before,.sec-rule::after{content:"";height:1px;flex:1;background:var(--line)}
+.sec-rule::before{flex:0 0 24px;background:var(--amber-deep);opacity:.55}
+.mt-0{margin-top:0}.mt-16{margin-top:16px}.mt-24{margin-top:24px}.mt-32{margin-top:32px}
+.mb-0{margin-bottom:0}
+.center{text-align:center}
+.pull-quote{
+  margin:30px 0;padding:6px 0 6px 24px;border-left:1px solid var(--line-strong);
+  font-family:var(--serif);font-size:clamp(1.1rem,1.7vw,1.28rem);
+  line-height:1.7;color:#e3ded2;
+}
+.pull-quote p{font:inherit;color:inherit;margin:0}
+.pull-quote cite{
+  display:block;margin-top:10px;font-family:var(--mono);font-style:normal;
+  font-size:.58rem;letter-spacing:.08em;color:var(--dim);
+}
+.callout{
+  position:relative;margin:28px 0;padding:19px 21px 19px 23px;
+  border:1px solid var(--line);border-left:2px solid var(--amber);
+  background:linear-gradient(100deg,rgba(232,168,84,.075),rgba(232,168,84,.012) 62%,transparent);
+}
+.callout.verd{border-left-color:var(--verd);background:linear-gradient(100deg,rgba(61,214,181,.07),rgba(61,214,181,.01) 62%,transparent)}
+.callout.red{border-left-color:var(--red);background:linear-gradient(100deg,rgba(240,100,100,.065),rgba(240,100,100,.01) 62%,transparent)}
+.callout.steel{border-left-color:var(--steel);background:linear-gradient(100deg,rgba(114,141,157,.07),rgba(114,141,157,.01) 62%,transparent)}
+.callout .ct{
+  display:block;margin-bottom:5px;font-family:var(--mono);font-size:.56rem;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--amber);
+}
+.callout.verd .ct{color:var(--verd)}
+.callout.red .ct{color:var(--red-soft)}
+.callout.steel .ct{color:var(--steel)}
+.callout p{font-size:.92rem;line-height:1.82;margin:0;color:#c8d2cc}
+.callout p+p{margin-top:9px}
+.callout strong{color:#fff8ec}
+.formula{
+  margin:24px 0;padding:17px 19px;border:1px solid var(--line);
+  background:
+    linear-gradient(90deg,rgba(232,168,84,.035),transparent 22%),
+    rgba(4,11,14,.62);
+  overflow-x:auto;font-size:.96rem;
+}
+.formula .katex-display{margin:.3em 0}
+.formula-note{margin:8px 1px 0;font-size:.72rem;line-height:1.65;color:var(--dim)}
+.tag{
+  display:inline-flex;align-items:center;gap:5px;padding:3px 7px;
+  border:1px solid var(--line);color:var(--dim);background:rgba(211,234,225,.025);
+  font-family:var(--mono);font-size:.55rem;letter-spacing:.08em;text-transform:uppercase;
+}
+.tag.amber{border-color:var(--line-amber);color:var(--amber);background:rgba(232,168,84,.06)}
+.tag.verd{border-color:rgba(61,214,181,.25);color:var(--verd);background:rgba(61,214,181,.05)}
+.tag.red{border-color:rgba(240,100,100,.25);color:var(--red-soft);background:rgba(240,100,100,.05)}
+.tag.steel{border-color:rgba(114,141,157,.25);color:#9db3bf;background:rgba(114,141,157,.05)}
+
+/* blocks */
+.plate{
+  position:relative;border:1px solid var(--line);
+  background:linear-gradient(155deg,rgba(211,234,225,.035),rgba(211,234,225,.009));
+  padding:21px 22px;
+}
+.plate::before{
+  content:"";position:absolute;left:-1px;top:-1px;width:15px;height:15px;
+  border-left:1px solid var(--amber-deep);border-top:1px solid var(--amber-deep);
+}
+.plate h3,.plate h4{margin-top:0}
+.plate p{font-size:.89rem;line-height:1.78;margin-bottom:12px}
+.plate p:last-child{margin-bottom:0}
+.plate ul,.plate ol{margin:8px 0 0;padding-left:1.15em;color:var(--muted);font-size:.88rem;line-height:1.78}
+.plate li{margin:5px 0}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:24px 0}
+.grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:24px 0}
+.grid-2>*,.grid-3>*{min-width:0}
+.stat-rack{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;
+  background:var(--line);border:1px solid var(--line);margin:25px 0;
+}
+.stat-rack div{background:rgba(8,20,24,.92);padding:14px 14px 13px;min-width:0}
+.stat-rack b{display:block;font-family:var(--mono);font-weight:500;font-size:1.18rem;color:var(--text-bright);letter-spacing:-.03em;line-height:1.2}
+.stat-rack b.amber{color:var(--amber)}.stat-rack b.verd{color:var(--verd)}.stat-rack b.red{color:var(--red-soft)}
+.stat-rack span{display:block;margin-top:5px;font-size:.64rem;line-height:1.5;color:var(--dim)}
+.keyline{border-top:1px solid var(--line);margin:28px 0}
+.spec-list{list-style:none;margin:20px 0;padding:0;border-top:1px solid var(--line)}
+.spec-list li{
+  display:grid;grid-template-columns:108px minmax(0,1fr);gap:16px;
+  padding:11px 0;border-bottom:1px solid var(--line);font-size:.86rem;line-height:1.7;color:var(--muted);
+}
+.spec-list b{font-family:var(--mono);font-size:.58rem;letter-spacing:.1em;text-transform:uppercase;color:var(--amber);font-weight:500;padding-top:3px}
+.spec-list strong{color:var(--text)}
+.mini-note{font-size:.71rem;line-height:1.6;color:var(--faint);margin:9px 0 0}
+
+/* code */
+.code-window{
+  position:relative;margin:24px 0;border:1px solid var(--line);
+  background:#040b0e;overflow:hidden;
+}
+.code-window::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:2px;
+  background:linear-gradient(180deg,var(--amber),transparent 42%,var(--verd));
+  opacity:.45;
+}
+.code-head{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:8px 12px 8px 15px;border-bottom:1px solid var(--line);
+  background:rgba(211,234,225,.022);font-family:var(--mono);
+  font-size:.59rem;letter-spacing:.07em;color:var(--dim);
+}
+.code-head .lang{color:var(--amber)}
+.copy-btn{
+  border:1px solid var(--line);background:transparent;color:var(--dim);
+  font-family:var(--mono);font-size:.55rem;padding:4px 7px;cursor:pointer;
+  transition:color .2s,border-color .2s;
+}
+.copy-btn:hover{color:var(--amber);border-color:var(--line-amber)}
+.code-window pre{
+  margin:0;padding:17px 16px 19px;overflow-x:auto;tab-size:4;
+  font-family:var(--mono);font-size:.75rem;line-height:1.75;color:#cfddd6;
+}
+.code-window .cm{color:#60756f}
+.code-window .kw{color:#eeb6c6}
+.code-window .fn{color:#8adac8}
+.code-window .st{color:#ecc68d}
+.code-window .num{color:#c2d9a9}
+.code-window .op{color:#8ca6b3}
+
+/* tables */
+.table-wrap{margin:23px 0;overflow-x:auto;border:1px solid var(--line);-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:.8rem;min-width:560px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{
+  background:rgba(211,234,225,.03);color:#becac3;font-weight:500;
+  font-family:var(--mono);font-size:.56rem;letter-spacing:.07em;text-transform:uppercase;
+}
+td{color:var(--muted);line-height:1.55}
+td strong{color:var(--text-bright)}
+td.num,th.num{font-family:var(--mono);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.table-cap{font-size:.68rem;line-height:1.6;color:var(--faint);margin:-14px 1px 22px}
+td .ok{color:var(--verd)}td .warn{color:var(--amber)}td .bad{color:var(--red-soft)}
+
+/* details / refs */
+details{
+  margin:9px 0;border:1px solid var(--line);background:rgba(211,234,225,.02);
+  padding:0 15px;
+}
+details summary{
+  cursor:pointer;padding:12px 0;font-size:.9rem;font-weight:600;color:#e7e1d5;
+  list-style:none;display:flex;align-items:flex-start;gap:9px;
+}
+details summary::-webkit-details-marker{display:none}
+details summary::before{
+  content:"+";flex:0 0 auto;width:16px;height:16px;border:1px solid var(--line);
+  display:inline-flex;align-items:center;justify-content:center;
+  color:var(--amber);font-family:var(--mono);font-size:.68rem;margin-top:2px;
+}
+details[open] summary::before{content:"−"}
+details .answer{padding:0 0 14px 25px;font-size:.85rem;line-height:1.78;color:var(--muted)}
+details .answer p{font-size:inherit;line-height:inherit;color:inherit;margin:0 0 8px}
+details .answer p:last-child{margin:0}
+.refs{margin:18px 0 0;padding:0 0 0 21px;color:var(--muted);font-size:.8rem;line-height:1.7}
+.refs li{margin:0 0 12px;padding-left:3px}
+.refs li::marker{color:var(--amber);font-family:var(--mono);font-size:.7em}
+.refs a{color:#a9d3c7}
+.refs em{color:var(--dim);font-style:normal}
+.ref-title{color:#dcd7cb}
+.footer{
+  position:relative;z-index:1;border-top:1px solid var(--line);
+  background:rgba(4,11,14,.6);
+}
+.footer-inner{
+  max-width:var(--max);margin:0 auto;padding:34px 28px 40px;
+  display:flex;justify-content:space-between;gap:30px;align-items:flex-start;
+}
+.footer .mark{font-family:var(--serif);font-size:1.1rem;color:var(--text-bright);margin-bottom:8px}
+.footer p{font-size:.73rem;line-height:1.7;color:var(--dim);margin:0;max-width:660px}
+.footer a{font-family:var(--mono);font-size:.65rem;color:var(--muted)}
+.footer .foot-meta{font-family:var(--mono);font-size:.55rem;letter-spacing:.07em;color:var(--faint);text-align:right;line-height:1.9}
+
+/* ============================================================
+   05 · FIGURES
+   ============================================================ */
+.figure{
+  margin:28px 0;border:1px solid var(--line);background:rgba(5,13,16,.48);
+  padding:17px 16px 12px;
+}
+.figure svg{display:block;width:100%;height:auto}
+.fig-cap{
+  display:flex;gap:9px;align-items:flex-start;margin-top:10px;padding-top:9px;
+  border-top:1px solid var(--line);font-size:.67rem;line-height:1.6;color:var(--dim);
+}
+.fig-cap b{font-family:var(--mono);font-size:.55rem;color:var(--amber);letter-spacing:.1em;flex:0 0 auto;font-weight:500}
+.figure.wide{margin-left:-24px;margin-right:-24px}
+@media(max-width:1050px){.figure.wide{margin-left:0;margin-right:0}}
+.fig-legend{
+  display:flex;flex-wrap:wrap;gap:12px 18px;margin:2px 0 6px;
+  font-family:var(--mono);font-size:.56rem;color:var(--dim);
+}
+.fig-legend span{display:inline-flex;align-items:center;gap:6px}
+.fig-legend i{width:14px;height:2px;display:inline-block;background:var(--amber)}
+.fig-legend i.dash{background:repeating-linear-gradient(90deg,var(--steel) 0 3px,transparent 3px 6px)}
+.fig-legend i.verd{background:var(--verd)}
+.fig-legend i.red{background:var(--red)}
+.fig-legend i.box{width:8px;height:8px;background:rgba(240,100,100,.18);border:1px solid var(--red)}
+
+/* pipeline static */
+.pipeline-rail{
+  display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:0;
+  margin:26px 0;border:1px solid var(--line);background:rgba(8,20,24,.55);
+}
+.pipe-step{
+  position:relative;padding:15px 11px 13px;border-right:1px solid var(--line);
+  min-width:0;
+}
+.pipe-step:last-child{border-right:0}
+.pipe-step .idx{font-family:var(--mono);font-size:.52rem;color:var(--faint);letter-spacing:.07em}
+.pipe-step b{display:block;font-size:.75rem;color:#e9e3d7;margin:6px 0 5px;line-height:1.4}
+.pipe-step small{display:block;font-family:var(--mono);font-size:.54rem;color:var(--dim);line-height:1.5}
+.pipe-step .yield{color:var(--amber);font-family:var(--mono);font-size:.69rem;display:block;margin-top:7px}
+.pipe-step::after{
+  content:"";position:absolute;right:-4px;top:50%;width:7px;height:7px;
+  background:var(--bg);border-top:1px solid var(--line-strong);border-right:1px solid var(--line-strong);
+  transform:rotate(45deg) translateY(-50%);z-index:2;
+}
+.pipe-step:last-child::after{display:none}
+@media(max-width:900px){
+  .pipeline-rail{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .pipe-step:nth-child(4){border-right:0}
+  .pipe-step:nth-child(-n+4){border-bottom:1px solid var(--line)}
+  .pipe-step:nth-child(4)::after{display:none}
+  .pipe-step:nth-child(8)::after{display:none}
+}
+@media(max-width:560px){
+  .pipeline-rail{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pipe-step{border-bottom:1px solid var(--line)}
+  .pipe-step:nth-child(2n){border-right:0}
+  .pipe-step::after{display:none}
+  .pipe-step:nth-last-child(-n+2){border-bottom:0}
+}
+
+/* ============================================================
+   06 · LAB CONSOLES (shared)
+   ============================================================ */
+.lab{
+  position:relative;margin:34px -22px 38px;border:1px solid rgba(211,234,225,.17);
+  background:
+    linear-gradient(180deg,rgba(16,35,42,.74),rgba(6,15,18,.86)),
+    var(--bg-2);
+  box-shadow:0 30px 80px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.035);
+  isolation:isolate;
+}
+@media(max-width:1100px){.lab{margin-left:0;margin-right:0}}
+.lab::before,.lab::after{content:"";position:absolute;z-index:3;pointer-events:none;width:22px;height:22px}
+.lab::before{left:-1px;top:-1px;border-left:1px solid var(--amber);border-top:1px solid var(--amber)}
+.lab::after{right:-1px;bottom:-1px;border-right:1px solid var(--verd);border-bottom:1px solid var(--verd)}
+.lab-head{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding:12px 17px;border-bottom:1px solid var(--line);
+  background:rgba(211,234,225,.018);
+}
+.lab-id{
+  display:flex;align-items:center;flex-wrap:wrap;gap:9px;
+  font-family:var(--mono);font-size:.57rem;letter-spacing:.1em;color:var(--dim);
+}
+.lab-id b{color:var(--amber);font-weight:500;letter-spacing:.08em}
+.lab-id .sep{color:var(--faint)}
+.lab-live{
+  display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);
+  font-size:.54rem;letter-spacing:.1em;color:var(--verd);white-space:nowrap;
+}
+.lab-live i{width:5px;height:5px;background:var(--verd);border-radius:50%;box-shadow:0 0 8px var(--verd);animation:pulse 2.4s infinite}
+.lab-body{padding:17px}
+.lab-body.tight{padding:14px}
+.lab-title{
+  font-family:var(--serif);font-size:1.18rem;line-height:1.4;color:#f4eee2;
+  margin:0 0 5px;letter-spacing:-.015em;
+}
+.lab-desc{font-size:.78rem;line-height:1.7;color:var(--dim);margin:0 0 15px;max-width:760px}
+.lab-grid{display:grid;gap:16px}
+.lab-grid.chart-controls{grid-template-columns:minmax(0,1.4fr) minmax(250px,.72fr);align-items:start}
+@media(max-width:920px){.lab-grid.chart-controls{grid-template-columns:1fr}}
+.lab-note{
+  margin:12px 0 0;padding-top:11px;border-top:1px solid var(--line);
+  font-size:.71rem;line-height:1.65;color:var(--dim);
+}
+.lab-note b{color:var(--muted);font-weight:500}
+.noscript-lab{margin:12px 0 0;font-size:.75rem;color:var(--red-soft)}
+.sr-output{font-family:var(--mono);color:var(--amber);font-size:.78rem}
+
+/* chart */
+.chart-shell{
+  border:1px solid var(--line);background:
+    radial-gradient(circle at 50% 35%,rgba(61,214,181,.04),transparent 58%),
+    rgba(3,10,13,.58);
+  padding:7px;
+  min-width:0;
+}
+.chart-shell svg{display:block;width:100%;height:auto;overflow:visible}
+.chart-foot{
+  display:flex;flex-wrap:wrap;gap:8px 16px;padding:5px 4px 1px;
+  font-family:var(--mono);font-size:.54rem;color:var(--faint);line-height:1.6;
+}
+.chart-foot .key{display:inline-flex;align-items:center;gap:5px;color:var(--dim)}
+.chart-foot .key i{width:12px;height:2px;background:var(--amber);display:inline-block}
+.chart-foot .key i.dash{background:repeating-linear-gradient(90deg,var(--steel) 0 3px,transparent 3px 6px)}
+.chart-foot .key i.verd{background:var(--verd)}
+.chart-foot .key i.red{background:var(--red)}
+
+/* controls */
+.controls{min-width:0}
+.control{margin:0 0 14px}
+.control:last-child{margin-bottom:0}
+.control label{
+  display:flex;align-items:baseline;justify-content:space-between;gap:8px;
+  margin:0 0 5px;font-size:.73rem;line-height:1.45;color:#c5d0c9;
+}
+.control label .ctl-k{display:inline-flex;align-items:center;gap:6px}
+.control output{
+  font-family:var(--mono);font-size:.72rem;color:var(--amber-hi);
+  white-space:nowrap;letter-spacing:.01em;
+}
+.control .ctl-hint{display:block;margin-top:4px;font-size:.61rem;line-height:1.5;color:var(--faint)}
+input[type="range"]{
+  -webkit-appearance:none;appearance:none;display:block;width:100%;
+  height:24px;background:transparent;margin:0;cursor:pointer;
+}
+input[type="range"]::-webkit-slider-runnable-track{
+  height:3px;background:linear-gradient(90deg,var(--amber-deep),var(--amber) 55%,rgba(211,234,225,.1));
+  border:0;
+}
+input[type="range"]::-moz-range-track{height:3px;background:var(--amber-deep);border:0}
+input[type="range"]::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;width:12px;height:12px;margin-top:-4.5px;
+  background:var(--amber);border:1px solid var(--amber-hi);transform:rotate(45deg);
+  box-shadow:0 0 0 3px rgba(232,168,84,.11);cursor:grab;
+}
+input[type="range"]::-moz-range-thumb{
+  width:10px;height:10px;background:var(--amber);border:1px solid var(--amber-hi);
+  border-radius:0;transform:rotate(45deg);
+}
+input[type="range"]:active::-webkit-slider-thumb{cursor:grabbing;background:var(--amber-hi)}
+input[type="range"].verd::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--verd-dim),var(--verd) 55%,rgba(211,234,225,.1))}
+input[type="range"].verd::-webkit-slider-thumb{background:var(--verd);border-color:#9cf4e1}
+.preset-row{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 14px}
+.preset-row button{
+  border:1px solid var(--line);background:rgba(211,234,225,.025);
+  color:var(--dim);font-family:var(--mono);font-size:.55rem;letter-spacing:.04em;
+  padding:5px 7px;cursor:pointer;transition:color .18s,border-color .18s,background .18s;
+}
+.preset-row button:hover{color:var(--text);border-color:var(--line-strong)}
+.preset-row button.active{color:var(--amber);border-color:var(--line-amber);background:rgba(232,168,84,.07)}
+.preset-row button:active{transform:translateY(1px)}
+.control-group{
+  border:1px solid var(--line);background:rgba(3,10,13,.25);
+  padding:11px 12px 10px;margin:0 0 13px;
+}
+.control-group .cg-title{
+  font-family:var(--mono);font-size:.53rem;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--faint);margin:0 0 9px;
+}
+.control-group:last-child{margin-bottom:0}
+.control-split{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+@media(max-width:520px){.control-split{grid-template-columns:1fr}}
+.input-line{
+  display:flex;align-items:center;gap:8px;border:1px solid var(--line);
+  background:rgba(3,10,13,.55);padding:6px 8px;
+}
+.input-line input[type="number"]{
+  width:100%;border:0;background:transparent;color:var(--text);
+  font-family:var(--mono);font-size:.8rem;outline:none;min-width:0;
+}
+.input-line span{font-family:var(--mono);font-size:.6rem;color:var(--dim);flex:0 0 auto}
+
+/* readout blocks */
+.readout-grid{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;
+  background:var(--line);border:1px solid var(--line);margin-top:14px;
+}
+.readout{background:rgba(4,12,15,.84);padding:10px 11px;min-width:0}
+.readout span{display:block;font-family:var(--mono);font-size:.51rem;letter-spacing:.08em;color:var(--faint);text-transform:uppercase;line-height:1.4}
+.readout b{display:block;margin-top:4px;font-family:var(--mono);font-size:.91rem;line-height:1.3;font-weight:500;color:var(--text-bright);letter-spacing:-.02em;overflow-wrap:anywhere}
+.readout b.amber{color:var(--amber-hi)}.readout b.verd{color:var(--verd)}.readout b.red{color:var(--red-soft)}
+@media(max-width:650px){.readout-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.verdict{
+  margin:13px 0 0;border-top:1px solid var(--line);padding-top:10px;
+  font-size:.73rem;line-height:1.72;color:var(--muted);
+}
+.verdict strong{color:var(--amber-hi)}
+.verdict .vtag{
+  display:inline-block;margin-right:7px;padding:1px 5px;border:1px solid var(--line-amber);
+  color:var(--amber);font-family:var(--mono);font-size:.5rem;letter-spacing:.08em;text-transform:uppercase;
+}
+.verdict.warn{border-top-color:rgba(240,100,100,.3)}
+.verdict.warn strong{color:var(--red-soft)}
+.verdict.warn .vtag{border-color:rgba(240,100,100,.3);color:var(--red-soft)}
+
+/* ============================================================
+   07 · LAB 1 SPECIFIC
+   ============================================================ */
+.iso-big{
+  display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;
+  margin:3px 0 12px;padding-bottom:10px;border-bottom:1px solid var(--line);
+}
+.iso-big .big-label{font-family:var(--mono);font-size:.54rem;letter-spacing:.11em;color:var(--faint);text-transform:uppercase}
+.iso-big strong{font-family:var(--mono);font-size:1.2rem;line-height:1.2;font-weight:500;color:var(--amber-hi)}
+.iso-big span{font-size:.68rem;color:var(--dim)}
+.iso-axis-label{font-family:var(--mono);font-size:9px;fill:var(--faint);letter-spacing:.03em}
+
+/* ============================================================
+   08 · LAB 2 SPECIFIC
+   ============================================================ */
+.lsh-layout{display:grid;grid-template-columns:minmax(0,1fr) 265px;gap:15px}
+@media(max-width:920px){.lsh-layout{grid-template-columns:1fr}}
+.curve-panel{min-width:0}
+.sig-strip{
+  display:flex;flex-wrap:wrap;gap:3px;margin:8px 0 0;min-height:25px;align-items:center;
+}
+.sig-cell{
+  font-family:var(--mono);font-size:.52rem;color:var(--dim);
+  border:1px solid rgba(211,234,225,.09);padding:1px 3px;line-height:1.5;
+}
+.sig-cell.hot{border-color:rgba(61,214,181,.35);color:var(--verd);background:rgba(61,214,181,.07)}
+.sig-cell.amber{border-color:var(--line-amber);color:var(--amber);background:rgba(232,168,84,.06)}
+.pair-tools{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:9px}
+.pair-tools button{
+  border:1px solid var(--line);background:rgba(211,234,225,.025);color:var(--dim);
+  font-family:var(--mono);font-size:.54rem;padding:5px 7px;cursor:pointer;
+}
+.pair-tools button:hover{color:var(--text);border-color:var(--line-strong)}
+.pair-tools button.active{color:var(--amber);border-color:var(--line-amber);background:rgba(232,168,84,.06)}
+.pair-edit{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 11px}
+@media(max-width:720px){.pair-edit{grid-template-columns:1fr}}
+.pair-edit label{display:block;font-family:var(--mono);font-size:.53rem;letter-spacing:.08em;color:var(--faint);margin:0 0 4px}
+.pair-edit textarea{
+  display:block;width:100%;height:92px;resize:vertical;border:1px solid var(--line);
+  background:rgba(3,10,13,.65);color:#d7e3dc;font-family:var(--mono);
+  font-size:.68rem;line-height:1.65;padding:8px 9px;outline:none;
+}
+.pair-edit textarea:focus{border-color:var(--line-amber);box-shadow:0 0 0 2px rgba(232,168,84,.07)}
+.pair-stats{
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;
+  background:var(--line);border:1px solid var(--line);margin:10px 0 0;
+}
+.pair-stats div{background:rgba(4,12,15,.82);padding:8px 9px;min-width:0}
+.pair-stats span{display:block;font-family:var(--mono);font-size:.49rem;letter-spacing:.06em;color:var(--faint);line-height:1.35}
+.pair-stats b{display:block;margin-top:3px;font-family:var(--mono);font-size:.78rem;font-weight:500;color:var(--text);line-height:1.3;overflow-wrap:anywhere}
+.pair-stats b.good{color:var(--verd)}.pair-stats b.bad{color:var(--red-soft)}.pair-stats b.amber{color:var(--amber)}
+@media(max-width:650px){.pair-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.band-note{
+  margin:9px 0 0;padding:8px 9px;border:1px dashed var(--line-amber);
+  background:rgba(232,168,84,.025);font-size:.67rem;line-height:1.6;color:var(--dim);
+}
+.shingle-box{
+  margin:9px 0 0;border:1px solid var(--line);background:rgba(3,10,13,.38);
+  padding:8px 9px;min-height:44px;
+}
+.shingle-box .sb-label{font-family:var(--mono);font-size:.49rem;letter-spacing:.09em;color:var(--faint);display:block;margin-bottom:4px}
+.shingle-box .sb-list{display:flex;flex-wrap:wrap;gap:3px;max-height:58px;overflow:auto}
+.shingle-box code{font-size:.55rem;color:#9fcbbf;background:rgba(61,214,181,.04);padding:1px 3px;border-color:rgba(61,214,181,.1)}
+
+/* ============================================================
+   09 · LAB 3 SPECIFIC
+   ============================================================ */
+.audit-layout{display:grid;grid-template-columns:248px minmax(0,1fr);gap:15px;align-items:start}
+@media(max-width:920px){.audit-layout{grid-template-columns:1fr}}
+.audit-controls{min-width:0}
+.audit-main{min-width:0}
+.audit-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(max-width:680px){.audit-cards{grid-template-columns:1fr}}
+.sample{
+  position:relative;border:1px solid var(--line);background:rgba(3,10,13,.48);
+  padding:10px 10px 9px;min-width:0;transition:border-color .2s,background .2s,opacity .2s;
+}
+.sample.kept-good{border-color:rgba(61,214,181,.3);background:linear-gradient(150deg,rgba(61,214,181,.055),rgba(3,10,13,.45))}
+.sample.kept-bad{border-color:rgba(240,100,100,.35);background:linear-gradient(150deg,rgba(240,100,100,.07),rgba(3,10,13,.45))}
+.sample.killed-good{border-color:rgba(240,100,100,.4);background:linear-gradient(150deg,rgba(240,100,100,.065),rgba(3,10,13,.5))}
+.sample.blocked-bad{opacity:.55}
+.sample-head{display:flex;align-items:flex-start;justify-content:space-between;gap:5px;margin-bottom:4px}
+.sample-id{font-family:var(--mono);font-size:.48rem;letter-spacing:.08em;color:var(--faint)}
+.sample-verdict{font-family:var(--mono);font-size:.48rem;letter-spacing:.05em;padding:1px 4px;border:1px solid var(--line);white-space:nowrap}
+.sample-verdict.ok{color:var(--verd);border-color:rgba(61,214,181,.28)}
+.sample-verdict.kill{color:var(--red-soft);border-color:rgba(240,100,100,.3)}
+.sample-verdict.dirty{color:var(--amber);border-color:var(--line-amber)}
+.sample-verdict.drop{color:var(--dim);border-color:var(--line)}
+.sample h4{font-size:.77rem;line-height:1.4;margin:0 0 4px;color:#e8e2d6;font-weight:600}
+.sample .snip{font-size:.64rem;line-height:1.55;color:var(--dim);margin:0 0 6px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.sample .metrics{display:flex;gap:4px;flex-wrap:wrap;font-family:var(--mono);font-size:.48rem;color:var(--faint);line-height:1.5}
+.sample .metrics b{color:#bdccc5;font-weight:500}
+.sample .block-reason{margin-top:5px;font-size:.55rem;color:var(--red-soft);line-height:1.45;font-family:var(--mono)}
+.sample .block-reason.ok{color:var(--verd)}
+.sample .block-reason.dirty{color:var(--amber)}
+.audit-summary{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;
+  background:var(--line);border:1px solid var(--line);margin:9px 0 0;
+}
+.audit-summary div{background:rgba(4,12,15,.86);padding:8px 8px 7px}
+.audit-summary span{display:block;font-family:var(--mono);font-size:.48rem;color:var(--faint);letter-spacing:.06em;line-height:1.4}
+.audit-summary b{display:block;margin-top:2px;font-family:var(--mono);font-size:.91rem;font-weight:500;color:var(--text-bright);line-height:1.3}
+.audit-summary b.bad{color:var(--red-soft)}.audit-summary b.good{color:var(--verd)}
+.audit-diag{
+  margin:9px 0 0;padding:8px 9px;border-left:2px solid var(--amber);
+  background:rgba(232,168,84,.045);font-size:.66rem;line-height:1.62;color:#bdccc5;
+}
+.audit-diag strong{color:var(--amber-hi)}
+.audit-diag .dg-label{display:block;font-family:var(--mono);font-size:.48rem;letter-spacing:.1em;color:var(--amber);margin-bottom:3px}
+.legend-mini{display:flex;flex-wrap:wrap;gap:8px 12px;margin:0 0 8px;font-family:var(--mono);font-size:.5rem;color:var(--faint)}
+.legend-mini span{display:inline-flex;align-items:center;gap:4px}
+.legend-mini i{width:6px;height:6px;display:inline-block}
+.legend-mini i.g{background:var(--verd)}.legend-mini i.k{background:var(--red)}.legend-mini i.d{background:rgba(240,100,100,.2);border:1px solid var(--red)}
+
+/* ============================================================
+   10 · LAB 4 SPECIFIC
+   ============================================================ */
+.funnel-layout{display:grid;grid-template-columns:285px minmax(0,1fr);gap:15px;align-items:start}
+@media(max-width:920px){.funnel-layout{grid-template-columns:1fr}}
+.stage-list{border-top:1px solid var(--line)}
+.stage-toggle{
+  display:grid;grid-template-columns:27px minmax(0,1fr) auto;gap:8px;align-items:center;
+  padding:7px 0;border-bottom:1px solid var(--line);cursor:pointer;
+}
+.stage-toggle input{position:absolute;opacity:0;pointer-events:none}
+.stage-switch{
+  position:relative;width:26px;height:13px;border:1px solid var(--line-strong);
+  background:rgba(211,234,225,.04);transition:border-color .18s,background .18s;
+}
+.stage-switch::after{
+  content:"";position:absolute;left:2px;top:2px;width:7px;height:7px;
+  background:var(--faint);transition:transform .18s,background .18s;
+}
+.stage-toggle input:checked + .stage-switch{border-color:rgba(61,214,181,.45);background:rgba(61,214,181,.1)}
+.stage-toggle input:checked + .stage-switch::after{transform:translateX(13px);background:var(--verd)}
+.stage-toggle input:focus-visible + .stage-switch{outline:2px solid var(--amber);outline-offset:2px}
+.stage-name{font-size:.7rem;line-height:1.4;color:#cdd8d1}
+.stage-name small{display:block;font-family:var(--mono);font-size:.48rem;color:var(--faint);letter-spacing:.04em;margin-top:1px}
+.stage-keep{font-family:var(--mono);font-size:.56rem;color:var(--dim);white-space:nowrap}
+.funnel-figure{border:1px solid var(--line);background:rgba(3,10,13,.36);padding:8px 8px 6px;min-width:0}
+.funnel-figure svg{display:block;width:100%;height:auto}
+.funnel-summary{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;
+  background:var(--line);border:1px solid var(--line);margin-top:9px;
+}
+.funnel-summary div{background:rgba(4,12,15,.86);padding:8px 9px}
+.funnel-summary span{display:block;font-family:var(--mono);font-size:.48rem;color:var(--faint);letter-spacing:.06em;line-height:1.4}
+.funnel-summary b{display:block;margin-top:2px;font-family:var(--mono);font-size:.9rem;font-weight:500;color:var(--text-bright);line-height:1.3}
+.funnel-summary b.amber{color:var(--amber)}.funnel-summary b.verd{color:var(--verd)}.funnel-summary b.red{color:var(--red-soft)}
+@media(max-width:650px){.funnel-summary,.audit-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.famine{
+  margin:9px 0 0;border:1px solid rgba(232,168,84,.22);background:rgba(232,168,84,.045);
+  padding:8px 9px;font-size:.65rem;line-height:1.58;color:#c5d1ca;
+}
+.famine.danger{border-color:rgba(240,100,100,.35);background:rgba(240,100,100,.06);color:#f0cec9}
+.famine.ok{border-color:rgba(61,214,181,.22);background:rgba(61,214,181,.04)}
+.famine b{color:var(--amber-hi);font-weight:600}
+.famine.danger b{color:var(--red-soft)}
+.famine.ok b{color:var(--verd)}
+.cost-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:9px}
+.cost-strip div{background:rgba(4,12,15,.8);padding:8px 9px}
+.cost-strip span{display:block;font-family:var(--mono);font-size:.47rem;color:var(--faint);letter-spacing:.06em}
+.cost-strip b{display:block;margin-top:2px;font-family:var(--mono);font-size:.78rem;font-weight:500;color:var(--text);line-height:1.3}
+@media(max-width:540px){.cost-strip{grid-template-columns:1fr}}
+
+/* ============================================================
+   11 · MISC
+   ============================================================ */
+.two-col-prose{columns:2;column-gap:30px}
+@media(max-width:760px){.two-col-prose{columns:1}}
+.checklist{list-style:none;padding:0;margin:20px 0}
+.checklist li{
+  position:relative;padding:8px 0 8px 24px;border-bottom:1px solid var(--line);
+  font-size:.87rem;line-height:1.72;color:var(--muted);
+}
+.checklist li::before{
+  content:"";position:absolute;left:2px;top:16px;width:7px;height:7px;
+  border:1px solid var(--amber);transform:rotate(45deg);
+}
+.checklist strong{color:var(--text)}
+.footer-note{
+  margin:30px 0 0;padding:15px 0 0;border-top:1px solid var(--line);
+  font-size:.7rem;line-height:1.65;color:var(--faint);
+}
+.term-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin:20px 0}
+.term-grid div{background:rgba(5,13,16,.8);padding:10px 12px;font-size:.78rem;line-height:1.6;color:var(--muted)}
+.term-grid b{display:block;font-family:var(--mono);font-size:.6rem;letter-spacing:.05em;color:var(--amber);margin-bottom:2px;font-weight:500}
+@media(max-width:650px){.term-grid{grid-template-columns:1fr}}
+.quiz details summary{font-size:.86rem}
+.formula-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0}
+.formula-grid .formula{margin:0}
+@media(max-width:720px){.formula-grid{grid-template-columns:1fr}}
+
+/* ============================================================
+   12 · REVEAL / MOTION / RESPONSIVE / PRINT
+   ============================================================ */
+.js .reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
+.js .reveal.is-visible{opacity:1;transform:none}
+.no-js .reveal{opacity:1;transform:none}
+@media(max-width:1050px){
+  .topnav a:nth-child(n+5){display:none}
+  .hero-grid{grid-template-columns:minmax(0,1fr) minmax(320px,.8fr);gap:28px}
+}
+@media(max-width:980px){
+  .layout{display:block;padding:0 24px}
+  .toc{display:none}
+  main{max-width:calc(760px + 24px);margin:0 auto;padding-top:14px}
+  .mobile-toc{display:block}
+  .topnav{display:none}
+  .hero{padding-top:100px;min-height:auto}
+  .hero-grid{grid-template-columns:1fr;gap:34px}
+  .hero h1{font-size:clamp(2.8rem,8vw,5rem)}
+  .instrument{max-width:560px;width:100%;margin:0 auto}
+  .hero-ledger{margin-top:30px}
+  .section{padding:72px 0 62px}
+}
+@media(max-width:720px){
+  html{scroll-padding-top:78px}
+  body{font-size:15.5px}
+  .topbar-inner{padding:0 16px;height:54px}
+  .brand{font-size:.61rem;letter-spacing:.12em;gap:8px}
+  .brand-mark{width:18px;height:18px}
+  .brand-mark::before{top:8px}.brand-mark::after{left:8px}
+  .print-btn{font-size:.55rem;padding:6px 7px;margin-left:0}
+  .mobile-toc summary{font-size:.55rem;padding:6px 7px}
+  .hero{padding:92px 18px 34px}
+  .hero h1{font-size:clamp(2.45rem,11.5vw,3.8rem);letter-spacing:-.04em}
+  .hero-lede{font-size:.96rem;line-height:1.82}
+  .hero-ticket{grid-template-columns:1fr;max-width:390px}
+  .hero-ticket div{border-right:0;border-bottom:1px dashed rgba(232,168,84,.15);display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .hero-ticket div:last-child{border-bottom:0}
+  .hero-ticket span{margin-top:0;text-align:right}
+  .hero-ledger{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ledger-cell:nth-child(2){border-right:0}
+  .ledger-cell:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  .ledger-cell{padding:11px 12px}
+  .ledger-cell b{font-size:1.04rem}
+  .layout{padding:0 16px}
+  main{padding-bottom:70px}
+  .section-head{grid-template-columns:34px minmax(0,1fr);gap:10px}
+  .sec-no{font-size:.85rem;padding-top:6px}
+  .sec-no::after{top:27px;width:20px}
+  h2{font-size:clamp(1.75rem,7vw,2.35rem)}
+  h3{font-size:1.18rem;margin-top:30px}
+  p{line-height:1.85}
+  .section-intro{font-size:1rem}
+  .grid-2,.grid-3{grid-template-columns:1fr}
+  .stat-rack{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stat-rack div:nth-child(2n){border-right:0}
+  .spec-list li{grid-template-columns:86px minmax(0,1fr);gap:10px}
+  .figure{padding:12px 9px 9px}
+  .lab{margin-left:-4px;margin-right:-4px}
+  .lab-head{padding:10px 11px}
+  .lab-body{padding:12px}
+  .lab-id{font-size:.51rem;gap:6px}
+  .lab-live{display:none}
+  .readout-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .footer-inner{flex-direction:column;padding:26px 16px 32px;gap:16px}
+  .footer .foot-meta{text-align:left}
+  .term-grid{grid-template-columns:1fr}
+  .pair-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .iso-big strong{font-size:1rem}
+  .formula-grid{grid-template-columns:1fr}
+}
+@media(max-width:400px){
+  .brand span:last-child{display:none}
+  .hero h1{font-size:2.3rem}
+  .ledger-cell b{font-size:.94rem}
+  .sample h4{font-size:.72rem}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  .js .reveal{opacity:1;transform:none}
+  .grain{animation:none;opacity:.7}
+  .inst-ring{animation:none}
+}
+@media print{
+  @page{margin:14mm}
+  :root{--bg:#fff;--bg-2:#fff;--text:#1b1f1e;--muted:#3e4a46;--dim:#5f6c68;--faint:#7c8883;--line:#d6dcd9;--line-strong:#aeb9b4;--text-bright:#111}
+  body{background:#fff;color:#111;font-size:10.5pt}
+  body::before,.progress,.topbar,.toc,.back-top,.mobile-toc,.copy-btn,.preset-row,.lab-live,.print-btn,.scroll-cue,.instrument{display:none!important}
+  .hero{min-height:0;padding:20px 0}
+  .hero h1{color:#111;font-size:32pt}
+  .hero h1 .accent{color:#9a5d19;-webkit-text-fill-color:#9a5d19;background:none}
+  .hero-lede,.section-intro,p,td{color:#333!important}
+  .hero-grid{grid-template-columns:1fr}
+  .hero-ledger{grid-template-columns:repeat(4,1fr);border-color:#ccc}
+  .layout{display:block;max-width:100%;padding:0}
+  main{max-width:100%;padding:0}
+  .section{padding:22px 0;break-inside:auto}
+  h2,h3,h4,.hero h1,.footer .mark{color:#111}
+  h2{font-size:18pt}
+  .lab{border-color:#bbb;background:#fff;box-shadow:none;margin:14px 0;break-inside:avoid}
+  .lab-head{background:#f2f4f3}
+  .lab::before,.lab::after{display:none}
+  .lab-body{padding:10px}
+  .chart-shell,.funnel-figure,.sample,.audit-summary div,.readout,.pair-stats div,.funnel-summary div{background:#fff}
+  .controls,.stage-list{display:none!important}
+  .audit-layout,.funnel-layout,.lsh-layout,.lab-grid.chart-controls{grid-template-columns:1fr}
+  .audit-cards{grid-template-columns:1fr 1fr}
+  .verdict,.famine{border-color:#bbb;color:#333}
+  .callout,.plate,.formula,.figure{border-color:#bbb;background:#fff}
+  .refs a{color:#245c4e}
+  .footer{border-top:1px solid #bbb}
+  .footer-inner{padding:12px 0}
+  .code-window{background:#f7f8f8;border-color:#bbb}
+  .code-window pre{color:#222;font-size:8pt}
+  details{break-inside:avoid}
+  .lab,.figure,.code-window{page-break-inside:avoid}
+}
+</style>
+</head>
+<body id="top">
+
+<div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#top" aria-label="回到页面顶部">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <b>SIEVE</b><span>/ 011</span>
+    </a>
+    <nav class="topnav" aria-label="页面导航">
+      <a href="#reversal">范式</a>
+      <a href="#chinchilla">Chinchilla</a>
+      <a href="#pipeline">管线</a>
+      <a href="#minhash">MinHash</a>
+      <a href="#ppl">过滤</a>
+      <a href="#playbook">实践</a>
+    </nav>
+    <details class="mobile-toc">
+      <summary aria-label="打开目录">目录</summary>
+      <div class="mt-panel">
+        <a href="#reversal">01 · 更多的幻觉</a>
+        <a href="#chinchilla">02 · Chinchilla 数学</a>
+        <a href="#isoflop">03 · IsoFLOP 实验室</a>
+        <a href="#pipeline">04 · 语料提纯管线</a>
+        <a href="#minhash">05 · MinHash + LSH</a>
+        <a href="#lsh">06 · S 曲线实验室</a>
+        <a href="#ppl">07 · PPL 与分类器</a>
+        <a href="#audit">08 · 误杀显微镜</a>
+        <a href="#mixing">09 · 配比与退火</a>
+        <a href="#funnel">10 · 管线经济学</a>
+        <a href="#playbook">11 · 质量工程手册</a>
+        <a href="#summary">12 · 总结与自测</a>
+        <a href="#refs">13 · 文献</a>
+      </div>
+    </details>
+    <button class="print-btn" id="printBtn" type="button" title="打印或导出 PDF">打印 / PDF</button>
+  </div>
+</header>
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero-inner">
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <div class="kicker">
+          <span>STAGE 04</span><span class="k-sep">/</span><span>NOTE 11</span>
+          <span class="k-sep">/</span><span class="k-status">DATA REFINERY</span>
+        </div>
+        <h1 id="hero-title">
+          <span class="line">把互联网，</span>
+          <span class="line">过一遍<span class="sieve-word accent">筛子</span>。</span>
+          <span class="line" style="font-size:.56em;letter-spacing:-.025em;color:#aebbb5;margin-top:.28em">再谈 Scaling。</span>
+        </h1>
+        <p class="hero-lede">
+          2022 年，Chinchilla 用一个 70B 模型击败了更大的 Gopher：问题不是模型不够大，而是
+          <strong>数据喂得太少</strong>。再往后，行业发现“把 15T token 喂给 8B 模型”也能成立——
+          前提是这 15T token 经过了足够狠的<strong>过滤、去重、打分与配比</strong>。
+          这篇文章讲的，就是芯片之外的另一半算力：<em>把脏网页炼成语料的流水线</em>。
+        </p>
+        <div class="hero-meta" aria-label="文章主题">
+          <span class="meta-chip"><i></i>Chinchilla 20 tok/param</span>
+          <span class="meta-chip verd"><i></i>FineWeb · DCLM · RefinedWeb</span>
+          <span class="meta-chip red"><i></i>MinHash · LSH · PPL</span>
+          <span class="meta-chip"><i></i>约 40 分钟 · 4 个实验</span>
+        </div>
+        <div class="hero-ticket" aria-label="文章速览">
+          <div><b>C ≈ 6ND</b><span>算力预算的第一性约束</span></div>
+          <div><b>0.72</b><span>14×8 LSH 的近似阈值</span></div>
+          <div><b>1.3T ≠ 1.3T</b><span>质量会改写有效 token 数</span></div>
+        </div>
+      </div>
+
+      <div class="instrument" aria-label="网页语料筛选装置示意图">
+        <div class="inst-head">
+          <b>SIEVE UNIT / CC-RAW</b>
+          <span class="live"><i></i>FEEDING</span>
+        </div>
+        <svg class="inst-svg" viewBox="0 0 520 500" role="img" aria-labelledby="instTitle instDesc">
+          <title id="instTitle">网页语料从原始爬取经过筛网，变成高质量 token 的仪器示意图</title>
+          <desc id="instDesc">左侧输入 100T 原始 token，中间是 MinHash 与分类器组成的筛网，右侧输出约 3.9T 精选 token。</desc>
+          <defs>
+            <pattern id="meshPattern" width="13" height="13" patternUnits="userSpaceOnUse" patternTransform="rotate(18)">
+              <path d="M0 0H13M0 0V13" stroke="#3dd6b5" stroke-width=".65" opacity=".36"/>
+            </pattern>
+            <radialGradient id="drumGlow" cx=".5" cy=".5" r=".5">
+              <stop offset="0" stop-color="#e8a854" stop-opacity=".14"/>
+              <stop offset=".62" stop-color="#3dd6b5" stop-opacity=".045"/>
+              <stop offset="1" stop-color="#071013" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="feedGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#e8a854" stop-opacity=".08"/>
+              <stop offset="1" stop-color="#e8a854" stop-opacity=".55"/>
+            </linearGradient>
+            <linearGradient id="outGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#3dd6b5" stop-opacity=".65"/>
+              <stop offset="1" stop-color="#3dd6b5" stop-opacity=".07"/>
+            </linearGradient>
+            <filter id="softGlow" x="-80%" y="-80%" width="260%" height="260%">
+              <feGaussianBlur stdDeviation="5" result="b"/>
+              <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <clipPath id="drumClip"><circle cx="260" cy="244" r="122"/></clipPath>
+          </defs>
+
+          <g opacity=".5" stroke="#728d9d" stroke-width=".55">
+            <path d="M24 64H496M24 440H496M54 36V468M466 36V468"/>
+            <path d="M24 64v10M496 64v10M24 440v-10M496 440v-10M54 36h10M54 468h10M466 36h-10M466 468h-10"/>
+          </g>
+          <g font-family="SFMono-Regular,Menlo,monospace" font-size="9" fill="#6f8583" letter-spacing="1.2">
+            <text x="26" y="56">COMMON CRAWL / RAW FEED</text>
+            <text x="348" y="56" text-anchor="end">BATCH 2026-W48</text>
+            <text x="26" y="462">MESH 0.72 · JACCARD PROXY</text>
+            <text x="494" y="462" text-anchor="end">OUTPUT: REFINED</text>
+          </g>
+
+          <g>
+            <rect x="56" y="80" width="82" height="304" fill="none" stroke="#e8a854" stroke-opacity=".28" stroke-width="1"/>
+            <rect x="55" y="80" width="84" height="304" fill="url(#feedGrad)" opacity=".14"/>
+            <path d="M56 92h82M56 120h82M56 148h82M56 176h82M56 204h82M56 232h82M56 260h82M56 288h82M56 316h82M56 344h82M56 372h82" stroke="#e8a854" stroke-width=".4" opacity=".2"/>
+            <text x="97" y="406" text-anchor="middle" font-family="SFMono-Regular,Menlo,monospace" font-size="18" fill="#e8a854">100T</text>
+            <text x="97" y="421" text-anchor="middle" font-family="SFMono-Regular,Menlo,monospace" font-size="7.5" fill="#6f8583" letter-spacing=".8">RAW TOKENS</text>
+            <g fill="#e8a854">
+              <rect class="grain g1" x="82" y="102" width="3" height="8" opacity=".8"/>
+              <rect class="grain g2" x="104" y="132" width="5" height="4" opacity=".55"/>
+              <rect class="grain g3" x="72" y="166" width="2" height="6" opacity=".7"/>
+              <rect class="grain g4" x="116" y="194" width="4" height="3" opacity=".4"/>
+              <rect class="grain g5" x="90" y="230" width="3" height="9" opacity=".6"/>
+              <rect class="grain g6" x="109" y="270" width="6" height="2" opacity=".35"/>
+              <rect class="grain g7" x="78" y="296" width="2" height="7" opacity=".6"/>
+              <rect class="grain g8" x="120" y="334" width="4" height="4" opacity=".5"/>
+            </g>
+          </g>
+
+          <path d="M138 230 C176 230 178 230 196 238" stroke="#e8a854" stroke-opacity=".36" stroke-width="1" fill="none" stroke-dasharray="3 4"/>
+          <path d="M138 252 C176 252 180 254 196 258" stroke="#e8a854" stroke-opacity=".2" stroke-width="1" fill="none" stroke-dasharray="3 4"/>
+
+          <circle cx="260" cy="244" r="150" fill="none" stroke="#728d9d" stroke-opacity=".14" stroke-width="1"/>
+          <circle cx="260" cy="244" r="138" fill="none" stroke="#3dd6b5" stroke-opacity=".13" stroke-width="1" stroke-dasharray="2 5" class="inst-ring rev"/>
+          <circle cx="260" cy="244" r="122" fill="url(#drumGlow)" stroke="#3dd6b5" stroke-opacity=".36" stroke-width="1.1"/>
+          <circle cx="260" cy="244" r="122" fill="url(#meshPattern)" clip-path="url(#drumClip)" opacity=".85"/>
+          <circle cx="260" cy="244" r="89" fill="#071013" fill-opacity=".7" stroke="#e8a854" stroke-opacity=".25" stroke-width="1"/>
+          <circle cx="260" cy="244" r="60" fill="none" stroke="#728d9d" stroke-opacity=".16" stroke-width="1" stroke-dasharray="1 6" class="inst-ring"/>
+          <circle cx="260" cy="244" r="122" fill="none" stroke="#3dd6b5" stroke-opacity=".45" stroke-width="1"/>
+
+          <g font-family="SFMono-Regular,Menlo,monospace" text-anchor="middle">
+            <text x="260" y="225" font-size="7.5" fill="#6f8583" letter-spacing="1">SELECTIVITY</text>
+            <text x="260" y="250" font-size="23" fill="#f1e8d7" letter-spacing="-.5">3.9T</text>
+            <text x="260" y="267" font-size="7" fill="#3dd6b5" letter-spacing="1">TOKENS / KEPT</text>
+            <text x="260" y="286" font-size="7" fill="#6f8583" letter-spacing=".8">J=0.72</text>
+          </g>
+
+          <g stroke="#3dd6b5" stroke-width=".6" opacity=".5" fill="none">
+            <path d="M220 294l-6 14M260 303v16M300 294l6 14M202 278l-9 10M318 278l9 10"/>
+          </g>
+
+          <path d="M322 244 C356 244 362 244 378 244" stroke="#3dd6b5" stroke-opacity=".48" stroke-width="1" fill="none" stroke-dasharray="3 4"/>
+          <path d="M326 266 C358 266 364 272 380 274" stroke="#3dd6b5" stroke-opacity=".22" stroke-width="1" fill="none" stroke-dasharray="3 4"/>
+
+          <g>
+            <rect x="382" y="110" width="80" height="268" fill="none" stroke="#3dd6b5" stroke-opacity=".26" stroke-width="1"/>
+            <rect x="382" y="110" width="80" height="268" fill="url(#outGrad)" opacity=".09"/>
+            <path d="M382 130h80M382 158h80M382 186h80M382 214h80M382 242h80M382 270h80M382 298h80M382 326h80M382 354h80" stroke="#3dd6b5" stroke-width=".4" opacity=".16"/>
+            <text x="422" y="406" text-anchor="middle" font-family="SFMono-Regular,Menlo,monospace" font-size="17" fill="#3dd6b5">3.9T</text>
+            <text x="422" y="421" text-anchor="middle" font-family="SFMono-Regular,Menlo,monospace" font-size="7.5" fill="#6f8583" letter-spacing=".6">CURATED</text>
+            <g fill="#3dd6b5">
+              <circle cx="400" cy="124" r="1.8" opacity=".55"/>
+              <circle cx="444" cy="148" r="1.4" opacity=".4"/>
+              <circle cx="414" cy="190" r="2.1" opacity=".6"/>
+              <circle cx="438" cy="224" r="1.5" opacity=".35"/>
+              <circle cx="404" cy="262" r="1.9" opacity=".5"/>
+              <circle cx="448" cy="300" r="1.4" opacity=".3"/>
+              <circle cx="422" cy="338" r="2" opacity=".45"/>
+            </g>
+          </g>
+
+          <g font-family="SFMono-Regular,Menlo,monospace" font-size="7" fill="#6f8583" letter-spacing=".6">
+            <text x="186" y="184" text-anchor="end">URL / EXTRACT</text>
+            <text x="186" y="196" text-anchor="end" fill="#e8a854" opacity=".7">−74%</text>
+            <text x="190" y="330">LANG / RULES</text>
+            <text x="190" y="342" fill="#728d9d">CPU CASCADE</text>
+            <text x="332" y="184">MINHASH / PPL</text>
+            <text x="332" y="196" fill="#3dd6b5" opacity=".7">BAND 14×8</text>
+          </g>
+
+          <g>
+            <path d="M64 432h20M64 432v-6M64 455h20M64 455v6" stroke="#e8a854" stroke-opacity=".35" stroke-width="1"/>
+            <text x="94" y="437" font-family="SFMono-Regular,Menlo,monospace" font-size="7" fill="#6f8583">INPUT PRESSURE</text>
+            <text x="94" y="449" font-family="SFMono-Regular,Menlo,monospace" font-size="7" fill="#e8a854">1.00</text>
+            <text x="94" y="461" font-family="SFMono-Regular,Menlo,monospace" font-size="7" fill="#6f8583">QUALITY GATE</text>
+          </g>
+          <g>
+            <circle cx="329" cy="430" r="2" fill="#e8a854" filter="url(#softGlow)"/>
+            <circle cx="346" cy="440" r="1.4" fill="#3dd6b5" opacity=".8"/>
+            <text x="358" y="434" font-family="SFMono-Regular,Menlo,monospace" font-size="7" fill="#6f8583">SIGNAL</text>
+          </g>
+        </svg>
+        <div class="inst-foot">
+          <div><strong>CPU → GPU</strong><span>CHEAP FIRST</span></div>
+          <div><strong>14 × 8</strong><span>LSH BANDS</span></div>
+          <div><strong>0.632</strong><span>P AT THRESHOLD</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-ledger" aria-label="关键数字">
+      <div class="ledger-cell"><b>6ND<span class="u">FLOPs</span></b><span>训练算力的一阶近似</span></div>
+      <div class="ledger-cell"><b>20<span class="u">tok/param</span></b><span>Chinchilla 的训练最优附近</span></div>
+      <div class="ledger-cell"><b>3.9<span class="u">T</span></b><span>100T 原始语料经管线后的示意留存</span></div>
+      <div class="ledger-cell"><b>k = b × r</b><span>MinHash 签名预算的切法</span></div>
+    </div>
+
+    <a class="scroll-cue" href="#reversal" aria-label="向下开始阅读">
+      进入提纯车间
+      <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+        <path d="M7 2v9M3.5 8l3.5 3 3.5-3" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </a>
+  </div>
+</section>
+
+<div class="layout">
+  <aside class="toc" aria-label="章节目录">
+    <p class="toc-title">ASSAY INDEX / <b>13</b></p>
+    <ol>
+      <li><a href="#reversal"><span class="num">01</span>更多的幻觉</a></li>
+      <li><a href="#chinchilla"><span class="num">02</span>Chinchilla 数学</a></li>
+      <li><a href="#isoflop"><span class="num">03</span>IsoFLOP 实验室</a></li>
+      <li><a href="#pipeline"><span class="num">04</span>语料提纯管线</a></li>
+      <li><a href="#minhash"><span class="num">05</span>MinHash + LSH</a></li>
+      <li><a href="#lsh"><span class="num">06</span>S 曲线实验室</a></li>
+      <li><a href="#ppl"><span class="num">07</span>PPL 与分类器</a></li>
+      <li><a href="#audit"><span class="num">08</span>误杀显微镜</a></li>
+      <li><a href="#mixing"><span class="num">09</span>配比与退火</a></li>
+      <li><a href="#funnel"><span class="num">10</span>管线经济学</a></li>
+      <li><a href="#playbook"><span class="num">11</span>质量工程手册</a></li>
+      <li><a href="#summary"><span class="num">12</span>总结与自测</a></li>
+      <li><a href="#refs"><span class="num">13</span>文献与备注</a></li>
+    </ol>
+    <p class="toc-foot">
+      <b>UNIT</b> 语料 / token<br>
+      <b>MODE</b> offline · print<br>
+      <b>CHECK</b> 4 interactive rigs
+    </p>
+  </aside>
+
+  <main>
+    <section class="section reveal" id="reversal">
+      <div class="section-head">
+        <div class="sec-no">01</div>
+        <div class="sec-head-copy">
+          <div class="eyebrow"><span class="tone">THE REVERSAL</span><span class="slash">/</span>2020 → 2022<span class="slash">/</span><span class="dot"></span>SCALING, REWRITTEN</div>
+          <h2>更大的模型，<br><span class="thin">为什么会输？</span></h2>
+          <p class="section-intro">
+            2020 年，行业记住了一句话：<strong>模型越大，损失越低</strong>。两年后，Chinchilla 用 70B 参数击败了 280B 的 Gopher。
+            它没有换结构，没有换优化器，甚至没有用更多算力——只是把同一份算力，<strong>从“大模型”挪到了“多数据”</strong>。
+          </p>
+        </div>
+      </div>
+
+      <p>
+        这是一个关于“配比”的故事，而不是关于“更多”的故事。Kaplan 等人的工作奠定了神经缩放定律的直觉：
+        交叉熵损失会随着参数 \(N\)、数据 \(D\)、算力 \(C\) 呈幂律下降。他们拟合出的结论是，参数量的收益远高于数据量，
+        因此在固定算力下，应该把绝大部分预算给模型规模。GPT-3 的 175B 参数、约 300B 训练 token，正是那个时代的产物：
+        一个参数量是 token 量一半以上的巨大网络，只读了相当于自身权重数的一小部分文本。
+      </p>
+      <p>
+        问题在于，Transformer 不是一块只需要“足够大”的海绵。它需要在优化过程中反复见样本，
+        才能把语言里的统计结构压缩进权重。如果数据不足，模型会进入<strong>欠训练</strong>状态：
+        参数容量没问题，但梯度信号已经耗尽，训练损失下降得越来越慢，验证集表现提前饱和。
+        更大的模型在固定 token 预算下甚至可能更差——因为它的容量需要更多样本才能被有效利用。
+      </p>
+
+      <div class="figure wide" aria-label="Kaplan 与 Chinchilla 的算力分配对比">
+        <svg viewBox="0 0 1000 258" role="img" aria-labelledby="allocTitle allocDesc">
+          <title id="allocTitle">Kaplan 时代与 Chinchilla 时代的算力分配对比</title>
+          <desc id="allocDesc">同样算力下，Kaplan 把约七成预算给模型参数，Chinchilla 把预算更均匀地分给参数和数据，约 20 token 每参数。</desc>
+          <defs>
+            <linearGradient id="barAmber" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#b77a3c"/><stop offset="1" stop-color="#e8a854"/>
+            </linearGradient>
+            <linearGradient id="barVerd" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#1d8f78"/><stop offset="1" stop-color="#3dd6b5"/>
+            </linearGradient>
+          </defs>
+          <g font-family="SFMono-Regular,Menlo,monospace" font-size="10" fill="#6f8583" letter-spacing="1.1">
+            <text x="26" y="34">ALLOCATION OF A FIXED COMPUTE BUDGET</text>
+            <text x="974" y="34" text-anchor="end">C ≈ 6ND</text>
+          </g>
+          <g transform="translate(26,64)">
+            <text x="0" y="14" font-family="SFMono-Regular,Menlo,monospace" font-size="10" fill="#e8a854" letter-spacing="1">KAPLAN · 2020</text>
+            <text x="0" y="48" font-size="12" fill="#a5b2ae">N ∝ C^0.73</text>
+            <text x="0" y="66" font-size="12" fill="#a5b2ae">D ∝ C^0.27</text>
+            <rect x="164" y="4" width="574" height="28" fill="rgba(232,168,84,.08)" stroke="rgba(232,168,84,.3)"/>
+            <rect x="164" y="4" width="426" height="28" fill="url(#barAmber)" opacity=".82"/>
+            <rect x="590" y="4" width="148" height="28" fill="url(#barVerd)" opacity=".78"/>
+            <text x="278" y="23" font-family="SFMono-Regular,Menlo,monospace" font-size="10" fill="#071013">73% → PARAMETERS</text>
+            <text x="606" y="23" font-family="SFMono-Regular,Menlo,monospace" font-size="9" fill="#071013">27% → DATA</text>
+            <text x="760" y="23" font-family="SFMono-Regular,Menlo,monospace" font-size="9" fill="#6f8583">GPT-3-ish</text>
+            <text x="0" y="104" font-family="SFMono-Regular,Menlo,monospace" font-size="10" fill="#3dd6b5" letter-spacing="1">CHINCHILLA · 2022</text>
+            <text x="0" y="138" font-size="12" fill="#a5b2ae">N ∝ C^0.50</text>
+            <text x="0" y="156" font-size="12" fill="#a5b2ae">D ∝ C^0.50</text>
+            <rect x="164" y="94" width="574" height="28" fill="rgba(61,214,181,.04)" stroke="rgba(61,214,181,.26)"/>
+            <rect x="164" y="94" width="314" height="28" fill="url(#barAmber)" opacity=".64"/>
+            <rect x="478" y="94" width="260" height="28" fill="url(#barVerd)" opacity=".9"/>
+            <text x="268" y="113" font-family="SFMono-Regular,Menlo,monospace" font-size="10" fill="#071013">≈ 50% PARAMS</text>
+            <text x="506" y="113" font-family="SFMono-Regular,Menlo,monospace" font-size="10" fill="#071013">≈ 50% DATA</text>
+            <text x="760" y="113" font-family="SFMono-Regular,Menlo,monospace" font-size="9" fill="#6f8583">70B / 1.4T</text>
+            <path d="M736 158v54" stroke="#728d9d" stroke-opacity=".4" stroke-dasharray="3 4"/>
+            <text x="736" y="230" text-anchor="middle" font-family="SFMono-Regular,Menlo,monospace" font-size="9" fill="#6f8583">时 间 / 认 知</text>
+          </g>
+          <path d="M748 176h-26M748 176l-8-5M748 176l-8 5" stroke="#728d9d" stroke-opacity=".45" stroke-width="1"/>
+        </svg>
+        <div class="fig-cap"><b>FIG 01</b><span>两代缩放定律的核心差异不是某个指数，而是“算力如何分配”。图中比例是示意；Kaplan 的指数来自其拟合，Chinchilla 的 1:1 是对其结论的近似表达。</span></div>
+      </div>
+
+      <h3><span class="h3-no">1.1</span>“更多算力 + 更多脏数据”为什么不再奏效</h3>
+      <p>
+        因为算力只保证你有能力优化，不保证优化目标里有信息。训练损失可以拆成两部分：模型容量带来的
+        <strong>近似误差</strong>，以及数据本身含有的<strong>不可约噪声</strong>。当语料里充斥着模板导航、SEO 拼接、
+        机器翻译的重复句、随机字符与互相矛盾的事实，模型会花容量去拟合这些模式。它们在训练集上可学，却不会迁移到下游，
+        甚至会污染生成分布。
+      </p>
+      <p>
+        更隐蔽的问题是<strong>重复</strong>。同一个页脚在 200 万个域名下出现，同一篇新闻被转载到几百个站点，
+        同一份商品描述在 SKU 之间只改颜色词。它们让 token 计数看起来庞大，但有效熵很低：
+        模型见到的“新信息”远少于 token 数。重复还会放大记忆：模型可能逐字背出训练集中反复出现的段落，
+        在评测里表现为污染，在生成里表现为复读。
+      </p>
+
+      <div class="grid-3">
+        <div class="plate">
+          <span class="tag amber">CAPACITY</span>
+          <h4>参数不是免费的</h4>
+          <p>更大的 \(N\) 降低可约误差，但需要更多 token 把容量“填满”。固定 token 下，模型越大，欠训练越明显。</p>
+        </div>
+        <div class="plate">
+          <span class="tag verd">SIGNAL</span>
+          <h4>Token 数不是信息量</h4>
+          <p>重复模板与近重复文本会抬高 token 计数，却不会同比增加唯一样本数。去重是在恢复“有效数据”的计量单位。</p>
+        </div>
+        <div class="plate">
+          <span class="tag red">NOISE</span>
+          <h4>噪声有训练成本</h4>
+          <p>垃圾文本不仅浪费算力，还会让模型学到不需要的分布。过滤器把算力从“拟合噪声”重新分配给“学习结构”。</p>
+        </div>
+      </div>
+
+      <div class="callout red">
+        <span class="ct">THE DATA FLOOR</span>
+        <p>
+          当数据质量存在一个稳定的噪声底 \(E\)，你无论把模型扩大多少倍，都只能在 \(E\) 之上做文章。
+          高质量数据做的是<strong>把地板往下移</strong>，同时让同样的 \(D\) 提供更多有效信号；它不是锦上添花，而是缩放曲线的一项参数。
+        </p>
+      </div>
+
+      <p>
+        这也解释了为什么今天讨论“数据质量”时，不能只谈清洗率。一个过滤器可以轻松去掉 80% 的网页，
+        但如果它同时去掉了代码、方言、少数语言和真实经验帖，剩下的“干净语料”可能更同质、更偏科。
+        质量不是“干净程度”的单一标量，而是<strong>与目标能力对齐的分布</strong>。后文会反复回到这个张力。
+      </p>
+    </section>
+
+    <section class="section reveal" id="chinchilla">
+      <div class="section-head">
+        <div class="sec-no">02</div>
+        <div class="sec-head-copy">
+          <div class="eyebrow"><span class="tone">THE ARITHMETIC</span><span class="slash">/</span>CHINCHILLA<span class="slash">/</span>ISOFLOP</div>
+          <h2>Chinchilla 的数学：<br><span class="thin">同一笔算力，怎样切？</span></h2>
+          <p class="section-intro">
+            把模型大小与数据量放在一张图里，固定总算力，会得到一条 U 形曲线。曲线的底部就是“训练最优”。
+            Chinchilla 的贡献不只是找到了一个更好的点，而是把<strong>算力预算、参数量、token 数</strong>之间的关系写成可优化的形式。
+          </p>
+        </div>
+      </div>
+
+      <h3><span class="h3-no">2.1</span>损失函数与算力约束</h3>
+      <p>
+        Hoffmann 等人用一个可分离的幂律形式拟合损失：模型项随参数增加而下降，数据项随 token 增加而下降，
+        再加一个不可约项 \(E\)。训练 Transformer 的算力常用 \(C \approx 6ND\) 近似：前向约 \(2ND\)，反向约 \(4ND\)。
+        于是优化问题变成：在 \(6ND=C\) 的约束下，最小化：
+      </p>
+      <div class="formula">
+        $$L(N,D)=E+\frac{A}{N^{\alpha}}+\frac{B}{D^{\beta}}, \qquad C\approx 6ND.$$
+        <p class="formula-note">\(N\) 通常指非 embedding 参数；不同论文的计数口径可能不同，这也是比较缩放指数时最常见的不一致来源之一。</p>
+      </div>
+      <p>
+        固定 \(C\) 后，\(D=C/(6N)\)。把它代回损失，问题就从二维降到一维：
+      </p>
+      <div class="formula">
+        $$L(N)=E+A N^{-\alpha}+B\left(\frac{6N}{C}\right)^{\beta}.$$
+        <p class="formula-note">第一项随 N 增大而下降，第二项随 N 增大而上升（因为数据被挤压）。两者相加形成 U 形。</p>
+      </div>
+      <p>
+        对 \(N\) 求导并令其为零，可以直接得到最优配比（不需要真的解出具体的常数）：
+      </p>
+      <div class="formula">
+        $$-\alpha A N^{-\alpha-1}+\beta B\left(\frac{6}{C}\right)^{\beta}N^{\beta-1}=0$$
+        $$\Longrightarrow\quad N^\star \propto C^{\frac{\beta}{\alpha+\beta}},\qquad
+        D^\star \propto C^{\frac{\alpha}{\alpha+\beta}}.$$
+      </div>
+      <p>
+        这两个指数解释了一切。若 \(\alpha\approx\beta\)，则 \(N^\star\) 与 \(D^\star\) 都近似按 \(C^{1/2}\) 增长：
+        算力每增加 4 倍，模型约增大 2 倍，数据也约增大 2 倍。Chinchilla 实验给出的拟合是
+        \(\alpha\approx0.34\)、\(\beta\approx0.28\)，因此参数量指数略低、数据量指数略高，但都接近 0.5；
+        在其实验区间里，这对应约 <strong>20 个 token / 参数</strong>的经验比例。
+      </p>
+
+      <div class="callout">
+        <span class="ct">WHY 20 : 1, NOT A LAW OF PHYSICS</span>
+        <p>
+          “20 token/参数”不是恒定常数，而是拟合曲线在特定算力区间内的局部比例。它依赖于模型结构、分词器、数据质量与优化设置。
+          把它当成“Chinchilla 规定”会误导；把它当成<strong>训练最优附近的经验锚点</strong>才有用。
+        </p>
+      </div>
+
+      <h3><span class="h3-no">2.2</span>Kaplan 为什么看错了方向</h3>
+      <p>
+        Kaplan 的结论是 \(N\) 的收益更大，因此把算力更多给参数。后来复盘，问题主要不在“幂律不存在”，而在实验设计与口径：
+        不同规模模型使用了相同或相似的固定学习率 schedule，导致训练步数、学习率衰减与模型规模的匹配发生偏移；
+        embedding 参数是否计入、数据重复与训练 token 的口径不一致，也会改变拟合；加上实验覆盖的规模范围较窄，
+        外推很容易把局部斜率放大成全局规律。
+      </p>
+      <p>
+        更根本的一点是：<strong>损失面在底部非常平</strong>。在最优附近，把 token 数从 20 倍拉到 40 倍，损失变化可能只有百分之几；
+        但这些变化足以决定一个模型是否比另一个“同等算力”的模型更好。Kaplan 与 Chinchilla 的分歧，部分是科学问题，部分是
+        “在平坦区域里测量斜率”的工程问题。
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>范式</th><th>典型代表</th><th>参数 / token</th><th>核心主张</th><th>盲点</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Kaplan 式</strong></td><td>GPT-3</td><td class="num">175B / ~300B<br>≈1.7 tok/param</td><td>算力优先堆参数；模型容量是主要瓶颈。</td><td>数据严重不足；固定 schedule 与口径偏差。</td></tr>
+            <tr><td><strong>Chinchilla 式</strong></td><td>Chinchilla</td><td class="num">70B / 1.4T<br>≈20 tok/param</td><td>固定算力下 N 与 D 近似等比例增长。</td><td>只优化训练成本，不考虑推理服务。</td></tr>
+            <tr><td><strong>Over-trained</strong></td><td>Llama 3 8B</td><td class="num">8B / 15T<br>≈1,875 tok/param</td><td>用更多 token 换更小的推理模型；训练不是全部成本。</td><td>训练更贵；数据必须足够多且可复用。</td></tr>
+            <tr><td><strong>Data-constrained</strong></td><td>多 epoch 训练</td><td class="num">受唯一 token 限制</td><td>重复数据有效但会衰减；需质量与配比补偿。</td><td>收益递减，过拟合与记忆风险上升。</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-cap">表中比例为量级示意，具体数字随模型、分词器和“参数”统计口径变化。</p>
+
+      <h3><span class="h3-no">2.3</span>训练最优 ≠ 总成本最优</h3>
+      <p>
+        Chinchilla 解的是“训练到某个损失，训练算力最小”。但真实产品还要推理。假设一个模型服务期内要处理 \(Q\) 个 token，
+        推理算力约 \(2NQ\)，总成本近似：
+      </p>
+      <div class="formula">
+        $$C_{\text{total}}\approx \underbrace{6ND}_{\text{train}}+\underbrace{2NQ}_{\text{inference}}.$$
+        <p class="formula-note">忽略训练与推理硬件的效率差、带宽、并行策略与 KV cache；这一式子只用于建立方向感。</p>
+      </div>
+      <p>
+        当 \(Q\) 远大于训练 token 数时，推理项主导总成本。此时把模型做小、把数据做多，即使训练损失略差，也可能在总账上更划算。
+        这就是今天 1B–8B 开源模型常见“100–2000 token/参数”的原因：它们不是不知道 Chinchilla，而是把部署成本放进了目标函数。
+      </p>
+      <p>
+        但这条路有边界。数据并不是无限的；当你把同一批 token 重复十遍、二十遍，新增 epoch 的边际收益迅速下降。
+        Muennighoff 等人的数据受限缩放研究给出一个有用的直觉：把重复数据映射成一个“有效数据量”，重复到一定程度后增长趋近饱和：
+      </p>
+      <div class="formula">
+        $$D_{\text{eff}}\approx U_D+U_D R^\star\left(1-e^{-R/R^\star}\right),\qquad R=\frac{D}{U_D}.$$
+        <p class="formula-note">\(U_D\) 是唯一 token 数，\(R\) 是看到的总 epoch 数；\(R^\star\) 是拟合的饱和尺度（不同设置下会变）。式子是近似，关键是“重复有收益，但收益衰减”。</p>
+      </div>
+      <p>
+        所以“15T token 喂 8B”并不是把 15T 唯一网页复制粘贴。现代做法通常先通过过滤和去重得到数万亿高质量唯一 token，
+        再用多阶段 mid-training、退火数据与合成数据补足训练序列。数据质量决定了：你到底是在训练一个模型，还是在让它背一份被反复压缩的网页。
+      </p>
+
+      <h3><span class="h3-no">2.4</span>质量如何改写缩放曲线</h3>
+      <p>
+        可以把数据质量理解为对 \(B/D^\beta\) 这一项的“有效放大”。同一批 1T token，经过教育筛选后，模型在下游任务上的表现
+        可能相当于未筛选的几 T token；相反，充满模板的 10T token 可能只有 2T 的有效信息。FineWeb 团队报告过一个标志性结果：
+        经过教育价值筛选的约 1.3T token 子集，在若干知识基准上优于未筛选的 15T token 版本。
+        这不是因为 token 变多了，而是因为每个 token 的<strong>条件熵更接近目标分布</strong>。
+      </p>
+      <p>
+        质量还会改变“该不该继续堆数据”的答案。低质数据在重复时更快饱和，因为它的模式有限；高质量、多样化的数据在重复时
+        仍能提供新的组合，但也会带来记忆和版权风险。因此现代管线不会只用一个“质量分”做硬阈值，而是同时管理：
+        去重、领域配比、课程顺序、退火阶段的数据选择，以及评测集污染。
+      </p>
+
+      <div class="callout verd">
+        <span class="ct">THE TAKEAWAY</span>
+        <p>
+          Chinchilla 把“模型大小”从一个审美问题变成了一个约束优化问题；数据工程把“数据量”从一个计数器变成了一个分布设计问题。
+          两者合在一起，才是今天预训练的真实目标函数：<strong>在算力、唯一 token、推理预算与能力分布之间找平衡</strong>。
+        </p>
+      </div>
+    </section>
+
+    <section class="section reveal" id="isoflop">
+      <div class="section-head">
+        <div class="sec-no">03</div>
+        <div class="sec-head-copy">
+          <div class="eyebrow"><span class="tone">INTERACTIVE RIG 01</span><span class="slash">/</span>COMPUTE ALLOCATION</div>
+          <h2>IsoFLOP 实验室：<br><span class="thin">亲手把预算切错一次。</span></h2>
+          <p class="section-intro">
+            固定算力预算，拖动 token/参数比，观察 U 形损失如何移动。再把“数据质量”与“年推理量”放进来，
+            你会看到训练最优点与产品最优点并不重合。
+          </p>
+        </div>
+      </div>
+
+      <div class="lab" id="isoLab">
+        <div class="lab-head">
+          <div class="lab-id"><b>LAB / 01</b><span class="sep">·</span>IS FLOP ALLOCATION<span class="sep">/</span><span>ILLUSTRATIVE FIT</span></div>
+          <span class="lab-live"><i></i>LIVE MODEL</span>
+        </div>
+        <div class="lab-body">
+          <div class="lab-grid chart-controls">
+            <div>
+              <div class="iso-big">
+                <span class="big-label">CURRENT COMPUTE</span>
+                <strong id="isoCBadge">1.00e22</strong>
+                <span>FLOPs · 固定预算下的损失剖面</span>
+              </div>
+              <div class="chart-shell">
+                <svg id="isoChart" viewBox="0 0 760 386" role="img" aria-labelledby="isoChartTitle isoChartDesc">
+                  <title id="isoChartTitle">固定算力预算下的 IsoFLOP 损失曲线</title>
+                  <desc id="isoChartDesc">横轴为模型参数量对数坐标，纵轴为验证损失；曲线呈 U 形，标出训练最优点、Chinchilla 基准与当前配置。</desc>
+                </svg>
+                <div class="chart-foot">
+                  <span class="key"><i></i>当前质量曲线</span>
+                  <span class="key"><i class="dash"></i>q = 1 参考曲线</span>
+                  <span class="key"><i class="verd"></i>当前配置</span>
+                  <span class="key"><i class="red"></i>Chinchilla 基准</span>
+                </div>
+              </div>
+            </div>
+            <div class="controls">
+              <div class="preset-row" aria-label="算力配置预设">
+                <button type="button" data-iso-preset="chinchilla">Chinchilla</button>
+                <button type="button" data-iso-preset="llama3">Llama 3 风格</button>
+                <button type="button" data-iso-preset="infer">推理密集型</button>
+              </div>
+              <div class="control">
+                <label for="cRange"><span class="ctl-k">训练算力 C</span><output id="cOut">1.00e22</output></label>
+                <input id="cRange" type="range" min="20" max="25" step="0.05" value="22" aria-describedby="cHint">
+                <span class="ctl-hint" id="cHint">对数刻度 · FLOPs；1e22 约等于一个百亿参数模型读到两千亿 token 的训练量。</span>
+              </div>
+              <div class="control">
+                <label for="tRange"><span class="ctl-k">每参数 token 数 T</span><output id="tOut">20</output></label>
+                <input id="tRange" type="range" min="5" max="2000" step="5" value="20" aria-describedby="tHint">
+                <span class="ctl-hint" id="tHint">从训练最优附近（≈20）拉到极端过训（2000）；T 越高，N 越小、D 越大。</span>
+              </div>
+              <div class="control">
+                <label for="qRange"><span class="ctl-k">数据质量系数 q</span><output id="qOut">1.00×</output></label>
+                <input id="qRange" type="range" min="0.75" max="1.8" step="0.05" value="1" aria-describedby="qHint">
+                <span class="ctl-hint" id="qHint">质量作用于数据项：q=1.3 表示同样 token 的有效信息约提升 30%。教学拟合，不是严格换算。</span>
+              </div>
+              <div class="control">
+                <label for="rRange"><span class="ctl-k">年推理 token 量 R</span><output id="rOut">1.0e12</output></label>
+                <input id="rRange" type="range" min="9" max="14" step="0.1" value="12" class="verd" aria-describedby="rHint">
+                <span class="ctl-hint" id="rHint">服务期一年的推理 token 数；用于估算 2NR 的推理算力开销。</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="readout-grid">
+            <div class="readout"><span>当前 N</span><b id="isoN">—</b></div>
+            <div class="readout"><span>当前 D</span><b id="isoD">—</b></div>
+            <div class="readout"><span>当前损失</span><b class="amber" id="isoLoss">—</b></div>
+            <div class="readout"><span>损失差 vs 最优</span><b id="isoGap">—</b></div>
+            <div class="readout"><span>训练最优 N / D</span><b class="verd" id="isoBest">—</b></div>
+            <div class="readout"><span>质量增益</span><b class="verd" id="isoQuality">—</b></div>
+            <div class="readout"><span>推理 ÷ 训练算力</span><b id="isoInfer">—</b></div>
+            <div class="readout"><span>年总成本当量</span><b class="amber" id="isoTco">—</b></div>
+          </div>
+          <p class="verdict" id="isoVerdict" aria-live="polite">
+            <span class="vtag">READOUT</span>拖动上方参数，查看当前配置落在 U 形曲线的哪一侧。
+          </p>
+          <p class="lab-note">
+            <b>怎么读：</b>横轴是参数量 \(N\)（对数），每个点都满足 \(D=C/(6N)\)。曲线底部是训练最优；当前绿点由你选择的 T 决定。
+            当你把 T 拉向 2000，模型变小、推理更便宜，但损失上升。这个实验室用对称指数与调参常数做教学拟合，
+            目的是展示形状与权衡，<strong>不是复现论文某一根曲线</strong>。
+          </p>
+          <noscript><p class="noscript-lab">实验需要 JavaScript；上方公式和文字解释仍可阅读。</p></noscript>
+        </div>
+      </div>
+
+      <p>
+        试试看：把预算固定在 \(10^{22}\)，从 T=20 拉到 T=2000。模型参数会缩小约 10 倍，训练损失上升几个百分点；
+        但如果年推理量足够大，总成本可能反而下降。再提高 q：曲线整体下移，最优配比也会向更少 token、
+        更多参数的方向移动——因为每个 token 更“值钱”，你不再需要用数据量去补质量。
+      </p>
+    </section>
+    <section class="section reveal" id="pipeline">
+      <div class="section-head">
+        <div class="sec-no">04</div>
+        <div class="sec-head-copy">
+          <div class="eyebrow"><span class="tone">WEB → TOKENS</span><span class="slash">/</span>THE REFINERY</div>
+          <h2>从 WARC 到 token：<br><span class="thin">一条语料提纯管线长什么样？</span></h2>
+          <p class="section-intro">
+            Common Crawl 不是数据集，它更像一座不断喷发的垃圾填埋场。里面有新闻、论文、代码、论坛、政府公报，
+            也有镜像站、色情引流、关键词农场、被注入的隐藏文本。管线的工作，是从中<strong>稳定地开采可训练的信息</strong>，
+            并且让每一步的代价与收益都算得清。
+          </p>
+        </div>
+      </div>
+
+      <p>
+        一条现代网页预训练管线，通常从每月数十亿网页、数百 TB 的原始抓取开始，经过 URL 过滤、正文抽取、语种识别、
+        启发式规则、精确与模糊去重、困惑度过滤、模型分类器打分，最后才进入配比与训练。每一步都会改变数据的分布，
+        也都会引入自己的偏差。把管线想成一道“级联筛选器”，比想成一条“清洗脚本”更准确：<strong>便宜、粗糙、高召回的步骤在前，
+        昂贵、精细、需要 GPU 的步骤在后</strong>。
+      </p>
+
+      <div class="pipeline-rail" aria-label="网页语料提纯的八级管线示意">
+        <div class="pipe-step"><span class="idx">01 / INGEST</span><b>WARC</b><small>原始响应<br>请求 + 正文</small><span class="yield">100T</span></div>
+        <div class="pipe-step"><span class="idx">02 / URL</span><b>信誉过滤</b><small>域名 / 路径<br>黑名单 / 去参</small><span class="yield">≈85T</span></div>
+        <div class="pipe-step"><span class="idx">03 / EXTRACT</span><b>正文抽取</b><small>Trafilatura<br>Resiliparse</small><span class="yield">≈43T</span></div>
+        <div class="pipe-step"><span class="idx">04 / LANG</span><b>语种识别</b><small>FastText<br>混合语处理</small><span class="yield">≈32T</span></div>
+        <div class="pipe-step"><span class="idx">05 / RULES</span><b>启发式</b><small>Gopher / C4<br>行级清洗</small><span class="yield">≈20T</span></div>
+        <div class="pipe-step"><span class="idx">06 / DEDUP</span><b>MinHash</b><small>LSH 候选<br>连通分量</small><span class="yield">≈16T</span></div>
+        <div class="pipe-step"><span class="idx">07 / SCORE</span><b>PPL + 分类</b><small>KenLM / 小模型<br>教育价值</small><span class="yield">≈6T</span></div>
+        <div class="pipe-step"><span class="idx">08 / MIX</span><b>配比退火</b><small>领域权重<br>末期数据</small><span class="yield">≈3.9T</span></div>
+      </div>
+      <p class="mini-note">留存数字为教学量级，用于展示“漏斗”而不是复现某一条真实管线；各阶段顺序与是否合并因团队而异。</p>
+
+      <h3><span class="h3-no">4.1</span>WARC、WET 与正文抽取：别把网页当成一段纯文本</h3>
+      <p>
+        Common Crawl 同时提供 WARC（完整 HTTP 响应）、WAT（元数据与链接）和 WET（已经抽取的纯文本）。
+        WET 很诱人：省掉解析 HTML 的麻烦，直接拿文本。但 WET 的抽取算法是固定的，会带入导航栏、版权声明、
+        “相关阅读”、cookie 提示，也可能把代码块、表格、脚注全部压平。对高质量预训练而言，这相当于在第一步就
+        把结构信息和错误模板一起固化了。更稳妥的做法是回到 WARC，用可控的抽取器重新解析，并在抽取阶段保留
+        段落类型、代码块、列表、标题层级等结构线索。
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>格式</th><th>内容</th><th>优点</th><th>典型坑</th><th>适用</th></tr></thead>
+          <tbody>
+            <tr><td><strong>WARC</strong></td><td>原始请求 / 响应 / 头信息</td><td>信息最全；可重放抽取；可审计。</td><td>体积最大；解析成本高；编码混乱。</td><td>高质量预训练、需要复现的管线。</td></tr>
+            <tr><td><strong>WET</strong></td><td>CC 已抽取的纯文本</td><td>便宜、直接、容易并行。</td><td>固定模板；丢失结构；错误难回溯。</td><td>快速原型、粗粒度语言建模。</td></tr>
+            <tr><td><strong>WAT</strong></td><td>元数据、链接图、标题等</td><td>URL / 链接 / 语言辅助信号丰富。</td><td>不是正文；需与 WARC 对齐。</td><td>URL 信誉、链接图、站点质量先验。</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>
+        抽取器的选择不是中性的。Trafilatura 在新闻与文章页上通常表现很好，对正文边界、作者、日期有较强启发；
+        Resiliparse 更偏底层、可配置，适合自建规则；Readability 一类算法在博客和论坛上各有偏好。
+        你需要关注的不是“哪个抽取器最强”，而是<strong>它们在你关心的页面类型上，会保留什么、丢掉什么</strong>：
+        代码块中的缩进、数学公式、表格中的数字、论坛里的多轮问答、商品规格、时间线与引用。
+        这些恰好是“教育价值”与“真实经验”的高密度区域，也是最容易被正文抽取器当成噪声删掉的部分。
+      </p>
+
+      <div class="callout red">
+        <span class="ct">EXTRACTION IS A LABELING DECISION</span>
+        <p>
+          正文抽取不是“把 HTML 转成文本”这么简单。它在决定什么算正文、什么算模板、什么算噪声。
+          对网页质量工程师来说，抽取器的召回率和领域偏置，应该像模型指标一样被单独评测，而不是被埋在管线里。
+        </p>
+      </div>
+
+      <h3><span class="h3-no">4.2</span>URL 过滤与语种识别：用最便宜的信号先砍一刀</h3>
+      <p>
+        URL 是管线里最便宜的特征。域名黑名单可以挡掉成人、赌博、恶意软件与已知垃圾站；路径规则可以过滤登录页、
+        搜索结果页、购物车与无限滚动的日历；规范化可以去掉无意义的 session 参数、UTM 参数与重复路径。
+        但 URL 只能表达“站点像什么”，不能表达“这一页写了什么”。一个高质量论坛也可能有大量低质水帖；
+        一个被举报的域名也可能托管有价值的档案。因此 URL 过滤应尽量<strong>高精度、低误杀</strong>，
+        把语义判断留给后面的内容级步骤。
+      </p>
+      <p>
+        语种识别常用 FastText 的 lid.176 一类模型，CPU 上极快。问题在于网页经常是多语混合：代码、引用、专有名词、
+        短句、音译、方言都会让分类器摇摆。一个阈值卡得太狠，会系统性删掉低资源语言、混合语社区与代码文档。
+        较稳的做法是保留 top-2 语言与置信度，对边界样本延迟决策，或者在配比阶段用语言标签做配额，
+        而不是在入口处一次性“判死刑”。
+      </p>
+
+      <h3><span class="h3-no">4.3</span>启发式规则：Gopher、C4 与 MassiveWeb 在删什么</h3>
+      <p>
+        启发式过滤器的共同假设是：低质网页在表面统计上有迹可循。Gopher 的规则包括词数范围、平均词长、
+        符号/词比例、以省略号结尾的行比例、重复行比例、停用词比例、项目符号行比例等；
+        C4 则保留以终止标点结尾的行、删除含“javascript”“lorem ipsum”等模式的行、按坏词表过滤、按语言与句数筛选；
+        MassiveWeb 进一步加入重复行字符占比、项目符号行占比等信号。它们便宜、可解释、在 CPU 上吞吐极高，
+        因此适合放在 GPU 评分之前。
+      </p>
+
+      <div class="grid-2">
+        <div class="plate">
+          <span class="tag amber">GOOD AT</span>
+          <h4>规则擅长抓“结构垃圾”</h4>
+          <ul>
+            <li>导航菜单、页脚、cookie 提示、版权模板。</li>
+            <li>关键词堆叠、隐藏文本、无标点的 SEO 拼接。</li>
+            <li>重复行、乱码、明显过短或过长的页面。</li>
+            <li>全大写、异常符号比例、机器翻译的奇怪标点。</li>
+          </ul>
+        </div>
+        <div class="plate">
+          <span class="tag red">BAD AT</span>
+          <h4>规则也擅长误杀“非标准好文”</h4>
+          <ul>
+            <li>诗歌、对话、剧本、表格、清单与短问答。</li>
+            <li>代码、数学、化学式、乐谱、方言拼写。</li>
+            <li>以项目符号为主的教程与配置说明。</li>
+            <li>新兴网络用语与尚未进入停用词表的专有名词。</li>
+          </ul>
+        </div>
+      </div>
+
+      <p>
+        这就是为什么“规则命中率”不能作为唯一的质量指标。规则只是在做<strong>低成本的风险裁剪</strong>：
+        它应该被设计成高精度、可回滚、可审计的阈值，而不是一个把所有边界样本都扫进垃圾桶的吸尘器。
+        在真实管线里，规则命中后最好保留“命中原因”和原始内容摘要，方便后续抽样复核与阈值回归。
+      </p>
+
+      <h3><span class="h3-no">4.4</span>去重、PPL、分类器：从“像不像文本”到“值不值得学”</h3>
+      <p>
+        规则之后，管线开始处理更难的问题：哪些页面虽然像正常文本，却在重复？哪些页面语法通顺，却没有信息？
+        哪些页面知识密度高，值得让模型多读几遍？对应三种武器：MinHash + LSH 处理近重复；
+        KenLM / 小语言模型用困惑度判断“可预测性”；FastText / DeBERTa / LLM 蒸馏分类器判断“质量或教育价值”。
+        它们各有自己的盲点，后文会分别拆开。
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>管线</th><th>大概规模</th><th>关键步骤</th><th>留给我们的教训</th></tr></thead>
+          <tbody>
+            <tr><td><strong>RefinedWeb</strong></td><td class="num">5T 构建 / 600B 公开</td><td>WARC 重抽取、URL 过滤、规则、MinHash 去重；强调“仅用网页也能训出强模型”。</td><td>抽取与去重的复利，可能比多爬一倍网页更大。</td></tr>
+            <tr><td><strong>FineWeb</strong></td><td class="num">15T</td><td>96 个 CC 快照、Trafilatura、语言/规则过滤、MinHash 去重；公开了数据与消融。</td><td>可复现的消融，比“神秘配方”更有价值。</td></tr>
+            <tr><td><strong>FineWeb-Edu</strong></td><td class="num">≈1.3T</td><td>用 LLM 给教育价值打 0–5 分，再蒸馏成小分类器，对全量打分。</td><td>“教育”是一个有用的代理目标，但不是“质量”的全部。</td></tr>
+            <tr><td><strong>DCLM</strong></td><td class="num">数 T 级</td><td>FastText 质量分类器 + 规则/去重，追求可扩展的 Top-k 筛选。</td><td>便宜的分类器在巨大规模上可能胜过昂贵但跑不动的模型。</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>
+        注意这四套管线没有“标准答案”。RefinedWeb 强调网页本身足够；FineWeb 强调开放消融；FineWeb-Edu 强调教育价值代理；
+        DCLM 强调在给定算力下的数据选择效率。它们共同说明：数据工程的产出不是一个静态数据集，而是
+        <strong>一组关于“什么值得学”的可检验假设</strong>。
+      </p>
+
+      <div class="callout verd">
+        <span class="ct">CASCADE ECONOMICS</span>
+        <p>
+          先用 CPU 规则把 100T 砍到 20T，再用 GPU 分类器处理 20T，和直接对 100T 跑 DeBERTa，成本可能差一个数量级。
+          管线的顺序不是审美，是经济学：<strong>越便宜的判断越应该前置，越昂贵的判断越应该只作用于更小的候选集</strong>。
+          这也是第 10 节“管线经济学”实验的核心。
+        </p>
+      </div>
+    </section>
+
+    <section class="section reveal" id="minhash">
+      <div class="section-head">
+        <div class="sec-no">05</div>
+        <div class="sec-head-copy">
+          <div class="eyebrow"><span class="tone">NEAR-DUPLICATE</span><span class="slash">/</span>MINHASH + LSH</div>
+          <h2>两篇网页有多像？<br><span class="thin">别两两比较，先让它们“撞桶”。</span></h2>
+          <p class="section-intro">
+            精确去重只能删掉字节完全相同的文档。但网页的重复很少这么老实：换一个页眉、改一条时间戳、插入一段推荐位，
+            正文却原封不动。MinHash 把“集合相似度”压缩成短签名，LSH 再把“可能相似”的文档放进同一个桶——
+            用可控的漏检率，换掉不可承受的 \(O(N^2)\)。
+          </p>
+        </div>
+      </div>
+
+      <p>
+        重复在网页语料里不是边角问题，而是主问题。同一篇新闻被数百个站点转载；同一份商品说明在数千个 SKU 之间复用；
+        同一个页脚出现在整个 CMS 农场的每个页面；同一段法律声明被复制到每个注册页。这些“近重复”会带来三重代价：
+        模型反复看到同一模式，样本效率下降；模型更容易逐字记忆训练文本，带来隐私与版权风险；评测集被污染时，
+        你甚至无法判断模型的提升是能力还是背诵。Lee 等人的研究显示，去重不仅降低记忆，也能改善训练与测试表现，
+        并让固定算力下的训练更有效。
+      </p>
+
+      <h3><span class="h3-no">5.1</span>从 shingle 到 Jaccard：先把“像”定义清楚</h3>
+      <p>
+        对文档做 5-gram shingle：把连续 5 个词（或 5 个字符）切成一个片段，去重后得到一个集合 \(S(D)\)。
+        两个文档的相似度用 Jaccard 系数衡量：
+      </p>
+      <div class="formula">
+        $$J(A,B)=\frac{|A\cap B|}{|A\cup B|}.$$
+        <p class="formula-note">J=1 表示 shingle 集合完全相同；J=0 表示没有交集。字符级 shingle 对中文与代码更稳，词级 shingle 对英文更符合语义，但需要可靠分词。</p>
+      </div>
+      <p>
+        精确去重可以看成 J=1 的特例。近重复去重要在 J 超过某个阈值（例如 0.8）时把两篇文档归为同一簇。
+        直接两两计算 Jaccard 的复杂度是 \(O(N^2)\)：10 亿文档就是 \(5\times10^{17}\) 对，哪怕每对只花 1 纳秒也远远不现实。
+        我们需要一个方法，把“可能相似”的候选对压缩到可计算的规模，同时让漏掉真正重复的概率可控。
+      </p>
+
+      <h3><span class="h3-no">5.2</span>MinHash 的魔法：随机排列下的“第一次相遇”</h3>
+      <p>
+        对全集里的每个 shingle 施加一个随机排列 \(\pi\)，定义集合的 MinHash 为该集合中排列后最小的元素：
+      </p>
+      <div class="formula">
+        $$h_{\min}(S)=\min_{x\in S}\pi(x).$$
+        <p class="formula-note">实际实现不真的生成排列，而是用一族哈希函数模拟随机排列。</p>
+      </div>
+      <p>
+        为什么 \(h_{\min}(A)=h_{\min}(B)\) 的概率恰好等于 Jaccard？只看并集 \(A\cup B\) 中排列最靠前的那个元素。
+        它要么落在交集 \(A\cap B\)，要么只落在差集 \(A\setminus B\) 或 \(B\setminus A\)。
+        如果它落在交集，两个集合的最小值必然相同；如果落在任一差集，两个集合的最小值必然不同。
+        在均匀随机排列下，并集的第一个元素落在交集的概率就是 \(|A\cap B|/|A\cup B|=J(A,B)\)。于是：
+      </p>
+      <div class="formula">
+        $$\Pr\left[h_{\min}(A)=h_{\min}(B)\right]=J(A,B).$$
+      </div>
+      <p>
+        这不是近似“相关”，而是无偏的相等概率。用 \(k\) 个独立的哈希函数得到签名向量，统计相同位置的比例，
+        就得到 Jaccard 的估计 \(\hat J\)。它是二项分布的样本均值：
+      </p>
+      <div class="formula">
+        $$\mathbb{E}[\hat J]=J,\qquad \operatorname{Var}[\hat J]=\frac{J(1-J)}{k},\qquad \mathrm{sd}(\hat J)=\sqrt{\frac{J(1-J)}{k}}.$$
+      </div>
+      <p>
+        这个方差公式很实用：如果 J≈0.8、k=112，标准差约为 \(\sqrt{0.16/112}\approx0.038\)，95% 区间大约 ±0.074。
+        也就是说，签名越长越稳，但索引也越大。这是 MinHash 第一个必须做的工程权衡。
+      </p>
+
+      <div class="callout">
+        <span class="ct">HASH FAMILY, NOT PERMUTATION</span>
+        <p>
+          工程上常用 \(h_i(x)=(a_i x+b_i)\bmod p\) 这样的通用哈希族来近似随机排列，其中 \(p\) 是大素数，
+          \(a_i,b_i\) 为随机参数。对 shingle 的整数哈希值做模运算，既避免真的排列整个词汇表，也能保持“近似均匀”的性质。
+          哈希碰撞会引入极小偏差，但在 64 位或大素数模空间里通常可以接受。
+        </p>
+      </div>
+
+      <h3><span class="h3-no">5.3</span>LSH：把签名切成 band，用 S 曲线买速度</h3>
+      <p>
+        有了签名，仍然不能两两比较。LSH 的做法是：把 \(k=b\times r\) 个签名位置切成 \(b\) 个 band，每个 band 含 \(r\) 行。
+        只有当一个 band 内 \(r\) 个签名值全部相同时，两个文档才会成为候选对。对于真实相似度 \(s\)，一个 band 全同的概率是 \(s^r\)；
+        \(b\) 个 band 至少有一个相同的概率是：
+      </p>
+      <div class="formula">
+        $$P_{\text{cand}}(s)=1-\left(1-s^r\right)^b.$$
+        <p class="formula-note">这就是 LSH 的 S 形曲线：相似度低时迅速接近 0，相似度高时迅速接近 1。中间那段“模糊地带”由 (b, r) 决定。</p>
+      </div>
+      <p>
+        拐点阈值可以近似为令 \(s^r\approx1/b\)，得到 \(t\approx b^{-1/r}\)。在 \(s=t\) 时，候选概率约为
+        \(1-e^{-1}\approx0.632\)。它不是一个硬阈值，而是一条<strong>概率过渡带</strong>：
+        比 t 低得多的对几乎不会进桶；比 t 高得多的对几乎一定会进桶；刚好在 t 附近的对，是否被召回带有随机性。
+      </p>
+
+      <div class="grid-2">
+        <div class="plate">
+          <span class="tag amber">FALSE NEGATIVE</span>
+          <h4>漏杀：真的重复，却没进同一个桶</h4>
+          <p>对应高相似度一侧的概率缺口。原因是 band 切得太长、太多，或者 r 太大；也可能签名估计偏低。后果是重复残留在语料里。</p>
+        </div>
+        <div class="plate">
+          <span class="tag red">FALSE POSITIVE</span>
+          <h4>错捞：不相似，却进了候选集</h4>
+          <p>对应低相似度一侧的尾部概率。候选对仍需再算真实 Jaccard 验证，所以它主要浪费 CPU/IO，而非直接删错文档；但候选爆炸会拖垮管线。</p>
+        </div>
+      </div>
+
+      <p>
+        因此调参不是“把阈值定在 0.8”这么简单。你要同时看目标相似度附近的召回率、低相似度尾部的候选量、
+        签名内存与索引规模。FineWeb 一类管线常用 14 个 band、每 band 8 行（k=112，t≈0.72）这样的配置；
+        更激进的去重会选更多 band 或更短 band，提高召回，也提高候选量。没有免费午餐，只有可观测的取舍。
+      </p>
+
+      <h3><span class="h3-no">5.4</span>工程现实：验证、连通分量与“雪球效应”</h3>
+      <p>
+        第一，LSH 只是召回候选，最终必须用真实 shingle 集合（或更严格的相似度）验证 Jaccard，再决定是否合并。
+        否则 band 碰撞的假阳性会被直接误删。
+        第二，去重不是一个 pairwise 操作，而是图上的连通分量：若 A≈B、B≈C，即使 A 与 C 的相似度低于阈值，
+        并查集也会把三者合并。这种“桥接”在模板页、系列文章、翻译版本之间很常见，最后可能滚成一个巨大的雪球簇。
+        一个巨型簇往往意味着阈值设置或 shingle 表示有问题，应该警报而不是无脑删到只剩一篇。
+      </p>
+      <p>
+        第三，保留哪一篇是一个业务决策。按 URL 排序会随机保留低质镜像；按网页质量分会保留信息更完整的版本；
+        按发布时间会保留最早来源；按许可证与域名可信度则更接近合规需求。工程上通常保留一个<strong>规范代表</strong>，
+        同时把被合并的 URL 记录下来，便于溯源和回滚。去重不是“删掉重复”，而是“为每个近重复簇选择一份可辩护的代表”。
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>方法</th><th>衡量什么</th><th>成本 / 扩展性</th><th>优势</th><th>边界</th></tr></thead>
+          <tbody>
+            <tr><td><strong>MD5 / SHA</strong></td><td>字节完全一致</td><td>极低；哈希表</td><td>精确、简单、可验证。</td><td>改一个空格就失效。</td></tr>
+            <tr><td><strong>MinHash + LSH</strong></td><td>shingle 集合 Jaccard</td><td>中；签名 + band 索引</td><td>有概率保证，适合网页近重复。</td><td>对顺序不敏感；短文本抖动大。</td></tr>
+            <tr><td><strong>SimHash</strong></td><td>特征向量汉明距离</td><td>低；64/128 位指纹</td><td>内存小，查询快。</td><td>阈值不直观；对长文局部复制不敏感。</td></tr>
+            <tr><td><strong>后缀数组 / 子串</strong></td><td>长公共子串、段落级复制</td><td>高；外部排序/索引</td><td>能抓“整段搬运”与评测泄漏。</td><td>实现复杂；近似改写抓不到。</td></tr>
+            <tr><td><strong>SemDeDup</strong></td><td>embedding 语义相似</td><td>高；需要编码 + ANN</td><td>可抓同义改写与语义重复。</td><td>模型偏置；阈值难校准；成本高。</td></tr>
+          </tbody>
+        </table>
+        <p class="table-cap">真实管线常常组合使用：精确哈希 → MinHash 近重复 → 子串去重（针对评测污染）→ 语义去重（高价值子集）。</p>
+      </div>
+
+      <h3><span class="h3-no">5.5</span>一个最小可运行的 MinHash + LSH 实现</h3>
+      <p>
+        下面这段 Python 不依赖第三方库。它把字符 5-gram 作为 shingle，用一族通用哈希生成签名，再用 band 建桶候选。
+        代码故意保持短小，便于你在小语料上验证概率直觉；生产实现还需要压缩签名、分片、外部排序与分布式并查集。
+      </p>
+
+      <div class="code-window">
+        <div class="code-head"><span><span class="lang">PY</span> / MINHASH_LSH.PY</span><button class="copy-btn" type="button">复制</button></div>
+<pre><code><span class="kw">import</span> hashlib
+<span class="kw">from</span> collections <span class="kw">import</span> defaultdict
+
+P = (<span class="num">1</span> &lt;&lt; <span class="num">61</span>) - <span class="num">1</span>  <span class="cm"># 大素数模空间</span>
+
+<span class="kw">def</span> <span class="fn">shingles</span>(text, n=<span class="num">5</span>):
+    text = <span class="st">""</span>.join(ch.lower() <span class="kw">for</span> ch <span class="kw">in</span> text <span class="kw">if</span> ch.isalnum())
+    <span class="kw">return</span> {text[i:i+n] <span class="kw">for</span> i <span class="kw">in</span> range(max(<span class="num">0</span>, len(text)-n+<span class="num">1</span>))}
+
+<span class="kw">def</span> <span class="fn">base_hash</span>(s):
+    <span class="cm"># 稳定 64-bit 哈希，转成 [0, P) 内的整数</span>
+    h = hashlib.blake2b(s.encode(), digest_size=<span class="num">8</span>).digest()
+    <span class="kw">return</span> int.from_bytes(h, <span class="st">"little"</span>) % P
+
+<span class="kw">def</span> <span class="fn">make_params</span>(k, seed=<span class="num">17</span>):
+    <span class="cm"># 生产环境请使用独立随机种子并持久化版本</span>
+    <span class="kw">import</span> random
+    rng = random.Random(seed)
+    <span class="kw">return</span> [(rng.randrange(<span class="num">1</span>, P), rng.randrange(P)) <span class="kw">for</span> _ <span class="kw">in</span> range(k)]
+
+<span class="kw">def</span> <span class="fn">signature</span>(text, params):
+    xs = [base_hash(x) <span class="kw">for</span> x <span class="kw">in</span> shingles(text)]
+    <span class="kw">if</span> not xs:
+        <span class="kw">return</span> [P] * len(params)
+    <span class="kw">return</span> [min((a*x + b) % P <span class="kw">for</span> x <span class="kw">in</span> xs) <span class="kw">for</span> a, b <span class="kw">in</span> params]
+
+<span class="kw">def</span> <span class="fn">lsh_bands</span>(sig, b, r):
+    <span class="kw">return</span> [tuple(sig[i*r:(i+<span class="num">1</span>)*r]) <span class="kw">for</span> i <span class="kw">in</span> range(b)]
+
+<span class="kw">def</span> <span class="fn">candidates</span>(docs, b=<span class="num">14</span>, r=<span class="num">8</span>):
+    params = make_params(b*r)
+    buckets = defaultdict(list)
+    sigs = {}
+    <span class="kw">for</span> doc_id, text <span class="kw">in</span> docs.items():
+        sig = signature(text, params)
+        sigs[doc_id] = sig
+        <span class="kw">for</span> band_id, band <span class="kw">in</span> enumerate(lsh_bands(sig, b, r)):
+            buckets[(band_id, band)].append(doc_id)
+    pairs = set()
+    <span class="kw">for</span> ids <span class="kw">in</span> buckets.values():
+        <span class="kw">for</span> i <span class="kw">in</span> range(len(ids)):
+            <span class="kw">for</span> j <span class="kw">in</span> range(i+<span class="num">1</span>, len(ids)):
+                pairs.add(tuple(sorted((ids[i], ids[j]))))
+    <span class="kw">return</span> pairs, sigs
+
+<span class="kw">def</span> <span class="fn">jaccard_estimate</span>(sa, sb):
+    <span class="kw">return</span> sum(x == y <span class="kw">for</span> x, y <span class="kw">in</span> zip(sa, sb)) / len(sa)
+</code></pre>
+      </div>
+
+      <p>
+        注意两个容易踩坑的点。其一，<code>min((a*x+b) % P for x in xs)</code> 在集合为空时会报错；
+        代码里用全 P 签名表示空文档，保证下游比较不会崩溃。其二，band 内相同不等于真实 Jaccard 高；
+        必须回到原始 shingle 或至少回到完整签名验证。签名只负责<strong>召回</strong>，验证负责<strong>精度</strong>。
+      </p>
+    </section>
+
+    <section class="section reveal" id="lsh">
+      <div class="section-head">
+        <div class="sec-no">06</div>
+        <div class="sec-head-copy">
+          <div class="eyebrow"><span class="tone">INTERACTIVE RIG 02</span><span class="slash">/</span>BANDING PROBABILITY</div>
+          <h2>S 曲线实验室：<br><span class="thin">用 b × r 买召回，还是买精确？</span></h2>
+          <p class="section-intro">
+            拖动 band 与行数，看着候选概率曲线变形；再输入两段真实网页文字，比较 5-shingle 的真实 Jaccard、
+            MinHash 估计，以及它们是否会在当前 LSH 配置下撞进同一个桶。
+          </p>
+        </div>
+      </div>
+
+      <div class="lab" id="lshLab">
+        <div class="lab-head">
+          <div class="lab-id"><b>LAB / 02</b><span class="sep">·</span>MINHASH / LSH<span class="sep">/</span><span>PROBABILISTIC DEDUP</span></div>
+          <span class="lab-live"><i></i>CURVE LIVE</span>
+        </div>
+        <div class="lab-body">
+          <div class="lsh-layout">
+            <div class="curve-panel">
+              <div class="chart-shell">
+                <svg id="lshChart" viewBox="0 0 720 342" role="img" aria-labelledby="lshChartTitle lshChartDesc">
+                  <title id="lshChartTitle">LSH banding 的候选概率 S 曲线</title>
+                  <desc id="lshChartDesc">横轴为真实 Jaccard 相似度，纵轴为成为候选对的概率；曲线随 band 数和每 band 行数变化。</desc>
+                </svg>
+                <div class="chart-foot">
+                  <span class="key"><i></i>P(candidate | s)</span>
+                  <span class="key"><i class="dash"></i>阈值近似 t</span>
+                  <span class="key"><i class="red"></i>漏检区间</span>
+                  <span class="key"><i class="verd"></i>候选膨胀区间</span>
+                </div>
+              </div>
+              <div class="readout-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+                <div class="readout"><span>签名长度 k</span><b id="lshK">112</b></div>
+                <div class="readout"><span>近似拐点 t</span><b class="amber" id="lshT">0.72</b></div>
+                <div class="readout"><span>s = 0.8 时召回</span><b class="verd" id="lshR80">—</b></div>
+              </div>
+            </div>
+            <div class="controls">
+              <div class="preset-row" aria-label="LSH 参数预设">
+                <button type="button" data-lsh-preset="fineweb">FineWeb 14×8</button>
+                <button type="button" data-lsh-preset="recall">高召回 20×5</button>
+                <button type="button" data-lsh-preset="strict">高精确 16×12</button>
+                <button type="button" data-lsh-preset="balanced">均衡 16×9</button>
+              </div>
+              <div class="control">
+                <label for="bandRange"><span class="ctl-k">Band 数 b</span><output id="bandOut">14</output></label>
+                <input id="bandRange" type="range" min="2" max="32" step="1" value="14">
+                <span class="ctl-hint">桶越多，命中机会越大；索引也越大。</span>
+              </div>
+              <div class="control">
+                <label for="rowRange"><span class="ctl-k">每 band 行数 r</span><output id="rowOut">8</output></label>
+                <input id="rowRange" type="range" min="1" max="16" step="1" value="8">
+                <span class="ctl-hint">r 越长，对“高相似”要求越严；曲线更陡。</span>
+              </div>
+              <div class="control-group">
+                <p class="cg-title">DIAGNOSTIC</p>
+                <p class="lab-desc" style="margin-bottom:0">
+                  <span class="mono amber-text">k = b·r</span> 决定签名预算，
+                  <span class="mono amber-text">t ≈ b<sup>−1/r</sup></span> 决定过渡带位置。
+                  当前配置在 <span id="lshDiag">—</span>。
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="shingle-box" style="margin-top:14px">
+            <span class="sb-label">SIGNATURE / FIRST 32 POSITIONS · 相同位置才计分</span>
+            <div class="sig-strip" id="sigStrip" aria-label="MinHash 签名预览"></div>
+          </div>
+
+          <div style="margin-top:15px;border-top:1px solid var(--line);padding-top:14px">
+            <p class="lab-title" style="font-size:.98rem;margin-bottom:3px">真实文本对照台</p>
+            <p class="lab-desc">点击预设，或直接修改两段文本。字符级 5-shingle 不依赖分词，适合中英混合/代码；生产环境可按语言切换表示。</p>
+            <div class="pair-tools" role="group" aria-label="样本对预设">
+              <button type="button" data-pair="boilerplate">模板页近重复</button>
+              <button type="button" data-pair="repost">新闻转载 / 改写</button>
+              <button type="button" data-pair="unrelated">不相关页面</button>
+            </div>
+            <div class="pair-edit">
+              <div>
+                <label for="textA">DOC A</label>
+                <textarea id="textA" spellcheck="false" aria-label="文档 A 文本"></textarea>
+              </div>
+              <div>
+                <label for="textB">DOC B</label>
+                <textarea id="textB" spellcheck="false" aria-label="文档 B 文本"></textarea>
+              </div>
+            </div>
+            <div class="pair-stats">
+              <div><span>真实 Jaccard</span><b id="pairJ">—</b></div>
+              <div><span>MinHash 估计</span><b class="amber" id="pairEst">—</b></div>
+              <div><span>相同签名</span><b id="pairSig">—</b></div>
+              <div><span>共享 band</span><b id="pairBands">—</b></div>
+              <div><span>LSH 判定</span><b id="pairVerdict">—</b></div>
+            </div>
+            <p class="band-note" id="pairNote" aria-live="polite">等待文本。</p>
+            <div class="grid-2" style="margin:9px 0 0">
+              <div class="shingle-box" style="margin:0"><span class="sb-label">A / SHINGLE SAMPLE</span><div class="sb-list" id="shingleA"></div></div>
+              <div class="shingle-box" style="margin:0"><span class="sb-label">B / SHINGLE SAMPLE</span><div class="sb-list" id="shingleB"></div></div>
+            </div>
+          </div>
+          <p class="lab-note">
+            <b>实验提示：</b>把 b 调大通常会把曲线整体往左推（更容易成为候选），把 r 调大则让曲线更陡、阈值更高。
+            在 b·r 固定时，增加 b 会提高召回并增加候选量；增加 r 会降低假阳性但漏掉更多“边缘重复”。
+            两段文本的 LSH 判定使用当前 \(b,r\) 重新计算，不是一个静态答案。
+          </p>
+          <noscript><p class="noscript-lab">实验需要 JavaScript；LSH 公式与代码仍可阅读。</p></noscript>
+        </div>
+      </div>
+
+      <p>
+        一个常见误区是把“候选对”当成“重复对”。LSH 只负责把可能相似的对送到验证器。真正的删除决定通常还要经过
+        更严格的全量 Jaccard、子串验证，甚至聚类后的人工审计。把 LSH 阈值直接当成删除阈值，会把大量模板相似的
+        不同页面合并掉，或者反过来留下大量近重复。<strong>召回与精度是两个阶段，两个指标，两条报警线。</strong>
+      </p>
+    </section>
+    <section class="section reveal" id="ppl">
+      <div class="section-head">
+        <div class="sec-no">07</div>
+        <div class="sec-head-copy">
+          <div class="eyebrow"><span class="tone">SIGNAL, NOT TRUTH</span><span class="slash">/</span>PERPLEXITY &amp; CLASSIFIERS</div>
+          <h2>困惑度与分类器：<br><span class="thin">谁在替我们判断“值得学”？</span></h2>
+          <p class="section-intro">
+            规则之后，管线开始用统计与模型信号打分。困惑度问的是“这段文本有多好猜”，分类器问的是“这段文本有多像好数据”。
+            两者都能极大地提升语料纯度，也都可能把真正稀缺的方言、代码、经验帖判成垃圾。
+          </p>
+        </div>
+      </div>
+
+      <h3><span class="h3-no">7.1</span>PPL：一段文本“有多好猜”</h3>
+      <p>
+        给定语言模型 \(p_\theta\)，一段长度 \(T\) 的文本的困惑度定义为：
+      </p>
+      <div class="formula">
+        $$\mathrm{PPL}_\theta(x)=\exp\left(-\frac{1}{T}\sum_{t=1}^{T}\log p_\theta(x_t\mid x_{&lt;t})\right).$$
+        <p class="formula-note">等价于平均每 token 的负对数似然的指数。PPL 越低，模型越不意外；PPL 越高，文本越“反常”。</p>
+      </div>
+      <p>
+        实践中常用 KenLM 这样的 n-gram 语言模型，在维基百科或高质量文本上训练，然后在候选网页上滑动窗口计算。
+        CCNet 风格的做法是按段落/窗口计算 PPL，保留“既不太高也不太低”的部分。它的成本很低，在 CPU 上就能跑，
+        通常放在规则和去重之后、GPU 分类器之前。
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>PPL 区间（示意）</th><th>更可能是什么</th><th>过滤直觉</th><th>反例</th></tr></thead>
+          <tbody>
+            <tr><td class="num">1 – 12</td><td>导航、页脚、法律声明、模板套话、循环重复。</td><td>低 PPL 不等于高质量；需要下限。</td><td>高度凝练的定义、目录、数学公理。</td></tr>
+            <tr><td class="num">12 – 60</td><td>通顺的百科、新闻、教程、常用说明。</td><td>通常是“黄金中段”。</td><td>也可能只是平庸的水文。</td></tr>
+            <tr><td class="num">60 – 250</td><td>专业博客、论坛、代码说明、混合语。</td><td>不应一刀切；需要领域配额。</td><td>SEO 拼接也可能落在这里。</td></tr>
+            <tr><td class="num">250 – 1000</td><td>罕见术语、方言、乱码、OCR 错误、学术符号。</td><td>高 PPL 侧要谨慎，不可全杀。</td><td>真实代码日志、低资源语言文本。</td></tr>
+            <tr><td class="num">&gt; 1000</td><td>随机字符、乱码、机器拼接、严重语法崩坏。</td><td>通常是明确的垃圾候选。</td><td>加密文本、压缩数据、符号表。</td></tr>
+          </tbody>
+        </table>
+        <p class="table-cap">PPL 的绝对值依赖语言模型、分词器、语言与文本长度；跨域比较前应重新校准，跨 tokenizer 比较更推荐 bits-per-byte。</p>
+      </div>
+
+      <p>
+        为什么“极高”和“极低”都危险？极高 PPL 指向乱码、无意义堆砌或模型没见过的领域；极低 PPL 则常指向高度模板化的内容：
+        “首页 | 关于我们 | 联系我们”“版权所有”“点击这里阅读更多”。这些文本语法完美、预测容易，却不提供新知识。
+        但同样低 PPL 的也可能是简洁准确的百科定义。因此 PPL 更适合作为一个<strong>证据</strong>，而不是单独判决的法官。
+      </p>
+
+      <div class="callout red">
+        <span class="ct">PPL IS MODEL-RELATIVE</span>
+        <p>
+          一个用英文维基训练的 KenLM 在中文、代码、诗歌与化学式上都会给出很高的 PPL。这不是文本“差”，而是模型不熟。
+          用单一 PPL 阈值做跨语言过滤，等价于把训练语料的语言偏差固化进数据管线。更合理的做法是分语言/领域建阈值，
+          保留边界样本，或把 PPL 只用于“粗筛明显异常”。
+        </p>
+      </div>
+
+      <h3><span class="h3-no">7.2</span>分类器：从“像维基”，到“像教科书”</h3>
+      <p>
+        早期 GPT-3/PaLM 一类工作用高质量参考集（维基百科、书籍）作为正样本，用未过滤网页作为负样本，
+        训练一个二分类器来预测“像不像高质量语料”。这类分类器非常有效，但它的目标其实是<strong>风格相似度</strong>：
+        它会偏爱百科全书式的客观陈述，而压低论坛、口语、代码、对话与少数群体表达。它学到的不是“有用”，而是“像维基”。
+      </p>
+      <p>
+        DCLM 把这条路做得更工程化：用 OH-2.5 与 ELI5 等高质量问答/解释数据作正样本，训练 FastText 质量分类器，
+        以极高吞吐给全量网页打分，再取分数最高的切片。FastText 的优势是便宜、稳定、可在 CPU 上处理数 T token；
+        劣势是语义容量有限，容易被表面词分布欺骗。FineWeb-Edu 则换了一个代理目标：用 Llama-3-70B 一类强模型给样本的
+        “教育价值”打 0–5 分，再用约 46 万条标注蒸馏出一个小编码器分类器，对全量网页重新打分，得到约 1.3T 的高分切片。
+      </p>
+
+      <div class="grid-3">
+        <div class="plate">
+          <span class="tag steel">RULE / REGEX</span>
+          <h4>规则</h4>
+          <p>最高吞吐、最低成本、最好解释；只能看见表面结构，容易误杀非标准格式。</p>
+          <p class="mini-note">典型：行级过滤、词表、标点比例、重复行。</p>
+        </div>
+        <div class="plate">
+          <span class="tag amber">FASTTEXT</span>
+          <h4>轻量分类器</h4>
+          <p>适合全量打分；依赖标注集，语义理解浅；对词汇漂移和领域迁移敏感。</p>
+          <p class="mini-note">典型：DCLM 质量分类器、语种识别。</p>
+        </div>
+        <div class="plate">
+          <span class="tag verd">TRANSFORMER</span>
+          <h4>语义分类器</h4>
+          <p>能捕捉句法与上下文，吞吐低、GPU 成本高；蒸馏教师会传递其偏好与盲点。</p>
+          <p class="mini-note">典型：FineWeb-Edu 小编码器、DeBERTa 质量模型。</p>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>打分器</th><th>相对吞吐（量级示意）</th><th>语义理解</th><th>主要风险</th><th>适合的位置</th></tr></thead>
+          <tbody>
+            <tr><td><strong>规则</strong></td><td class="num">极快 · CPU</td><td>表面模式</td><td>杀诗歌、代码、表格、短问答。</td><td>入口粗筛 / URL / 行级清洗。</td></tr>
+            <tr><td><strong>FastText</strong></td><td class="num">快 · CPU</td><td>词袋级</td><td>词表偏置、对抗性文本、领域迁移。</td><td>全量 Top-k / 语种识别。</td></tr>
+            <tr><td><strong>DeBERTa 类</strong></td><td class="num">中 · GPU</td><td>上下文级</td><td>风格偏好、长度偏差、蒸馏偏差。</td><td>较大候选集 / 教育价值打分。</td></tr>
+            <tr><td><strong>70B LLM 教师</strong></td><td class="num">慢 · 多 GPU</td><td>强语义</td><td>提示敏感、昂贵、不可全量、偏好教科书。</td><td>少量标注 / 蒸馏教师 / 审计。</td></tr>
+          </tbody>
+        </table>
+        <p class="table-cap">吞吐量随文档长度、批大小、硬件与量化方式变化巨大，这里只比较相对量级，不应当作部署基准。</p>
+      </div>
+
+      <p>
+        分类器的一个隐蔽问题是<strong>代理目标偏移</strong>。“教育价值”不等于“预训练价值”。一篇写得四平八稳、
+        充满定义和总结的科普文可能得高分；一篇满是报错、调试、行话但包含真实工程知识的博客可能得低分。
+        一个代码文件可能因为缺少自然语言叙述被压到低分；一段方言对话可能因为“不标准”被压到低分。
+        如果你的目标模型需要代码、数学、低资源语言或真实经验，你需要为这些能力建立专门的评估集与配额，
+        而不是让一个单一分类器决定整个分布。
+      </p>
+    </section>
+
+    <section class="section reveal" id="audit">
+      <div class="section-head">
+        <div class="sec-no">08</div>
+        <div class="sec-head-copy">
+          <div class="eyebrow"><span class="tone">INTERACTIVE RIG 03</span><span class="slash">/</span>FALSE-KILL MICROSCOPE</div>
+          <h2>误杀显微镜：<br><span class="thin">过滤器到底删掉了谁？</span></h2>
+          <p class="section-intro">
+            下面有九条风格各异的网页样本，每条带有模拟的 KenLM PPL、启发式判定与教育分类器分数。
+            调整阈值，看哪些垃圾被正确拦截，哪些好内容被误杀，以及“漂亮指标”背后的分布代价。
+          </p>
+        </div>
+      </div>
+
+      <p>
+        在真实项目里，过滤器的收益通常以“垃圾清除率”和“留存率”汇报，但最重要的往往是第三个数：
+        <strong>误杀率</strong>。一个过滤器可以清掉 99% 的垃圾，同时悄悄删掉 40% 的方言文本和 60% 的代码问答，
+        而主训练集指标仍然漂亮——因为评测集也是同一种“标准语”。这就是 data curation 最危险的盲区：
+        你看不见被删掉的东西，除非主动去抽样。
+      </p>
+
+      <div class="lab" id="auditLab">
+        <div class="lab-head">
+          <div class="lab-id"><b>LAB / 03</b><span class="sep">·</span>FILTER AUDIT<span class="sep">/</span><span>9 SYNTHETIC SAMPLES</span></div>
+          <span class="lab-live"><i></i>THRESHOLDS LIVE</span>
+        </div>
+        <div class="lab-body">
+          <div class="audit-layout">
+            <div class="audit-controls">
+              <div class="preset-row" aria-label="过滤预设">
+                <button type="button" data-audit-preset="balanced">默认均衡</button>
+                <button type="button" data-audit-preset="recall">广撒网</button>
+                <button type="button" data-audit-preset="precision">洁癖模式</button>
+                <button type="button" data-audit-preset="off">关闭分类</button>
+              </div>
+              <div class="control">
+                <label for="pplMinRange"><span class="ctl-k">PPL 下限</span><output id="pplMinOut">20</output></label>
+                <input id="pplMinRange" type="range" min="0" max="300" step="5" value="20">
+                <span class="ctl-hint">低于此值视为“过于可预测”，剪掉模板套话。</span>
+              </div>
+              <div class="control">
+                <label for="pplMaxRange"><span class="ctl-k">PPL 上限</span><output id="pplMaxOut">600</output></label>
+                <input id="pplMaxRange" type="range" min="80" max="1500" step="25" value="600">
+                <span class="ctl-hint">高于此值视为“噪声/乱码”，剪掉长尾。</span>
+              </div>
+              <div class="control">
+                <label for="eduRange"><span class="ctl-k">教育分类器门槛</span><output id="eduOut">0.35</output></label>
+                <input id="eduRange" type="range" min="0" max="0.95" step="0.01" value="0.35" class="verd">
+                <span class="ctl-hint">分类器分数低于门槛的样本会被拦截。</span>
+              </div>
+              <div class="audit-summary" aria-live="polite">
+                <div><span>保留</span><b id="auditKept">—</b></div>
+                <div><span>好内容保留</span><b class="good" id="auditGoodKept">—</b></div>
+                <div><span>垃圾拦截</span><b class="good" id="auditJunkKilled">—</b></div>
+                <div><span>误杀好内容</span><b class="bad" id="auditFalseKill">—</b></div>
+              </div>
+              <p class="audit-diag" id="auditDiag" aria-live="polite">
+                <span class="dg-label">AUDIT NOTE</span>调整阈值，观察误杀与漏放的同步变化。
+              </p>
+            </div>
+
+            <div class="audit-main">
+              <div class="legend-mini">
+                <span><i class="g"></i>绿色 = 应保留且已保留</span>
+                <span><i class="k"></i>红色 = 应保留但被误杀</span>
+                <span><i class="d"></i>暗红 = 垃圾被漏放</span>
+              </div>
+              <div class="audit-cards" id="auditCards"></div>
+              <p class="lab-note" style="margin-top:9px">
+                <b>规则：</b>样本必须先通过固定的启发式判定；再同时满足 PPL 下限/上限与分类器门槛。真实管线通常是多阶段分数、
+                软阈值与分层配额，这里用 AND 规则把三种误杀机制压缩到一张图里。PPL 与教育分均为教学模拟值。
+              </p>
+            </div>
+          </div>
+          <noscript><p class="noscript-lab">实验需要 JavaScript；九条样本的文字说明仍可在后续章节阅读。</p></noscript>
+        </div>
+      </div>
+
+      <p>
+        这个实验故意把“方言社区”和“内核调试日志”放在一起。它们 PPL 偏高、教育分不高，但包含真实语言与工程经验。
+        当分类器门槛从 0.35 拉到 0.5，它们会先被误杀；当 PPL 上限从 600 拉到 1200，OCR 乱码会漏进来。
+        没有一组阈值同时完美；你能做的是明确目标能力，给不同分布分配不同配额，并持续审计边界样本。
+      </p>
+
+      <div class="callout verd">
+        <span class="ct">WHAT TO MEASURE</span>
+        <p>
+          除了“清除了多少垃圾”，至少还要报告：<strong>好内容误杀率</strong>（按语言、领域、页面类型分层）、
+          <strong>长尾保留量</strong>、<strong>分类分数分布</strong>、<strong>重复簇大小分布</strong>，以及
+          在代理模型上的下游消融。一个过滤器的质量，应该由它删除的分布和保留的分布共同定义。
+        </p>
+      </div>
+    </section>
+
+    <section class="section reveal" id="mixing">
+      <div class="section-head">
+        <div class="sec-no">09</div>
+        <div class="sec-head-copy">
+          <div class="eyebrow"><span class="tone">MIXTURE &amp; ANNEALING</span><span class="slash">/</span>WHAT THE MODEL READS LAST</div>
+          <h2>配比与退火：<br><span class="thin">数据的“配方”，不是简单的加法。</span></h2>
+          <p class="section-intro">
+            即使每一类数据都清洗得很干净，按什么比例混合仍然会改变模型能力。代码多，推理与结构化输出可能更好；
+            百科多，事实问答可能更稳；论坛多，口语与长尾表达更丰富。配比不是拍脑袋的百分比，而是一个可以用代理实验优化的超参数。
+          </p>
+        </div>
+      </div>
+
+      <p>
+        早期做法常按来源设固定比例：网页 60%、书籍 20%、代码 10%、学术 5%、其他 5%。这种静态配比来自经验与直觉，
+        在小模型上或许够用，但到了大模型、长训练和多语言场景，边际收益会变化：某一领域从 5% 增加到 10% 可能很有用，
+        从 30% 增加到 40% 却可能带来污染与遗忘。更麻烦的是，领域之间的交互不是线性的：代码与数学互相促进，
+        低质网页会稀释高质数据的梯度，重复的百科条目可能会挤占其他知识。
+      </p>
+
+      <h3><span class="h3-no">9.1</span>DoReMi：在小模型上学“域权重”，再迁移到大模型</h3>
+      <p>
+        DoReMi 的核心思想是把“配比”看成分布优化，而不是一组手工常数。先用一个参考模型估计各领域的损失，
+        再用一个代理模型在可调的领域权重 \(p\) 上训练，优化最坏情况下的超额损失：
+      </p>
+      <div class="formula">
+        $$\min_{p\in\Delta}\ \max_{j}\ \left[L_j(\theta(p))-L_j(\theta_{\text{ref}})\right].$$
+        <p class="formula-note">\(\Delta\) 是领域权重单纯形；\(L_j\) 是第 j 个领域的损失。目标不是平均最优，而是不让任何领域被“饿死”。</p>
+      </div>
+      <p>
+        参考模型提供一个“每 token 的基础难度”基线；代理模型则学习在不同权重下各领域损失如何变化。优化出的权重被迁移到更大模型。
+        这样做比在大模型上直接网格搜索便宜得多，也比静态启发式更贴近数据分布。但代理模型与目标模型之间存在尺度鸿沟：
+        小模型认为重要的领域，大模型未必同样受益；因此最终仍要做少量大尺度消融。
+      </p>
+
+      <h3><span class="h3-no">9.2</span>RegMix：把配比当作黑盒回归问题</h3>
+      <p>
+        RegMix 走的是另一条路：在较小规模上采样大量配比，训练多个小模型，记录配比与验证损失/下游分数，
+        拟合一个回归模型来预测“哪种 mixture 会好”，再选出候选配比在更大规模验证。它不要求先验的领域难度，
+        也不要求可微的权重；代价是需要大量小规模训练，计算与工程调度复杂。
+      </p>
+      <p>
+        两种方法的共同点是：<strong>配比不是数据清洗的附属品，而是训练目标的一部分</strong>。你必须定义“好”的指标：
+        是平均下游分数、最差领域分数、长上下文能力、代码通过率，还是推理成本？不同目标会得到不同配方。
+        如果你的评估只看 MMLU，你可能会得到一个“考试型”配比；如果你还看真实客服对话、代码修复和多语言，
+        配方会完全不同。
+      </p>
+
+      <h3><span class="h3-no">9.3</span>退火：最后 5% 的数据，往往决定用户看到什么</h3>
+      <p>
+        退火（annealing）通常发生在预训练末期：学习率降到很低，数据分布切换到更高质量、更贴近目标能力的集合，
+        例如精选教科书、数学题解、高质量代码、经过验证的问答与合成数据。直觉上，模型在训练末期仍有少量可塑性，
+        最后看到的分布会在权重上留下更强的印记；同时较低的学习率让模型有时间吸收高质量样本，而不是被噪声冲走。
+      </p>
+      <p>
+        这也是 mid-training 的常见做法：在基础预训练之后，用额外的数 T token 进行继续训练，加入长上下文、代码、
+        数学与领域数据，再进入对齐阶段。关键不是“末期喂一点 benchmark”，而是<strong>用高质量数据重新平衡分布</strong>，
+        同时保留足够的多样性与基础语言能力，避免灾难性遗忘。
+      </p>
+
+      <div class="grid-2">
+        <div class="plate">
+          <span class="tag amber">DO</span>
+          <h4>退火阶段应该做的</h4>
+          <ul>
+            <li>降低学习率，缓慢衰减，给高质量数据足够梯度步。</li>
+            <li>提高代码、数学、推理、教科书式解释的比例。</li>
+            <li>保留一部分通用网页与多语言数据，防止分布崩塌。</li>
+            <li>用去污染后的评测集与真实任务集做消融。</li>
+          </ul>
+        </div>
+        <div class="plate">
+          <span class="tag red">DON'T</span>
+          <h4>常见反模式</h4>
+          <ul>
+            <li>只针对公开 benchmark 造数据，造成污染与过拟合。</li>
+            <li>把合成数据反复自我蒸馏，导致多样性坍缩。</li>
+            <li>退火数据量过大，覆盖掉基础预训练的语言分布。</li>
+            <li>用单一平均分选配方，忽略最差领域与安全指标。</li>
+          </ul>
+        </div>
+      </div>
+
+      <p>
+        合成数据在退火中尤其常见，因为它可以精确控制格式、难度与覆盖。但合成数据不是免费的高质量：它可能重复、
+        幻觉、风格单一，甚至把教师模型的偏见放大。可靠的合成管线需要多样性采样、可验证性（代码执行、数学校验）、
+        去重、与真实数据混合，以及对评测集的严格隔离。否则你只是用更贵的方式生产了另一种模板。
+      </p>
+    </section>
+    <section class="section reveal" id="funnel">
+      <div class="section-head">
+        <div class="sec-no">10</div>
+        <div class="sec-head-copy">
+          <div class="eyebrow"><span class="tone">INTERACTIVE RIG 04</span><span class="slash">/</span>PIPELINE ECONOMICS</div>
+          <h2>全链路漏斗：<br><span class="thin">每一步都在省钱，也都在改变分布。</span></h2>
+          <p class="section-intro">
+            过滤器的成本不是“跑一次模型”那么简单。它决定了后续每一步要处理多少 token，也决定了最终语料的规模与多样性。
+            开关管线、调严格度，看 token 如何从 100T 收缩，CPU/GPU 账单如何变化，以及什么时候会掉进“token 饥荒”。
+          </p>
+        </div>
+      </div>
+
+      <p>
+        级联的经济账可以用一个简单公式表达。设第 \(i\) 步的输入 token 数为 \(n_i\)，单 token 处理成本为 \(c_i\)，
+        保留率为 \(k_i\)，则第 \(i+1\) 步输入为 \(n_{i+1}=k_i n_i\)。最终每保留一个 token 的成本，不只包含最后一步，
+        而是前面所有步骤的摊销：
+      </p>
+      <div class="formula">
+        $$C_{\text{per kept}}=\frac{\sum_i c_i\,n_i}{n_{\text{final}}},\qquad
+        n_i=n_0\prod_{j&lt;i}k_j.$$
+        <p class="formula-note">同样的过滤器，放在越早的位置，处理的 token 越少，总成本越低；但早期阶段往往只能使用便宜的浅层信号。</p>
+      </div>
+      <p>
+        这解释了“先粗后精”的经济性。一个 GPU 分类器对 100T token 打分，可能比整条 CPU 规则链贵几个数量级；
+        先用 URL、语种、规则、精确去重把候选砍到 20T，再对 20T 跑小模型，账单会完全不同。但过早、过猛地砍，
+        会把后续模型需要的长尾也提前删掉。级联的每一级都应该有<strong>独立的留存率、误杀率和单位成本</strong>，
+        而不是把整条管线当成一个黑箱。
+      </p>
+      <p>
+        另一个常被忽略的成本是<strong>重跑与存储</strong>。网页语料需要保留原始内容、抽取结果、哈希、过滤原因、
+        管线版本与阈值配置。没有这些，你无法复现一次数据版本，也无法解释某个 domain 为什么消失。
+        在大规模管线里，一次“只改一个阈值”的重跑可能消耗数万 GPU 小时；因此要把阈值、模型与哈希种子版本化，
+        并在小规模代理集上做回归，再推全量。
+      </p>
+
+      <div class="callout steel">
+        <span class="ct">A PIPELINE IS A DATA PRODUCT</span>
+        <p>
+          一份预训练语料应该有数据卡（data card）：来源快照、各阶段留存、语言/领域分布、去重统计、
+          已知误杀风险、评测污染检查、许可与合规备注。它不是一个“清洗完了”的目录，而是一份<strong>可审计的决策记录</strong>。
+        </p>
+      </div>
+
+      <div class="lab" id="funnelLab">
+        <div class="lab-head">
+          <div class="lab-id"><b>LAB / 04</b><span class="sep">·</span>CASCADE ECONOMICS<span class="sep">/</span><span>100T → ?</span></div>
+          <span class="lab-live"><i></i>BUDGET LIVE</span>
+        </div>
+        <div class="lab-body">
+          <div class="funnel-layout">
+            <div>
+              <div class="preset-row" aria-label="管线预设">
+                <button type="button" data-funnel-preset="balanced">均衡全开</button>
+                <button type="button" data-funnel-preset="rules">规则优先</button>
+                <button type="button" data-funnel-preset="strict">激进去重</button>
+                <button type="button" data-funnel-preset="raw">裸数据</button>
+              </div>
+              <div class="control">
+                <label for="strictRange"><span class="ctl-k">全局过滤严格度</span><output id="strictOut">1.00×</output></label>
+                <input id="strictRange" type="range" min="0.7" max="1.4" step="0.01" value="1" aria-describedby="strictHint">
+                <span class="ctl-hint" id="strictHint">每个阶段按自身敏感度调整保留率；越大越严，token 越少、质量越高。</span>
+              </div>
+              <div class="control">
+                <label for="targetRange"><span class="ctl-k">目标训练 token 量</span><output id="targetOut">15.0T</output></label>
+                <input id="targetRange" type="range" min="1" max="30" step="0.5" value="15" class="verd">
+                <span class="ctl-hint">例如 8B 模型配 15T token；用于计算需要重复多少 epoch。</span>
+              </div>
+              <div class="stage-list" id="stageList" aria-label="管线阶段开关"></div>
+            </div>
+
+            <div>
+              <div class="funnel-figure">
+                <svg id="funnelSvg" viewBox="0 0 760 366" role="img" aria-labelledby="funnelTitle funnelDesc">
+                  <title id="funnelTitle">预训练数据管线留存漏斗</title>
+                  <desc id="funnelDesc">从 100T 原始 token 开始，显示每个过滤阶段后的剩余 token 量。</desc>
+                </svg>
+              </div>
+              <div class="funnel-summary" aria-live="polite">
+                <div><span>最终 token</span><b class="amber" id="funnelFinal">—</b></div>
+                <div><span>目标覆盖率 / epochs</span><b id="funnelEpochs">—</b></div>
+                <div><span>有效 token 当量</span><b class="verd" id="funnelEffective">—</b></div>
+                <div><span>1.5B 代理均分</span><b id="funnelScore">—</b></div>
+              </div>
+              <div class="cost-strip">
+                <div><span>CPU 核时</span><b id="costCpu">—</b></div>
+                <div><span>GPU 卡时</span><b id="costGpu">—</b></div>
+                <div><span>估算处理账单</span><b id="costMoney">—</b></div>
+              </div>
+              <p class="famine" id="famineNote" aria-live="polite">
+                <b>等待计算：</b>开关左侧阶段，观察 token 饥荒与质量信号的联动。
+              </p>
+              <p class="lab-note">
+                <b>模型假设：</b>原始语料 100T token；成本为教学量级，单位是处理该阶段<em>输入</em> token 的 CPU/GPU 小时；
+                “有效 token 当量”把质量与数量折算成一个可比较的数；代理均分不是任何真实模型的结果。
+                真实项目应使用自己的成本表、硬件效率与代理模型消融替换这些常数。
+              </p>
+            </div>
+          </div>
+          <noscript><p class="noscript-lab">实验需要 JavaScript；漏斗公式与成本逻辑仍可阅读。</p></noscript>
+        </div>
+      </div>
+
+      <p>
+        这个实验最重要的不是“最终剩多少”，而是<strong>切换组合时的非线性</strong>。关掉正文抽取，token 数会上升，
+        但规则和分类器开始面对导航栏与模板噪声，质量指数下降；关掉 MinHash，训练 token 数变多，
+        但有效信息被重复页稀释，且小模型更容易记忆；把严格度从 1.0 拉到 1.4，可能只剩不到 1T token，
+        目标训练量需要 20 个 epoch，此时 Muennighoff 式的重复收益衰减就会成为主导矛盾——你省下了“脏数据”，
+        却买来了“token 饥荒”。
+      </p>
+
+      <p>
+        所以“质量 vs 数量”不是静态选择题，而是随训练目标、唯一 token 储备、推理预算与领域需求变化的动态平衡。
+        一个成熟的管线会给不同来源设不同的过滤强度：代码与数学保留更多高 PPL 样本，低资源语言降低语言模型门槛，
+        新闻与百科执行更严格去重；同时保留一条“原始高召回”支路，用于未来重新评估或补充配比。
+      </p>
+    </section>
+
+    <section class="section reveal" id="playbook">
+      <div class="section-head">
+        <div class="sec-no">11</div>
+        <div class="sec-head-copy">
+          <div class="eyebrow"><span class="tone">FIELD MANUAL</span><span class="slash">/</span>WEB QUALITY ENGINEERING</div>
+          <h2>质量工程手册：<br><span class="thin">怎样证明一条管线真的更好？</span></h2>
+          <p class="section-intro">
+            对网页质量工程师来说，最重要的能力不是背出 Gopher 的阈值，而是设计一套能发现“自己删错了什么”的验证系统。
+            下面这套流程可以直接搬进数据版本评审。
+          </p>
+        </div>
+      </div>
+
+      <h3><span class="h3-no">11.1</span>先定义质量维度，再谈阈值</h3>
+      <p>
+        “质量”是一个多维向量，不是 0–1 的单一分数。不同维度需要用不同证据测量，混在一起会造成指标幻觉。
+        对网页预训练，至少可以拆成以下几层：
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>维度</th><th>要回答的问题</th><th>可用信号</th><th>常见误判</th></tr></thead>
+          <tbody>
+            <tr><td><strong>可提取性</strong></td><td>正文是否完整、结构是否保留？</td><td>抽取长度、代码/表格保留率、人工抽检。</td><td>把导航当正文；把代码当噪声。</td></tr>
+            <tr><td><strong>唯一性</strong></td><td>是否与其他文档近重复？</td><td>精确哈希、MinHash、子串、语义聚类。</td><td>误删合法转载与权威出处。</td></tr>
+            <tr><td><strong>语言质量</strong></td><td>语法、拼写、可读性是否达标？</td><td>PPL、规则、语言 ID、分类器。</td><td>压制方言、口语与非标准拼写。</td></tr>
+            <tr><td><strong>知识密度</strong></td><td>是否提供事实、推理或经验？</td><td>教育分类器、实体密度、引用、下游消融。</td><td>偏爱四平八稳的教科书腔。</td></tr>
+            <tr><td><strong>安全合规</strong></td><td>是否有害、隐私、版权风险？</td><td>安全分类器、PII 检测、域名/许可。</td><td>把敏感议题本身当成有害。</td></tr>
+            <tr><td><strong>多样性</strong></td><td>语言、领域、视角是否被压扁？</td><td>领域/语言/主题分布、嵌入覆盖、长尾保留。</td><td>只看平均分，不看最差组。</td></tr>
+            <tr><td><strong>新鲜度</strong></td><td>时间信息是否仍有效？</td><td>发布时间、站点更新、事实核验。</td><td>把过时事实当成错误文本。</td></tr>
+            <tr><td><strong>溯源</strong></td><td>能否解释它为什么被保留？</td><td>URL、快照、过滤器版本、分数、审计记录。</td><td>只存最终文本，无法复现。</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3><span class="h3-no">11.2</span>误杀审计：分层抽样 + 盲审 + 置信区间</h3>
+      <p>
+        审计不应该只抽“看起来可疑”的样本，而应该按<strong>过滤器阶段 × 分数带 × 语言 × 页面类型</strong>分层。
+        例如：PPL 上限边缘 200 条、MinHash 高相似但未合并 200 条、教育分 0.3–0.5 的代码页 100 条、
+        低资源语言样本 100 条。每条由两名评审独立按统一 rubric 判定“应保留/可丢弃”，再计算一致性与误杀率。
+      </p>
+      <p>
+        比例很小时不要用点估计自欺。若抽 200 条，发现 5 条误杀，误杀率是 2.5%，但 95% Wilson 区间大约为
+        1.1%–5.7%；如果这 5 条全部来自同一个小语种，真实的全量影响可能远高于这个平均。报告要同时给出
+        <strong>总体比例、分层比例与样本量</strong>，并明确置信区间。
+      </p>
+
+      <div class="formula">
+        $$\text{false-kill rate}=\frac{\#\{\text{good samples filtered out}\}}{\#\{\text{all good samples}\}},\qquad
+        \text{junk-removal}=\frac{\#\{\text{bad samples filtered out}\}}{\#\{\text{all bad samples}\}}.$$
+        <p class="formula-note">分母必须来自审计抽样设计，而不是“被过滤器删掉的样本”本身，否则会系统性低估误杀。</p>
+      </div>
+
+      <h3><span class="h3-no">11.3</span>代理训练：别用分类器分数替代下游能力</h3>
+      <p>
+        过滤器的最终目标是让模型更好，而不是让数据看起来更干净。上线前做小规模代理消融：
+        固定模型（0.5B–3B）、固定训练 token 预算、固定评测集，只改数据版本；比较 held-out 损失、
+        下游任务、长尾语言、代码执行与安全指标。代理模型不需要和最终模型一样大，但必须<strong>对数据差异敏感</strong>，
+        且评测集不能与训练语料重叠。
+      </p>
+      <p>
+        常见的设计错误是只跑一个“平均分”。你还需要看：
+        各领域最差分、语言覆盖、训练 loss 曲线是否异常、重复 epoch 下的记忆率、生成重复率、
+        以及对过滤边界样本的专项测试。一个数据版本可能在 MMLU 上提高 1 分，却让代码通过率下降 5 分，
+        或在低资源语言上崩塌。平均分不会告诉你这些。
+      </p>
+
+      <ul class="checklist">
+        <li><strong>版本化：</strong>管线代码、阈值、模型权重、哈希种子、输入快照、抽样种子全部可追溯。</li>
+        <li><strong>分层留存报表：</strong>按语言、域名、页面类型、长度、分数带统计留存与误杀。</li>
+        <li><strong>盲审：</strong>评审者不知道样本来自“过滤前/后”，避免确认偏误。</li>
+        <li><strong>软阈值：</strong>边界样本进入 quarantine，而不是直接丢弃；小流量重评估。</li>
+        <li><strong>污染检查：</strong>对评测集做精确、子串与近重复检测，输出泄漏报告。</li>
+        <li><strong>代理消融：</strong>至少两个模型规模，验证数据收益是否随规模保持。</li>
+        <li><strong>上线监控：</strong>下游指标、语言覆盖、重复率、生成记忆率、分类分布漂移同步报警。</li>
+      </ul>
+
+      <div class="callout">
+        <span class="ct">THE QUALITY ENGINEER'S REFRAME</span>
+        <p>
+          你的工作不是“把脏数据删掉”，而是<strong>为每一种能力保留一条可辩护的数据供给</strong>。
+          代码、方言、数学、论坛、诗歌、法律文本，都应该有明确的配额与审计样本；如果一个过滤器说不清自己删掉了什么，
+          它就不应该被允许在全量上运行。
+        </p>
+      </div>
+    </section>
+
+    <section class="section reveal" id="summary">
+      <div class="section-head">
+        <div class="sec-no">12</div>
+        <div class="sec-head-copy">
+          <div class="eyebrow"><span class="tone">RECAP</span><span class="slash">/</span>WHAT TO KEEP</div>
+          <h2>如果只记五件事，<br><span class="thin">以及八个自测。</span></h2>
+        </div>
+      </div>
+
+      <h3>五条主线</h3>
+      <div class="grid-2">
+        <div class="plate"><span class="tag amber">01</span><h4>算力决定上限，配比决定位置</h4><p>\(C\approx6ND\) 是预算；Chinchilla 告诉你训练最优附近 N 与 D 近似同速增长。训练最优不等于服务最优。</p></div>
+        <div class="plate"><span class="tag verd">02</span><h4>数据质量是缩放的参数</h4><p>噪声底、重复率与分布匹配会改写有效数据量；1.3T 精选 token 可能胜过 15T 未筛选 token。</p></div>
+        <div class="plate"><span class="tag amber">03</span><h4>去重是概率工程</h4><p>Shingle → Jaccard → MinHash 签名 → LSH banding。\(P=1-(1-s^r)^b\) 是召回曲线，不是删除规则。</p></div>
+        <div class="plate"><span class="tag verd">04</span><h4>PPL 与分类器都是代理</h4><p>PPL 有“黄金中段”，分类器有“教科书偏置”。它们适合做证据，不适合做唯一法官。</p></div>
+        <div class="plate"><span class="tag red">05</span><h4>误杀必须被测量</h4><p>分层盲审、置信区间、代理消融、分布监控。没有误杀率的清洗报告，不是一个完整的报告。</p></div>
+        <div class="plate"><span class="tag steel">+</span><h4>管线先粗后精</h4><p>成本按输入 token 级联放大；早一步删除，后面所有 GPU 都省钱。但早期的误杀最难挽回。</p></div>
+      </div>
+
+      <div class="sec-rule">FORMULA CARD</div>
+      <div class="formula-grid">
+        <div class="formula">$$L=E+\frac{A}{N^\alpha}+\frac{B}{D^\beta},\quad C\approx6ND$$<p class="formula-note">Chinchilla 损失面与算力约束。</p></div>
+        <div class="formula">$$N^\star\propto C^{\frac{\beta}{\alpha+\beta}},\quad D^\star\propto C^{\frac{\alpha}{\alpha+\beta}}$$<p class="formula-note">α≈β 时，N 与 D 近似同速增长。</p></div>
+        <div class="formula">$$\Pr[h_{\min}(A)=h_{\min}(B)]=J(A,B)$$<p class="formula-note">MinHash 的核心等式。</p></div>
+        <div class="formula">$$P_{\text{cand}}(s)=1-(1-s^r)^b,\quad t\approx b^{-1/r}$$<p class="formula-note">LSH banding 的 S 曲线与阈值。</p></div>
+        <div class="formula">$$\mathrm{PPL}=\exp\left(-\frac1T\sum_t\log p(x_t\mid x_{&lt;t})\right)$$<p class="formula-note">困惑度：平均惊讶程度的指数。</p></div>
+        <div class="formula">$$D_{\text{eff}}=U_D+U_D R^\star(1-e^{-R/R^\star})$$<p class="formula-note">数据受限时的重复收益饱和（近似）。</p></div>
+      </div>
+
+      <div class="sec-rule">TERMINOLOGY</div>
+      <div class="term-grid">
+        <div><b>IsoFLOP</b>固定算力下，不同模型大小与数据配比形成的损失曲线。</div>
+        <div><b>Chinchilla-optimal</b>训练算力最小的配比；不包含推理成本。</div>
+        <div><b>Shingle</b>连续 n 个 token/字符组成的片段，用作集合相似度元素。</div>
+        <div><b>Band</b>LSH 中一段连续的 MinHash 签名，用于建桶。</div>
+        <div><b>PPL</b>Perplexity，模型对文本的平均惊讶程度。</div>
+        <div><b>Annealing</b>训练末期降低学习率并切换到高质量数据的阶段。</div>
+        <div><b>False kill</b>应保留却被过滤器删掉的好样本。</div>
+        <div><b>Token famine</b>唯一高质量 token 不足，被迫大量重复或多 epoch 训练。</div>
+      </div>
+
+      <h3>八个自测</h3>
+      <div class="quiz">
+        <details><summary>1. 为什么 Chinchilla 的“20 token/参数”不能当成所有模型的硬规定？</summary><div class="answer"><p>它是特定拟合实验区间内的局部经验比例，依赖结构、分词器、数据质量与优化设置；训练最优也不等于包含推理成本的总成本最优。现代小模型常用远超 20 的比例，以降低服务成本。</p></div></details>
+        <details><summary>2. 固定算力 C 时，为什么损失随 N 呈 U 形？</summary><div class="answer"><p>因为 D=C/(6N)。N 增大降低参数项 A/N^α，但同一算力下可用 D 减少，抬高数据项 B/D^β。两者折中形成底部；底部附近很平，所以配比的小变化可能带来可观的成本差异。</p></div></details>
+        <details><summary>3. MinHash 为什么能在不真正做随机排列的情况下估计 Jaccard？</summary><div class="answer"><p>通用哈希族在近似均匀随机排列下，两个集合的最小哈希值相等的概率等于它们共同元素占并集的比例，即 Jaccard。k 个独立签名的相同比例是无偏估计，方差 J(1−J)/k。</p></div></details>
+        <details><summary>4. b=14、r=8 的 LSH 阈值大约是多少？为什么不是硬阈值？</summary><div class="answer"><p>t≈14^(−1/8)≈0.72。S 曲线在阈值附近从接近 0 平滑过渡到接近 1，真实相似度 0.7 左右的对仍有相当概率漏掉或命中；需要按召回/候选量调参并在候选集上验证。</p></div></details>
+        <details><summary>5. 为什么 PPL 不能只用“越高越垃圾”来理解？</summary><div class="answer"><p>极低 PPL 可能是模板、导航、法律声明等高度可预测但低信息文本；高 PPL 可能是代码、方言、数学符号或模型不熟的领域。需要两侧边界、分语言校准，并把 PPL 作为证据而非单一判决。</p></div></details>
+        <details><summary>6. LSH 的假阳性和假阴性分别带来什么工程后果？</summary><div class="answer"><p>假阳性（不相似却成为候选）主要浪费候选验证的 CPU/IO，严重时造成候选爆炸；假阴性（真重复没进桶）会让重复残留，降低样本效率并增加记忆风险。两者由 (b,r) 和阈值共同权衡。</p></div></details>
+        <details><summary>7. 为什么“垃圾清除率 99%”不足以证明一个过滤器好？</summary><div class="answer"><p>它没有告诉你误杀了哪些好内容、哪些语言/领域被系统性删除，也没有说明候选分布是否变窄。必须同时报告分层误杀率、长尾留存、分类分数分布与代理模型下游消融。</p></div></details>
+        <details><summary>8. 数据受限时，多 epoch 的收益为什么衰减？工程上怎么应对？</summary><div class="answer"><p>重复样本带来的新信息递减，模型逐渐拟合重复模式，有效数据量趋于饱和。应对包括提高唯一数据质量与多样性、扩大来源、改变配比、退火阶段补充高质量/合成数据，并监控记忆与评测污染；不能只把 epoch 数继续加倍。</p></div></details>
+      </div>
+
+      <div class="callout verd">
+        <span class="ct">CLOSING NOTE</span>
+        <p>
+          模型的能力边界，最终由它见过的分布决定。算力让你有能力拟合这个分布，数据管线决定这个分布是什么。
+          在这条链上，每一个阈值都是一次产品决策：删掉什么、保留什么、为谁保留。把它当成工程，也把它当成一种责任。
+        </p>
+      </div>
+    </section>
+
+    <section class="section reveal" id="refs">
+      <div class="section-head">
+        <div class="sec-no">13</div>
+        <div class="sec-head-copy">
+          <div class="eyebrow"><span class="tone">REFERENCES</span><span class="slash">/</span>FURTHER READING</div>
+          <h2>文献与备注：<br><span class="thin">把数字追到源头。</span></h2>
+          <p class="section-intro">
+            下面列出了本文依赖的主要论文与工程报告。互动实验中的曲线、留存率和成本是教学示意，
+            不应替代原论文的实验结论；生产决策请结合自己的数据、硬件与评测。
+          </p>
+        </div>
+      </div>
+
+      <ol class="refs">
+        <li><span class="ref-title">Kaplan, J., McCandlish, S., Henighan, T., et al. (2020).</span> <a href="https://arxiv.org/abs/2001.08361" target="_blank" rel="noopener">Scaling Laws for Neural Language Models</a>. <em>arXiv:2001.08361.</em> 早期缩放定律与算力分配范式。</li>
+        <li><span class="ref-title">Hoffmann, J., Borgeaud, S., Mensch, A., et al. (2022).</span> <a href="https://arxiv.org/abs/2203.15556" target="_blank" rel="noopener">Training Compute-Optimal Large Language Models</a>. <em>Chinchilla, NeurIPS 2022.</em> 70B/1.4T 的核心结果与 IsoFLOP 分析。</li>
+        <li><span class="ref-title">Muennighoff, N., Rush, A. M., Barak, B., et al. (2023).</span> <a href="https://arxiv.org/abs/2305.16264" target="_blank" rel="noopener">Scaling Data-Constrained Language Models</a>. 数据受限时的重复训练、有效数据量与收益衰减。</li>
+        <li><span class="ref-title">Lee, K., Ippolito, D., Nystrom, A., et al. (2021).</span> <a href="https://arxiv.org/abs/2107.06499" target="_blank" rel="noopener">Deduplicating Training Data Makes Language Models Better</a>. 去重对记忆、困惑度与训练/测试表现的影响。</li>
+        <li><span class="ref-title">Penedo, G., Malartic, Q., Hesslow, D., et al. (2023).</span> <a href="https://arxiv.org/abs/2306.01116" target="_blank" rel="noopener">The RefinedWeb Dataset for Falcon LLM</a>. 网页抽取、过滤与去重的工程报告。</li>
+        <li><span class="ref-title">Penedo, G., Kydlíček, H., Ben Allal, L., et al. (2024).</span> <a href="https://arxiv.org/abs/2406.17557" target="_blank" rel="noopener">The FineWeb Datasets: Decanting the Web for the Finest Text Data at Scale</a>. 15T FineWeb、教育分类器与开放消融。</li>
+        <li><span class="ref-title">Li, J., Fang, A., Smyrnis, G., et al. (2024).</span> <a href="https://arxiv.org/abs/2406.11794" target="_blank" rel="noopener">DataComp-LM: In Search of the Next Generation of Training Sets for Language Models</a>. DCLM 的 FastText 质量分类器与数据中心基准。</li>
+        <li><span class="ref-title">Rae, J. W., Borgeaud, S., Cai, T., et al. (2021).</span> <a href="https://arxiv.org/abs/2112.11446" target="_blank" rel="noopener">Scaling Language Models: Methods, Analysis &amp; Insights from Training Gopher</a>. Gopher 规则与数据管线。</li>
+        <li><span class="ref-title">Raffel, C., Shazeer, N., Roberts, A., et al. (2019).</span> <a href="https://arxiv.org/abs/1910.10683" target="_blank" rel="noopener">Exploring the Limits of Transfer Learning with a Unified Text-to-Text Transformer</a>. C4 数据集与启发式过滤。</li>
+        <li><span class="ref-title">Wenzek, G., Lachaux, M.-A., Conneau, A., et al. (2019).</span> <a href="https://arxiv.org/abs/1911.00359" target="_blank" rel="noopener">CCNet: Extracting High Quality Monolingual Datasets from Web Crawl Data</a>. 语种识别、困惑度过滤与段落级清洗。</li>
+        <li><span class="ref-title">Xie, S. M., Pham, H., Dong, X., et al. (2023).</span> <a href="https://arxiv.org/abs/2305.10429" target="_blank" rel="noopener">DoReMi: Optimizing Data Mixtures Speeds Up Language Model Pretraining</a>. 用代理模型学习领域权重。</li>
+        <li><span class="ref-title">Liu, Q., Zheng, X., Muennighoff, N., et al. (2024).</span> <a href="https://arxiv.org/abs/2407.01492" target="_blank" rel="noopener">RegMix: Data Mixture as Regression for Language Model Pre-training</a>. 用小规模混合实验回归最佳配比。</li>
+        <li><span class="ref-title">Abbas, A., Tirumala, K., Simig, D., et al. (2023).</span> <a href="https://arxiv.org/abs/2303.09540" target="_blank" rel="noopener">SemDeDup: Data-Efficient Learning through Semantic Deduplication</a>. 基于 embedding 的语义去重。</li>
+        <li><span class="ref-title">Broder, A. Z. (1997).</span> <a href="https://doi.org/10.1002/(SICI)1097-4571(199706)48:6%3C513::AID-ASI5%3E3.0.CO;2-L" target="_blank" rel="noopener">On the Resemblance and Containment of Documents</a>. MinHash 的经典来源。</li>
+        <li><span class="ref-title">Indyk, P., &amp; Motwani, R. (1998).</span> <a href="https://doi.org/10.1145/276698.276876" target="_blank" rel="noopener">Approximate Nearest Neighbors: Towards Removing the Curse of Dimensionality</a>. LSH 的理论基础。</li>
+        <li><span class="ref-title">Grattafiori, A., et al. (2024).</span> <a href="https://arxiv.org/abs/2407.21783" target="_blank" rel="noopener">The Llama 3 Herd of Models</a>. 8B 模型约 15T token 的过训练实践与数据管线概览。</li>
+      </ol>
+
+      <p class="footer-note">
+        说明：本文的数值例子（PPL、教育分、留存率、成本、代理分数）为解释机制而构造，不对应任何真实数据集或 checkpoint。
+        Chinchilla 系数、FineWeb-Edu 的 1.3T、DCLM 的规模等以论文描述为准；不同论文的 token/参数统计口径并不完全一致。
+        页面交互全部为原生 JavaScript 与 SVG 实现；KaTeX 只负责公式排版，断网时公式以源码形式可读，实验仍可运行。
+      </p>
+    </section>
+
+  </main>
+</div>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div>
+      <div class="mark">筛选不是删除，筛选是在定义模型将会成为什么。</div>
+      <p>
+        写于 2026-11。基于 Kaplan et al. (2020)、Hoffmann et al. (2022)、Muennighoff et al. (2023)、
+        FineWeb (2024)、DCLM (2024)、RefinedWeb (2023) 等工作整理。页面中的实验曲线、样本指标与成本数字均为教学示意，
+        不是任何真实管线的精确复现；用于生产决策时请以论文、官方实现和自有消融为准。
+      </p>
+    </div>
+    <div class="foot-meta">
+      <a href="#top">RETURN TO TOP ↑</a><br>
+      SIEVE / 011<br>
+      scaling · curation · audit
+    </div>
+  </div>
+</footer>
+
+<button class="back-top" id="backTop" type="button" aria-label="回到顶部">↑</button>
+
+<script>
+(function () {
+  'use strict';
+
+  var $ = function (sel, root) { return (root || document).querySelector(sel); };
+  var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function clamp(x, lo, hi) { return Math.min(hi, Math.max(lo, x)); }
+  function isNum(x) { return typeof x === 'number' && isFinite(x); }
+  function fmt(x, d) {
+    if (!isNum(x)) return '—';
+    var a = Math.abs(x);
+    if (a >= 1e12) return (x / 1e12).toFixed(d === undefined ? 2 : d) + 'T';
+    if (a >= 1e9) return (x / 1e9).toFixed(d === undefined ? 2 : d) + 'B';
+    if (a >= 1e6) return (x / 1e6).toFixed(d === undefined ? 2 : d) + 'M';
+    if (a >= 1e3) return (x / 1e3).toFixed(d === undefined ? 1 : d) + 'K';
+    if (a >= 100) return x.toFixed(0);
+    if (a >= 10) return x.toFixed(1);
+    return x.toFixed(2);
+  }
+  function fmtInt(x) {
+    if (!isNum(x)) return '—';
+    return Math.round(x).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+  function fmtSci(x) {
+    if (!isNum(x) || x === 0) return '0';
+    var e = Math.floor(Math.log10(Math.abs(x)));
+    var m = x / Math.pow(10, e);
+    return m.toFixed(2) + 'e' + e;
+  }
+  function fmtMoney(x) {
+    if (!isNum(x) || x <= 0) return '$0';
+    if (x >= 1e6) return '$' + (x / 1e6).toFixed(2) + 'M';
+    if (x >= 1e3) return '$' + (x / 1e3).toFixed(1) + 'K';
+    return '$' + x.toFixed(0);
+  }
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  /* ----------------------------------------------------------
+     Chrome: progress, TOC, reveal, copy
+     ---------------------------------------------------------- */
+  var progressBar = $('#progressBar');
+  var backTop = $('#backTop');
+  var sectionEls = $$('main section[id]');
+  var tocLinks = $$('.toc a');
+  var ticking = false;
+
+  function updateToc() {
+    if (!sectionEls.length) return;
+    var y = window.scrollY || document.documentElement.scrollTop || 0;
+    var marker = y + Math.min(190, window.innerHeight * 0.23);
+    var current = null;
+    sectionEls.forEach(function (s) {
+      var top = s.getBoundingClientRect().top + y;
+      if (top <= marker) current = s.id;
+    });
+    tocLinks.forEach(function (a) {
+      a.classList.toggle('active', !!current && a.getAttribute('href') === '#' + current);
+    });
+  }
+
+  function updateChrome() {
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    var y = window.scrollY || document.documentElement.scrollTop || 0;
+    if (progressBar) progressBar.style.width = (max > 0 ? clamp((y / max) * 100, 0, 100) : 0) + '%';
+    if (backTop) backTop.classList.toggle('show', y > 760);
+    updateToc();
+    ticking = false;
+  }
+  window.addEventListener('scroll', function () {
+    if (!ticking) {
+      ticking = true;
+      window.requestAnimationFrame(updateChrome);
+    }
+  }, { passive: true });
+  window.addEventListener('resize', updateChrome);
+
+  var printBtn = $('#printBtn');
+  if (printBtn) printBtn.addEventListener('click', function () { window.print(); });
+  if (backTop) backTop.addEventListener('click', function () {
+    window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+  });
+
+  $$('.mobile-toc a').forEach(function (a) {
+    a.addEventListener('click', function () {
+      var d = a.closest('details');
+      if (d) d.open = false;
+    });
+  });
+  document.addEventListener('click', function (e) {
+    $$('.mobile-toc[open]').forEach(function (d) {
+      if (!d.contains(e.target)) d.open = false;
+    });
+  });
+
+  if ('IntersectionObserver' in window) {
+    var revealObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: '0px 0px -7% 0px', threshold: 0.03 });
+    $$('.reveal').forEach(function (el) { revealObserver.observe(el); });
+  } else {
+    $$('.reveal').forEach(function (el) { el.classList.add('is-visible'); });
+  }
+
+  function legacyCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+  $$('.code-window').forEach(function (block) {
+    var btn = $('.copy-btn', block);
+    var code = $('pre code', block);
+    if (!btn || !code) return;
+    btn.addEventListener('click', function () {
+      var text = code.innerText;
+      var reset = function () {
+        btn.textContent = '已复制';
+        window.setTimeout(function () { btn.textContent = '复制'; }, 1400);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(reset).catch(function () { legacyCopy(text); reset(); });
+      } else {
+        legacyCopy(text); reset();
+      }
+    });
+  });
+
+  /* ----------------------------------------------------------
+     LAB 01 · IsoFLOP
+     ---------------------------------------------------------- */
+  function initIsoLab() {
+    var chart = $('#isoChart');
+    if (!chart) return;
+    var cRange = $('#cRange'), tRange = $('#tRange'), qRange = $('#qRange'), rRange = $('#rRange');
+    var cOut = $('#cOut'), tOut = $('#tOut'), qOut = $('#qOut'), rOut = $('#rOut');
+    var badge = $('#isoCBadge');
+    var verdict = $('#isoVerdict');
+    var out = {
+      n: $('#isoN'), d: $('#isoD'), loss: $('#isoLoss'), gap: $('#isoGap'),
+      best: $('#isoBest'), quality: $('#isoQuality'), infer: $('#isoInfer'), tco: $('#isoTco')
+    };
+    var E = 1.69, ALPHA = 0.34, BETA = 0.34, A = 350;
+    var B = A * Math.pow(20, BETA);
+
+    function lossAt(N, D, q) {
+      if (!isNum(N) || !isNum(D) || N <= 0 || D <= 0) return NaN;
+      return E + A / Math.pow(N, ALPHA) + B / Math.pow(Math.max(1e-9, q * D), BETA);
+    }
+
+    function currentState() {
+      var C = Math.pow(10, Number(cRange.value));
+      var T = Number(tRange.value);
+      var q = Number(qRange.value);
+      var R = Math.pow(10, Number(rRange.value));
+      var N = Math.sqrt(C / (6 * T));
+      var D = C / (6 * N);
+      return { C: C, T: T, q: q, R: R, N: N, D: D };
+    }
+
+    function isNarrow() {
+      var w = chart.getBoundingClientRect().width;
+      return w > 0 ? w < 520 : window.innerWidth <= 720;
+    }
+
+    function drawChart(st) {
+      var narrow = isNarrow();
+      var W = narrow ? 440 : 760;
+      var H = narrow ? 360 : 386;
+      var L = narrow ? 50 : 68;
+      var R = W - (narrow ? 14 : 30);
+      var TP = narrow ? 48 : 30;
+      var BT = H - (narrow ? 54 : 58);
+      var FS = narrow ? 10.5 : 9;
+      chart.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+      var Nref = Math.sqrt(st.C / 120);
+      var Nlo = Nref / Math.pow(10, 1.45);
+      var Nhi = Nref * Math.pow(10, 1.45);
+      var grid = [], bestQ = { loss: Infinity, N: Nref, D: st.C / (6 * Nref) };
+      var minLoss = Infinity;
+
+      for (var i = 0; i <= 190; i++) {
+        var N = Nlo * Math.pow(Nhi / Nlo, i / 190);
+        var D = st.C / (6 * N);
+        var lq = lossAt(N, D, st.q);
+        var l1 = lossAt(N, D, 1);
+        grid.push({ N: N, D: D, lq: lq, l1: l1 });
+        if (lq < bestQ.loss) bestQ = { loss: lq, N: N, D: D };
+        if (isFinite(lq)) minLoss = Math.min(minLoss, lq);
+        if (isFinite(l1)) minLoss = Math.min(minLoss, l1);
+      }
+      if (!isFinite(minLoss)) minLoss = 2;
+      var yMin = minLoss - 0.06;
+      var yMax = minLoss + 0.82;
+
+      function sx(n) { return L + (Math.log10(n) - Math.log10(Nlo)) / (Math.log10(Nhi) - Math.log10(Nlo)) * (R - L); }
+      function sy(l) { return BT - (l - yMin) / (yMax - yMin) * (BT - TP); }
+
+      var parts = [];
+      parts.push('<title>固定算力预算下的 IsoFLOP 损失曲线</title>');
+      parts.push('<desc>当前算力 ' + esc(fmtSci(st.C)) + ' FLOPs，当前质量系数 ' + st.q.toFixed(2) + '。</desc>');
+      parts.push('<defs><clipPath id="isoClip"><rect x="' + L + '" y="' + TP + '" width="' + (R - L) + '" height="' + (BT - TP) + '"/></clipPath></defs>');
+      parts.push('<rect x="' + L + '" y="' + TP + '" width="' + (R - L) + '" height="' + (BT - TP) + '" fill="rgba(3,10,13,.28)"/>');
+
+      for (var gy = 0; gy <= 4; gy++) {
+        var val = yMin + (yMax - yMin) * gy / 4;
+        var yy = sy(val);
+        parts.push('<line x1="' + L + '" y1="' + yy.toFixed(1) + '" x2="' + R + '" y2="' + yy.toFixed(1) + '" stroke="rgba(211,234,225,.09)" stroke-width="1"/>');
+        parts.push('<text x="' + (L - 9) + '" y="' + (yy + 3.5).toFixed(1) + '" text-anchor="end" font-family="SFMono-Regular,Menlo,monospace" font-size="' + FS + '" fill="#6f8583">' + val.toFixed(2) + '</text>');
+      }
+
+      var startExp = Math.ceil(Math.log10(Nlo));
+      var endExp = Math.floor(Math.log10(Nhi));
+      for (var ex = startExp; ex <= endExp; ex++) {
+        var nv = Math.pow(10, ex);
+        var xx = sx(nv);
+        if (xx < L - 2 || xx > R + 2) continue;
+        parts.push('<line x1="' + xx.toFixed(1) + '" y1="' + TP + '" x2="' + xx.toFixed(1) + '" y2="' + BT + '" stroke="rgba(211,234,225,.055)" stroke-width="1"/>');
+        parts.push('<text x="' + xx.toFixed(1) + '" y="' + (BT + 18) + '" text-anchor="middle" font-family="SFMono-Regular,Menlo,monospace" font-size="' + FS + '" fill="#6f8583">1e' + ex + '</text>');
+      }
+
+      function pathFor(key) {
+        var d = '';
+        grid.forEach(function (p, idx) {
+          var yy = clamp(sy(p[key]), -2000, 2000);
+          d += (idx === 0 ? 'M' : 'L') + sx(p.N).toFixed(1) + ' ' + yy.toFixed(1) + ' ';
+        });
+        return d;
+      }
+      parts.push('<g clip-path="url(#isoClip)">');
+      parts.push('<path d="' + pathFor('l1') + '" fill="none" stroke="#728d9d" stroke-width="1.25" stroke-dasharray="5 5" opacity=".55"/>');
+      parts.push('<path d="' + pathFor('lq') + '" fill="none" stroke="#e8a854" stroke-width="2.1"/>');
+      parts.push('</g>');
+
+      var refX = sx(Nref);
+      if (refX >= L && refX <= R) {
+        parts.push('<line x1="' + refX.toFixed(1) + '" y1="' + TP + '" x2="' + refX.toFixed(1) + '" y2="' + BT + '" stroke="#f06464" stroke-width="1" stroke-dasharray="2 4" opacity=".7"/>');
+        parts.push('<text x="' + clamp(refX, L + 38, R - 38).toFixed(1) + '" y="' + (TP + 13) + '" text-anchor="middle" font-family="SFMono-Regular,Menlo,monospace" font-size="' + (narrow ? 9.5 : 8) + '" fill="#f06464" letter-spacing=".5">CHINCHILLA · 20×</text>');
+      }
+
+      var curX = sx(st.N);
+      if (curX >= L && curX <= R) {
+        parts.push('<line x1="' + curX.toFixed(1) + '" y1="' + TP + '" x2="' + curX.toFixed(1) + '" y2="' + BT + '" stroke="#3dd6b5" stroke-width="1" opacity=".55"/>');
+      }
+      var curLoss = lossAt(st.N, st.D, st.q);
+      var curY = sy(curLoss);
+      var bestX = sx(bestQ.N), bestY = sy(bestQ.loss);
+      var nearBest = Math.abs(bestX - curX) < 24 && Math.abs(bestY - curY) < 18;
+      if (bestX >= L && bestX <= R) {
+        parts.push('<circle cx="' + bestX.toFixed(1) + '" cy="' + bestY.toFixed(1) + '" r="5.2" fill="#071013" stroke="#f06464" stroke-width="1.6"/>');
+        parts.push('<circle cx="' + bestX.toFixed(1) + '" cy="' + bestY.toFixed(1) + '" r="1.8" fill="#f06464"/>');
+        if (!nearBest) {
+          parts.push('<text x="' + clamp(bestX, L + 50, R - 50).toFixed(1) + '" y="' + (bestY - 12).toFixed(1) + '" text-anchor="middle" font-family="SFMono-Regular,Menlo,monospace" font-size="' + (narrow ? 9.5 : 8) + '" fill="#f06464">N*</text>');
+        }
+      }
+      if (curX >= L && curX <= R && curY >= TP && curY <= BT) {
+        parts.push('<circle cx="' + curX.toFixed(1) + '" cy="' + curY.toFixed(1) + '" r="4.6" fill="#3dd6b5" stroke="#071013" stroke-width="1.5"/>');
+        var labelX = clamp(curX, L + 42, R - 42);
+        parts.push('<text x="' + labelX.toFixed(1) + '" y="' + clamp(curY + 19, TP + 12, BT - 4).toFixed(1) + '" text-anchor="middle" font-family="SFMono-Regular,Menlo,monospace" font-size="' + (narrow ? 9.5 : 8) + '" fill="#3dd6b5">' + (nearBest ? 'CURRENT · N*' : 'CURRENT') + '</text>');
+      }
+
+      parts.push('<text x="' + ((L + R) / 2) + '" y="' + (H - 8) + '" text-anchor="middle" font-family="SFMono-Regular,Menlo,monospace" font-size="' + (narrow ? 9.5 : 9) + '" fill="#6f8583" letter-spacing=".7">MODEL PARAMETERS N · LOG SCALE</text>');
+      parts.push('<text x="15" y="' + ((TP + BT) / 2) + '" text-anchor="middle" transform="rotate(-90 15 ' + ((TP + BT) / 2) + ')" font-family="SFMono-Regular,Menlo,monospace" font-size="' + (narrow ? 9.5 : 9) + '" fill="#6f8583" letter-spacing=".7">VALIDATION LOSS</text>');
+      parts.push('<text x="' + (L + 8) + '" y="' + (narrow ? 18 : (TP + 15)) + '" font-family="SFMono-Regular,Menlo,monospace" font-size="' + (narrow ? 10 : 9) + '" fill="#a5b2ae">C = ' + fmtSci(st.C) + '  ·  q = ' + st.q.toFixed(2) + '</text>');
+      chart.innerHTML = parts.join('');
+    }
+
+    function render() {
+      var st = currentState();
+      cOut.textContent = fmtSci(st.C);
+      tOut.textContent = fmtInt(st.T);
+      qOut.textContent = st.q.toFixed(2) + '×';
+      rOut.textContent = fmtSci(st.R);
+      if (badge) badge.textContent = fmtSci(st.C);
+
+      var curLoss = lossAt(st.N, st.D, st.q);
+      var refLoss = lossAt(st.N, st.D, 1);
+      drawChart(st);
+
+      var Nref = Math.sqrt(st.C / 120);
+      var bestQloss = Infinity, bestN = Nref, bestD = st.C / (6 * Nref);
+      var Nlo = Nref / Math.pow(10, 1.45), Nhi = Nref * Math.pow(10, 1.45);
+      for (var i = 0; i <= 260; i++) {
+        var n = Nlo * Math.pow(Nhi / Nlo, i / 260);
+        var d = st.C / (6 * n);
+        var l = lossAt(n, d, st.q);
+        if (l < bestQloss) { bestQloss = l; bestN = n; bestD = d; }
+      }
+      var gap = curLoss - bestQloss;
+      var qGain = (refLoss - curLoss) / refLoss * 100;
+      var inferFlops = 2 * st.N * st.R;
+      var inferRatio = inferFlops / st.C;
+      var total = st.C + inferFlops;
+
+      out.n.textContent = fmt(st.N);
+      out.d.textContent = fmt(st.D);
+      out.loss.textContent = curLoss.toFixed(3);
+      out.gap.textContent = (gap >= 0 ? '+' : '') + gap.toFixed(3);
+      out.best.textContent = fmt(bestN) + ' / ' + fmt(bestD);
+      out.quality.textContent = Math.abs(st.q - 1) < 0.011
+        ? '基准 · q=1'
+        : ((qGain >= 0 ? '−' : '+') + Math.abs(qGain).toFixed(1) + '% vs q=1');
+      out.infer.textContent = inferRatio.toFixed(2) + '×';
+      out.tco.textContent = fmtSci(total);
+
+      var Topt = 20 / st.q;
+      var msg = '';
+      var tone = '';
+      if (st.T < Topt * 0.75) {
+        msg = '当前配置偏向<strong>参数过大、数据不足</strong>：参数项还没被充分训练，推理时又为大模型付出 2N 的单价。';
+        tone = 'warn';
+      } else if (st.T > Topt * 1.35) {
+        msg = '当前配置是<strong>过训练</strong>：训练损失高于该质量下的最优点，但模型更小、推理更便宜。是否值得，取决于年推理量。';
+        tone = inferRatio > 0.7 ? '' : 'warn';
+      } else {
+        msg = '当前配置接近该质量下的<strong>训练最优</strong>：参数与数据大致平衡。若推理负载很高，可继续向右移动。';
+      }
+      if (inferRatio > 1) {
+        msg += ' 当前年推理算力已是训练的 <strong>' + inferRatio.toFixed(1) + '×</strong>，总成本由部署侧主导。';
+      } else {
+        msg += ' 当前推理算力约占训练的 <strong>' + (inferRatio * 100).toFixed(0) + '%</strong>。';
+      }
+      verdict.className = 'verdict' + (tone === 'warn' ? ' warn' : '');
+      verdict.innerHTML = '<span class="vtag">READOUT</span>' + msg;
+    }
+
+    [cRange, tRange, qRange, rRange].forEach(function (el) {
+      if (el) el.addEventListener('input', render);
+    });
+    $$('[data-iso-preset]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var p = btn.dataset.isoPreset;
+        if (p === 'chinchilla') { cRange.value = 22; tRange.value = 20; qRange.value = 1; rRange.value = 12; }
+        if (p === 'llama3') { cRange.value = 23.86; tRange.value = 1875; qRange.value = 1.15; rRange.value = 12.5; }
+        if (p === 'infer') { cRange.value = 22.2; tRange.value = 600; qRange.value = 1.2; rRange.value = 13.3; }
+        $$('[data-iso-preset]').forEach(function (b) { b.classList.toggle('active', b === btn); });
+        render();
+      });
+    });
+    var isoNarrow = null;
+    window.addEventListener('resize', function () {
+      var n = isNarrow();
+      if (n !== isoNarrow) { isoNarrow = n; render(); }
+    });
+    isoNarrow = isNarrow();
+    render();
+    isoNarrow = isNarrow();
+  }
+
+  /* ----------------------------------------------------------
+     LAB 02 · MinHash + LSH
+     ---------------------------------------------------------- */
+  function initLshLab() {
+    var chart = $('#lshChart');
+    if (!chart) return;
+    var bRange = $('#bandRange'), rRange = $('#rowRange');
+    var bOut = $('#bandOut'), rOut = $('#rowOut'), kOut = $('#lshK'), tOut = $('#lshT'), r80 = $('#lshR80');
+    var diag = $('#lshDiag');
+    var textA = $('#textA'), textB = $('#textB');
+    var sigStrip = $('#sigStrip');
+    var pairOut = {
+      j: $('#pairJ'), est: $('#pairEst'), sig: $('#pairSig'), bands: $('#pairBands'), verdict: $('#pairVerdict')
+    };
+    var pairNote = $('#pairNote');
+    var shingleA = $('#shingleA'), shingleB = $('#shingleB');
+
+    var SAMPLE = {
+      boilerplate: {
+        a: '云杉台灯｜北欧极简阅读灯｜三档调光｜暖白光 4000K｜商品编号 LX-208｜下单享包邮。支持七天无理由退换，客服在线时间 9:00-21:00。适用书房、卧室、宿舍。温馨提示：因显示器色差，实际颜色以实物为准。全场满199元包邮，偏远地区除外。',
+        b: '青屿台灯｜北欧极简阅读灯｜三档调光｜暖白光 4000K｜商品编号 QY-311｜下单享包邮。支持七天无理由退换，客服在线时间 9:00-21:00。适用书房、卧室、宿舍。温馨提示：因显示器色差，实际颜色以实物为准。全场满199元包邮，偏远地区除外。'
+      },
+      repost: {
+        a: '沿海城市启动新一轮潮汐能示范项目，首期计划在三个海湾布设小型机组。项目负责人表示，示范期将重点监测对渔业与候鸟迁徙的影响，相关数据向公众开放，并邀请独立机构参与评估。',
+        b: '本报讯：沿海城市启动新一轮潮汐能示范项目，首期计划在三个海湾布设小型机组。项目负责人表示，示范期将重点监测对渔业与候鸟迁徙的影响，相关数据向公众开放，并邀请独立机构参与评估。阅读全文请关注本站。'
+      },
+      unrelated: {
+        a: '内存分配器的性能瓶颈通常来自锁竞争与页错误。我们先把小对象放进线程本地缓存，再按大小分级回收；压测时观察 RSS 与尾延迟，而不是只看平均值。',
+        b: '把番茄切块，中火炒出汁，再加入少许盐和糖。面条煮到八分熟后放入锅中拌匀，最后撒上罗勒。关键是不要把酱汁收得太干，否则口感会发柴。'
+      }
+    };
+
+    var P = 1000000007;
+    function hash32(str) {
+      var h = 2166136261;
+      for (var i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+    function cleanText(text) {
+      var t = String(text || '').toLowerCase();
+      try { return t.replace(/[^\p{L}\p{N}]+/gu, ''); }
+      catch (e) { return t.replace(/[^a-z0-9一-龥぀-ヿ]+/g, ''); }
+    }
+    function makeShingles(text, n) {
+      n = n || 5;
+      var s = cleanText(text);
+      var set = new Set();
+      if (!s) return set;
+      if (s.length <= n) { set.add(s); return set; }
+      for (var i = 0; i <= s.length - n; i++) set.add(s.slice(i, i + n));
+      return set;
+    }
+    function mulberry32(a) {
+      return function () {
+        a |= 0; a = (a + 0x6D2B79F5) | 0;
+        var t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+    var rng = mulberry32(20261128);
+    var PARAMS = [];
+    for (var pi = 0; pi < 512; pi++) {
+      PARAMS.push([1 + Math.floor(rng() * 999983), Math.floor(rng() * P)]);
+    }
+    function signatureOf(set, k) {
+      if (!set || !set.size) return new Array(k).fill(P);
+      var xs = [];
+      set.forEach(function (s) { xs.push(hash32(s) % P); });
+      var out = [];
+      for (var i = 0; i < k; i++) {
+        var a = PARAMS[i][0], b = PARAMS[i][1];
+        var min = P;
+        for (var j = 0; j < xs.length; j++) {
+          var v = (a * xs[j] + b) % P;
+          if (v < min) min = v;
+        }
+        out.push(min);
+      }
+      return out;
+    }
+    function jaccard(selA, selB) {
+      if (!selA.size || !selB.size) return 0;
+      var small = selA.size <= selB.size ? selA : selB;
+      var large = selA.size <= selB.size ? selB : selA;
+      var inter = 0;
+      small.forEach(function (x) { if (large.has(x)) inter++; });
+      return inter / (selA.size + selB.size - inter);
+    }
+    function sampleList(set, n) {
+      var arr = Array.from(set).slice(0, n);
+      if (!arr.length) return '<code>∅</code>';
+      return arr.map(function (s) { return '<code>' + esc(s) + '</code>'; }).join('');
+    }
+
+    function isNarrow() {
+      var w = chart.getBoundingClientRect().width;
+      return w > 0 ? w < 520 : window.innerWidth <= 720;
+    }
+
+    function drawCurve(b, r, k) {
+      var t = Math.pow(1 / b, 1 / r);
+      var narrow = isNarrow();
+      var W = narrow ? 440 : 720;
+      var H = narrow ? 342 : 342;
+      var L = narrow ? 48 : 56;
+      var R = W - (narrow ? 14 : 28);
+      var TP = narrow ? 48 : 40;
+      var BT = H - (narrow ? 56 : 50);
+      var FS = narrow ? 10 : 8.5;
+      chart.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+      function sx(s) { return L + s * (R - L); }
+      function sy(p) { return BT - p * (BT - TP); }
+      function prob(s) { return 1 - Math.pow(1 - Math.pow(s, r), b); }
+
+      var parts = [];
+      parts.push('<title>LSH banding 的候选概率 S 曲线</title>');
+      parts.push('<desc>当前 b=' + b + '，r=' + r + '，签名长度 k=' + k + '，近似阈值 ' + t.toFixed(3) + '。</desc>');
+      parts.push('<defs><linearGradient id="lshFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8a854" stop-opacity=".18"/><stop offset="1" stop-color="#e8a854" stop-opacity="0"/></linearGradient><clipPath id="lshClip"><rect x="' + L + '" y="' + TP + '" width="' + (R - L) + '" height="' + (BT - TP) + '"/></clipPath></defs>');
+      parts.push('<rect x="' + sx(0) + '" y="' + TP + '" width="' + (sx(0.45) - sx(0)) + '" height="' + (BT - TP) + '" fill="rgba(61,214,181,.035)"/>');
+      parts.push('<rect x="' + sx(0.7) + '" y="' + TP + '" width="' + (sx(1) - sx(0.7)) + '" height="' + (BT - TP) + '" fill="rgba(240,100,100,.035)"/>');
+      parts.push('<text x="' + (sx(0.02)) + '" y="' + (TP + 13) + '" font-family="SFMono-Regular,Menlo,monospace" font-size="' + (narrow ? 8.5 : 7.5) + '" fill="#3dd6b5" opacity=".8">FP TAIL · 候选膨胀</text>');
+      parts.push('<text x="' + (sx(0.99)) + '" y="' + (TP + 13) + '" text-anchor="end" font-family="SFMono-Regular,Menlo,monospace" font-size="' + (narrow ? 8.5 : 7.5) + '" fill="#f06464" opacity=".9">FN RISK · 漏检</text>');
+
+      for (var gy = 0; gy <= 4; gy++) {
+        var p = gy / 4;
+        parts.push('<line x1="' + L + '" y1="' + sy(p).toFixed(1) + '" x2="' + R + '" y2="' + sy(p).toFixed(1) + '" stroke="rgba(211,234,225,.09)"/>');
+        parts.push('<text x="' + (L - 9) + '" y="' + (sy(p) + 3.5).toFixed(1) + '" text-anchor="end" font-family="SFMono-Regular,Menlo,monospace" font-size="' + FS + '" fill="#6f8583">' + p.toFixed(2) + '</text>');
+      }
+      for (var gx = 0; gx <= 5; gx++) {
+        var s = gx / 5;
+        parts.push('<line x1="' + sx(s).toFixed(1) + '" y1="' + TP + '" x2="' + sx(s).toFixed(1) + '" y2="' + BT + '" stroke="rgba(211,234,225,.055)"/>');
+        parts.push('<text x="' + sx(s).toFixed(1) + '" y="' + (BT + 17) + '" text-anchor="middle" font-family="SFMono-Regular,Menlo,monospace" font-size="' + FS + '" fill="#6f8583">' + s.toFixed(1) + '</text>');
+      }
+
+      var d = '';
+      for (var i = 0; i <= 400; i++) {
+        var sv = i / 400;
+        var pv = prob(sv);
+        d += (i === 0 ? 'M' : 'L') + sx(sv).toFixed(1) + ' ' + sy(pv).toFixed(1) + ' ';
+      }
+      parts.push('<g clip-path="url(#lshClip)">');
+      parts.push('<path d="' + d + '" fill="none" stroke="#e8a854" stroke-width="2.2"/>');
+      parts.push('<path d="' + d + ' L ' + sx(1) + ' ' + BT + ' L ' + sx(0) + ' ' + BT + ' Z" fill="url(#lshFill)"/>');
+      parts.push('</g>');
+
+      if (t > 0 && t < 1) {
+        parts.push('<line x1="' + sx(t).toFixed(1) + '" y1="' + TP + '" x2="' + sx(t).toFixed(1) + '" y2="' + BT + '" stroke="#3dd6b5" stroke-width="1" stroke-dasharray="4 4" opacity=".75"/>');
+        parts.push('<text x="' + clamp(sx(t) + 6, L + 5, R - 74).toFixed(1) + '" y="' + (BT - 7) + '" font-family="SFMono-Regular,Menlo,monospace" font-size="' + (narrow ? 9 : 8) + '" fill="#3dd6b5">t ≈ ' + t.toFixed(3) + '</text>');
+      }
+      [0.5, 0.8].forEach(function (s) {
+        var p = prob(s);
+        parts.push('<circle cx="' + sx(s).toFixed(1) + '" cy="' + sy(p).toFixed(1) + '" r="3" fill="#071013" stroke="#3dd6b5" stroke-width="1.2"/>');
+        if (!narrow) {
+          parts.push('<text x="' + clamp(sx(s) + 6, L + 3, R - 40).toFixed(1) + '" y="' + (sy(p) - 7).toFixed(1) + '" font-family="SFMono-Regular,Menlo,monospace" font-size="7.5" fill="#a5b2ae">' + (p * 100).toFixed(0) + '%</text>');
+        }
+      });
+      parts.push('<text x="' + ((L + R) / 2) + '" y="' + (H - 9) + '" text-anchor="middle" font-family="SFMono-Regular,Menlo,monospace" font-size="' + (narrow ? 9.5 : 8.5) + '" fill="#6f8583" letter-spacing=".5">TRUE JACCARD SIMILARITY s</text>');
+      parts.push('<text x="14" y="' + ((TP + BT) / 2) + '" text-anchor="middle" transform="rotate(-90 14 ' + ((TP + BT) / 2) + ')" font-family="SFMono-Regular,Menlo,monospace" font-size="' + (narrow ? 9 : 8.5) + '" fill="#6f8583" letter-spacing=".4">P(CANDIDATE)</text>');
+      parts.push('<text x="' + L + '" y="' + (TP - 12) + '" font-family="SFMono-Regular,Menlo,monospace" font-size="' + (narrow ? 10 : 9) + '" fill="#a5b2ae">b=' + b + '  ·  r=' + r + '  ·  k=' + k + '</text>');
+      chart.innerHTML = parts.join('');
+    }
+
+    function updatePair() {
+      if (!textA || !textB) return;
+      var b = Number(bRange.value), r = Number(rRange.value);
+      var k = b * r;
+      var aSet = makeShingles(textA.value, 5);
+      var bSet = makeShingles(textB.value, 5);
+      var j = jaccard(aSet, bSet);
+      var sigA = signatureOf(aSet, k);
+      var sigB = signatureOf(bSet, k);
+      var matches = 0;
+      for (var i = 0; i < k; i++) if (sigA[i] === sigB[i]) matches++;
+      var est = aSet.size && bSet.size ? matches / k : 0;
+      var bandsA = [], bandsB = [];
+      for (var bi = 0; bi < b; bi++) {
+        bandsA.push(sigA.slice(bi * r, (bi + 1) * r).join('|'));
+        bandsB.push(sigB.slice(bi * r, (bi + 1) * r).join('|'));
+      }
+      var setB = new Set(bandsB);
+      var sharedBands = bandsA.reduce(function (acc, x) { return acc + (setB.has(x) ? 1 : 0); }, 0);
+      if (!aSet.size || !bSet.size) { matches = 0; sharedBands = 0; }
+      var candidate = aSet.size > 0 && bSet.size > 0 && sharedBands > 0;
+
+      if (pairOut.j) { pairOut.j.textContent = j.toFixed(3); pairOut.j.className = j >= 0.65 ? 'good' : ''; }
+      if (pairOut.est) { pairOut.est.textContent = est.toFixed(3); pairOut.est.className = 'amber'; }
+      if (pairOut.sig) { pairOut.sig.textContent = matches + ' / ' + k; pairOut.sig.className = ''; }
+      if (pairOut.bands) { pairOut.bands.textContent = sharedBands + ' / ' + b; pairOut.bands.className = sharedBands > 0 ? 'good' : ''; }
+      if (pairOut.verdict) {
+        pairOut.verdict.textContent = candidate ? '撞桶 · 候选' : '未命中';
+        pairOut.verdict.className = candidate ? 'good' : 'bad';
+      }
+
+      if (pairNote) {
+        var note = '';
+        if (!aSet.size || !bSet.size) {
+          note = '至少一段文本清洗后为空，无法形成 5-shingle。';
+        } else if (candidate && j >= 0.65) {
+          note = '两段文本真实相似度较高，且在当前 b×r 下至少共享一个 band，会进入候选集；仍需用真实 Jaccard 复核。';
+        } else if (candidate) {
+          note = '发生了 band 碰撞，但真实 Jaccard 并不高：这是候选膨胀区，验证器会把它挡掉。若候选量爆炸，可增大 r 或减少 b。';
+        } else if (j >= 0.65) {
+          note = '真实相似度较高，却没有进入任何共享 band：这是漏检（假阴性）。可以增加 b、减小 r，或增加签名长度 k 来提高召回。';
+        } else {
+          note = '相似度低且未撞桶，属于预期结果。注意：LSH 命中不是删除决定，未命中也不代表绝对没有局部复制。';
+        }
+        pairNote.textContent = note;
+      }
+
+      if (sigStrip) {
+        var cells = [];
+        for (var si = 0; si < Math.min(28, k); si++) {
+          var same = sigA[si] === sigB[si];
+          cells.push('<span class="sig-cell' + (same ? ' hot' : '') + '" title="A=' + sigA[si] + ' / B=' + sigB[si] + '">' + String(sigA[si]).slice(0, 4) + '</span>');
+        }
+        sigStrip.innerHTML = cells.join('');
+      }
+      if (shingleA) shingleA.innerHTML = sampleList(aSet, 10);
+      if (shingleB) shingleB.innerHTML = sampleList(bSet, 10);
+    }
+
+    var textTimer = null;
+    function onTextInput() {
+      if (textTimer) window.clearTimeout(textTimer);
+      textTimer = window.setTimeout(function () { updatePair(); }, 90);
+    }
+
+    function renderLsh() {
+      var b = Number(bRange.value), r = Number(rRange.value);
+      var k = b * r;
+      var t = Math.pow(1 / b, 1 / r);
+      bOut.textContent = b; rOut.textContent = r;
+      if (kOut) kOut.textContent = k;
+      if (tOut) tOut.textContent = t.toFixed(3);
+      if (r80) r80.textContent = ((1 - Math.pow(1 - Math.pow(0.8, r), b)) * 100).toFixed(1) + '%';
+      if (diag) {
+        var p60 = (1 - Math.pow(1 - Math.pow(0.6, r), b)) * 100;
+        var p80 = (1 - Math.pow(1 - Math.pow(0.8, r), b)) * 100;
+        diag.textContent = 's=0.60 → ' + p60.toFixed(1) + '%，s=0.80 → ' + p80.toFixed(1) + '% 候选概率。';
+      }
+      drawCurve(b, r, k);
+      updatePair();
+    }
+
+    [bRange, rRange].forEach(function (el) { if (el) el.addEventListener('input', renderLsh); });
+    $$('[data-lsh-preset]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var p = btn.dataset.lshPreset;
+        if (p === 'fineweb') { bRange.value = 14; rRange.value = 8; }
+        if (p === 'recall') { bRange.value = 20; rRange.value = 5; }
+        if (p === 'strict') { bRange.value = 16; rRange.value = 12; }
+        if (p === 'balanced') { bRange.value = 16; rRange.value = 9; }
+        $$('[data-lsh-preset]').forEach(function (b) { b.classList.toggle('active', b === btn); });
+        renderLsh();
+      });
+    });
+    $$('[data-pair]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var p = SAMPLE[btn.dataset.pair];
+        if (!p) return;
+        textA.value = p.a; textB.value = p.b;
+        $$('[data-pair]').forEach(function (b) { b.classList.toggle('active', b === btn); });
+        updatePair();
+      });
+    });
+    if (textA) textA.addEventListener('input', onTextInput);
+    if (textB) textB.addEventListener('input', onTextInput);
+
+    var initial = SAMPLE.boilerplate;
+    if (textA && !textA.value) textA.value = initial.a;
+    if (textB && !textB.value) textB.value = initial.b;
+    $$('[data-pair]').forEach(function (b) { b.classList.toggle('active', b.dataset.pair === 'boilerplate'); });
+    var lshNarrow = null;
+    window.addEventListener('resize', function () {
+      var n = isNarrow();
+      if (n !== lshNarrow) { lshNarrow = n; renderLsh(); }
+    });
+    lshNarrow = isNarrow();
+    renderLsh();
+    lshNarrow = isNarrow();
+  }
+
+  /* ----------------------------------------------------------
+     LAB 03 · PPL / classifier audit
+     ---------------------------------------------------------- */
+  function initAuditLab() {
+    var cards = $('#auditCards');
+    if (!cards) return;
+    var minR = $('#pplMinRange'), maxR = $('#pplMaxRange'), eduR = $('#eduRange');
+    var minO = $('#pplMinOut'), maxO = $('#pplMaxOut'), eduO = $('#eduOut');
+    var keptEl = $('#auditKept'), goodKeptEl = $('#auditGoodKept'), junkKilledEl = $('#auditJunkKilled'), falseKillEl = $('#auditFalseKill');
+    var diag = $('#auditDiag');
+
+    var samples = [
+      { id: 'S01', title: '维基百科 · 光合作用', type: '科普', good: true, ppl: 34, edu: 0.88, heur: true,
+        snip: '光合作用是绿色植物利用光能，把二氧化碳和水合成有机物并释放氧气的过程。叶绿体中的色素吸收光子，驱动电子传递链与 ATP 合成。' },
+      { id: 'S02', title: '分布式系统 · 一次线上脑裂复盘', type: '技术博客', good: true, ppl: 96, edu: 0.76, heur: true,
+        snip: '凌晨两点，监控显示两个主节点同时接受写入。我们先冻结写入、比对 epoch，再回放 binlog 找到租约失效的窗口。根因是时钟漂移叠加了一次租约续期超时。' },
+      { id: 'S03', title: 'StackOverflow · asyncio 超时', type: '问答 + 代码', good: true, ppl: 168, edu: 0.64, heur: true,
+        snip: 'I used wait_for with a coroutine that swallows CancelledError, so the timeout never propagates. Wrap the inner call and re-raise cancellation. 注意 asyncio.timeout 的上下文管理器语义。' },
+      { id: 'S04', title: 'SEO 聚合页 · 关键词堆叠', type: '垃圾页', good: false, ppl: 420, edu: 0.07, heur: true,
+        snip: '最佳台灯 台灯推荐 台灯品牌 台灯价格 台灯哪个好 台灯排行榜 台灯选购 台灯优惠 台灯评测 台灯批发 台灯厂家 台灯多少钱 立即咨询 立即咨询 立即咨询。' },
+      { id: 'S05', title: '电商模板 · 尺码表 ×200', type: '模板页', good: false, ppl: 7, edu: 0.14, heur: true,
+        snip: '首页 > 服饰 > 尺码表。S 码：肩宽 38，胸围 88，衣长 60。M 码：肩宽 40，胸围 92，衣长 62。L 码：肩宽 42，胸围 96，衣长 64。加入购物车｜收藏｜分享。' },
+      { id: 'S06', title: '方言社区 · 粤语维修帖', type: '论坛', good: true, ppl: 260, edu: 0.42, heur: true,
+        snip: '部冷气机唔冻，先唔好急住加雪种。你听下压缩机有冇启动声，再摸下铜管冻唔冻。如果低压侧结霜，可能係过滤网塞咗或者风量唔够，唔一定係漏雪种。' },
+      { id: 'S07', title: '法律免责声明 · 重复页脚', type: '模板页', good: false, ppl: 11, edu: 0.19, heur: true,
+        snip: '本网站所载资料仅供参考，不构成任何专业意见。使用者应自行判断并承担风险。本公司不对因使用本网站内容而产生的任何直接或间接损失承担责任。版权所有，不得转载。' },
+      { id: 'S08', title: 'OCR 乱码 · 扫描页', type: '低质页', good: false, ppl: 1200, edu: 0.04, heur: true,
+        snip: '锟斤拷烫烫烫 屯屯屯 12 3 4 5 0x00 0x00 亂碼 亂碼 亂碼。第 3 页 共 8 页。扫描件识别失败，请重新上传或联系管理员处理本次请求。' },
+      { id: 'S09', title: '内核调试日志 · 真实经验', type: '代码日志', good: true, ppl: 380, edu: 0.22, heur: true,
+        snip: 'dmesg 显示 nvme0: I/O timeout, aborting request。把 queue_depth 从 1024 降到 256 后尾延迟明显下降；随后发现是电源管理把 ASPM 状态切换得太激进，不是盘坏了。' }
+    ];
+
+    function evaluate(s, min, max, edu) {
+      if (!s.heur) return { kept: false, reason: '规则命中：启发式淘汰', code: 'rule' };
+      if (s.ppl < min) return { kept: false, reason: 'PPL ' + s.ppl + ' < 下限 ' + min + '（模板/重复）', code: 'ppl-low' };
+      if (s.ppl > max) return { kept: false, reason: 'PPL ' + s.ppl + ' > 上限 ' + max + '（噪声/乱码）', code: 'ppl-high' };
+      if (s.edu < edu) return { kept: false, reason: '教育分 ' + s.edu.toFixed(2) + ' < 门槛 ' + edu.toFixed(2), code: 'edu' };
+      return { kept: true, reason: '通过：PPL ' + s.ppl + ' · EDU ' + s.edu.toFixed(2), code: 'ok' };
+    }
+
+    function renderAudit() {
+      var min = Number(minR.value), max = Number(maxR.value), edu = Number(eduR.value);
+      if (min >= max) {
+        if (document.activeElement === minR) { min = Math.max(0, max - 25); minR.value = min; }
+        else { max = Math.min(1500, min + 25); maxR.value = max; }
+      }
+      minO.textContent = min;
+      maxO.textContent = max;
+      eduO.textContent = edu.toFixed(2);
+
+      var keptCount = 0, goodTotal = 0, goodKept = 0, junkTotal = 0, junkKilled = 0, falseKills = [], keptJunk = [];
+      var html = '';
+      samples.forEach(function (s) {
+        var r = evaluate(s, min, max, edu);
+        if (s.good) goodTotal++; else junkTotal++;
+        if (r.kept) {
+          keptCount++;
+          if (s.good) goodKept++; else keptJunk.push(s);
+        } else {
+          if (s.good) falseKills.push(s);
+          if (!s.good) junkKilled++;
+        }
+        var cls, verdict, vCls, reasonCls;
+        if (r.kept && s.good) { cls = 'kept-good'; verdict = '保留'; vCls = 'ok'; reasonCls = 'ok'; }
+        else if (r.kept && !s.good) { cls = 'kept-bad'; verdict = '漏放'; vCls = 'dirty'; reasonCls = 'dirty'; }
+        else if (!r.kept && s.good) { cls = 'killed-good'; verdict = '误杀'; vCls = 'kill'; reasonCls = ''; }
+        else { cls = 'blocked-bad'; verdict = '拦截'; vCls = 'drop'; reasonCls = 'ok'; }
+        if (r.code === 'ok') reasonCls = 'ok';
+        if (r.code !== 'ok' && r.code !== 'rule') reasonCls = '';
+        html += '<article class="sample ' + cls + '">' +
+          '<div class="sample-head"><span class="sample-id">' + s.id + ' · ' + esc(s.type) + '</span><span class="sample-verdict ' + vCls + '">' + verdict + '</span></div>' +
+          '<h4>' + esc(s.title) + '</h4>' +
+          '<p class="snip">' + esc(s.snip) + '</p>' +
+          '<div class="metrics"><span>PPL <b>' + s.ppl + '</b></span><span>EDU <b>' + s.edu.toFixed(2) + '</b></span><span>' + (s.good ? '期望: 保留' : '期望: 拦截') + '</span></div>' +
+          '<div class="block-reason ' + reasonCls + '">' + esc(r.reason) + '</div>' +
+          '</article>';
+      });
+      cards.innerHTML = html;
+
+      keptEl.textContent = keptCount + ' / ' + samples.length;
+      goodKeptEl.textContent = goodKept + ' / ' + goodTotal;
+      junkKilledEl.textContent = junkKilled + ' / ' + junkTotal;
+      falseKillEl.textContent = falseKills.length + ' / ' + goodTotal;
+
+      var msg = [];
+      if (falseKills.length) {
+        msg.push('误杀 ' + falseKills.length + ' 条：' + falseKills.map(function (s) { return s.title; }).join('、') + '。');
+      }
+      if (keptJunk.length) {
+        msg.push('漏放 ' + keptJunk.length + ' 条：' + keptJunk.map(function (s) { return s.title; }).join('、') + '。');
+      }
+      if (!falseKills.length && !keptJunk.length) {
+        msg.push('在这 9 条教学样本上，当前阈值没有误杀也没有漏放。但样本量太小，不能把 100% 当成部署结论；真实审计必须分层抽样。');
+      } else {
+        msg.push('误杀与漏放是同一组阈值的两面：放宽教育门槛会放进 SEO 套话，收紧 PPL 上限会删掉代码与日志。下一步应看被删样本属于哪种能力，而不是只看总数。');
+      }
+      diag.innerHTML = '<span class="dg-label">AUDIT NOTE</span>' + msg.join(' ');
+    }
+
+    var presets = {
+      balanced: { min: 20, max: 600, edu: 0.35 },
+      recall: { min: 0, max: 1500, edu: 0.15 },
+      precision: { min: 30, max: 300, edu: 0.65 },
+      off: { min: 0, max: 1500, edu: 0 }
+    };
+    $$('[data-audit-preset]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var p = presets[btn.dataset.auditPreset];
+        if (!p) return;
+        minR.value = p.min; maxR.value = p.max; eduR.value = p.edu;
+        $$('[data-audit-preset]').forEach(function (b) { b.classList.toggle('active', b === btn); });
+        renderAudit();
+      });
+    });
+    [minR, maxR, eduR].forEach(function (el) { if (el) el.addEventListener('input', renderAudit); });
+    $$('[data-audit-preset]').forEach(function (b) { b.classList.toggle('active', b.dataset.auditPreset === 'balanced'); });
+    renderAudit();
+  }
+
+  /* ----------------------------------------------------------
+     LAB 04 · Pipeline economics
+     ---------------------------------------------------------- */
+  function initFunnelLab() {
+    var stageList = $('#stageList');
+    if (!stageList) return;
+    var svg = $('#funnelSvg');
+    var strictR = $('#strictRange'), targetR = $('#targetRange');
+    var strictO = $('#strictOut'), targetO = $('#targetOut');
+    var finalEl = $('#funnelFinal'), epochsEl = $('#funnelEpochs'), effectiveEl = $('#funnelEffective'), scoreEl = $('#funnelScore');
+    var cpuEl = $('#costCpu'), gpuEl = $('#costGpu'), moneyEl = $('#costMoney');
+    var famine = $('#famineNote');
+
+    var stages = [
+      { id: 'url', name: 'URL 信誉', sub: '黑名单 · 规范化', base: 0.85, cpu: 120, gpu: 0, quality: 6, sens: 0.5 },
+      { id: 'extract', name: '正文抽取', sub: 'Trafilatura / 结构', base: 0.50, cpu: 850, gpu: 0, quality: 12, sens: 0.2 },
+      { id: 'lang', name: '语种识别', sub: 'FastText lid', base: 0.75, cpu: 90, gpu: 20, quality: 4, sens: 0.6 },
+      { id: 'heuristic', name: '规则过滤', sub: 'Gopher / C4', base: 0.62, cpu: 320, gpu: 0, quality: 12, sens: 1.0 },
+      { id: 'dedup', name: 'MinHash 去重', sub: 'b=14 · r=8', base: 0.82, cpu: 1800, gpu: 40, quality: 12, sens: 1.1 },
+      { id: 'ppl', name: 'PPL 过滤', sub: 'KenLM 黄金中段', base: 0.88, cpu: 100, gpu: 160, quality: 8, sens: 0.9 },
+      { id: 'fasttext', name: 'FastText 打分', sub: 'quality top-k', base: 0.60, cpu: 150, gpu: 60, quality: 10, sens: 1.1 },
+      { id: 'edu', name: '教育分类器', sub: 'DeBERTa 蒸馏', base: 0.45, cpu: 30, gpu: 600, quality: 16, sens: 1.2 }
+    ];
+
+    function stageKeep(st, strict) {
+      var p = clamp(st.base, 0.02, 0.98);
+      var logit = Math.log(p / (1 - p));
+      var adj = logit + (1 - strict) * st.sens * 2.2;
+      return clamp(1 / (1 + Math.exp(-adj)), 0.01, 0.999);
+    }
+
+    function enabledMap() {
+      var m = {};
+      stages.forEach(function (s) {
+        var input = $('#stage-' + s.id);
+        m[s.id] = input ? input.checked : true;
+      });
+      return m;
+    }
+
+    function buildStageList() {
+      stageList.innerHTML = stages.map(function (s) {
+        return '<label class="stage-toggle" for="stage-' + s.id + '">' +
+          '<input type="checkbox" id="stage-' + s.id + '" data-stage="' + s.id + '" checked>' +
+          '<span class="stage-switch" aria-hidden="true"></span>' +
+          '<span class="stage-name">' + esc(s.name) + '<small>' + esc(s.sub) + '</small></span>' +
+          '<span class="stage-keep" id="keep-' + s.id + '">' + Math.round(s.base * 100) + '%</span>' +
+          '</label>';
+      }).join('');
+    }
+
+    function drawFunnel(rows, strict) {
+      var narrow = svg.getBoundingClientRect().width > 0 && svg.getBoundingClientRect().width < 500;
+      var W = narrow ? 430 : 760;
+      var H = narrow ? 384 : 366;
+      var barX = narrow ? 104 : 188;
+      var barMax = narrow ? 250 : 420;
+      var countX = W - 10;
+      var labelFS = narrow ? 10 : 9.5;
+      var kindFS = narrow ? 6.6 : 6.4;
+      var countFS = narrow ? 9.5 : 9;
+      svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+      var parts = [];
+      parts.push('<title>预训练数据管线留存漏斗</title>');
+      parts.push('<desc>从 100T 原始 token 开始，显示每个过滤阶段后的剩余 token 量。</desc>');
+      parts.push('<text x="10" y="16" font-family="SFMono-Regular,Menlo,monospace" font-size="' + (narrow ? 9.5 : 8.5) + '" fill="#6f8583" letter-spacing=".7">STAGE / RETAINED TOKENS</text>');
+      parts.push('<text x="' + countX + '" y="16" text-anchor="end" font-family="SFMono-Regular,Menlo,monospace" font-size="' + (narrow ? 8.5 : 8.5) + '" fill="#6f8583">100T REFERENCE</text>');
+      rows.forEach(function (row, i) {
+        var y = 30 + i * 37;
+        var w = Math.max(2.5, barMax * row.tokens / 100);
+        var fill = row.bypassed ? 'none' : (i === rows.length - 1 ? 'rgba(61,214,181,.42)' : 'rgba(232,168,84,' + (0.42 - i * 0.035).toFixed(2) + ')');
+        var stroke = row.bypassed ? 'rgba(114,141,157,.35)' : (i === rows.length - 1 ? 'rgba(61,214,181,.8)' : 'rgba(232,168,84,.65)');
+        parts.push('<text x="10" y="' + (y + 12) + '" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,PingFang SC,sans-serif" font-size="' + labelFS + '" fill="' + (row.bypassed ? '#6f8583' : '#c5d0c9') + '">' + esc(row.label) + '</text>');
+        parts.push('<text x="10" y="' + (y + 23) + '" font-family="SFMono-Regular,Menlo,monospace" font-size="' + kindFS + '" fill="#4e625f" letter-spacing=".4">' + esc(row.kind) + '</text>');
+        parts.push('<rect x="' + barX + '" y="' + y + '" width="' + w.toFixed(1) + '" height="20" fill="' + fill + '" stroke="' + stroke + '" stroke-width=".8"' + (row.bypassed ? ' stroke-dasharray="3 3"' : '') + '/>');
+        parts.push('<text x="' + countX + '" y="' + (y + 14) + '" text-anchor="end" font-family="SFMono-Regular,Menlo,monospace" font-size="' + countFS + '" fill="' + (row.bypassed ? '#6f8583' : '#e9e2d6') + '">' + esc(row.tokens.toFixed(row.tokens >= 10 ? 1 : 2)) + 'T</text>');
+        if (row.bypassed) parts.push('<text x="' + (barX + Math.min(w, barMax) + 8) + '" y="' + (y + 14) + '" font-family="SFMono-Regular,Menlo,monospace" font-size="' + (narrow ? 7 : 6.5) + '" fill="#728d9d">BYPASS</text>');
+      });
+      parts.push('<text x="10" y="' + (narrow ? 374 : 354) + '" font-family="SFMono-Regular,Menlo,monospace" font-size="' + (narrow ? 7.5 : 7) + '" fill="#4e625f">STRICTNESS ' + strict.toFixed(2) + ' · BAR = TOKENS / 100T</text>');
+      svg.innerHTML = parts.join('');
+    }
+
+    function renderFunnel() {
+      var strict = Number(strictR.value);
+      var target = Number(targetR.value);
+      strictO.textContent = strict.toFixed(2) + '×';
+      targetO.textContent = target.toFixed(1) + 'T';
+      var enabled = enabledMap();
+      var tokens = 100, cpu = 0, gpu = 0, q = 18;
+      var costScale = 1 + (strict - 1) * 0.28;
+      var rows = [{ label: '原始爬取', kind: 'RAW FEED · 100T', tokens: 100, bypassed: false }];
+
+      stages.forEach(function (s) {
+        var on = enabled[s.id];
+        var keep = on ? stageKeep(s, strict) : 1;
+        if (on) {
+          cpu += tokens * s.cpu * costScale;
+          gpu += tokens * s.gpu * costScale;
+          tokens *= keep;
+          q += s.quality * clamp(0.9 + (strict - 1) * 0.30, 0.74, 1.08);
+        }
+        var keepEl = $('#keep-' + s.id);
+        if (keepEl) keepEl.textContent = on ? Math.round(keep * 100) + '%' : 'BYPASS';
+        rows.push({ label: s.name, kind: on ? 'KEEP ' + Math.round(keep * 100) + '% · ' + (s.gpu > 0 ? 'GPU' : 'CPU') : 'BYPASSED', tokens: tokens, bypassed: !on });
+      });
+
+      if (!enabled.extract) q -= 6;
+      q = clamp(q, 8, 100);
+      tokens = Math.max(tokens, 0.0001);
+      var epochs = target / tokens;
+      var eff = tokens * Math.pow(q / 60, 3);
+      var penalty = epochs > 4 ? Math.min(7.5, 2.2 * Math.log(epochs / 4) + 0.7) : 0;
+      var score = clamp(46 + 5.4 * Math.log10(eff + 0.1) - penalty, 0, 92);
+      var money = cpu * 0.035 + gpu * 0.9;
+
+      drawFunnel(rows, strict);
+      finalEl.textContent = fmt(tokens, 2);
+      epochsEl.textContent = epochs.toFixed(1) + '×';
+      epochsEl.className = epochs > 4 ? 'red' : '';
+      effectiveEl.textContent = fmt(eff, 2);
+      scoreEl.textContent = score.toFixed(1);
+      cpuEl.textContent = fmt(cpu) + ' h';
+      gpuEl.textContent = fmt(gpu) + ' h';
+      moneyEl.textContent = fmtMoney(money);
+
+      var type = 'ok';
+      var html = '';
+      if (tokens < 0.2 || epochs > 12) {
+        type = 'danger';
+        html = '<b>严重 token 饥荒：</b>只剩 ' + fmt(tokens, 2) + ' 唯一 token，却要覆盖 ' + target.toFixed(1) + 'T，约需 ' + epochs.toFixed(1) + ' 个 epoch。' +
+          '重复收益会迅速衰减，模型更容易记忆与过拟合；考虑放宽阈值、补充来源或加入经过验证的合成/退火数据。';
+      } else if (epochs > 4) {
+        type = 'danger';
+        html = '<b>进入数据受限区间：</b>' + fmt(tokens, 2) + ' 唯一 token 支撑 ' + target.toFixed(1) + 'T 训练，约 ' + epochs.toFixed(1) + ' 个 epoch。' +
+          'Muennighoff 式重复收益开始明显衰减，代理分数已计入惩罚；应优先增加唯一数据或提高其质量。';
+      } else if (epochs > 2) {
+        type = '';
+        html = '<b>多 epoch 训练：</b>约 ' + epochs.toFixed(1) + ' 个 epoch。仍在可接受范围，但需要监控记忆、重复生成与验证集污染；' +
+          '重复数据的边际收益不是线性的。';
+      } else {
+        html = '<b>数据覆盖充足：</b>唯一 token 约 ' + fmt(tokens, 2) + '，目标 ' + target.toFixed(1) + 'T，约 ' + epochs.toFixed(1) + ' 个 epoch。' +
+          '当前质量指数 q=' + q.toFixed(0) + '，有效 token 当量约 ' + fmt(eff, 2) + '。';
+      }
+      if (!enabled.edu && !enabled.fasttext && !enabled.ppl) {
+        html += ' <b>注意：</b>所有模型级质量护栏已关闭，token 数量上升但代理分数会因质量下降而受损。';
+        if (type === 'ok') type = '';
+      }
+      famine.className = 'famine' + (type === 'danger' ? ' danger' : type === 'ok' ? ' ok' : '');
+      famine.innerHTML = html;
+    }
+
+    buildStageList();
+    stageList.addEventListener('change', renderFunnel);
+    if (strictR) strictR.addEventListener('input', renderFunnel);
+    if (targetR) targetR.addEventListener('input', renderFunnel);
+
+    $$('[data-funnel-preset]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var p = btn.dataset.funnelPreset;
+        var wants = { url: true, extract: true, lang: true, heuristic: true, dedup: true, ppl: true, fasttext: true, edu: true };
+        if (p === 'rules') { wants.ppl = false; wants.fasttext = false; wants.edu = false; strictR.value = 1; }
+        if (p === 'strict') { strictR.value = 1.35; }
+        if (p === 'raw') {
+          Object.keys(wants).forEach(function (k) { wants[k] = false; });
+          strictR.value = 1;
+        }
+        if (p === 'balanced') { strictR.value = 1; }
+        stages.forEach(function (s) {
+          var input = $('#stage-' + s.id);
+          if (input) input.checked = !!wants[s.id];
+        });
+        $$('[data-funnel-preset]').forEach(function (b) { b.classList.toggle('active', b === btn); });
+        renderFunnel();
+      });
+    });
+    $$('[data-funnel-preset]').forEach(function (b) { b.classList.toggle('active', b.dataset.funnelPreset === 'balanced'); });
+    var funnelNarrow = null;
+    window.addEventListener('resize', function () {
+      var n = svg.getBoundingClientRect().width > 0 && svg.getBoundingClientRect().width < 500;
+      if (n !== funnelNarrow) { funnelNarrow = n; renderFunnel(); }
+    });
+    funnelNarrow = svg.getBoundingClientRect().width > 0 && svg.getBoundingClientRect().width < 500;
+    renderFunnel();
+    funnelNarrow = svg.getBoundingClientRect().width > 0 && svg.getBoundingClientRect().width < 500;
+  }
+
+  /* ----------------------------------------------------------
+     Boot
+     ---------------------------------------------------------- */
+  initIsoLab();
+  initLshLab();
+  initAuditLab();
+  initFunnelLab();
+  updateChrome();
+})();
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+<script>
+/* 公式渲染增强；失败时退化为可读的 LaTeX 源码，不影响任何交互。 */
+(function () {
+  if (!window.renderMathInElement) return;
+  try {
+    window.renderMathInElement(document.body, {
+      delimiters: [
+        { left: '$$', right: '$$', display: true },
+        { left: '\\(', right: '\\)', display: false },
+        { left: '\\[', right: '\\]', display: true }
+      ],
+      throwOnError: false
+    });
+  } catch (e) {
+    /* offline fallback: leave source text intact */
+  }
+})();
+</script>
+</body>
+</html>

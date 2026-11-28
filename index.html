@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="AI 算法白盒笔记：20 篇交互式长文，覆盖统计学习、深度学习底座、Transformer、LLM 训练对齐、多模态与评测。">
+<meta name="color-scheme" content="light">
+<meta name="author" content="learn_ai">
+<title>AI 白盒笔记 · 20 篇交互式长文</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23eef1f3'/%3E%3Cpath d='M8 23V9h7.2c3.4 0 5.3 1.7 5.3 4.4 0 1.8-.9 3.1-2.5 3.8 2 .6 3.2 2 3.2 4.1 0 3-2.1 4.7-5.7 4.7H8Zm3-2.4h4.1c1.8 0 2.8-.9 2.8-2.4s-1-2.4-2.8-2.4H11v4.8Zm0-6.6h3.7c1.6 0 2.5-.8 2.5-2.1s-.9-2.1-2.5-2.1H11v4.2Z' fill='%231c56c4'/%3E%3Crect x='23' y='9' width='2' height='14' fill='%23cf4629'/%3E%3C/svg%3E">
+
+<style>
+/* ============================================================
+   0. Tokens — 与各篇讲解同一套白盒工作台配色
+   ============================================================ */
+:root{
+  --paper:#eef1f3;
+  --white:#ffffff;
+  --ink:#17222e;
+  --carbon:#2b3947;
+  --body:#3d4b59;
+  --muted:#64717f;
+  --faint:#8d99a5;
+  --line:rgba(23,34,46,.13);
+  --line-2:rgba(23,34,46,.26);
+  --blue:#1c56c4;
+  --blue-2:#3a78e6;
+  --blue-ghost:rgba(28,86,196,.07);
+  --verm:#cf4629;
+  --teal:#0d7f75;
+  --gold:#9c7112;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --serif:"Iowan Old Style","Baskerville","Palatino Linotype","Songti SC","Noto Serif SC",serif;
+  --mono:"SFMono-Regular","Cascadia Code",Consolas,"Liberation Mono",Menlo,monospace;
+  --max:1180px;
+  --radius:3px;
+  --radius-lg:6px;
+  --shadow:0 1px 0 rgba(23,34,46,.04),0 22px 60px -44px rgba(23,34,46,.35);
+}
+
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--body);
+  font-family:var(--sans);
+  font-size:16px;
+  line-height:1.7;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+a{color:inherit;text-decoration:none}
+::selection{background:var(--blue);color:#fff}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+.wrap{max-width:var(--max);margin:0 auto;padding:0 32px}
+@media(max-width:640px){.wrap{padding:0 20px}}
+
+/* ============================================================
+   1. 顶栏
+   ============================================================ */
+.top{
+  border-bottom:1px solid var(--line);
+  background:rgba(238,241,243,.86);
+  backdrop-filter:saturate(180%) blur(8px);
+  position:sticky;top:0;z-index:20;
+}
+.top .wrap{
+  display:flex;align-items:center;gap:16px;
+  height:58px;
+}
+.brand{
+  display:flex;align-items:center;gap:9px;
+  font-family:var(--serif);font-size:16px;font-weight:600;color:var(--ink);
+  letter-spacing:.02em;
+}
+.brand::before{
+  content:"";width:12px;height:12px;border-radius:2px;
+  background:var(--blue);
+  box-shadow:6px 6px 0 -4px var(--verm);
+  flex:none;
+}
+.top-meta{
+  font-family:var(--mono);font-size:11px;letter-spacing:.1em;
+  color:var(--muted);text-transform:uppercase;
+}
+.top-link{
+  margin-left:auto;
+  font-family:var(--mono);font-size:12px;color:var(--muted);
+  border:1px solid var(--line);border-radius:999px;
+  padding:4px 12px;transition:border-color .2s,color .2s;
+}
+.top-link:hover{border-color:var(--blue);color:var(--blue)}
+.top-link:focus-visible,a.card:focus-visible,.brand:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+
+/* ============================================================
+   2. 首屏
+   ============================================================ */
+.hero{padding:76px 0 40px;border-bottom:1px solid var(--line)}
+.eyebrow{
+  display:flex;align-items:center;gap:12px;
+  font-family:var(--mono);font-size:11px;letter-spacing:.16em;
+  color:var(--muted);text-transform:uppercase;
+}
+.eyebrow::before{content:"";width:28px;height:1px;background:var(--verm)}
+h1{
+  margin:22px 0 0;
+  font-family:var(--serif);font-weight:600;
+  font-size:clamp(34px,5.4vw,60px);
+  line-height:1.16;letter-spacing:-.01em;
+  color:var(--ink);
+}
+h1 em{font-style:normal;color:var(--blue)}
+.lead{
+  margin:22px 0 0;max-width:640px;
+  font-size:16px;line-height:1.85;color:var(--body);
+}
+.stats{
+  display:flex;flex-wrap:wrap;gap:10px 34px;
+  margin:32px 0 0;padding:0;list-style:none;
+}
+.stats li{display:flex;align-items:baseline;gap:8px}
+.stats b{
+  font-family:var(--serif);font-size:24px;font-weight:600;color:var(--ink);
+}
+.stats span{
+  font-family:var(--mono);font-size:11px;letter-spacing:.08em;
+  color:var(--muted);text-transform:uppercase;
+}
+
+/* ============================================================
+   3. 搜索
+   ============================================================ */
+.filter{
+  display:flex;align-items:center;gap:16px;
+  padding:26px 0;border-bottom:1px solid var(--line);
+}
+.filter input{
+  flex:1;min-width:0;
+  border:1px solid var(--line-2);border-radius:var(--radius);
+  background:var(--white);color:var(--ink);
+  font-family:var(--sans);font-size:14px;
+  padding:11px 14px;
+  transition:border-color .2s,box-shadow .2s;
+}
+.filter input::placeholder{color:var(--faint)}
+.filter input:focus{
+  outline:none;border-color:var(--blue);
+  box-shadow:0 0 0 3px var(--blue-ghost);
+}
+.count{
+  flex:none;font-family:var(--mono);font-size:12px;
+  color:var(--muted);letter-spacing:.06em;
+}
+.count b{color:var(--blue);font-weight:600}
+
+/* ============================================================
+   4. 阶段与卡片
+   ============================================================ */
+.stage{padding:56px 0 8px}
+.stage + .stage{border-top:1px solid var(--line)}
+.stage-head{
+  display:grid;grid-template-columns:auto 1fr;gap:0 22px;
+  align-items:baseline;margin-bottom:26px;
+}
+.stage-no{
+  font-family:var(--mono);font-size:12px;letter-spacing:.14em;
+  color:var(--verm);padding-top:6px;
+}
+.stage-head h2{
+  margin:0;font-family:var(--serif);font-weight:600;
+  font-size:clamp(22px,2.6vw,30px);line-height:1.3;color:var(--ink);
+}
+.stage-note{
+  grid-column:2;margin:6px 0 0;
+  font-size:13.5px;color:var(--muted);
+}
+
+.grid{
+  display:grid;gap:14px;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+}
+@media(max-width:980px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.grid{grid-template-columns:1fr}}
+
+.card{
+  display:flex;flex-direction:column;
+  background:var(--white);
+  border:1px solid var(--line);
+  border-radius:var(--radius-lg);
+  padding:20px 20px 18px;
+  min-height:196px;
+  transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease;
+}
+.card:hover{
+  transform:translateY(-3px);
+  border-color:rgba(28,86,196,.5);
+  box-shadow:var(--shadow);
+}
+.card-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.idx{
+  font-family:var(--mono);font-size:11px;color:var(--faint);
+  letter-spacing:.08em;
+}
+.topic{
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;
+  color:var(--blue);background:var(--blue-ghost);
+  border-radius:2px;padding:2px 7px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.card h3{
+  margin:0 0 10px;
+  font-family:var(--serif);font-weight:600;
+  font-size:17.5px;line-height:1.5;color:var(--ink);
+}
+.card p{
+  margin:0;font-size:13.5px;line-height:1.72;color:var(--muted);
+}
+.card-go{
+  margin-top:auto;padding-top:16px;
+  font-family:var(--mono);font-size:11px;letter-spacing:.06em;
+  color:var(--faint);
+  display:flex;align-items:center;gap:6px;
+  transition:color .22s ease;
+}
+.card-go::after{content:"↗";transition:transform .22s ease}
+.card:hover .card-go{color:var(--blue)}
+.card:hover .card-go::after{transform:translate(2px,-2px)}
+
+/* ============================================================
+   5. 空状态 / 页脚
+   ============================================================ */
+.empty{
+  padding:72px 0;text-align:center;color:var(--muted);
+  font-size:14px;
+}
+.empty b{display:block;font-family:var(--serif);font-size:22px;color:var(--ink);margin-bottom:8px}
+
+footer{
+  margin-top:64px;border-top:1px solid var(--line);
+  padding:28px 0 48px;
+  display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;
+  font-family:var(--mono);font-size:11.5px;letter-spacing:.05em;
+  color:var(--faint);
+}
+footer .dot{width:4px;height:4px;border-radius:50%;background:var(--line-2)}
+footer a{color:var(--muted);border-bottom:1px solid var(--line);transition:color .2s,border-color .2s}
+footer a:hover{color:var(--blue);border-color:var(--blue)}
+
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="index.html">AI 白盒笔记</a>
+    <span class="top-meta">Whitebox Notes</span>
+    <a class="top-link" href="https://github.com/Rookieroc/learn-ai-notes" rel="noopener">GitHub ↗</a>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="eyebrow">2026 · 交互式讲解</div>
+    <h1 id="hero-title">把每一个模型，<br>拆成<em>看得见的结构</em>。</h1>
+    <p class="lead">
+      从一条直线到一个大语言模型：每篇长文都从直觉、公式推到可运行的最小实现，
+      配上 SVG 图解、可操作的交互实验与真实工程诊断。全部自包含，离线可用。
+    </p>
+    <ul class="stats">
+      <li><b>20</b><span>篇长文</span></li>
+      <li><b>5</b><span>个阶段</span></li>
+      <li><b>∞</b><span>次重读</span></li>
+    </ul>
+  </section>
+
+  <div class="filter">
+    <label class="sr-only" for="q">搜索篇目</label>
+    <input id="q" type="search" placeholder="搜索：LoRA、HNSW、校准、多模态 …" autocomplete="off" spellcheck="false">
+    <span class="count"><b id="count">20</b> / 20 篇</span>
+  </div>
+
+  <!-- 阶段 1 -->
+  <section class="stage" aria-labelledby="s1">
+    <div class="stage-head">
+      <span class="stage-no">STAGE 01</span>
+      <h2 id="s1">统计学习与特征底座</h2>
+      <p class="stage-note">模型 = 假设空间 + 损失 + 优化 + 评估</p>
+    </div>
+    <div class="grid">
+      <a class="card" href="linear-logistic-reg.html">
+        <div class="card-head"><span class="idx">01</span><span class="topic">线性 / 逻辑回归</span></div>
+        <h3>一条直线，如何长出概率、弯曲成边界，又学会自我克制</h3>
+        <p>从最小二乘的正交投影，到 log-odds、交叉熵梯度与 L1/L2 的近端算子，再到网页质量分类的工程诊断。</p>
+        <span class="card-go">阅读</span>
+      </a>
+      <a class="card" href="unsupervised-clustering-pca.html">
+        <div class="card-head"><span class="idx">02</span><span class="topic">无监督学习</span></div>
+        <h3>没有标签的世界里，几何形状就是你的先验</h3>
+        <p>K-Means、HDBSCAN、PCA/SVD、UMAP 与 Isolation Forest 到底在猜什么形状。</p>
+        <span class="card-go">阅读</span>
+      </a>
+      <a class="card" href="gbdt-lightgbm.html">
+        <div class="card-head"><span class="idx">03</span><span class="topic">GBDT / LightGBM</span></div>
+        <h3>一棵棵弱树，如何靠残差接力统治表格世界</h3>
+        <p>从 CART、随机森林到 XGBoost / LightGBM / CatBoost，四个交互实验讲透表格打分的工业底座。</p>
+        <span class="card-go">阅读</span>
+      </a>
+      <a class="card" href="ltr-lambdamart.html">
+        <div class="card-head"><span class="idx">04</span><span class="topic">排序学习 / LambdaMART</span></div>
+        <h3>排对第一名，比猜准绝对分更重要</h3>
+        <p>从 NDCG 的直觉与三大建模范式，到 RankNet → LambdaRank → LambdaMART 的梯度跃迁。</p>
+        <span class="card-go">阅读</span>
+      </a>
+      <a class="card" href="eval-metrics-stats.html">
+        <div class="card-head"><span class="idx">05</span><span class="topic">评测统计学</span></div>
+        <h3>数字会说谎：在不平衡、小样本与数据泄漏里守住真相</h3>
+        <p>ROC/PR、概率校准、Wilson 区间、配对检验与数据泄漏的完整实验笔记。</p>
+        <span class="card-go">阅读</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- 阶段 2 -->
+  <section class="stage" aria-labelledby="s2">
+    <div class="stage-head">
+      <span class="stage-no">STAGE 02</span>
+      <h2 id="s2">深度学习核心引擎</h2>
+      <p class="stage-note">自动求导、梯度流、优化器与稳定训练</p>
+    </div>
+    <div class="grid">
+      <a class="card" href="backprop-autograd.html">
+        <div class="card-head"><span class="idx">06</span><span class="topic">反向传播 / Autograd</span></div>
+        <h3>让梯度，倒着走一遍</h3>
+        <p>从前向缓存、链式法则、VJP 与 Shape 直觉，到手写迷你 Autograd 与数值梯度检查。</p>
+        <span class="card-go">阅读</span>
+      </a>
+      <a class="card" href="training-stability-opt.html">
+        <div class="card-head"><span class="idx">07</span><span class="topic">训练稳定化 / 优化器</span></div>
+        <h3>让信号，活到第六十层</h3>
+        <p>初始化、残差、Norm 家族、Dropout，到 SGD → AdamW 与 Warmup/Cosine 的完整账本。</p>
+        <span class="card-go">阅读</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- 阶段 3 -->
+  <section class="stage" aria-labelledby="s3">
+    <div class="stage-head">
+      <span class="stage-no">STAGE 03</span>
+      <h2 id="s3">NLP 与 Transformer 脊柱</h2>
+      <p class="stage-note">Tokenizer → Attention → BERT / GPT</p>
+    </div>
+    <div class="grid">
+      <a class="card" href="tokenizer-embedding.html">
+        <div class="card-head"><span class="idx">08</span><span class="topic">分词与词表征</span></div>
+        <h3>把一句话压成编号，再摊成坐标</h3>
+        <p>Word2Vec、FastText、BPE、WordPiece、Unigram 与 SentencePiece，直到 Embedding 查表。</p>
+        <span class="card-go">阅读</span>
+      </a>
+      <a class="card" href="attention-transformer.html">
+        <div class="card-head"><span class="idx">09</span><span class="topic">Attention / Transformer</span></div>
+        <h3>把黑箱，拆成一张看得见的电路图</h3>
+        <p>Q/K/V、√d_k、Multi-Head、Causal Mask、Pre-Norm 与 SwiGLU，Encoder/Decoder 两条路线。</p>
+        <span class="card-go">阅读</span>
+      </a>
+      <a class="card" href="llm-arch-decoding.html">
+        <div class="card-head"><span class="idx">10</span><span class="topic">LLM 架构 / 解码</span></div>
+        <h3>每一个 token，都有自己的轨道与预算</h3>
+        <p>RoPE 的旋转几何、GQA/MLA 的显存预算、MoE 的稀疏激活，到 KV Cache 与 Top-P 采样。</p>
+        <span class="card-go">阅读</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- 阶段 4 -->
+  <section class="stage" aria-labelledby="s4">
+    <div class="stage-head">
+      <span class="stage-no">STAGE 04</span>
+      <h2 id="s4">LLM 训练、对齐与系统工程</h2>
+      <p class="stage-note">Scaling → 数据与检索 → SFT / DPO → 推理效率</p>
+    </div>
+    <div class="grid">
+      <a class="card" href="scaling-data-curation.html">
+        <div class="card-head"><span class="idx">11</span><span class="topic">Scaling / 数据提纯</span></div>
+        <h3>把互联网过一遍筛子，再谈 Scaling</h3>
+        <p>Kaplan → Chinchilla，FineWeb、DCLM、MinHash/LSH 与 PPL 过滤、分类器打分与数据误杀。</p>
+        <span class="card-go">阅读</span>
+      </a>
+      <a class="card" href="retrieval-bm25-hnsw.html">
+        <div class="card-head"><span class="idx">12</span><span class="topic">检索 / 向量索引</span></div>
+        <h3>在十亿页的海图上，铺一条抵达答案的航线</h3>
+        <p>BM25、双塔的信息瓶颈、HNSW、IVF-PQ、RRF 融合与 Cross-Encoder 精排。</p>
+        <span class="card-go">阅读</span>
+      </a>
+      <a class="card" href="sft-lora.html">
+        <div class="card-head"><span class="idx">13</span><span class="topic">SFT / LoRA / QLoRA</span></div>
+        <h3>冻结一座山，焊上两片刀片</h3>
+        <p>Loss Masking、LoRA 低秩数学、显存账本、4-bit 量化与灾难性遗忘。</p>
+        <span class="card-go">阅读</span>
+      </a>
+      <a class="card" href="rlhf-dpo-grpo.html">
+        <div class="card-head"><span class="idx">14</span><span class="topic">RLHF / DPO / GRPO</span></div>
+        <h3>让模型学会天平与轨迹</h3>
+        <p>从 SFT 的局限，到奖励模型与 PPO、DPO 的闭式推导、GRPO/RLVR 的组内优势。</p>
+        <span class="card-go">阅读</span>
+      </a>
+      <a class="card" href="rl-foundations-mdp-ppo.html">
+        <div class="card-head"><span class="idx">15</span><span class="topic">MDP / PPO</span></div>
+        <h3>一次选择，一条策略</h3>
+        <p>贝尔曼方程、动态规划、Q-learning/DQN、策略梯度、GAE 与 PPO，自然衔接到 RLHF。</p>
+        <span class="card-go">阅读</span>
+      </a>
+      <a class="card" href="llm-efficiency-systems.html">
+        <div class="card-head"><span class="idx">16</span><span class="topic">推理效率系统工程</span></div>
+        <h3>算力在等内存</h3>
+        <p>内存墙与 Roofline、FlashAttention 的 IO 分块、INT8/INT4/FP8 量化与投机解码。</p>
+        <span class="card-go">阅读</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- 阶段 5 -->
+  <section class="stage" aria-labelledby="s5">
+    <div class="stage-head">
+      <span class="stage-no">STAGE 05</span>
+      <h2 id="s5">多模态与评测</h2>
+      <p class="stage-note">像素 → 图文对齐 → 生成 → 可校准的裁判</p>
+    </div>
+    <div class="grid">
+      <a class="card" href="vit-vlm.html">
+        <div class="card-head"><span class="idx">17</span><span class="topic">ViT / VLM</span></div>
+        <h3>从像素补丁，到会看图的语言模型</h3>
+        <p>Patchify、ViT Block、视觉 token 预算、LLaVA / BLIP-2 / Flamingo 与视觉幻觉。</p>
+        <span class="card-go">阅读</span>
+      </a>
+      <a class="card" href="clip-metaclip.html">
+        <div class="card-head"><span class="idx">18</span><span class="topic">CLIP / MetaCLIP</span></div>
+        <h3>把一张图和一句话，放进同一个空间</h3>
+        <p>对比学习、双塔结构、InfoNCE、零样本分类与 MetaCLIP 的数据策展和概念平衡。</p>
+        <span class="card-go">阅读</span>
+      </a>
+      <a class="card" href="diffusion-flow-matching.html">
+        <div class="card-head"><span class="idx">19</span><span class="topic">Diffusion / Flow Matching</span></div>
+        <h3>从一团噪声，到一张显影的图</h3>
+        <p>VAE、GAN、DDPM/DDIM、Latent Diffusion，到 Flow Matching / Rectified Flow。</p>
+        <span class="card-go">阅读</span>
+      </a>
+      <a class="card" href="llm-as-judge.html">
+        <div class="card-head"><span class="idx">20</span><span class="topic">LLM-as-a-Judge</span></div>
+        <h3>给裁判一把，能校准的尺</h3>
+        <p>位置、长度与自我偏好偏差，Cohen's κ、QWK、Rogan-Gladen 校正与 PPI 无偏估计。</p>
+        <span class="card-go">阅读</span>
+      </a>
+    </div>
+  </section>
+
+  <div class="empty" id="empty" hidden>
+    <b>没有匹配的篇目</b>
+    换个关键词试试，比如「Transformer」「LoRA」「校准」。
+  </div>
+
+  <footer>
+    <span>个人学习笔记</span><span class="dot"></span>
+    <span>GitHub Pages 托管</span><span class="dot"></span>
+    <a href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false">回到顶部 ↑</a>
+  </footer>
+
+</main>
+
+<script>
+(function () {
+  var q = document.getElementById('q');
+  var count = document.getElementById('count');
+  var empty = document.getElementById('empty');
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.card'));
+  var stages = Array.prototype.slice.call(document.querySelectorAll('.stage'));
+
+  cards.forEach(function (c) {
+    c.dataset.search = (c.textContent || '').replace(/\s+/g, ' ').toLowerCase();
+  });
+
+  function apply() {
+    var key = q.value.trim().toLowerCase();
+    var shown = 0;
+
+    cards.forEach(function (c) {
+      var hit = !key || c.dataset.search.indexOf(key) !== -1;
+      c.hidden = !hit;
+      if (hit) shown++;
+    });
+
+    stages.forEach(function (s) {
+      var any = s.querySelectorAll('.card:not([hidden])').length > 0;
+      s.hidden = !any;
+    });
+
+    count.textContent = shown;
+    empty.hidden = shown > 0;
+  }
+
+  q.addEventListener('input', apply);
+  q.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { q.value = ''; apply(); q.blur(); }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === '/' && document.activeElement !== q) {
+      e.preventDefault();
+      q.focus();
+      q.select();
+    }
+  });
+
+  apply();
+})();
+</script>
+
+</body>
+</html>

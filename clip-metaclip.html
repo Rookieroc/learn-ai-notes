@@ -1,0 +1,3005 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="从对比学习、双塔结构、InfoNCE、零样本分类，到 MetaCLIP 的数据策展与概念平衡：一篇带交互图表的 CLIP / MetaCLIP 长篇讲解。">
+<meta name="color-scheme" content="dark">
+<title>把一张图，和一句话，放进同一个空间 · CLIP &amp; MetaCLIP</title>
+<script>document.documentElement.classList.add("js");</script>
+
+<!-- KaTeX：公式渲染。没有网络时页面仍然可读，公式会以 LaTeX 源码显示。 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+
+<style>
+/* ============================================================
+   0. Tokens & base
+   ============================================================ */
+:root{
+  --bg:#080b11;
+  --bg-2:#0b1019;
+  --panel:rgba(255,255,255,.045);
+  --panel-2:rgba(255,255,255,.07);
+  --line:rgba(255,255,255,.10);
+  --line-strong:rgba(255,255,255,.20);
+  --text:#e9eef6;
+  --muted:#a8b4c5;
+  --dim:#718096;
+  --amber:#ffb454;
+  --amber-2:#ff8a3d;
+  --cyan:#6ee7f9;
+  --pink:#f472b6;
+  --green:#86efac;
+  --red:#fb7185;
+  --radius:18px;
+  --radius-sm:12px;
+  --max:1180px;
+  --main:820px;
+  --font-serif:"Iowan Old Style","Palatino Linotype","Songti SC","Noto Serif SC",serif;
+  --font-sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --font-mono:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{
+  scroll-behavior:smooth;
+  scroll-padding-top:96px;
+  -webkit-text-size-adjust:100%;
+}
+body{
+  margin:0;
+  min-height:100vh;
+  background:
+    radial-gradient(1200px 800px at 12% -8%,rgba(110,231,249,.075),transparent 60%),
+    radial-gradient(1100px 720px at 88% 4%,rgba(255,180,84,.10),transparent 58%),
+    radial-gradient(900px 900px at 50% 105%,rgba(244,114,182,.055),transparent 62%),
+    var(--bg);
+  color:var(--text);
+  font-family:var(--font-sans);
+  font-size:16px;
+  line-height:1.7;
+  overflow-x:hidden;
+}
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  opacity:.55;
+  background-image:
+    linear-gradient(rgba(255,255,255,.022) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.022) 1px,transparent 1px);
+  background-size:72px 72px;
+  -webkit-mask-image:radial-gradient(ellipse at 50% 0%,#000 0%,transparent 72%);
+  mask-image:radial-gradient(ellipse at 50% 0%,#000 0%,transparent 72%);
+}
+::selection{background:rgba(255,180,84,.28);color:#fff}
+a{color:var(--cyan);text-decoration:none}
+a:hover{text-decoration:underline}
+img,svg{max-width:100%}
+button,input,select{font:inherit}
+button{color:inherit}
+:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+h1,h2,h3,h4,p{margin-top:0}
+p{color:var(--muted);line-height:1.88;margin-bottom:18px}
+strong{color:#f2f6fc;font-weight:600}
+em{color:#f6d7a7;font-style:normal}
+mark{background:rgba(255,180,84,.16);color:#ffd9a4;padding:.05em .25em;border-radius:4px}
+hr{border:0;border-top:1px solid var(--line);margin:32px 0}
+code{
+  font-family:var(--font-mono);
+  font-size:.88em;
+  color:#d7e7ff;
+  background:rgba(110,231,249,.075);
+  border:1px solid rgba(110,231,249,.12);
+  border-radius:5px;
+  padding:.12em .38em;
+  white-space:nowrap;
+}
+pre code{background:none;border:0;padding:0;white-space:pre;font-size:inherit;color:inherit}
+.container{max-width:var(--max);margin:0 auto;padding:0 28px}
+.sr-only{
+  position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;
+  overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;
+}
+
+/* ============================================================
+   1. Chrome: progress, topbar, back-to-top
+   ============================================================ */
+.progress{
+  position:fixed;left:0;right:0;top:0;height:2px;z-index:70;
+  background:rgba(255,255,255,.05);
+}
+.progress span{
+  display:block;height:100%;width:0%;
+  background:linear-gradient(90deg,var(--cyan),var(--amber),var(--pink));
+  box-shadow:0 0 14px rgba(255,180,84,.5);
+  transition:width .08s linear;
+}
+.topbar{
+  position:fixed;top:0;left:0;right:0;z-index:60;
+  background:linear-gradient(180deg,rgba(8,11,17,.9),rgba(8,11,17,.55) 70%,rgba(8,11,17,0));
+  -webkit-backdrop-filter:blur(18px);
+  backdrop-filter:blur(18px);
+  border-bottom:1px solid rgba(255,255,255,.055);
+}
+.topbar-inner{
+  max-width:var(--max);margin:0 auto;padding:16px 28px;
+  display:flex;align-items:center;justify-content:space-between;gap:18px;
+}
+.brand{
+  display:inline-flex;align-items:center;gap:10px;
+  color:#f2f6fc;text-decoration:none;font-family:var(--font-mono);
+  font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;
+}
+.brand:hover{text-decoration:none}
+.brand-dot{
+  width:8px;height:8px;border-radius:50%;
+  background:var(--amber);box-shadow:0 0 14px rgba(255,180,84,.8);
+}
+.brand span{color:var(--dim)}
+.topnav{display:flex;align-items:center;gap:6px}
+.topnav a{
+  color:var(--dim);text-decoration:none;font-size:.78rem;
+  padding:7px 11px;border-radius:999px;transition:color .2s,background .2s;
+}
+.topnav a:hover{color:var(--text);background:rgba(255,255,255,.05);text-decoration:none}
+.print-btn{
+  border:1px solid var(--line);background:rgba(255,255,255,.04);
+  color:var(--muted);font-size:.72rem;border-radius:999px;
+  padding:7px 12px;cursor:pointer;transition:border-color .2s,color .2s,background .2s;
+}
+.print-btn:hover{border-color:var(--line-strong);color:var(--text);background:rgba(255,255,255,.07)}
+.back-top{
+  position:fixed;right:22px;bottom:22px;z-index:55;
+  width:42px;height:42px;border-radius:50%;
+  border:1px solid var(--line-strong);
+  background:rgba(11,16,25,.82);
+  -webkit-backdrop-filter:blur(12px);
+  backdrop-filter:blur(12px);
+  color:var(--muted);font-size:1.05rem;cursor:pointer;
+  opacity:0;transform:translateY(10px);pointer-events:none;
+  transition:opacity .25s,transform .25s,color .2s;
+}
+.back-top.show{opacity:1;transform:none;pointer-events:auto}
+.back-top:hover{color:var(--amber)}
+
+/* ============================================================
+   2. Hero
+   ============================================================ */
+.hero{
+  position:relative;z-index:1;
+  min-height:100svh;
+  padding:142px 24px 66px;
+  display:flex;flex-direction:column;justify-content:center;
+  overflow:hidden;
+}
+.hero .orb{
+  position:absolute;border-radius:50%;pointer-events:none;
+  filter:blur(90px);opacity:.26;animation:orb-float 14s ease-in-out infinite;
+}
+.orb-a{width:420px;height:420px;left:-12%;top:16%;background:#1f6feb}
+.orb-b{width:380px;height:380px;right:-8%;top:8%;background:#ff8a3d;animation-delay:-5s}
+.orb-c{width:300px;height:300px;left:38%;bottom:-8%;background:#f472b6;opacity:.12;animation-delay:-9s}
+@keyframes orb-float{
+  0%,100%{transform:translate3d(0,0,0) scale(1)}
+  50%{transform:translate3d(14px,-18px,0) scale(1.04)}
+}
+.hero-inner{position:relative;z-index:2;max-width:1120px;margin:0 auto;width:100%}
+.kicker{
+  display:flex;align-items:center;gap:12px;margin-bottom:20px;
+  color:var(--amber);font-family:var(--font-mono);
+  font-size:.68rem;letter-spacing:.19em;text-transform:uppercase;
+}
+.kicker::before{content:"";display:block;width:36px;height:1px;background:var(--amber)}
+.hero h1{
+  margin:0 0 22px;
+  font-family:var(--font-serif);
+  font-size:clamp(2.75rem,6.3vw,5.8rem);
+  line-height:1.03;letter-spacing:-.045em;font-weight:600;
+}
+.hero h1 .line{display:block}
+.hero h1 em{
+  font-style:normal;
+  background:linear-gradient(100deg,#ffd28a 0%,#ffb454 38%,#ff8a3d 70%,#f472b6 100%);
+  -webkit-background-clip:text;background-clip:text;
+  color:transparent;-webkit-text-fill-color:transparent;
+}
+.hero-lede{
+  max-width:760px;margin:0;
+  font-size:clamp(1.02rem,1.45vw,1.16rem);
+  line-height:1.9;color:#b9c5d4;
+}
+.hero-lede strong{color:#fff}
+.hero-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.pill{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:6px 11px;border-radius:999px;
+  border:1px solid var(--line);background:rgba(255,255,255,.035);
+  color:var(--dim);font-family:var(--font-mono);font-size:.65rem;letter-spacing:.04em;
+}
+.pill .dot{width:5px;height:5px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+.pill.amber .dot{background:var(--amber);box-shadow:0 0 8px var(--amber)}
+.pill.pink .dot{background:var(--pink);box-shadow:0 0 8px var(--pink)}
+
+/* Hero visual */
+.hero-visual{
+  position:relative;z-index:2;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 112px minmax(218px,1.06fr) 112px minmax(0,1fr);
+  gap:6px;align-items:center;
+  margin-top:52px;
+}
+.hv-card{
+  position:relative;min-width:0;
+  border:1px solid var(--line);border-radius:20px;
+  background:linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.022));
+  box-shadow:0 24px 70px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.06);
+  padding:13px;
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+}
+.hv-card::after{
+  content:"";position:absolute;inset:0;border-radius:20px;pointer-events:none;
+  background:linear-gradient(160deg,rgba(255,180,84,.08),transparent 45%);
+  opacity:.8;
+}
+.hv-label{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-bottom:9px;font-family:var(--font-mono);
+  font-size:.58rem;letter-spacing:.14em;color:var(--dim);text-transform:uppercase;
+}
+.hv-label span{color:rgba(255,180,84,.8)}
+.hv-image svg{display:block;width:100%;height:auto;border-radius:12px}
+.hv-text{display:flex;flex-direction:column;justify-content:center;min-height:188px}
+.hv-caption{
+  font-family:var(--font-serif);font-size:clamp(.98rem,1.35vw,1.18rem);
+  line-height:1.55;color:#f1f5fb;letter-spacing:-.01em;
+}
+.hv-caption mark{
+  background:none;color:var(--amber);padding:0;
+  border-bottom:1px solid rgba(255,180,84,.55);
+}
+.caret{
+  display:inline-block;width:2px;height:1em;margin-left:3px;
+  background:var(--amber);vertical-align:-.12em;animation:blink 1.2s steps(2) infinite;
+}
+@keyframes blink{50%{opacity:0}}
+.hv-sub{
+  margin-top:14px;font-family:var(--font-mono);
+  font-size:.59rem;letter-spacing:.09em;color:var(--dim);
+}
+.hv-arrow{
+  position:relative;height:2px;
+  background:linear-gradient(90deg,transparent,rgba(110,231,249,.55),transparent);
+}
+.hv-arrow::after{
+  content:"";position:absolute;left:0;top:-2px;width:6px;height:6px;border-radius:50%;
+  background:var(--cyan);box-shadow:0 0 12px var(--cyan);
+  animation:travel 2.6s linear infinite;
+}
+.hv-arrow.amber{background:linear-gradient(90deg,transparent,rgba(255,180,84,.55),transparent)}
+.hv-arrow.amber::after{background:var(--amber);box-shadow:0 0 12px var(--amber);animation-delay:-1.3s}
+.hv-arrow small{
+  position:absolute;left:50%;top:12px;transform:translateX(-50%);
+  white-space:nowrap;font-family:var(--font-mono);font-size:.55rem;color:var(--dim);
+}
+@keyframes travel{0%{left:0;opacity:0}12%{opacity:1}88%{opacity:1}100%{left:calc(100% - 6px);opacity:0}}
+.hv-core{
+  position:relative;justify-self:center;width:min(100%,300px);aspect-ratio:1/.88;
+  border-radius:50%;
+  background:
+    radial-gradient(circle at 50% 45%,rgba(110,231,249,.14),transparent 38%),
+    radial-gradient(circle at 60% 60%,rgba(255,180,84,.12),transparent 50%),
+    rgba(6,9,15,.72);
+  border:1px solid rgba(255,255,255,.16);
+  box-shadow:
+    0 0 0 1px rgba(110,231,249,.05) inset,
+    0 0 70px rgba(110,231,249,.10),
+    0 30px 80px rgba(0,0,0,.4);
+  overflow:hidden;display:grid;place-items:center;isolation:isolate;
+}
+.hv-core::before{
+  content:"";position:absolute;inset:14%;border-radius:50%;
+  border:1px dashed rgba(255,255,255,.13);
+  animation:spin 26s linear infinite;
+}
+.hv-core::after{
+  content:"";position:absolute;inset:29%;border-radius:50%;
+  border:1px solid rgba(255,255,255,.08);
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hv-ring{position:absolute;border-radius:50%;border:1px solid rgba(255,255,255,.06)}
+.hv-ring.r1{inset:7%}
+.hv-ring.r2{inset:38%;border-color:rgba(255,180,84,.16)}
+.hv-core-label{
+  position:relative;z-index:3;text-align:center;
+  font-family:var(--font-mono);font-size:.56rem;line-height:1.6;
+  letter-spacing:.11em;text-transform:uppercase;color:rgba(235,244,255,.64);
+}
+.hv-core-label b{display:block;color:var(--amber);font-weight:500}
+.pt{
+  position:absolute;z-index:2;width:7px;height:7px;border-radius:50%;
+  background:var(--cyan);box-shadow:0 0 12px var(--cyan);
+}
+.pt.t{background:var(--amber);border-radius:2px;box-shadow:0 0 12px var(--amber)}
+.pt.p1{left:27%;top:31%}
+.pt.p2{left:38%;top:67%}
+.pt.p3{left:73%;top:29%}
+.pt.p4{left:68%;top:70%}
+.pt.p5{left:19%;top:53%}
+.pt.p6{left:82%;top:51%}
+.hero-stats{
+  position:relative;z-index:2;
+  display:grid;grid-template-columns:repeat(4,1fr);
+  margin-top:44px;border:1px solid var(--line);border-radius:16px;overflow:hidden;
+  background:rgba(8,11,17,.55);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+}
+.hero-stat{padding:15px 18px;border-right:1px solid var(--line)}
+.hero-stat:last-child{border-right:0}
+.hero-stat strong{
+  display:block;font-family:var(--font-mono);font-size:1.27rem;
+  letter-spacing:-.03em;color:#fff;line-height:1.2;
+}
+.hero-stat span{display:block;margin-top:4px;font-size:.68rem;color:var(--dim);letter-spacing:.02em}
+.scroll-cue{
+  position:relative;z-index:2;display:inline-flex;align-items:center;gap:10px;
+  margin-top:30px;color:var(--dim);font-family:var(--font-mono);
+  font-size:.64rem;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;
+}
+.scroll-cue:hover{color:var(--amber);text-decoration:none}
+.scroll-cue svg{animation:bob 1.8s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(4px)}}
+
+/* ============================================================
+   3. Layout & TOC
+   ============================================================ */
+.layout{
+  position:relative;z-index:1;
+  max-width:var(--max);margin:0 auto;padding:0 28px;
+  display:grid;grid-template-columns:220px minmax(0,1fr);gap:64px;
+  align-items:start;
+}
+.toc{
+  position:sticky;top:94px;padding:28px 0 40px;
+  max-height:calc(100vh - 120px);overflow:auto;
+  scrollbar-width:thin;
+}
+.toc-title{
+  margin:0 0 14px;font-family:var(--font-mono);
+  font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);
+}
+.toc ol{list-style:none;margin:0;padding:0;border-left:1px solid var(--line)}
+.toc li{margin:0}
+.toc a{
+  display:block;margin-left:-1px;padding:6px 0 6px 17px;
+  border-left:1px solid transparent;color:var(--dim);
+  font-size:.79rem;line-height:1.45;text-decoration:none;
+  transition:color .18s,border-color .18s,background .18s;
+}
+.toc a:hover{color:var(--text);text-decoration:none}
+.toc a.active{color:var(--amber);border-left-color:var(--amber);background:linear-gradient(90deg,rgba(255,180,84,.06),transparent)}
+.toc .sub a{padding-left:32px;font-size:.72rem}
+.toc .toc-sep{height:10px}
+main{min-width:0;max-width:var(--main);padding-bottom:110px;overflow-x:clip}
+
+/* ============================================================
+   4. Sections & typography
+   ============================================================ */
+.section{padding:96px 0;border-top:1px solid rgba(255,255,255,.065)}
+.section:first-child{border-top:0;padding-top:26px}
+.section-head{margin-bottom:30px}
+.eyebrow{
+  display:flex;align-items:center;gap:10px;margin-bottom:14px;
+  font-family:var(--font-mono);font-size:.64rem;letter-spacing:.17em;
+  text-transform:uppercase;color:var(--amber);
+}
+.eyebrow .num{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:24px;height:20px;padding:0 6px;border-radius:5px;
+  background:rgba(255,180,84,.10);border:1px solid rgba(255,180,84,.22);
+  color:var(--amber);font-size:.6rem;letter-spacing:.05em;
+}
+.eyebrow::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+h2{
+  margin:0 0 18px;font-family:var(--font-serif);
+  font-size:clamp(1.9rem,3.7vw,3.1rem);line-height:1.14;
+  letter-spacing:-.03em;font-weight:600;color:#f4f7fc;
+}
+h3{
+  margin:0 0 12px;font-family:var(--font-serif);
+  font-size:clamp(1.25rem,2vw,1.55rem);line-height:1.35;
+  letter-spacing:-.015em;font-weight:600;color:#eef3fa;
+}
+h4{
+  margin:0 0 8px;font-size:.98rem;line-height:1.45;
+  font-weight:600;color:#eaf0f8;
+}
+.section-intro{
+  max-width:700px;font-size:1.03rem;line-height:1.9;color:#b7c3d2;
+}
+.section-intro strong{color:#fff}
+.small{font-size:.82rem;line-height:1.7;color:var(--dim)}
+.mono{font-family:var(--font-mono)}
+.center{text-align:center}
+.mt-0{margin-top:0}
+.mt-24{margin-top:24px}
+.mt-32{margin-top:32px}
+.mb-0{margin-bottom:0}
+
+/* ============================================================
+   5. Blocks: cards, callouts, quotes, formulas, code, tables
+   ============================================================ */
+.card{
+  border:1px solid var(--line);border-radius:var(--radius);
+  padding:24px;
+  background:linear-gradient(160deg,rgba(255,255,255,.052),rgba(255,255,255,.022));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.035);
+}
+.card.soft{background:rgba(255,255,255,.028)}
+.card h3{margin-bottom:8px}
+.card h4{margin-bottom:7px}
+.card p:last-child,.card ul:last-child{margin-bottom:0}
+.card p{font-size:.91rem;line-height:1.78}
+.card ul{font-size:.9rem;line-height:1.75;color:var(--muted);padding-left:1.15em;margin:10px 0 0}
+.card li{margin:5px 0}
+.card .tag{margin-bottom:12px}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.grid-2 > *,.grid-3 > *{min-width:0}
+@media(max-width:720px){.grid-2,.grid-3{grid-template-columns:1fr}}
+.callout{
+  position:relative;margin:26px 0;padding:20px 22px 20px 24px;
+  border-left:2px solid var(--amber);border-radius:0 14px 14px 0;
+  background:linear-gradient(90deg,rgba(255,180,84,.09),rgba(255,180,84,.015) 60%,transparent);
+}
+.callout.cyan{border-left-color:var(--cyan);background:linear-gradient(90deg,rgba(110,231,249,.09),rgba(110,231,249,.015) 60%,transparent)}
+.callout.pink{border-left-color:var(--pink);background:linear-gradient(90deg,rgba(244,114,182,.09),rgba(244,114,182,.015) 60%,transparent)}
+.callout.green{border-left-color:var(--green);background:linear-gradient(90deg,rgba(134,239,172,.08),rgba(134,239,172,.012) 60%,transparent)}
+.callout p{font-size:.93rem;line-height:1.8;margin:0;color:#c9d4e2}
+.callout p + p{margin-top:10px}
+.callout strong{color:#fff}
+.callout .callout-title{
+  display:block;margin-bottom:5px;font-family:var(--font-mono);
+  font-size:.61rem;letter-spacing:.13em;text-transform:uppercase;color:var(--amber);
+}
+.callout.cyan .callout-title{color:var(--cyan)}
+.callout.pink .callout-title{color:var(--pink)}
+.callout.green .callout-title{color:var(--green)}
+.paper-quote{
+  margin:30px 0;padding:4px 0 4px 24px;
+  border-left:1px solid var(--line-strong);
+  font-family:var(--font-serif);font-size:1.18rem;line-height:1.7;color:#dbe5f2;
+}
+.paper-quote p{color:inherit;font-size:inherit;line-height:inherit;margin:0}
+.paper-quote cite{
+  display:block;margin-top:10px;font-family:var(--font-mono);
+  font-size:.62rem;letter-spacing:.08em;color:var(--dim);font-style:normal;
+}
+.formula{
+  margin:24px 0;padding:18px 20px;border:1px solid var(--line);border-radius:14px;
+  background:rgba(0,0,0,.26);overflow-x:auto;
+  font-size:.95rem;
+}
+.formula .katex-display{margin:.35em 0}
+.formula-note{font-size:.76rem;line-height:1.65;color:var(--dim);margin:10px 2px 0}
+.tag{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:4px 9px;border-radius:999px;border:1px solid var(--line);
+  background:rgba(255,255,255,.035);
+  color:var(--dim);font-family:var(--font-mono);
+  font-size:.59rem;letter-spacing:.08em;text-transform:uppercase;
+}
+.tag.amber{border-color:rgba(255,180,84,.28);background:rgba(255,180,84,.08);color:#ffd39a}
+.tag.cyan{border-color:rgba(110,231,249,.28);background:rgba(110,231,249,.07);color:#b7f4ff}
+.tag.pink{border-color:rgba(244,114,182,.28);background:rgba(244,114,182,.07);color:#ffc4e1}
+.tag.green{border-color:rgba(134,239,172,.25);background:rgba(134,239,172,.06);color:#c6f6d5}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:24px 0}
+@media(max-width:720px){.stat-grid{grid-template-columns:repeat(2,1fr)}}
+.stat-card{
+  border:1px solid var(--line);border-radius:14px;padding:16px 16px 14px;
+  background:rgba(255,255,255,.03);
+}
+.stat-card strong{
+  display:block;font-family:var(--font-mono);font-size:1.36rem;
+  line-height:1.15;letter-spacing:-.035em;color:#fff;
+}
+.stat-card span{display:block;margin-top:6px;font-size:.69rem;line-height:1.45;color:var(--dim)}
+.stat-card.amber strong{color:var(--amber)}
+.stat-card.cyan strong{color:var(--cyan)}
+.stat-card.pink strong{color:var(--pink)}
+
+/* code blocks */
+.code-block{
+  position:relative;margin:24px 0;border:1px solid var(--line);border-radius:14px;
+  overflow:hidden;background:#070a10;
+}
+.code-head{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:9px 13px;border-bottom:1px solid var(--line);
+  background:rgba(255,255,255,.025);
+  font-family:var(--font-mono);font-size:.64rem;color:var(--dim);letter-spacing:.05em;
+}
+.code-head .dots{display:inline-flex;gap:5px;margin-right:8px;vertical-align:middle}
+.code-head .dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.18)}
+.code-head .dots i:nth-child(1){background:#fb7185}
+.code-head .dots i:nth-child(2){background:#ffb454}
+.code-head .dots i:nth-child(3){background:#86efac}
+.copy-btn{
+  border:1px solid var(--line);border-radius:7px;background:rgba(255,255,255,.04);
+  color:var(--dim);font-family:var(--font-mono);font-size:.6rem;
+  padding:4px 8px;cursor:pointer;transition:color .2s,border-color .2s;
+}
+.copy-btn:hover{color:var(--amber);border-color:rgba(255,180,84,.35)}
+.code-block pre{
+  margin:0;padding:18px 18px 20px;overflow-x:auto;
+  font-family:var(--font-mono);font-size:.78rem;line-height:1.75;color:#d4e1f1;
+  tab-size:4;
+}
+.code-block .cm{color:#6f8197}
+.code-block .kw{color:#f0a6c8}
+.code-block .fn{color:#8fdcff}
+.code-block .st{color:#ffd28a}
+.code-block .num{color:#b9e8a8}
+
+/* tables */
+.table-wrap{
+  margin:24px 0;overflow-x:auto;border:1px solid var(--line);border-radius:14px;
+}
+table{width:100%;border-collapse:collapse;font-size:.84rem;min-width:520px}
+th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{
+  background:rgba(255,255,255,.035);color:#c1ccda;font-weight:500;
+  font-family:var(--font-mono);font-size:.63rem;letter-spacing:.06em;text-transform:uppercase;
+}
+td{color:var(--muted);line-height:1.6}
+td strong{color:#f1f5fb}
+tr:last-child td{border-bottom:0}
+td.num,th.num{font-family:var(--font-mono);white-space:nowrap}
+.table-wrap th:first-child,.table-wrap td:first-child{white-space:nowrap;width:1%}
+td .up{color:var(--green)}
+td .down{color:var(--red)}
+.table-caption{font-size:.72rem;line-height:1.6;color:var(--dim);margin:-12px 2px 22px}
+
+/* details / glossary */
+details{
+  margin:10px 0;border:1px solid var(--line);border-radius:12px;
+  background:rgba(255,255,255,.028);padding:0 16px;
+}
+details summary{
+  cursor:pointer;padding:14px 0;font-size:.92rem;font-weight:600;color:#e5edf7;
+  list-style:none;display:flex;align-items:center;gap:10px;
+}
+details summary::-webkit-details-marker{display:none}
+details summary::before{
+  content:"+";display:inline-flex;align-items:center;justify-content:center;
+  width:18px;height:18px;border-radius:5px;border:1px solid var(--line);
+  color:var(--amber);font-family:var(--font-mono);font-size:.75rem;flex:0 0 auto;
+}
+details[open] summary::before{content:"−"}
+details .answer{padding:0 0 16px 28px;font-size:.88rem;line-height:1.78;color:var(--muted)}
+details .answer p{font-size:inherit;line-height:inherit;color:inherit;margin:0 0 10px}
+details .answer p:last-child{margin-bottom:0}
+
+/* ============================================================
+   6. Diagrams
+   ============================================================ */
+.compare-visual{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:26px 0}
+@media(max-width:700px){.compare-visual{grid-template-columns:1fr}}
+.cv-panel{
+  border:1px solid var(--line);border-radius:16px;padding:18px;
+  background:rgba(255,255,255,.03);
+}
+.cv-panel.highlight{border-color:rgba(255,180,84,.25);background:linear-gradient(160deg,rgba(255,180,84,.08),rgba(255,255,255,.025))}
+.cv-label{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-bottom:14px;font-family:var(--font-mono);font-size:.62rem;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--dim);
+}
+.cv-panel.highlight .cv-label{color:var(--amber)}
+.cv-row{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:8px 0}
+.chip{
+  display:inline-flex;align-items:center;min-height:30px;padding:5px 9px;
+  border:1px solid var(--line);border-radius:8px;
+  background:rgba(255,255,255,.045);color:#dce6f2;
+  font-family:var(--font-mono);font-size:.65rem;line-height:1.35;
+}
+.chip.amber{border-color:rgba(255,180,84,.28);background:rgba(255,180,84,.08);color:#ffd39a}
+.chip.cyan{border-color:rgba(110,231,249,.25);background:rgba(110,231,249,.06);color:#b7f4ff}
+.chip.muted{color:var(--dim);background:rgba(255,255,255,.02)}
+.cv-arrow{color:var(--dim);font-family:var(--font-mono);font-size:.8rem;padding:0 1px}
+.cv-note{margin-top:12px;font-size:.75rem;line-height:1.65;color:var(--dim)}
+
+.tower-diagram{
+  display:grid;grid-template-columns:1fr 44px 1.1fr 44px 1fr;gap:8px;align-items:center;
+  margin:28px 0;padding:24px 18px;border:1px solid var(--line);border-radius:18px;
+  background:
+    radial-gradient(circle at 50% 50%,rgba(110,231,249,.055),transparent 55%),
+    rgba(255,255,255,.025);
+}
+@media(max-width:700px){.tower-diagram{grid-template-columns:1fr;gap:12px;padding:18px}}
+.tower{border:1px solid var(--line);border-radius:14px;padding:16px;background:rgba(255,255,255,.035);text-align:center}
+.tower .icon{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:40px;height:40px;margin-bottom:10px;border-radius:11px;
+  background:rgba(110,231,249,.08);border:1px solid rgba(110,231,249,.2);
+  color:var(--cyan);font-size:1.1rem;
+}
+.tower.text .icon{background:rgba(255,180,84,.08);border-color:rgba(255,180,84,.22);color:var(--amber)}
+.tower h4{margin-bottom:3px;font-size:.91rem}
+.tower p{margin:0;font-size:.72rem;color:var(--dim);line-height:1.5}
+.tower .vec{
+  display:inline-block;margin-top:9px;padding:3px 7px;border-radius:5px;
+  background:rgba(255,255,255,.05);color:var(--muted);
+  font-family:var(--font-mono);font-size:.58rem;
+}
+.td-arrow{color:var(--dim);text-align:center;font-family:var(--font-mono)}
+@media(max-width:700px){.td-arrow{transform:rotate(90deg);padding:2px 0}}
+.shared-space{
+  position:relative;min-height:160px;border-radius:50%;
+  border:1px dashed rgba(255,180,84,.28);
+  background:radial-gradient(circle,rgba(255,180,84,.08),transparent 68%);
+  display:grid;place-items:center;text-align:center;padding:18px;
+}
+.shared-space .label{
+  position:relative;z-index:2;font-family:var(--font-mono);
+  font-size:.62rem;line-height:1.65;letter-spacing:.1em;text-transform:uppercase;color:#ffd39a;
+}
+.shared-space .spark{
+  position:absolute;width:6px;height:6px;border-radius:50%;
+  background:var(--cyan);box-shadow:0 0 10px var(--cyan);
+}
+.shared-space .spark.s1{left:22%;top:26%}
+.shared-space .spark.s2{right:22%;top:33%;background:var(--amber);box-shadow:0 0 10px var(--amber);border-radius:2px}
+.shared-space .spark.s3{left:36%;bottom:22%;background:var(--pink);box-shadow:0 0 10px var(--pink)}
+.shared-space .spark.s4{right:31%;bottom:26%;background:var(--green);box-shadow:0 0 10px var(--green)}
+
+.pipeline{display:flex;flex-wrap:wrap;align-items:stretch;gap:7px;margin:26px 0}
+.pipe-step{
+  flex:1 1 126px;min-width:0;border:1px solid var(--line);border-radius:12px;
+  padding:12px 12px 11px;background:rgba(255,255,255,.035);
+}
+.pipe-step .n{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:18px;height:18px;border-radius:5px;margin-bottom:7px;
+  background:rgba(255,180,84,.1);border:1px solid rgba(255,180,84,.2);
+  color:var(--amber);font-family:var(--font-mono);font-size:.58rem;
+}
+.pipe-step strong{display:block;font-size:.79rem;color:#e9f0f8;line-height:1.35}
+.pipe-step small{display:block;margin-top:3px;font-size:.63rem;line-height:1.5;color:var(--dim)}
+.pipe-arrow{display:flex;align-items:center;color:var(--dim);font-family:var(--font-mono);font-size:.8rem;padding:0 1px}
+@media(max-width:720px){
+  .pipeline{gap:6px}
+  .pipe-step{flex:1 1 42%}
+  .pipe-arrow{display:none}
+}
+
+.flow-note{
+  display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;
+}
+.flow-note span{
+  font-family:var(--font-mono);font-size:.6rem;color:var(--dim);
+  border:1px solid var(--line);border-radius:999px;padding:4px 8px;
+}
+
+/* ============================================================
+   7. Interactive: matrix
+   ============================================================ */
+.demo{
+  margin:26px 0;border:1px solid var(--line);border-radius:18px;padding:20px;
+  background:
+    radial-gradient(circle at 20% 0%,rgba(110,231,249,.055),transparent 45%),
+    rgba(255,255,255,.025);
+}
+.demo-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:16px}
+.demo-head h4{margin:0;font-size:.97rem}
+.demo-head .small{margin:0;text-align:right;max-width:260px}
+@media(max-width:600px){.demo-head{display:block}.demo-head .small{text-align:left;margin-top:6px}}
+.matrix-wrap{overflow-x:auto;padding-bottom:6px}
+.matrix-swipe{display:none;margin:0 0 8px;font-family:var(--font-mono);font-size:.6rem;color:var(--dim);letter-spacing:.04em}
+@media(max-width:720px){.matrix-swipe{display:block}}
+.matrix-grid{display:grid;gap:5px;min-width:520px}
+.m-head{
+  display:flex;align-items:center;justify-content:center;text-align:center;
+  min-height:42px;padding:3px;font-family:var(--font-mono);
+  font-size:.59rem;line-height:1.35;color:var(--dim);
+}
+.m-head.corner{justify-content:flex-end;align-items:flex-end;padding:0 4px 4px 0;color:rgba(255,255,255,.28)}
+.m-head b{display:block;font-weight:500;color:#aebccc}
+.m-cell{
+  position:relative;height:44px;border:1px solid rgba(255,255,255,.075);
+  border-radius:8px;background:#0d1420;color:#dce7f4;
+  font-family:var(--font-mono);font-size:.7rem;cursor:crosshair;
+  transition:filter .15s,box-shadow .15s,transform .15s;
+}
+.m-cell:hover,.m-cell:focus-visible{filter:brightness(1.45);transform:translateY(-1px);z-index:2}
+.m-cell.diag{
+  border-color:rgba(255,180,84,.62);
+  box-shadow:inset 0 0 0 1px rgba(255,180,84,.2),0 0 18px rgba(255,180,84,.08);
+}
+.m-cell.diag::after{
+  content:"";position:absolute;right:5px;top:5px;width:4px;height:4px;border-radius:50%;
+  background:var(--amber);box-shadow:0 0 7px var(--amber);
+}
+.m-cell.row-hot,.m-cell.col-hot{filter:brightness(1.35)}
+.m-cell.cell-hot{outline:2px solid var(--cyan);outline-offset:-1px;z-index:3}
+.matrix-readout{
+  display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;
+  margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:11px;
+  background:rgba(0,0,0,.18);min-height:74px;
+}
+.mr-badge{
+  display:inline-flex;align-items:center;padding:4px 7px;border-radius:5px;
+  font-family:var(--font-mono);font-size:.57rem;letter-spacing:.05em;white-space:nowrap;
+}
+.mr-badge.pos{background:rgba(255,180,84,.14);border:1px solid rgba(255,180,84,.25);color:#ffd39a}
+.mr-badge.neg{background:rgba(110,231,249,.08);border:1px solid rgba(110,231,249,.18);color:#b7f4ff}
+.mr-text strong{display:block;margin-bottom:3px;font-size:.82rem;color:#eaf1f9}
+.mr-text span{display:block;font-size:.76rem;line-height:1.6;color:var(--dim)}
+.matrix-legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:.68rem;color:var(--dim)}
+.matrix-legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;vertical-align:0}
+.matrix-legend .lg-pos{background:rgba(255,180,84,.6)}
+.matrix-legend .lg-neg{background:rgba(110,231,249,.35)}
+
+/* ============================================================
+   8. Interactive: sliders / bars / zero-shot / balance
+   ============================================================ */
+.slider-row{display:flex;align-items:center;flex-wrap:wrap;gap:14px;margin:14px 0 4px}
+.slider-row label{
+  display:flex;align-items:center;gap:7px;font-family:var(--font-mono);
+  font-size:.65rem;letter-spacing:.04em;color:var(--dim);white-space:nowrap;
+}
+.slider-row output{
+  min-width:58px;padding:3px 7px;border-radius:5px;
+  background:rgba(255,180,84,.08);border:1px solid rgba(255,180,84,.18);
+  color:var(--amber);text-align:center;font-size:.65rem;
+}
+input[type="range"]{
+  -webkit-appearance:none;appearance:none;width:min(100%,340px);height:5px;
+  border-radius:999px;background:linear-gradient(90deg,rgba(110,231,249,.55),rgba(255,180,84,.7));
+  outline:none;cursor:pointer;
+}
+input[type="range"]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:16px;height:16px;border-radius:50%;
+  background:#fff;border:2px solid var(--amber);box-shadow:0 0 12px rgba(255,180,84,.45);
+}
+input[type="range"]::-moz-range-thumb{
+  width:14px;height:14px;border-radius:50%;background:#fff;
+  border:2px solid var(--amber);box-shadow:0 0 12px rgba(255,180,84,.45);
+}
+.preset-btns{display:flex;gap:6px;flex-wrap:wrap}
+.preset-btns button{
+  border:1px solid var(--line);border-radius:7px;background:rgba(255,255,255,.04);
+  color:var(--dim);font-family:var(--font-mono);font-size:.6rem;padding:5px 8px;cursor:pointer;
+}
+.preset-btns button:hover{color:var(--amber);border-color:rgba(255,180,84,.3)}
+.temp-bars,.zs-bars{display:grid;gap:9px;margin-top:18px}
+.bar-row{display:grid;grid-template-columns:94px 1fr 62px;gap:10px;align-items:center}
+.bar-row .name{font-size:.72rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar-track{height:18px;border-radius:999px;background:rgba(255,255,255,.045);overflow:hidden}
+.bar-fill{
+  height:100%;width:0%;border-radius:999px;
+  background:linear-gradient(90deg,rgba(110,231,249,.75),rgba(255,180,84,.95));
+  transition:width .3s ease;
+}
+.bar-fill.pink{background:linear-gradient(90deg,rgba(244,114,182,.7),rgba(255,180,84,.95))}
+.bar-row .val{font-family:var(--font-mono);font-size:.66rem;color:var(--dim);text-align:right}
+.demo-readout{
+  display:flex;flex-wrap:wrap;gap:18px;margin-top:16px;padding-top:14px;
+  border-top:1px solid var(--line);font-size:.72rem;color:var(--dim);
+}
+.demo-readout b{color:#eaf1f9;font-family:var(--font-mono);font-weight:500}
+.demo-note{font-size:.68rem;line-height:1.6;color:rgba(255,255,255,.33);margin:12px 0 0}
+
+.zs-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:18px;margin-top:18px}
+@media(max-width:700px){.zs-grid{grid-template-columns:1fr}}
+.zs-thumbs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.zs-thumb{
+  display:flex;align-items:center;gap:8px;text-align:left;
+  border:1px solid var(--line);border-radius:11px;background:rgba(255,255,255,.03);
+  padding:10px;cursor:pointer;transition:border-color .2s,background .2s,transform .2s;
+}
+.zs-thumb:hover{border-color:var(--line-strong);background:rgba(255,255,255,.05);transform:translateY(-1px)}
+.zs-thumb.active{border-color:rgba(255,180,84,.55);background:rgba(255,180,84,.07)}
+.zs-thumb .emoji{font-size:1.5rem;line-height:1;flex:0 0 auto}
+.zs-thumb .t{font-size:.7rem;line-height:1.35;color:var(--muted)}
+.zs-thumb.active .t{color:#ffd8a5}
+.zs-select-row{display:flex;align-items:center;gap:9px;margin-top:14px;flex-wrap:wrap}
+.zs-select-row label{font-family:var(--font-mono);font-size:.63rem;color:var(--dim)}
+select{
+  -webkit-appearance:none;appearance:none;
+  min-width:220px;max-width:100%;padding:8px 30px 8px 10px;
+  border:1px solid var(--line);border-radius:8px;background:
+    linear-gradient(45deg,transparent 50%,var(--dim) 50%) calc(100% - 14px) 52%/5px 5px no-repeat,
+    linear-gradient(135deg,var(--dim) 50%,transparent 50%) calc(100% - 9px) 52%/5px 5px no-repeat,
+    #0d1420;
+  color:#dbe7f4;font-size:.72rem;cursor:pointer;
+}
+.zs-result{
+  margin-top:16px;padding:13px 14px;border:1px solid var(--line);border-radius:11px;
+  background:rgba(0,0,0,.18);
+}
+.zs-result .top{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  margin-bottom:5px;font-family:var(--font-mono);font-size:.6rem;color:var(--dim);
+  letter-spacing:.08em;text-transform:uppercase;
+}
+.zs-result .winner{font-family:var(--font-serif);font-size:1.2rem;color:#ffd39a}
+.zs-result .prob{font-family:var(--font-mono);font-size:1.35rem;color:#fff}
+.zs-result p{margin:4px 0 0;font-size:.72rem;color:var(--dim);line-height:1.55}
+
+.balance-grid{margin-top:18px}
+.bal-row{display:grid;grid-template-columns:74px 1fr 104px;gap:10px;align-items:center;margin:7px 0}
+.bal-name{font-family:var(--font-mono);font-size:.62rem;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bal-track{position:relative;height:16px;border-radius:999px;background:rgba(255,255,255,.035);overflow:hidden}
+.bal-raw{position:absolute;inset:0;border-radius:999px;background:rgba(255,255,255,.055)}
+.bal-kept{
+  position:absolute;left:0;top:0;bottom:0;border-radius:999px;
+  background:linear-gradient(90deg,rgba(255,180,84,.55),rgba(255,138,61,.95));
+  transition:width .3s ease;
+}
+.bal-num{font-family:var(--font-mono);font-size:.6rem;color:var(--dim);text-align:right;white-space:nowrap}
+.bal-summary{display:flex;flex-wrap:wrap;gap:16px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:.72rem;color:var(--dim)}
+.bal-summary b{color:#fff;font-family:var(--font-mono);font-weight:500}
+
+/* ============================================================
+   9. Applications / lineage / summary
+   ============================================================ */
+.app-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:24px 0}
+@media(max-width:700px){.app-grid{grid-template-columns:1fr}}
+.app-item{
+  position:relative;border:1px solid var(--line);border-radius:13px;padding:16px;
+  background:rgba(255,255,255,.03);overflow:hidden;
+}
+.app-item::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:2px;
+  background:linear-gradient(180deg,var(--cyan),transparent);
+  opacity:.5;
+}
+.app-item:nth-child(2n)::before{background:linear-gradient(180deg,var(--amber),transparent)}
+.app-item h4{font-size:.87rem;margin-bottom:4px}
+.app-item p{font-size:.76rem;line-height:1.65;margin:0;color:var(--dim)}
+.app-item .use{
+  display:inline-block;margin-top:9px;font-family:var(--font-mono);
+  font-size:.56rem;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,180,84,.7);
+}
+.lineage{display:flex;gap:10px;overflow-x:auto;padding-bottom:10px;margin:24px 0}
+.lineage-card{
+  flex:1 0 186px;border:1px solid var(--line);border-radius:13px;padding:14px;
+  background:rgba(255,255,255,.03);
+}
+.lineage-card .year{font-family:var(--font-mono);font-size:.58rem;letter-spacing:.1em;color:var(--amber)}
+.lineage-card h4{margin:5px 0 5px;font-size:.86rem}
+.lineage-card p{margin:0;font-size:.7rem;line-height:1.6;color:var(--dim)}
+.lineage-card.clip{border-color:rgba(255,180,84,.3);background:rgba(255,180,84,.055)}
+.lineage-card.meta{border-color:rgba(110,231,249,.25);background:rgba(110,231,249,.045)}
+
+.summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:24px 0}
+@media(max-width:700px){.summary-grid{grid-template-columns:1fr}}
+.summary-card{
+  border:1px solid var(--line);border-radius:13px;padding:16px;
+  background:linear-gradient(150deg,rgba(255,255,255,.05),rgba(255,255,255,.02));
+}
+.summary-card .k{font-family:var(--font-mono);font-size:.58rem;letter-spacing:.09em;color:var(--amber);text-transform:uppercase}
+.summary-card p{margin:6px 0 0;font-size:.8rem;line-height:1.68;color:var(--muted)}
+.glossary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 20px;margin:20px 0}
+@media(max-width:700px){.glossary{grid-template-columns:1fr}}
+.glossary div{border-bottom:1px solid rgba(255,255,255,.06);padding-bottom:9px}
+.glossary dt{font-family:var(--font-mono);font-size:.68rem;color:#dce7f4;margin-bottom:2px}
+.glossary dd{margin:0;font-size:.73rem;line-height:1.6;color:var(--dim)}
+
+.refs{list-style:none;margin:18px 0 0;padding:0;counter-reset:ref}
+.refs li{
+  position:relative;padding:0 0 14px 30px;margin:0 0 2px;
+  font-size:.79rem;line-height:1.7;color:var(--dim);
+}
+.refs li::before{
+  counter-increment:ref;content:"["counter(ref)"]";
+  position:absolute;left:0;top:0;font-family:var(--font-mono);font-size:.62rem;color:rgba(255,180,84,.6);
+}
+.refs a{color:#b9dff0;text-decoration:none;border-bottom:1px solid rgba(110,231,249,.18)}
+.refs a:hover{color:var(--cyan);border-bottom-color:var(--cyan);text-decoration:none}
+.refs .ref-title{color:#c9d5e3}
+.footer{
+  position:relative;z-index:1;border-top:1px solid var(--line);
+  padding:34px 28px 58px;background:rgba(0,0,0,.16);
+}
+.footer-inner{
+  max-width:var(--max);margin:0 auto;display:flex;align-items:flex-start;
+  justify-content:space-between;gap:24px;flex-wrap:wrap;
+  font-size:.72rem;line-height:1.7;color:var(--dim);
+}
+.footer-inner p{margin:0;font-size:inherit;color:inherit;max-width:620px}
+.footer-inner .mark{font-family:var(--font-serif);font-size:1rem;color:#dfe8f3}
+.footer-inner a{color:#a9c6d6}
+
+/* ============================================================
+   10. Scroll reveal & responsive
+   ============================================================ */
+.js .reveal{opacity:0;transform:translateY(16px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+.js .reveal.is-visible{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+  .js .reveal{opacity:1;transform:none}
+}
+@media(max-width:980px){
+  .layout{grid-template-columns:1fr;gap:0;padding:0 24px}
+  .toc{display:none}
+  main{max-width:none}
+  .hero{padding-top:128px}
+  .hero-visual{grid-template-columns:1fr;max-width:430px;gap:11px;margin-top:38px}
+  .hv-arrow{width:2px;height:24px;justify-self:center;background:linear-gradient(180deg,transparent,rgba(110,231,249,.55),transparent)}
+  .hv-arrow::after{left:-2px;top:0;animation:travel-y 2.6s linear infinite}
+  .hv-arrow.amber{background:linear-gradient(180deg,transparent,rgba(255,180,84,.55),transparent)}
+  .hv-arrow.amber::after{animation-delay:-1.3s}
+  .hv-arrow small{display:none}
+  .hv-core{width:min(100%,250px)}
+  .hero-stats{grid-template-columns:repeat(2,1fr)}
+  .hero-stat:nth-child(2){border-right:0}
+  .hero-stat:nth-child(-n+2){border-bottom:1px solid var(--line)}
+}
+@keyframes travel-y{0%{top:0;opacity:0}12%{opacity:1}88%{opacity:1}100%{top:calc(100% - 6px);opacity:0}}
+@media(max-width:620px){
+  .container{padding:0 20px}
+  .topbar-inner{padding:13px 20px}
+  .topnav a{display:none}
+  .hero{padding:116px 20px 54px}
+  .hero h1{font-size:clamp(2.55rem,11vw,4.2rem)}
+  .hero-lede{font-size:.98rem}
+  .section{padding:72px 0}
+  .section-head{margin-bottom:24px}
+  .hero-stats{margin-top:32px}
+  .hero-stat{padding:13px 14px}
+  .hero-stat strong{font-size:1.05rem}
+  .card{padding:18px}
+  .demo{padding:15px}
+  .bar-row{grid-template-columns:76px 1fr 54px;gap:7px}
+  .bal-row{grid-template-columns:58px 1fr 90px;gap:7px}
+  .back-top{right:14px;bottom:14px}
+  .footer{padding:28px 20px 46px}
+}
+
+/* ============================================================
+   11. Print
+   ============================================================ */
+@media print{
+  body{background:#fff;color:#111}
+  body::before,.progress,.topbar,.toc,.back-top,.hero .orb,.scroll-cue,.demo-note{display:none!important}
+  a{color:#0b5f8a}
+  .hero{min-height:auto;padding:24px 0}
+  .hero h1 em{color:#b45309;-webkit-text-fill-color:#b45309;background:none}
+  .hero-lede,p,td{color:#333}
+  .layout{display:block;max-width:100%;padding:0}
+  main{max-width:100%;padding-bottom:0}
+  .section{padding:28px 0;break-inside:avoid}
+  .card,.callout,.demo,.code-block,.table-wrap,.formula{border:1px solid #ddd;background:#fff;break-inside:avoid}
+  .hero-visual,.hero-stats{display:none}
+  .js .reveal{opacity:1!important;transform:none!important}
+  h2,h3,h4,strong{color:#111}
+  .eyebrow,.tag,.small,.dim,td{color:#555}
+  .footer{background:#fff;border-top:1px solid #ddd}
+}
+</style>
+</head>
+<body id="top">
+
+<div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#top"><span class="brand-dot"></span>latent<span>/</span>notes</a>
+    <nav class="topnav" aria-label="页面导航">
+      <a href="#intuition">原理</a>
+      <a href="#training">训练</a>
+      <a href="#metaclip">MetaCLIP</a>
+      <a href="#practice">实践</a>
+      <button class="print-btn" id="printBtn" type="button" title="打印或导出 PDF">打印 / PDF</button>
+    </nav>
+  </div>
+</header>
+
+<section class="hero" aria-labelledby="hero-title">
+  <span class="orb orb-a" aria-hidden="true"></span>
+  <span class="orb orb-b" aria-hidden="true"></span>
+  <span class="orb orb-c" aria-hidden="true"></span>
+
+  <div class="hero-inner">
+    <div class="kicker">Multimodal foundations · field notes</div>
+    <h1 id="hero-title">
+      <span class="line">把一张图，</span>
+      <span class="line">和一句话，</span>
+      <span class="line"><em>放进同一个空间</em></span>
+    </h1>
+    <p class="hero-lede">
+      CLIP 用 4 亿对网页图文，学会了把“看见的”和“说出的”映射到同一个坐标系。
+      MetaCLIP 则把 CLIP 没有公开的<strong>数据配方</strong>拆开，告诉你：
+      决定模型上限的，往往不是网络结构，而是数据分布。
+    </p>
+    <div class="hero-meta">
+      <span class="pill"><span class="dot"></span>CLIP · 2021</span>
+      <span class="pill amber"><span class="dot"></span>MetaCLIP · 2023</span>
+      <span class="pill pink"><span class="dot"></span>约 25 分钟</span>
+      <span class="pill"><span class="dot"></span>含 4 个互动实验</span>
+    </div>
+
+    <div class="hero-visual" aria-label="CLIP 双塔结构示意：图像与文本分别编码，在共享空间中对齐">
+      <div class="hv-card">
+        <div class="hv-label"><span>IMAGE</span><span>224 × 224</span></div>
+        <div class="hv-image">
+          <svg viewBox="0 0 220 132" role="img" aria-label="草地上的小狗插画">
+            <defs>
+              <linearGradient id="heroSky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#22324b"/>
+                <stop offset=".55" stop-color="#7a5b68"/>
+                <stop offset="1" stop-color="#e89b5e"/>
+              </linearGradient>
+              <linearGradient id="heroHill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#2d4c43"/>
+                <stop offset="1" stop-color="#15271f"/>
+              </linearGradient>
+              <radialGradient id="heroSun" cx=".5" cy=".5" r=".5">
+                <stop offset="0" stop-color="#ffe4ad"/>
+                <stop offset="1" stop-color="#ffb454" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <rect width="220" height="132" fill="url(#heroSky)"/>
+            <circle cx="168" cy="34" r="26" fill="url(#heroSun)" opacity=".85"/>
+            <circle cx="168" cy="34" r="10" fill="#ffe1a3" opacity=".9"/>
+            <path d="M0 92 Q48 62 108 88 T220 78 V132 H0Z" fill="url(#heroHill)"/>
+            <path d="M0 108 Q58 84 128 106 T220 98 V132 H0Z" fill="#0d1a15" opacity=".9"/>
+            <g fill="#09110d">
+              <ellipse cx="92" cy="103" rx="13" ry="7"/>
+              <circle cx="80" cy="97" r="5.4"/>
+              <path d="M77.5 92.5 l3.2-5.4 l3 5.6z"/>
+              <rect x="87" y="107" width="2.3" height="8" rx="1"/>
+              <rect x="96" y="107" width="2.3" height="8" rx="1"/>
+              <path d="M103 100 q9 -3 9 4" stroke="#09110d" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+            </g>
+            <g stroke="#dfa76b" stroke-width="1" opacity=".55">
+              <path d="M25 104 q5 -4 10 0"/>
+              <path d="M40 112 q4 -3 8 0"/>
+              <path d="M150 110 q5 -4 10 0"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <div class="hv-arrow" aria-hidden="true"><small>image encoder</small></div>
+
+      <div class="hv-core" aria-hidden="true">
+        <span class="hv-ring r1"></span>
+        <span class="hv-ring r2"></span>
+        <span class="pt p1"></span>
+        <span class="pt t p2"></span>
+        <span class="pt p3"></span>
+        <span class="pt t p4"></span>
+        <span class="pt p5"></span>
+        <span class="pt t p6"></span>
+        <span class="hv-core-label">shared<br>embedding<br><b>cosine = 0.36</b></span>
+      </div>
+
+      <div class="hv-arrow amber" aria-hidden="true"><small>text encoder</small></div>
+
+      <div class="hv-card">
+        <div class="hv-label"><span>TEXT</span><span>76 tokens</span></div>
+        <div class="hv-text">
+          <div class="hv-caption">a photo of a <mark>dog</mark> on a hill<span class="caret" aria-hidden="true"></span></div>
+          <div class="hv-sub">natural language supervision</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-stats" aria-label="关键数字">
+      <div class="hero-stat"><strong>400M</strong><span>WIT 图文对</span></div>
+      <div class="hero-stat"><strong>32,768</strong><span>训练批大小</span></div>
+      <div class="hero-stat"><strong>76.2%</strong><span>ImageNet 零样本 · ViT-L/14@336</span></div>
+      <div class="hero-stat"><strong>500K</strong><span>MetaCLIP 概念查询</span></div>
+    </div>
+
+    <a class="scroll-cue" href="#shift" aria-label="向下阅读">
+      向下探索
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+        <path d="M7 2v9M3.5 8l3.5 3 3.5-3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </a>
+  </div>
+</section>
+
+<div class="layout">
+  <aside class="toc" aria-label="目录">
+    <p class="toc-title">Contents</p>
+    <ol>
+      <li><a href="#shift">01 · 范式的转变</a></li>
+      <li><a href="#intuition">02 · 配对游戏</a></li>
+      <li><a href="#architecture">03 · 双塔结构</a></li>
+      <li><a href="#objective">04 · InfoNCE</a></li>
+      <li><a href="#zeroshot">05 · 零样本</a></li>
+      <li><a href="#training">06 · 训练配方</a></li>
+      <li><a href="#learned">07 · 学到了什么</a></li>
+      <li><a href="#limits">08 · 能力边界</a></li>
+      <li class="toc-sep" aria-hidden="true"></li>
+      <li><a href="#metaclip">09 · MetaCLIP</a></li>
+      <li><a href="#balance">10 · 20k 的魔法</a></li>
+      <li><a href="#compare">11 · 同与不同</a></li>
+      <li><a href="#practice">12 · 工作实践</a></li>
+      <li><a href="#summary">13 · 总结与自测</a></li>
+      <li><a href="#refs">14 · 参考文献</a></li>
+    </ol>
+  </aside>
+
+  <main>
+    <section class="section reveal" id="shift">
+      <div class="section-head">
+        <div class="eyebrow"><span class="num">01</span> The shift</div>
+        <h2>从“给图片贴标签”，到“让语言监督视觉”</h2>
+        <p class="section-intro">
+          在 CLIP 之前，视觉模型的典型故事是：收集一批图片，人工标注一个固定标签集合，
+          训练一个分类头。模型学会的是“这张图属于 1000 个类别中的哪一个”。
+          CLIP 换了一个问题：<strong>这张图和哪一句话更配？</strong>
+        </p>
+      </div>
+
+      <p>
+        这个问题的分量在于：语言几乎是无限标签空间。你可以说“一只戴着墨镜的柯基在沙滩上追飞盘”，
+        也可以说“19 世纪木刻风格的蒸汽机插图”。不需要事先定义类别，不需要为每个新任务重新收集标注。
+        网页上早已存在大量“图片 + 说明文字”的弱监督对，CLIP 直接把它们当作训练信号。
+      </p>
+
+      <div class="compare-visual">
+        <div class="cv-panel">
+          <div class="cv-label"><span>Supervised</span><span>closed set</span></div>
+          <div class="cv-row">
+            <span class="chip">image</span><span class="cv-arrow">→</span>
+            <span class="chip">CNN / ViT</span><span class="cv-arrow">→</span>
+            <span class="chip muted">1000-way head</span>
+          </div>
+          <div class="cv-row"><span class="chip amber">“dog”</span><span class="cv-arrow">←</span><span class="chip muted">one-hot label</span></div>
+          <div class="cv-note">标签集合固定；换一个任务，往往要重新标注、重新训练一个头。</div>
+        </div>
+        <div class="cv-panel highlight">
+          <div class="cv-label"><span>CLIP</span><span>open vocabulary</span></div>
+          <div class="cv-row">
+            <span class="chip">image</span><span class="cv-arrow">→</span>
+            <span class="chip cyan">image encoder</span>
+          </div>
+          <div class="cv-row">
+            <span class="chip">“a photo of a dog”</span><span class="cv-arrow">→</span>
+            <span class="chip amber">text encoder</span>
+          </div>
+          <div class="cv-row"><span class="cv-arrow">↘</span><span class="chip">shared embedding</span><span class="cv-arrow">↙</span></div>
+          <div class="cv-note">两塔在同一个空间里对齐；文本可以现场“生成”分类器。</div>
+        </div>
+      </div>
+
+      <p>
+        更准确地说，CLIP 学的是一个<strong>图文检索器</strong>：给一张图和一段文字，输出它们在语义上有多接近。
+        分类只是检索的一个用法——把“所有候选类别名”当作候选文本，选相似度最高的那个。
+        这也是为什么 CLIP 能无缝地做图文检索、开放词表检测、生成模型的条件编码，而不只是 ImageNet 分类。
+      </p>
+
+      <blockquote class="paper-quote">
+        <p>“The only interaction in a CLIP model between the image and text domain is a single dot product in a learned joint embedding space.”</p>
+        <cite>— Radford et al., CLIP, 2021</cite>
+      </blockquote>
+
+      <p>
+        这句话听起来很朴素，但它解释了 CLIP 的效率：图像塔和文本塔可以<strong>分开预计算</strong>。
+        100 万张图片、10 万条文本，不需要两两过一遍跨模态 Transformer；各自编码成向量，然后用矩阵乘法或近似最近邻检索。
+        这是“双塔”架构最重要的工程性质，也是它和后来的融合式多模态大模型（如 Flamingo、LLaVA）最根本的分工差异。
+      </p>
+
+      <div class="callout">
+        <span class="callout-title">一句话抓住 CLIP</span>
+        <p>
+          CLIP 不是“认识 1000 个类”的分类器，而是一个把图像和任意短语放进同一坐标系的<strong>对齐器</strong>。
+          它把“分类”变成了“在文本候选里做检索”，于是标签可以现场用自然语言写出来。
+        </p>
+      </div>
+
+      <p>
+        但“用语言监督”并不是免费的午餐。网页图文对噪声很大：alt text 可能是“IMG_2043.jpg”，
+        可能是一串 SEO 关键词，也可能和图片毫无关系。CLIP 的解法不是手工清洗每一张图，而是用<strong>对比学习 + 超大规模 + 数据分布设计</strong>
+        把噪声变成可承受的背景。数据问题会在 MetaCLIP 部分被彻底摊开。
+      </p>
+    </section>
+
+    <section class="section reveal" id="intuition">
+      <div class="section-head">
+        <div class="eyebrow"><span class="num">02</span> The matching game</div>
+        <h2>一场 32,768 人的配对游戏</h2>
+        <p class="section-intro">
+          想象一个巨大的候机厅，32,768 个人每人手里拿着一张照片和一句话。
+          规则只有一条：<strong>找到原本和你配对的那个人</strong>。其他人全是干扰项。
+          CLIP 的训练，本质上就是让模型在这个巨大的候选集合里做选择。
+        </p>
+      </div>
+
+      <p>
+        给定一个 batch 的 \(N\) 对图文 \((I_i, T_i)\)，CLIP 把每张图和每段文本都编码成向量，
+        然后计算一个 \(N \times N\) 的相似度矩阵。对角线是真实配对（正样本），
+        其余 \(N^2-N\) 个格子都是“错配”（负样本）。
+        当 \(N=32768\) 时，一个 batch 里就有约 <strong>10.7 亿</strong>个配对关系，其中只有 3.2 万个是正样本。
+      </p>
+
+      <div class="demo" id="matrixDemo">
+        <div class="demo-head">
+          <h4>互动：相似度矩阵里的正样本与负样本</h4>
+          <p class="small">鼠标悬停或键盘聚焦任意格子。数值是教学示意，不是真实 CLIP 输出。</p>
+        </div>
+        <p class="matrix-swipe">← 左右滑动查看完整矩阵 →</p>
+        <div class="matrix-wrap">
+          <div class="matrix-grid" id="matrixGrid" role="grid" aria-label="图文相似度矩阵，行是图片，列是文本"></div>
+        </div>
+        <div class="matrix-legend" aria-hidden="true">
+          <span><i class="lg-pos"></i>对角线：正样本（真实配对）</span>
+          <span><i class="lg-neg"></i>非对角线：负样本（batch 内的错配）</span>
+        </div>
+        <div class="matrix-readout" id="matrixReadout" aria-live="polite">
+          <span class="mr-badge pos">正样本</span>
+          <div class="mr-text">
+            <strong>图 1 ↔ 文 1</strong>
+            <span>对角线上的配对是唯一正样本。训练会把这一格的相似度往上拉，同时把同一行、同一列的其它格子往下压。</span>
+          </div>
+        </div>
+      </div>
+
+      <p>
+        为什么是“同一行、同一列”？因为这里其实同时训练了两个分类器：
+        对第 \(i\) 张图，在 \(N\) 段文本里选正确的那段（行方向）；
+        对第 \(j\) 段文本，在 \(N\) 张图里选正确的那张（列方向）。
+        这就是 CLIP 的<strong>对称损失</strong>（symmetric loss）。两个方向共享同一个相似度矩阵，但分类问题的负样本集合不同。
+      </p>
+
+      <div class="formula">
+        \[
+        \mathcal{L}_I=-\frac{1}{N}\sum_{i=1}^{N}\log
+        \frac{\exp(\ell_{ii})}{\sum_{j=1}^{N}\exp(\ell_{ij})},
+        \qquad
+        \mathcal{L}_T=-\frac{1}{N}\sum_{j=1}^{N}\log
+        \frac{\exp(\ell_{jj})}{\sum_{i=1}^{N}\exp(\ell_{ij})}
+        \]
+        \[
+        \mathcal{L}=\frac{1}{2}\left(\mathcal{L}_I+\mathcal{L}_T\right)
+        \]
+        <p class="formula-note">\(\ell_{ij}\) 是图像 \(i\) 与文本 \(j\) 的相似度 logit。\(\mathcal{L}_I\) 是“图选文”，\(\mathcal{L}_T\) 是“文选图”。</p>
+      </div>
+
+      <p>
+        从梯度看会更直观。对行方向，记 \(p_{i\to j}\) 为第 \(i\) 张图把第 \(j\) 段文本选为正样本的概率，则
+      </p>
+
+      <div class="formula">
+        \[
+        \frac{\partial \mathcal{L}_I}{\partial \ell_{ij}}
+        = p_{i\to j} - \mathbf{1}[j=i]
+        \]
+        <p class="formula-note">
+          对正样本（\(j=i\)），梯度是 \(p_{ii}-1<0\)：梯度下降会<strong>增大</strong>它；
+          对负样本，梯度是 \(p_{ij}>0\)：梯度下降会<strong>减小</strong>它。每一行的梯度之和为 0，像一场零和的注意力重新分配。
+        </p>
+      </div>
+
+      <h3>负样本是免费的，但不总是对的</h3>
+      <p>
+        “batch 内负样本”是 CLIP 高效的关键：不需要额外挖负样本，同一个 batch 的其它样本就是负样本。
+        代价是<strong>假负样本</strong>（false negatives）：两段不同的文字可能都准确描述了同一张图，
+        但对比损失会把它们互相推开；两张几乎一样的图配了不同文字，也会出现同样的问题。
+      </p>
+      <p>
+        CLIP 论文专门讨论过这一点：网页图文里存在大量近重复样本，模型甚至会对“同一张图的不同缩放/压缩版本”
+        给出偏低的相似度。他们训练了一个近重复检测器来做数据去重，并用合成增广来识别这类假负样本。
+        这也解释了一个常见的工程现象：<strong>对比学习的效果，既取决于负样本的数量，也取决于负样本的质量</strong>。
+      </p>
+
+      <div class="callout cyan">
+        <span class="callout-title">直觉校正</span>
+        <p>
+          对比学习不是简单地“让相似的东西更相似”。它真正优化的是：
+          <strong>在候选集合里，把正确配对排到最前面</strong>。
+          所以 batch 的组成、负样本的难度、假负样本的比例，都会改变模型学到的几何结构。
+        </p>
+      </div>
+    </section>
+
+    <section class="section reveal" id="architecture">
+      <div class="section-head">
+        <div class="eyebrow"><span class="num">03</span> Two towers</div>
+        <h2>双塔：两种模态，一个坐标系</h2>
+        <p class="section-intro">
+          CLIP 没有让图像和文本在每一层互相注意。它让两个独立的编码器各自把输入压成一个向量，
+          然后只在这个向量空间里做一次点积。简单、可缓存、可检索，也带来了信息瓶颈。
+        </p>
+      </div>
+
+      <div class="tower-diagram" aria-label="CLIP 双塔结构图">
+        <div class="tower">
+          <div class="icon" aria-hidden="true">▦</div>
+          <h4>Image encoder</h4>
+          <p>ViT-B/32、B/16、L/14；也有 ResNet 系列</p>
+          <span class="vec">→ 512-d / 768-d</span>
+        </div>
+        <div class="td-arrow" aria-hidden="true">→</div>
+        <div class="shared-space">
+          <span class="spark s1"></span><span class="spark s2"></span>
+          <span class="spark s3"></span><span class="spark s4"></span>
+          <span class="label">shared<br>embedding space<br><span style="color:var(--dim);font-size:.55rem">L2-normalized · cosine</span></span>
+        </div>
+        <div class="td-arrow" aria-hidden="true">→</div>
+        <div class="tower text">
+          <div class="icon" aria-hidden="true">¶</div>
+          <h4>Text encoder</h4>
+          <p>12 层 Transformer，512 宽，8 头，约 63M 参数</p>
+          <span class="vec">BPE · 49,152 vocab</span>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <caption class="sr-only">CLIP 两个编码器的关键设计</caption>
+          <thead>
+            <tr><th>部件</th><th>CLIP 的选择</th><th>为什么值得注意</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>图像塔</strong></td>
+              <td>ViT 或 ResNet；最后一层后接线性投影</td>
+              <td>ViT 把图像切成 patch；CLIP 在 patch + position embedding 后额外加了一层 LayerNorm</td>
+            </tr>
+            <tr>
+              <td><strong>文本塔</strong></td>
+              <td>12 层、512 宽、8 头；BPE 词表 49,152；最大 76 token</td>
+              <td>取 <code>[EOS]</code> 位置的最高层表示，做 LayerNorm + 线性投影</td>
+            </tr>
+            <tr>
+              <td><strong>投影</strong></td>
+              <td>只有线性层，没有 MLP</td>
+              <td>CLIP 发现非线性投影没有带来明显收益；保持结构简单</td>
+            </tr>
+            <tr>
+              <td><strong>相似度</strong></td>
+              <td>两个向量先 L2 归一化，再点积 = 余弦相似度</td>
+              <td>只比较方向，不比较模长；尺度由可学习温度控制</td>
+            </tr>
+            <tr>
+              <td><strong>融合</strong></td>
+              <td>没有跨模态注意力，只有最终一次点积</td>
+              <td>换来做检索和缓存；代价是细粒度组合推理能力有限</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-caption">文本塔使用 causal mask，保留“可初始化成语言模型”的可能性；CLIP 实际是从零训练，没有用 BERT/ImageNet 权重初始化。</p>
+
+      <p>
+        很多人第一次看 CLIP 会问：为什么文本塔这么小？在 CLIP 的缩放实验里，图像塔从 ResNet-50 一路放大到 ViT-L/14，
+        文本塔主要只放大宽度，深度基本不变。论文的观察是：<strong>CLIP 的性能对文本塔容量没有那么敏感</strong>。
+        这符合任务结构——文本塔不需要“理解世界”，它只需要把类别名、短语、描述映射到与视觉语义对齐的区域。
+      </p>
+
+      <div class="code-block">
+        <div class="code-head"><span><span class="dots"><i></i><i></i><i></i></span>clip_forward.py</span><button class="copy-btn" type="button">复制</button></div>
+        <pre><code><span class="cm"># 伪代码：CLIP 的核心前向与损失</span>
+<span class="kw">import</span> math
+<span class="kw">import</span> torch
+<span class="kw">import</span> torch.nn.functional <span class="kw">as</span> F
+
+<span class="kw">class</span> <span class="fn">CLIPLoss</span>(torch.nn.Module):
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, init_tau=<span class="num">0.07</span>):
+        <span class="kw">super</span>().__init__()
+        <span class="cm"># CLIP 学习 log(1 / tau)，从 1/0.07 附近开始</span>
+        self.logit_scale = torch.nn.Parameter(
+            torch.tensor(math.log(<span class="num">1.0</span> / init_tau))
+        )
+
+    <span class="kw">def</span> <span class="fn">forward</span>(self, image_emb, text_emb):
+        image_emb = F.normalize(image_emb, dim=<span class="num">-1</span>)
+        text_emb  = F.normalize(text_emb,  dim=<span class="num">-1</span>)
+
+        <span class="cm"># 防止温度过小导致 logits 爆炸；CLIP 把 scale 上限设为 100</span>
+        <span class="kw">with</span> torch.no_grad():
+            self.logit_scale.clamp_(max=math.log(<span class="num">100.0</span>))
+
+        logits = self.logit_scale.exp() * (image_emb @ text_emb.t())
+        labels = torch.arange(logits.size(<span class="num">0</span>), device=logits.device)
+
+        loss_i = F.cross_entropy(logits, labels)       <span class="cm"># 图选文</span>
+        loss_t = F.cross_entropy(logits.t(), labels)   <span class="cm"># 文选图</span>
+        <span class="kw">return</span> (loss_i + loss_t) / <span class="num">2</span></code></pre>
+      </div>
+
+      <div class="callout pink">
+        <span class="callout-title">一个容易被忽略的事实：模态鸿沟</span>
+        <p>
+          “共享空间”不等于“均匀混合”。训练后的图像向量和文本向量往往各自聚在不同的锥形区域里，
+          这种现象被称为 <strong>modality gap</strong>。结果是：同模态之间的余弦相似度通常更高，
+          跨模态的绝对阈值不能直接比较。做检索、去重或质量打分时，<strong>分数要按模型、按领域校准</strong>，
+          不能把“0.3 就是匹配”当成通用规律。
+        </p>
+      </div>
+    </section>
+
+    <section class="section reveal" id="objective">
+      <div class="section-head">
+        <div class="eyebrow"><span class="num">04</span> The objective</div>
+        <h2>InfoNCE：把“配对”写成分类问题</h2>
+        <p class="section-intro">
+          把相似度矩阵的每一行做 softmax，就得到一个 \(N\) 类分类问题：
+          第 \(i\) 张图属于“第 \(i\) 段文本”这一类。交叉熵只关心正样本有没有排到最前面。
+          这个目标在对比学习里叫 InfoNCE，在度量学习里叫 multi-class N-pair loss。
+        </p>
+      </div>
+
+      <p>
+        先定义归一化后的向量，再定义带温度的相似度：
+      </p>
+
+      <div class="formula">
+        \[
+        \hat{\mathbf{u}}_i=\frac{f_I(I_i)}{\lVert f_I(I_i)\rVert_2},
+        \qquad
+        \hat{\mathbf{v}}_j=\frac{f_T(T_j)}{\lVert f_T(T_j)\rVert_2},
+        \qquad
+        \ell_{ij}=\frac{\hat{\mathbf{u}}_i^\top \hat{\mathbf{v}}_j}{\tau}
+        \]
+        <p class="formula-note">
+          \(\tau\) 是温度。CLIP 实际学习的是 \(\log(1/\tau)\) 这个标量，初始化等价于 \(\tau=0.07\)，
+          并把 logit scale 上限截断在 100，避免训练早期数值爆炸。
+        </p>
+      </div>
+
+      <p>
+        温度决定了 softmax 有多“尖”。\(\tau\) 越小，相似度的微小差异被放大，模型更关注最难区分的负样本；
+        \(\tau\) 越大，分布越平滑，梯度更分散。CLIP 不把它当作固定超参数，而是让模型自己学。
+        下面这个互动可以直观看到温度对分布的影响。
+      </p>
+
+      <div class="demo" id="temperatureDemo">
+        <div class="demo-head">
+          <h4>互动：温度如何改变 softmax</h4>
+          <p class="small">固定 5 个 logits，只改变 \(\tau\)。注意“最大概率”和分布熵的变化。</p>
+        </div>
+        <div class="slider-row">
+          <label for="tauRange">温度 τ <output id="tauOut" for="tauRange">0.07</output></label>
+          <input type="range" id="tauRange" min="0.05" max="1.00" step="0.01" value="0.07">
+          <div class="preset-btns" aria-label="温度预设">
+            <button type="button" data-tau="0.07">0.07</button>
+            <button type="button" data-tau="0.20">0.20</button>
+            <button type="button" data-tau="0.50">0.50</button>
+          </div>
+        </div>
+        <div class="temp-bars" id="tempBars"></div>
+        <div class="demo-readout">
+          <span>最大概率 <b id="tempMax">—</b></span>
+          <span>分布熵 <b id="tempEntropy">—</b></span>
+          <span>有效候选数 <b id="tempEff">—</b></span>
+        </div>
+        <p class="demo-note">教学示意：logits = [2.4, 1.9, 1.1, 0.4, −0.3]。真实 CLIP 的相似度范围、温度学习轨迹与 batch 组成都会影响分布。</p>
+      </div>
+
+      <p>
+        为什么用交叉熵，而不是直接回归相似度？因为“绝对相似度”没有稳定的监督目标。
+        对一张图，可能有无数句都算正确的描述，我们不知道“正确相似度”应该是 0.8 还是 0.6。
+        但“在候选里谁排第一”是明确的。交叉熵只要求<strong>相对排序正确</strong>，这正是对比学习能从噪声标签里活下来的原因。
+      </p>
+
+      <h3>大 batch 的收益与代价</h3>
+      <p>
+        batch 越大，负样本越多，模型越难“蒙混过关”。CLIP 用 32,768 的全局 batch，
+        在当时的硬件条件下靠混合精度、梯度检查点、半精度 Adam 统计量、相似度分片计算才塞得下。
+        但大 batch 不是免费的：
+      </p>
+      <ul>
+        <li><strong>假负样本更多。</strong> 32k 个候选中，难免有语义上其实匹配的“错配”，模型会被迫把正确的东西推开。</li>
+        <li><strong>优化更难。</strong> 超大 batch 需要仔细调学习率、warmup、权重衰减和温度截断。</li>
+        <li><strong>算力门槛高。</strong> 这也是后来 SigLIP 这类“成对 sigmoid 损失”出现的动机之一：不需要对整个 batch 做 softmax，小 batch 也能训练。</li>
+      </ul>
+
+      <div class="callout">
+        <span class="callout-title">不要把 32,768 当成神圣数字</span>
+        <p>
+          它是在“负样本多样性、显存、通信、训练稳定性”之间调出来的工程解。
+          真正要记住的是：<strong>对比学习的效果，与候选集合的规模和组成强相关</strong>。
+          换数据、换模型、换硬件，最优 batch 会变。
+        </p>
+      </div>
+    </section>
+
+    <section class="section reveal" id="zeroshot">
+      <div class="section-head">
+        <div class="eyebrow"><span class="num">05</span> Zero-shot</div>
+        <h2>零样本：用一句话，现场印一个分类器</h2>
+        <p class="section-intro">
+          CLIP 最迷人的能力不是“分类”，而是<strong>用文本塔生成分类器</strong>。
+          你写下候选类别名，文本塔把它们变成一组权重；图像塔输出特征；两者做余弦相似度 + softmax，就得到分类结果。
+          整个过程不需要任何下游训练样本。
+        </p>
+      </div>
+
+      <div class="pipeline" aria-label="零样本分类流程">
+        <div class="pipe-step"><span class="n">1</span><strong>写候选类别</strong><small>“dog”, “cat”, “pizza”…</small></div>
+        <div class="pipe-arrow" aria-hidden="true">→</div>
+        <div class="pipe-step"><span class="n">2</span><strong>套 prompt 模板</strong><small>“a photo of a {}”</small></div>
+        <div class="pipe-arrow" aria-hidden="true">→</div>
+        <div class="pipe-step"><span class="n">3</span><strong>文本塔编码</strong><small>得到类别向量，可缓存</small></div>
+        <div class="pipe-arrow" aria-hidden="true">→</div>
+        <div class="pipe-step"><span class="n">4</span><strong>图像塔编码</strong><small>得到图像向量</small></div>
+        <div class="pipe-arrow" aria-hidden="true">→</div>
+        <div class="pipe-step"><span class="n">5</span><strong>余弦 + softmax</strong><small>选最匹配的类别</small></div>
+      </div>
+
+      <p>
+        用公式写出来，zero-shot 分类就是“没有 bias 的、权重由文本生成的多项逻辑回归”：
+      </p>
+
+      <div class="formula">
+        \[
+        \mathbf{w}_c=\operatorname{norm}\left(f_T(\text{prompt}(c))\right),
+        \qquad
+        p(y=c\mid x)=\frac{\exp(\hat{\mathbf{x}}^\top \mathbf{w}_c/\tau)}
+        {\sum_{c'=1}^{C}\exp(\hat{\mathbf{x}}^\top \mathbf{w}_{c'}/\tau)}
+        \]
+        <p class="formula-note">
+          \(\hat{\mathbf{x}}\) 是 L2 归一化后的图像向量，\(\mathbf{w}_c\) 是 L2 归一化后的类别文本向量。
+          分母只对候选类别求和；文本塔的输出就是分类器的权重。
+        </p>
+      </div>
+
+      <p>
+        CLIP 论文把文本塔称为一个 <strong>hypernetwork</strong>：它不直接分类，而是“生成”分类器的权重。
+        这个视角很好地解释了零样本的几个特点：类别名是模型接口的一部分；
+        换一种说法，等于换了一组权重；prompt 的写法会改变决策边界。
+      </p>
+
+      <h3>Prompt 不是玄学，它是在补分布</h3>
+      <p>
+        预训练文大多不是孤零零的一个词，而是“a photo of a dog”“a cat sitting on a sofa”这样的句子。
+        测试时如果只给“dog”，文本塔看到的输入分布和训练时不一致。
+        加上 “a photo of a {}” 能把类别名放回更常见的上下文里。论文报告，仅这一个模板就在 ImageNet 上带来约 1.3% 的提升；
+        在 ImageNet 上集成 80 个模板，又额外提升约 3.5%；合起来，prompt engineering + ensembling
+        在 36 个数据集上平均提升接近 5 个点。
+      </p>
+
+      <div class="formula">
+        \[
+        \mathbf{w}_c=\operatorname{norm}\left(
+        \frac{1}{M}\sum_{m=1}^{M}\operatorname{norm}\left(f_T(t_m(c))\right)
+        \right)
+        \]
+        <p class="formula-note">
+          集成发生在 embedding 空间：先把每个模板的文本向量归一化，再平均，最后再归一化。
+          不是对概率做平均。这样可以把 \(M\) 个模板的“分类器”压缩成一个可缓存的类别向量。
+        </p>
+      </div>
+
+      <p>
+        下面是一个教学用的零样本分类玩具。它用固定的“相似度”分数模拟 CLIP 的输出，
+        重点不是数值本身，而是观察两件事：<strong>softmax 如何把相似度变成概率</strong>，
+        以及<strong>同一个图像在不同 prompt 下，类别概率如何移动</strong>。
+      </p>
+
+      <div class="demo" id="zeroShotDemo">
+        <div class="demo-head">
+          <h4>互动：一张图，四个候选类别</h4>
+          <p class="small">选择图片与 prompt 模板。分数为手写教学向量，不是真实 CLIP 推理结果。</p>
+        </div>
+
+        <div class="zs-grid">
+          <div>
+            <div class="zs-thumbs" id="zsThumbs" role="group" aria-label="选择图像">
+              <button class="zs-thumb active" type="button" data-img="dog">
+                <span class="emoji" aria-hidden="true">🐕</span><span class="t">草地上的狗</span>
+              </button>
+              <button class="zs-thumb" type="button" data-img="cat">
+                <span class="emoji" aria-hidden="true">🐈</span><span class="t">沙发上的猫</span>
+              </button>
+              <button class="zs-thumb" type="button" data-img="pizza">
+                <span class="emoji" aria-hidden="true">🍕</span><span class="t">桌上的披萨</span>
+              </button>
+              <button class="zs-thumb" type="button" data-img="car">
+                <span class="emoji" aria-hidden="true">🚗</span><span class="t">路边的跑车</span>
+              </button>
+            </div>
+
+            <div class="zs-select-row">
+              <label for="promptSelect">Prompt 模板</label>
+              <select id="promptSelect">
+                <option value="plain">只用类别名：{}</option>
+                <option value="photo" selected>a photo of a {}</option>
+                <option value="pet">a photo of a {}, a type of pet</option>
+                <option value="blurry">a blurry photo of a {}</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <div class="zs-result">
+              <div class="top"><span>TOP-1</span><span id="zsTau">τ = 0.10</span></div>
+              <div class="winner" id="zsWinner">a dog</div>
+              <div class="prob" id="zsProb">—</div>
+              <p id="zsExplain">概率由 softmax 计算；换一个模板，文本锚点会移动。</p>
+            </div>
+            <div class="zs-bars" id="zsBars" aria-label="类别概率条形图"></div>
+          </div>
+        </div>
+
+        <p class="demo-note">
+          真实 CLIP 通常会在 embedding 空间集成几十个模板，并在下游数据上选择模板集；
+          模板收益依数据集而变，不是“越具体越好”。论文里对宠物、食物、飞机、卫星图等任务使用了不同的上下文。
+        </p>
+      </div>
+
+      <p>
+        Prompt 也暴露了 CLIP 的脆弱性。类别名本身可能歧义：ImageNet 里既有“construction crane”（起重机），
+        也有“crane”（鹤）；Oxford Pets 里的“boxer”是狗，不是拳击手。没有上下文时，文本塔只能猜词义。
+        这也是为什么 prompt engineering 在 CLIP 时代突然变得重要：<strong>你在用自然语言给模型写接口</strong>，
+        接口的措辞会改变结果。
+      </p>
+
+      <div class="callout cyan">
+        <span class="callout-title">零样本不是“没有先验”</span>
+        <p>
+          零样本分类没有下游训练样本，但它依赖预训练时见过类似的语言上下文、依赖类别名足够可描述、
+          依赖 prompt 把类别放回训练分布。它省掉的是“标注 + 训练一个头”，不是省掉所有先验。
+        </p>
+      </div>
+    </section>
+
+    <section class="section reveal" id="training">
+      <div class="section-head">
+        <div class="eyebrow"><span class="num">06</span> The recipe</div>
+        <h2>训练配方：规模、批次与稳定性</h2>
+        <p class="section-intro">
+          CLIP 的方法部分异常简单：两个编码器、一个线性投影、一个对称交叉熵。
+          真正难复现的是配方背后的规模：4 亿图文对、32,768 的 batch、32 个 epoch，以及为塞下这些数字做的工程优化。
+        </p>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-card amber"><strong>400M</strong><span>WIT 图文对</span></div>
+        <div class="stat-card cyan"><strong>32,768</strong><span>全局 batch size</span></div>
+        <div class="stat-card pink"><strong>32</strong><span>训练 epoch</span></div>
+        <div class="stat-card"><strong>12 days</strong><span>ViT-L/14 · 256×V100</span></div>
+      </div>
+
+      <p>
+        论文训练了 5 个 ResNet 和 3 个 ViT，覆盖近两个数量级的计算量。所有模型都训练 32 个 epoch；
+        使用 Adam + decoupled weight decay（AdamW 风格）、余弦学习率调度、混合精度。
+        为了省显存，还用了梯度检查点、半精度 Adam 统计量、半精度随机舍入的文本塔权重，
+        并把相似度矩阵的计算分片到多个 GPU。
+      </p>
+
+      <p>
+        数据增强也极简：图像只做随机方形裁剪，文本没有额外增强。
+        这听起来反直觉——现代视觉模型通常依赖大量增强。CLIP 的判断是：数据量足够大时，过拟合不是主要矛盾，
+        增强带来的分布偏移反而可能干扰图文对齐。这个选择也解释了它在低分辨率数据集（如 CIFAR）上并不总是占优。
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <caption class="sr-only">CLIP 训练的关键工程选择</caption>
+          <thead><tr><th>选择</th><th>做法</th><th>作用</th></tr></thead>
+          <tbody>
+            <tr><td><strong>优化器</strong></td><td>Adam + decoupled weight decay，余弦调度</td><td>大 batch 下更稳定；权重衰减不作用于 gain/bias</td></tr>
+            <tr><td><strong>温度</strong></td><td>可学习 logit scale，初始 1/0.07，上限 100</td><td>让模型自己控制分布的尖锐程度；上限防止数值爆炸</td></tr>
+            <tr><td><strong>精度</strong></td><td>混合精度；半精度 Adam 统计量；随机舍入</td><td>省显存、提吞吐；随机舍入减少累积误差</td></tr>
+            <tr><td><strong>相似度</strong></td><td>分片计算 pairwise logits</td><td>32k×32k 的矩阵不可能单卡放下</td></tr>
+            <tr><td><strong>初始化</strong></td><td>从零训练，不用 ImageNet / BERT 预训练权重</td><td>避免把外部监督混进来，保证“纯图文预训练”的结论干净</td></tr>
+            <tr><td><strong>高分辨率</strong></td><td>ViT-L/14 额外在 336px 上训练 1 个 epoch</td><td>提升细粒度识别；最终 76.2% 的模型是 L/14@336px</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>为什么对比目标比“生成描述”更高效</h3>
+      <p>
+        CLIP 论文先试过生成式方案：给图像，逐词生成配对的文本。问题是网页文本太发散——
+        同一张图可以有无数种正确描述，逐词预测会把大量算力花在“用哪种说法”上，而不是“图里有什么”。
+        论文的对比实验很能说明问题：在零样本 ImageNet 迁移效率上，预测 bag-of-words 的基线比 caption 生成 Transformer 快约 3 倍；
+        把目标换成对比学习，又比 bag-of-words 快约 4 倍。
+      </p>
+
+      <div class="callout green">
+        <span class="callout-title">效率的根源</span>
+        <p>
+          对比目标不要求模型复现某一句具体的话，只要求它在候选集合里把正确的那句排到最前。
+          这把“生成所有细节”的难题，变成了“相对排序”的难题——更适合从嘈杂的网页文本里学习。
+        </p>
+      </div>
+
+      <p>
+        另一个值得记住的结论是<strong>可预测性</strong>：在 CLIP 的 5 个模型、44 倍计算量范围里，
+        零样本误差在对数-对数坐标上近似线性。也就是说，提升计算量带来的迁移性能，大体上可以提前估计。
+        这让 CLIP 不只是一次性成果，而是一条可扩展的路线。后来的 OpenCLIP、EVA-CLIP、SigLIP、MetaCLIP，
+        基本都在这条路线上换数据、换目标、换规模。
+      </p>
+
+      <div class="callout">
+        <span class="callout-title">复现的难点不在代码</span>
+        <p>
+          CLIP 的模型代码不复杂，真正难的是 4 亿对数据、32k batch 的训练工程，以及数据分布。
+          这也解释了为什么 MetaCLIP 的贡献不是“又一个 CLIP 变体”，而是把<strong>数据配方</strong>变成可讨论、可复现的对象。
+        </p>
+      </div>
+    </section>
+
+    <section class="section reveal" id="learned">
+      <div class="section-head">
+        <div class="eyebrow"><span class="num">07</span> What it learns</div>
+        <h2>它学到了什么：对齐、均匀性，以及一个可迁移的视觉词典</h2>
+        <p class="section-intro">
+          CLIP 没有显式要求“同类图像要聚在一起”，但对比目标间接塑造了几何结构：
+          正样本对靠拢（alignment），所有样本在球面上尽量铺开（uniformity）。
+          这两件事共同决定了一个表征好不好用。
+        </p>
+      </div>
+
+      <p>
+        Wang &amp; Isola 在一篇很有影响力的分析里，把对比学习的目标拆成两个可度量的量：
+      </p>
+
+      <div class="formula">
+        \[
+        \mathcal{L}_{\text{align}}
+        =\mathbb{E}_{(x,y)\sim p_{\text{pos}}}
+        \left\lVert f(x)-g(y)\right\rVert_2^2
+        \]
+        \[
+        \mathcal{L}_{\text{uniform}}
+        =\log \mathbb{E}_{x,y\sim p_{\text{data}}}
+        \exp\left(-2\left\lVert f(x)-g(y)\right\rVert_2^2\right)
+        \]
+        <p class="formula-note">
+          alignment 衡量正样本对有多近；uniformity 衡量特征在球面上铺得有多开。
+          这不是 CLIP 的原始损失，而是一个解释对比表征的透镜：太挤会丢失区分度，太散会丢失语义。
+        </p>
+      </div>
+
+      <p>
+        一个训练良好的 CLIP 图像塔，价值在于它变成了一个<strong>可迁移的视觉词典</strong>。
+        冻结图像塔，只在其上训练一个线性分类器（linear probe），就能在大量数据集上取得很强的结果。
+        在 CLIP 论文的 27 个数据集评测里，zero-shot CLIP 甚至能在其中 16 个上超过“ResNet-50 特征 + 全监督线性分类器”的基线，
+        包括 ImageNet。更直观的对比是：在 ImageNet 上，CLIP 零样本 76.2%，与原始 ResNet-50 的全监督精度相当，
+        却没有用过 ImageNet 的 128 万张训练图。论文的平均结果还显示，zero-shot 大约相当于 4-shot 线性探针，
+        接近最好的 16-shot 结果。这说明它学到的不是某个数据集的标签，而是更通用的视觉语义。
+      </p>
+
+      <div class="grid-2">
+        <div class="card">
+          <span class="tag cyan">Zero-shot</span>
+          <h4>没有下游样本</h4>
+          <p>用类别名 + prompt 生成分类器。灵活、便宜、适合快速试错和开放词表场景；但受 prompt、类别名和领域差异影响大。</p>
+        </div>
+        <div class="card">
+          <span class="tag amber">Linear probe</span>
+          <h4>有少量标注</h4>
+          <p>冻结图像塔，只训练一个线性层。通常比 zero-shot 更稳、更高；适合你有标注但不想端到端微调的场景。</p>
+        </div>
+      </div>
+
+      <p>
+        论文还报告了一个常被引用的鲁棒性结果：在 ImageNet 的自然分布偏移数据集上，
+        zero-shot CLIP 能把“ImageNet 精度”和“偏移数据精度”之间的差距缩小最多约 75%。
+        这不是说 CLIP 不会过拟合，而是说它没有把全部赌注押在 ImageNet 的特定视觉分布上。
+        但别把它读成“CLIP 对任何分布偏移都稳”——MNIST 就是一个反例：CLIP 在手写数字上只有约 88%，
+        甚至不如“原始像素 + 逻辑回归”。原因是预训练数据里几乎没有类似 MNIST 的样本。
+      </p>
+
+      <div class="app-grid">
+        <div class="app-item">
+          <h4>零样本分类 / 图文检索</h4>
+          <p>用自然语言定义类别；以图搜文、以文搜图、以图搜图。embedding 可离线建索引，适合大规模检索。</p>
+          <span class="use">retrieval · classification</span>
+        </div>
+        <div class="app-item">
+          <h4>开放词表检测与分割</h4>
+          <p>OWL-ViT、CLIPSeg 等把 CLIP 的图文对齐迁移到区域/像素级别，用文本提示找任意物体。</p>
+          <span class="use">detection · segmentation</span>
+        </div>
+        <div class="app-item">
+          <h4>生成模型的条件编码</h4>
+          <p>DALL·E 2 的 unCLIP 用 CLIP 图像/文本表征做条件；Stable Diffusion 1.x 也用 CLIP 文本塔作为文本编码器。</p>
+          <span class="use">generation · conditioning</span>
+        </div>
+        <div class="app-item">
+          <h4>图文一致性评分</h4>
+          <p>CLIPScore 用图文余弦相似度做参考无关的评估信号，常用于 caption 质量、图文匹配、数据筛选。</p>
+          <span class="use">evaluation · data quality</span>
+        </div>
+        <div class="app-item">
+          <h4>聚类、去重、覆盖分析</h4>
+          <p>图像/文本 embedding 可用于近重复检测、语义聚类、长尾覆盖分析。适合做数据地图，而不是直接当标签。</p>
+          <span class="use">data curation · clustering</span>
+        </div>
+        <div class="app-item">
+          <h4>多模态系统的视觉骨干</h4>
+          <p>很多 VLM、机器人和检索系统把 CLIP/SigLIP 图像塔当作冻结或轻量微调的视觉编码器。</p>
+          <span class="use">backbone · transfer</span>
+        </div>
+      </div>
+
+      <div class="callout pink">
+        <span class="callout-title">CLIPScore 不是“真理分数”</span>
+        <p>
+          CLIPScore 与人类判断有相关性，但它对语法、细节幻觉、空间关系、计数并不敏感，
+          而且高度依赖具体模型和领域。用它做数据质量时，应该把它当作<strong>一个可校准的信号</strong>：
+          在你的黄金集上测 PR 曲线、分片看错误、和人工复核结合，而不是设一个全局阈值就上线。
+        </p>
+      </div>
+    </section>
+
+    <section class="section reveal" id="limits">
+      <div class="section-head">
+        <div class="eyebrow"><span class="num">08</span> The edges</div>
+        <h2>边界：CLIP 不擅长什么</h2>
+        <p class="section-intro">
+          CLIP 的强项是“广而浅”的语义匹配：它知道“狗”和“草地”经常一起出现，
+          但它不擅长精确的结构、关系、计数和细粒度判断。理解边界，比记住 76.2% 更重要。
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <span class="tag pink">Composition</span>
+          <h4>组合与关系</h4>
+          <p>“红色立方体在蓝色球体上面”和“蓝色立方体在红色球体上面”，词袋很像，空间关系却相反。双塔只在最后做一次点积，缺少 token 级的跨模态交互，容易把关系弄反。</p>
+        </div>
+        <div class="card">
+          <span class="tag pink">Counting</span>
+          <h4>计数、空间、细节</h4>
+          <p>数物体、判断左右、读小字、区分相似纹理，都不是它的强项。CLEVR 计数、KITTI 距离、GTSRB 交通标志等任务上，zero-shot 明显偏弱。</p>
+        </div>
+        <div class="card">
+          <span class="tag pink">Domain</span>
+          <h4>专业域与低资源分布</h4>
+          <p>医学影像、卫星图、手写数字、工业缺陷，如果预训练数据里几乎没有相似样本，CLIP 的“通用语义”帮不上忙。MNIST 上它甚至不如像素级逻辑回归。</p>
+        </div>
+        <div class="card">
+          <span class="tag pink">Prompt</span>
+          <h4>类别名与 prompt 敏感</h4>
+          <p>同义词、词义歧义、模板措辞都会改变结果。“crane”是鹤还是起重机？“boxer”是狗还是拳击手？没有上下文时，文本塔只能猜。</p>
+        </div>
+        <div class="card">
+          <span class="tag pink">Bias</span>
+          <h4>数据偏见与安全</h4>
+          <p>网页数据携带刻板印象、地理与文化偏差，以及版权/隐私问题。CLIP 可以把这些偏见编码进“零样本分类器”，并用于对人和敏感属性的推断——这类用法风险很高。</p>
+        </div>
+        <div class="card">
+          <span class="tag pink">Calibration</span>
+          <h4>模态鸿沟与分数校准</h4>
+          <p>图文向量不在同一个均匀区域，跨模态余弦的绝对值不可直接比较。不同模型、不同领域的分数分布也不同，阈值必须校准。</p>
+        </div>
+      </div>
+
+      <p class="mt-24">
+        还有一个更隐蔽的问题：<strong>评测本身</strong>。ImageNet 零样本是一个漂亮的门面，但 CLIP 论文的 26 个任务平均准确率
+        远低于 ImageNet 上的表现；很多专业任务仍然打不过全监督基线。更不用说网页预训练数据与下游测试集可能存在重叠，
+        高分会部分来自“见过类似图片”。看 CLIP 类模型时，至少要看三件事：<strong>任务切片、分布偏移、数据污染</strong>。
+      </p>
+
+      <div class="callout">
+        <span class="callout-title">一个更准确的定位</span>
+        <p>
+          CLIP 是一个<strong>语义检索与表征模型</strong>，不是推理模型，也不是可靠的知识库。
+          它适合做“从大规模候选中召回/排序/对齐”，不适合单独承担“精确判断、计数、关系推理、敏感决策”。
+          在系统里，它通常是一个组件，而不是终审法官。
+        </p>
+      </div>
+    </section>
+
+    <section class="section reveal" id="metaclip">
+      <div class="section-head">
+        <div class="eyebrow"><span class="num">09</span> MetaCLIP</div>
+        <h2>MetaCLIP：把 CLIP 的数据配方拆开</h2>
+        <p class="section-intro">
+          CLIP 公开了模型、代码和权重，却没有公开 WIT 数据。于是社区只能猜：
+          到底是因为架构好、目标好，还是因为那 4 亿对数据？MetaCLIP 的回答很直接：
+          <strong>先别换模型，先把数据配方复现出来。</strong>
+        </p>
+      </div>
+
+      <blockquote class="paper-quote">
+        <p>“We believe that the main ingredient to the success of CLIP is its data and not the model architecture or pre-training objective.”</p>
+        <cite>— Xu et al., Demystifying CLIP Data (MetaCLIP), 2023</cite>
+      </blockquote>
+
+      <p>
+        CLIP 论文对 WIT 的描述只有几句：从公开网页收集 4 亿对图文；为了覆盖尽可能广的视觉概念，
+        用 50 万条 query 去匹配文本，每个 query 最多保留 2 万对。MetaCLIP 把这几句话当作“可执行的规格”，
+        重建了 query 表、匹配流程和平衡策略，得到一套透明、可复现的数据管线。
+      </p>
+
+      <div class="callout">
+        <span class="callout-title">先澄清一个词：metadata 不是网页 meta tag</span>
+        <p>
+          MetaCLIP 里的 <strong>metadata</strong> 指的是从 CLIP 论文描述中重建的
+          <strong>50 万条概念/查询表</strong>（词、短语、WordNet synset、Wikipedia 标题等），
+          不是网页的 <code>&lt;meta&gt;</code> 标签，也不是 alt text 本身。
+          这套表用来判断“这段网页文本提到了哪些视觉概念”，从而给数据打上结构化的概念标签。
+        </p>
+      </div>
+
+      <h3>第一步：重建 50 万条 query</h3>
+      <p>
+        CLIP 原文说，query 表由四部分组成：英文 Wikipedia 中出现至少 100 次的词、
+        高 PMI 的 bi-gram、搜索量较高的 Wikipedia 文章标题，以及所有 WordNet synset。
+        MetaCLIP 按这些描述重建，并估计了论文没有公开的阈值：
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <caption class="sr-only">MetaCLIP 重建的 metadata 组成</caption>
+          <thead><tr><th>来源</th><th class="num">条目数</th><th>筛选条件</th></tr></thead>
+          <tbody>
+            <tr><td>WordNet synsets</td><td class="num">86,654</td><td>全部加入</td></tr>
+            <tr><td>Wikipedia uni-gram</td><td class="num">251,465</td><td>英文出现次数 ≥ 100</td></tr>
+            <tr><td>Wikipedia bi-gram</td><td class="num">100,646</td><td>PMI ≥ 30（估计）</td></tr>
+            <tr><td>Wikipedia titles</td><td class="num">61,235</td><td>页面浏览量 ≥ 70（估计）</td></tr>
+            <tr><td><strong>合计</strong></td><td class="num"><strong>500,000</strong></td><td>与 CLIP 的 50 万 query 对齐</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-caption">数据来自 MetaCLIP 论文 Table 1。CLIP 原文没有公布 bi-gram 与标题的具体阈值，MetaCLIP 通过预算反推估计。</p>
+
+      <div class="callout">
+        <span class="callout-title">它是近似，不是“原版 WIT 复刻”</span>
+        <p>
+          CLIP 的原始数据源、部分阈值和采样细节并未公开。MetaCLIP 的目标不是声称 100% 还原 WIT，
+          而是在公开描述上构造一条<strong>可执行、可审计、可复现的近似管线</strong>。
+          这也是读这类工作时要保留的边界：结论来自“这套近似 + 受控实验”，不是来自“我们拿到了 OpenAI 的原始数据”。
+        </p>
+      </div>
+
+      <h3>第二步：从 Common Crawl 到 400M 平衡子集</h3>
+      <p>
+        MetaCLIP 用 Common Crawl 的 15 个快照（2021-01 到 2023-01）作为原始池，
+        先做语言识别和基础去重，得到约 16 亿对图文。然后对每段文本做 query 子串匹配：
+        只要文本包含某个 query，就建立一条“文本 → 概念”的边。
+        一条文本平均命中约 3.5 个概念，总共产生约 56 亿次匹配。
+        大约一半的英文图文对能通过这一关。
+      </p>
+
+      <div class="pipeline" aria-label="MetaCLIP 数据管线">
+        <div class="pipe-step"><span class="n">1</span><strong>Common Crawl</strong><small>15 个快照 · 约 1.6B 图文对</small></div>
+        <div class="pipe-arrow" aria-hidden="true">→</div>
+        <div class="pipe-step"><span class="n">2</span><strong>Query 匹配</strong><small>50 万概念 · 5.6B 次命中</small></div>
+        <div class="pipe-arrow" aria-hidden="true">→</div>
+        <div class="pipe-step"><span class="n">3</span><strong>计数 / 倒排</strong><small>每个概念有多少条文本</small></div>
+        <div class="pipe-arrow" aria-hidden="true">→</div>
+        <div class="pipe-step"><span class="n">4</span><strong>按 t 平衡</strong><small>每个概念最多 t=20k 条</small></div>
+        <div class="pipe-arrow" aria-hidden="true">→</div>
+        <div class="pipe-step"><span class="n">5</span><strong>400M 子集</strong><small>用于 CLIP 训练</small></div>
+      </div>
+
+      <p>
+        这里最关键的发现是<strong>长尾</strong>：50 万条 query 里，约 11.4 万条一条都没匹配上；
+        而命中数超过 2 万的概念只有约 1.6 万条，占 query 总数的 3.2%，
+        却贡献了约 95% 的匹配次数。换句话说，如果不做任何平衡，训练数据会被极少数“头部概念”统治。
+      </p>
+
+      <p>
+        与 LAION 等“用 CLIP 给图文对打分再过滤”的路线不同，MetaCLIP 的策展是<strong>纯文本侧</strong>的：
+        先匹配概念，再按概念分布采样，不依赖一个预训练视觉模型来当裁判。
+        这既避免了“用 CLIP 过滤 CLIP 数据”的循环偏见，也让管线更便宜、更透明——代价是它不理解图像内容，
+        只能通过文本和概念分布间接控制视觉覆盖。
+      </p>
+
+      <div class="stat-grid">
+        <div class="stat-card pink"><strong>114K</strong><span>零命中的 query</span></div>
+        <div class="stat-card amber"><strong>3.2%</strong><span>命中 &gt;20k 的概念占比</span></div>
+        <div class="stat-card cyan"><strong>≈95%</strong><span>这些概念贡献的匹配量</span></div>
+        <div class="stat-card"><strong>25%</strong><span>1.6B 池子最终保留比例</span></div>
+      </div>
+
+      <p>
+        头部概念里有很多停用词和泛词：“of”“the”“in”“and”“photo”“image”。
+        它们并不是纯粹的垃圾——停用词能让文本变成语法完整的句子，而不是关键词列表；
+        但如果不加限制，模型会看到几千万条“untitled photo”之类的无信息配对。
+        MetaCLIP 的解法不是把它们删光，而是<strong>给每个概念设一个上限</strong>。
+      </p>
+
+      <div class="callout green">
+        <span class="callout-title">过滤器会误删信号</span>
+        <p>
+          一个很典型的陷阱：用“文本至少 5 个字符”过滤，会删掉“dog”；用“不能包含数字”过滤，
+          会删掉 OCR、日期、价格等任务需要的信号。MetaCLIP 不逐项删除可疑模式，
+          而是用概念匹配 + 平衡保留信号、限制头部。这也是数据质量工作里值得记住的一课：
+          <strong>“干净”不等于“有效”</strong>，过滤器本身会引入偏见。
+        </p>
+      </div>
+
+      <h3>平衡后的结果</h3>
+      <p>
+        在完全相同的模型结构、训练预算和评估协议下，MetaCLIP 的 400M 数据在 ImageNet 零样本和 26 个任务平均上都优于 CLIP 的 WIT400M：
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <caption class="sr-only">MetaCLIP 400M 与 CLIP WIT400M 的对比</caption>
+          <thead>
+            <tr><th>模型</th><th class="num">CLIP ImageNet</th><th class="num">MetaCLIP ImageNet</th><th class="num">CLIP 26-task avg</th><th class="num">MetaCLIP 26-task avg</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>ViT-B/32</td><td class="num">63.4</td><td class="num"><strong>65.5</strong></td><td class="num">56.6</td><td class="num"><strong>58.2</strong></td></tr>
+            <tr><td>ViT-B/16</td><td class="num">68.3</td><td class="num"><strong>70.8</strong></td><td class="num">59.6</td><td class="num"><strong>61.1</strong></td></tr>
+            <tr><td>ViT-L/14</td><td class="num">75.5</td><td class="num"><strong>76.2</strong></td><td class="num">65.7</td><td class="num"><strong>67.1</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-caption">同一训练配方，只换数据。CLIP 数据为 WIT400M；MetaCLIP 为 Common Crawl 400M。数字来自论文 Table 4。</p>
+
+      <p>
+        更值得注意的是，MetaCLIP 把数据扩到 1B / 2.5B 后，在同样的训练预算下继续提升：
+        1B 数据下 ViT-B/16 达到 72.4%；2.5B 数据下 ViT-L/14 79.2%、ViT-H/14 80.5%、ViT-bigG/14 82.1%。
+        这不是“更大的模型”单独带来的，而是“更对的数据分布 + 同样的计算”一起带来的。
+      </p>
+
+      <div class="demo">
+        <div class="demo-head">
+          <h4>固定训练预算下，数据配方的影响</h4>
+          <p class="small">ViT-B/32 · ImageNet 零样本 · 约 12.8B 已见图文对</p>
+        </div>
+        <div class="temp-bars">
+          <div class="bar-row"><span class="name">Raw English</span><div class="bar-track"><div class="bar-fill" style="width:82%"></div></div><span class="val">57.4%</span></div>
+          <div class="bar-row"><span class="name">LAION-400M</span><div class="bar-track"><div class="bar-fill" style="width:86%"></div></div><span class="val">60.0%</span></div>
+          <div class="bar-row"><span class="name">No balance</span><div class="bar-track"><div class="bar-fill" style="width:87%"></div></div><span class="val">60.8%</span></div>
+          <div class="bar-row"><span class="name">CLIP WIT</span><div class="bar-track"><div class="bar-fill" style="width:91%"></div></div><span class="val">63.4%</span></div>
+          <div class="bar-row"><span class="name">MetaCLIP</span><div class="bar-track"><div class="bar-fill pink" style="width:94%"></div></div><span class="val">65.5%</span></div>
+        </div>
+        <p class="demo-note">条形宽度为相对示意（统一以 70% 为满刻度），数值来自论文 Figure 1 与正文。重点是对比“同样 400M、同样训练步数”下，匹配与平衡各带来多少增益。</p>
+      </div>
+
+      <div class="callout cyan">
+        <span class="callout-title">MetaCLIP 的方法论意义</span>
+        <p>
+          它没有提出一个新的损失函数，也没有换一个更复杂的架构。它做的是：
+          <strong>把一个不可见的工业数据管线，变成可审计、可复现、可讨论的算法</strong>。
+          这比“再训一个更强的 CLIP”更有价值——因为它让“数据分布”成为可以独立研究的变量。
+        </p>
+      </div>
+    </section>
+
+    <section class="section reveal" id="balance">
+      <div class="section-head">
+        <div class="eyebrow"><span class="num">10</span> The magic number</div>
+        <h2>t = 20k：平衡不是平均，而是给头部设上限</h2>
+        <p class="section-intro">
+          MetaCLIP 最关键的参数只有一个：每个概念最多保留多少条样本，记为 \(t\)。
+          对 4 亿规模，论文发现 \(t=20\text{k}\) 最好；它不是“每个概念都采 2 万条”，
+          而是“超过 2 万条的头部概念，压到 2 万条；不足 2 万条的尾部概念，全部保留”。
+        </p>
+      </div>
+
+      <p>
+        这个设计很克制。它没有把头部概念删掉，也没有把尾部概念复制上来；
+        它只是给分布加了一个“天花板”。效果是：总样本量的增长从“被头部指数级拉爆”变成近似线性，
+        训练分布被拉平，但头部概念仍然保留足够多的样本。
+      </p>
+
+      <div class="code-block">
+        <div class="code-head"><span><span class="dots"><i></i><i></i><i></i></span>metaclip_curation.py</span><button class="copy-btn" type="button">复制</button></div>
+        <pre><code><span class="cm"># D: 原始图文对；M: 50 万概念表；t: 每个概念的最大保留数</span>
+<span class="cm"># 论文 Algorithm 1 的简化版</span>
+entry_count = substr_matching(D, M)       <span class="cm"># 每个概念命中多少条文本</span>
+entry_prob = np.minimum(<span class="num">1.0</span>, t / np.maximum(entry_count, <span class="num">1</span>))
+
+D_star = []
+<span class="kw">for</span> image, text, matched_entries <span class="kw">in</span> D:
+    <span class="cm"># 一条文本可能命中多个概念；任意一个被抽中，就保留这条样本</span>
+    <span class="kw">for</span> e <span class="kw">in</span> matched_entries:
+        <span class="kw">if</span> rng.random() &lt; entry_prob[e]:
+            D_star.append((image, text))
+            <span class="kw">break</span></code></pre>
+      </div>
+
+      <p>
+        论文强调，这种做法和“建倒排索引、对每个概念精确采样”在效果上等价，
+        但不需要为热门概念存几千万条具体样本：只需要维护每个概念的计数。
+        这对工业级数据管线很重要——你可以在流式数据加载器里做在线平衡，而不必把倒排表完整落盘。
+      </p>
+
+      <div class="formula">
+        \[
+        p_e=\min\left(1,\frac{t}{c_e}\right),
+        \qquad
+        P(\text{keep } d)=1-\prod_{e\in\mathcal{M}(d)}(1-p_e)
+        \]
+        <p class="formula-note">
+          \(c_e\) 是概念 \(e\) 的命中数，\(\mathcal{M}(d)\) 是样本 \(d\) 命中的所有概念。
+          一条文本命中的概念越多，被保留的概率越高——这也是 MetaCLIP 说的“优先保留信息密度更高的文本”。
+        </p>
+      </div>
+
+      <p>
+        下面这个互动用一组示意计数展示“给头部设上限”的效果。拖动 \(t\)，看头部概念如何被压缩、总保留量如何变化，
+        以及前四个概念在保留数据中的占比如何下降。
+      </p>
+
+      <div class="demo" id="balanceDemo">
+        <div class="demo-head">
+          <h4>互动：概念上限 t 如何改变数据分布</h4>
+          <p class="small">14 个示意概念，计数单位约为千。真实 MetaCLIP 的头部计数可达上亿。</p>
+        </div>
+        <div class="slider-row">
+          <label for="capRange">每个概念上限 t <output id="capOut" for="capRange">20k</output></label>
+          <input type="range" id="capRange" min="2" max="60" step="1" value="20">
+          <div class="preset-btns" aria-label="上限预设">
+            <button type="button" data-cap="5">5k</button>
+            <button type="button" data-cap="20">20k</button>
+            <button type="button" data-cap="50">50k</button>
+          </div>
+        </div>
+        <div class="balance-grid" id="balanceBars"></div>
+        <div class="bal-summary">
+          <span>保留 <b id="balKept">—</b></span>
+          <span>原始 <b id="balRaw">—</b></span>
+          <span>前 4 个概念占保留量 <b id="balTop4">—</b>（原始 <b id="balTop4Raw">—</b>）</span>
+          <span>保留率 <b id="balRate">—</b></span>
+        </div>
+        <p class="demo-note">示意分布参考 MetaCLIP 的长尾形态：头部极高、尾部极长。重点看趋势，不要把数字当成论文原表。</p>
+      </div>
+
+      <h3>为什么要平衡，而不是只过滤头部？</h3>
+      <p>
+        因为头部并不等于垃圾。“photo”“image”“the”这些词本身信息量低，但它们出现在语法完整、描述丰富的文本里；
+        简单删掉会连带丢掉有用的上下文。MetaCLIP 的做法是<strong>保留信号，限制主导</strong>：
+        每个概念仍然有代表样本，但没有任何一个概念能靠数量淹没其它概念。
+      </p>
+      <p>
+        论文的消融很直接：在同样的 12.8B 已见样本预算下，只做 query 匹配不做平衡，ViT-B/32 是 60.8%；
+        加上平衡后是 65.5%。更反直觉的是，把整个 16 亿的匹配池都用来训练（4 倍数据、头部更多），
+        ImageNet 反而降到 61.9%。这说明<strong>数据多不等于分布对</strong>；头部冗余会挤占训练信号。
+      </p>
+
+      <div class="grid-2">
+        <div class="card">
+          <span class="tag amber">Ablation</span>
+          <h4>t 的选择</h4>
+          <p>在 400M 规模上，\(t=20\text{k}\) 在 ImageNet 和 26 任务平均上都最好；\(t=15\text{k}\)、\(t=35\text{k}\) 略差。这个“魔法数字”不是普适常数，而是与数据池规模、目标数据量、下游任务有关。</p>
+        </div>
+        <div class="card">
+          <span class="tag cyan">Scale</span>
+          <h4>1B 与 2.5B 的不同取舍</h4>
+          <p>1B 配置（\(t=20\text{k}\)）更偏向尾部：CUB 鸟类、Flowers、KITTI、PCAM 等细粒度/特定任务更好；2.5B 配置（\(t=170\text{k}\)）头部更多，整体覆盖更广但单任务增益更小。两者平均接近，说明“平衡目标”要服从你的任务组合。</p>
+        </div>
+      </div>
+
+      <div class="callout">
+        <span class="callout-title">从数据质量角度看 t</span>
+        <p>
+          \(t\) 是一个<strong>分布旋钮</strong>：调小它，尾部概念占比上升，数据更“多样”但也更稀；
+          调大它，头部覆盖更充分，但更容易被泛词主导。
+          没有免费的最优值。正确做法是：先定义你的任务切片和覆盖指标，再在验证集上扫 \(t\)，
+          看“平均指标”和“关键切片”是否同时可接受。
+        </p>
+      </div>
+    </section>
+
+    <section class="section reveal" id="compare">
+      <div class="section-head">
+        <div class="eyebrow"><span class="num">11</span> Same family</div>
+        <h2>CLIP vs MetaCLIP：同与不同</h2>
+        <p class="section-intro">
+          两者不是竞争关系，而是“模型”与“数据配方”的关系。
+          MetaCLIP 刻意冻结了 CLIP 的架构和训练目标，只改数据，这样才能把“数据”的贡献单独隔离出来。
+        </p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <caption class="sr-only">CLIP 与 MetaCLIP 对比</caption>
+          <thead><tr><th>维度</th><th>CLIP（2021）</th><th>MetaCLIP（2023）</th></tr></thead>
+          <tbody>
+            <tr><td><strong>核心贡献</strong></td><td>用自然语言监督 + 对比学习，打通零样本迁移</td><td>重建 CLIP 的数据策展流程，提出可复现的 metadata + balancing 算法</td></tr>
+            <tr><td><strong>训练数据</strong></td><td>WIT 400M（未公开）</td><td>Common Crawl 400M（公开管线与分布）</td></tr>
+            <tr><td><strong>数据策展</strong></td><td>50 万 query，每个最多 2 万对</td><td>重建 50 万 query；子串匹配 + 按 \(t\) 平衡</td></tr>
+            <tr><td><strong>模型结构</strong></td><td>图像塔 + 文本塔 + 线性投影</td><td>严格复用 CLIP 结构（ViT-B/32、B/16、L/14 等）</td></tr>
+            <tr><td><strong>训练目标</strong></td><td>对称 InfoNCE + 可学习温度</td><td>相同；训练预算与超参尽量对齐</td></tr>
+            <tr><td><strong>主要变量</strong></td><td>模型、数据、规模一起推进</td><td>只变数据，控制模型与训练</td></tr>
+            <tr><td><strong>代表结果</strong></td><td>ViT-L/14@336：ImageNet 零样本 76.2%</td><td>ViT-L/14 400M：76.2%；2.5B ViT-H/14：80.5%</td></tr>
+            <tr><td><strong>留给后人的问题</strong></td><td>数据不透明，难以复现与归因</td><td>query 表仍是英语中心、匹配仍粗糙、图像质量未显式建模</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>什么都没变，除了数据</h3>
+      <p>
+        这是 MetaCLIP 实验设计最漂亮的地方。它没有用更大的模型、没有换损失、没有加蒸馏，
+        只是把数据从 WIT400M 换成自己 curation 的 400M Common Crawl 子集，就取得了稳定提升。
+        这让“数据分布”从一个模糊的工程细节，变成了一个可被单独测量的科学变量。
+      </p>
+
+      <div class="lineage" aria-label="CLIP 家族简图">
+        <div class="lineage-card clip">
+          <span class="year">2021</span>
+          <h4>CLIP</h4>
+          <p>双塔 + 对比学习 + 零样本；定义了图文对齐的基础范式。</p>
+        </div>
+        <div class="lineage-card">
+          <span class="year">2022</span>
+          <h4>OpenCLIP / LAION</h4>
+          <p>开源复现与大规模数据；常依赖 CLIP 过滤，带来循环偏见。</p>
+        </div>
+        <div class="lineage-card">
+          <span class="year">2022</span>
+          <h4>EVA-CLIP</h4>
+          <p>把 masked image modeling 与 CLIP 结合，提升视觉表征效率。</p>
+        </div>
+        <div class="lineage-card">
+          <span class="year">2023</span>
+          <h4>SigLIP</h4>
+          <p>用成对 sigmoid 损失替代 softmax，降低对超大 batch 的依赖。</p>
+        </div>
+        <div class="lineage-card meta">
+          <span class="year">2023</span>
+          <h4>MetaCLIP</h4>
+          <p>把数据策展算法化：metadata 匹配 + 概念平衡 + 公开分布。</p>
+        </div>
+        <div class="lineage-card">
+          <span class="year">2025</span>
+          <h4>MetaCLIP 2</h4>
+          <p>把配方扩展到全球多语言网页数据，处理“多语言诅咒”。</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <span class="tag cyan">Loss variant</span>
+          <h4>SigLIP 改了什么</h4>
+          <p>
+            SigLIP 不再对一整行做 softmax，而是对每个图文对做二分类：
+            “匹配 / 不匹配”。这样损失可以按 pair 独立计算，不需要把整个 batch 的 logits 汇聚到一起，
+            因而在小 batch 下也更稳。它仍然是双塔对比学习，但不再是 CLIP 的 InfoNCE。
+          </p>
+        </div>
+        <div class="card">
+          <span class="tag amber">Data variant</span>
+          <h4>MetaCLIP 改了什么</h4>
+          <p>
+            MetaCLIP 不改损失，也不改架构；它改的是“哪些图文对进入训练集”。
+            这让它更像一份<strong>数据工程论文</strong>：算法简单，难点在于概念表、匹配、平衡和规模。
+          </p>
+        </div>
+      </div>
+
+      <div class="callout green">
+        <span class="callout-title">一个判断框架</span>
+        <p>
+          看到一个新的 CLIP 变体，先问三个问题：
+          <strong>它改的是模型、目标，还是数据？</strong>
+          <strong>它控制变量了吗？</strong>
+          <strong>它的收益来自更好的表征，还是来自更大的规模/更多的数据？</strong>
+          这三个问题能过滤掉大部分“看起来很强”的结论。
+        </p>
+      </div>
+    </section>
+
+    <section class="section reveal" id="practice">
+      <div class="section-head">
+        <div class="eyebrow"><span class="num">12</span> In your work</div>
+        <h2>放回你的工作：网页与多模态数据质量</h2>
+        <p class="section-intro">
+          你是做网页数据质量的。CLIP 对你最直接的价值，不是“拿来分类”，而是
+          <strong>把图文一致性变成一个可测量的信号</strong>；
+          MetaCLIP 对你最直接的价值，是示范了如何把“高质量”拆成<strong>概念覆盖 + 分布平衡 + 可审计流程</strong>。
+        </p>
+      </div>
+
+      <p>
+        但先别急着设阈值。CLIP score 是一个<strong>模型相关的相对信号</strong>，不是绝对真理。
+        同一个 0.28，在不同模型、不同语言、不同页面类型上可能意味着完全不同的匹配程度。
+        正确的问题不是“阈值设多少”，而是“在我的数据上，这个信号对什么有效、对什么失效、置信区间多大”。
+      </p>
+
+      <div class="grid-2">
+        <div class="card">
+          <span class="tag amber">STEP 1</span>
+          <h4>定义“质量”的判断对象</h4>
+          <p>是图片与正文相关？alt text 是否描述了图片？商品图与标题是否一致？先把“好/中/差”写成 rubric，再谈模型。不同对象的正负样本分布完全不同。</p>
+        </div>
+        <div class="card">
+          <span class="tag amber">STEP 2</span>
+          <h4>做一个小而硬的黄金集</h4>
+          <p>300–500 对，分层抽样覆盖页面类型、语言、图片类型。双人标注 + 仲裁，报告 Cohen's κ。没有黄金集，任何阈值都只是猜。</p>
+        </div>
+        <div class="card">
+          <span class="tag amber">STEP 3</span>
+          <h4>把 CLIP score 当候选信号</h4>
+          <p>和 alt 文本长度、图片分辨率、重复率、页面模板特征一起评估。先看单信号的 AUC/PR 曲线，再看组合规则；不要一上来就训一个复杂模型。</p>
+        </div>
+        <div class="card">
+          <span class="tag amber">STEP 4</span>
+          <h4>按切片评估，而不是只看平均</h4>
+          <p>至少按页面类型、语言、图像类型、来源站点分层。报告每片的样本量、PR 曲线、bootstrap 置信区间。平均分好看，可能只是头部站点撑起来的。</p>
+        </div>
+        <div class="card">
+          <span class="tag amber">STEP 5</span>
+          <h4>阈值 + 人工复核 + 监控</h4>
+          <p>阈值由业务代价决定：误杀高质量样本和漏放低质量样本，哪个更贵？上线后监控分数分布漂移，定期抽检，保留 provenance，方便回溯。</p>
+        </div>
+        <div class="card">
+          <span class="tag amber">STEP 6</span>
+          <h4>不要用 CLIP 单独做敏感判断</h4>
+          <p>不要用 CLIP 推断人的身份、敏感属性或做高风险决策。网页数据还涉及版权、隐私、同意与地域合规；技术指标之外，要有明确的边界。</p>
+        </div>
+      </div>
+
+      <h3>一组可以直接用的数据指标</h3>
+      <div class="table-wrap">
+        <table>
+          <caption class="sr-only">网页多模态数据质量指标</caption>
+          <thead><tr><th>指标</th><th>怎么算</th><th>回答什么问题</th><th>常见陷阱</th></tr></thead>
+          <tbody>
+            <tr><td><strong>概念覆盖率</strong></td><td>命中概念表的样本数 / 总样本数；按概念统计</td><td>数据里到底有哪些视觉概念？哪些概念完全缺失？</td><td>概念表本身有偏；未命中不等于无概念</td></tr>
+            <tr><td><strong>头部集中度</strong></td><td>Top-k 概念占匹配量的比例（如 Gini / 基尼系数）</td><td>分布是否被少数泛词统治？</td><td>头部不一定是垃圾；要结合文本质量看</td></tr>
+            <tr><td><strong>重复率</strong></td><td>精确哈希 + embedding 近重复（如 cosine &gt; 阈值）</td><td>训练集是否被近重复样本污染？</td><td>阈值敏感；跨语言/跨尺寸重复难抓</td></tr>
+            <tr><td><strong>图文一致性</strong></td><td>CLIP score + 人工 rubric；报告 AUC/PR</td><td>图片和文本是否在说同一件事？</td><td>模型偏差；对细节、计数、否定不敏感</td></tr>
+            <tr><td><strong>切片差距</strong></td><td>各切片指标与总体指标的差；附置信区间</td><td>平均指标掩盖了哪些群体？</td><td>小样本切片方差大；多重比较要校正</td></tr>
+            <tr><td><strong>漂移</strong></td><td>分数分布、概念分布、来源分布随时间的变化</td><td>线上数据是否偏离黄金集？</td><td>只看均值会漏掉分布形状变化</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>MetaCLIP 教给数据工程的 6 件事</h3>
+      <ol>
+        <li><strong>先有概念表，再谈采样。</strong> “高质量”如果不可枚举，就无法复现。概念表不必完美，但必须显式、可审计、可迭代。</li>
+        <li><strong>分布比数量更重要。</strong> 16 亿不一定会赢 4 亿；头部冗余可能挤占训练信号。</li>
+        <li><strong>平衡不是删除，是设上限。</strong> 保留头部信号，同时给尾部曝光机会。</li>
+        <li><strong>文本侧策展可以很便宜。</strong> 不需要先训一个模型再拿它过滤；规则 + 概念匹配 + 平衡，也能构成强基线。</li>
+        <li><strong>平衡目标取决于下游。</strong> 细粒度任务需要尾部；广覆盖任务需要头部。没有 universal \(t\)。</li>
+        <li><strong>公开分布，才能讨论归因。</strong> 记录每个样本命中了哪些概念、来自哪个快照、经过哪些过滤，比只报“400M”有用得多。</li>
+      </ol>
+
+      <div class="callout pink">
+        <span class="callout-title">CLIP score 的正确用法</span>
+        <p>
+          把它当作<strong>排序信号</strong>，而不是<strong>判决结果</strong>。
+          在你的黄金集上校准；对关键切片单独看；和人工复核组成闭环；
+          对低分样本做错误分析，区分“真的不匹配”“文本太短”“图片太小”“模型没见过这个领域”。
+          如果你只能记住一句话：<strong>先证明这个信号在你的数据上有效，再设阈值。</strong>
+        </p>
+      </div>
+
+      <div class="callout green">
+        <span class="callout-title">和你 16 周计划的衔接</span>
+        <p>
+          CLIP 不在 P0 必读清单里，不必现在啃完 40 页。建议把它放在第 9 周“数据质量”之后作为扩展阅读：
+          先读 CLIP 第 1–3 节（方法 + 零样本），再读 MetaCLIP 第 3 节（数据策展），
+          然后回到你的网页质量任务，做一次“CLIP score 在黄金集上是否有效”的小实验。
+          这比通读附录更符合你计划里的“预测—验证”原则。
+        </p>
+      </div>
+    </section>
+
+    <section class="section reveal" id="summary">
+      <div class="section-head">
+        <div class="eyebrow"><span class="num">13</span> Cheat sheet</div>
+        <h2>一张图记住，以及 8 个自测问题</h2>
+        <p class="section-intro">
+          如果要把整篇文档压缩成一句话：
+          <strong>CLIP 把分类变成检索，MetaCLIP 把数据变成可设计的分布。</strong>
+        </p>
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary-card">
+          <div class="k">CLIP in one line</div>
+          <p>两个编码器把图像和文本映射到同一个 L2 归一化空间；用 batch 内负样本做对称 InfoNCE；下游用文本生成分类器。</p>
+        </div>
+        <div class="summary-card">
+          <div class="k">Why it works</div>
+          <p>自然语言提供开放标签；对比目标只要求相对排序；大规模数据覆盖长尾语义；双塔支持缓存和检索。</p>
+        </div>
+        <div class="summary-card">
+          <div class="k">Zero-shot</div>
+          <p>类别名 → prompt → 文本塔 → 类别向量；图像向量与类别向量做余弦 + softmax。分类器可缓存，prompt 是接口。</p>
+        </div>
+        <div class="summary-card">
+          <div class="k">MetaCLIP</div>
+          <p>重建 CLIP 的 50 万 query；子串匹配给文本打概念；每个概念上限 t；得到平衡的 400M 子集。</p>
+        </div>
+        <div class="summary-card">
+          <div class="k">The magic number</div>
+          <p>\(t=20\text{k}\)：头部概念压到 2 万条，尾部全保留。平衡不是平均，是给头部设天花板。</p>
+        </div>
+        <div class="summary-card">
+          <div class="k">The caveat</div>
+          <p>模态鸿沟、假负样本、组合/计数/OCR 弱、prompt 敏感、数据偏见、分数需校准。CLIP 是组件，不是神谕。</p>
+        </div>
+      </div>
+
+      <h3>如果只记 5 件事</h3>
+      <ol>
+        <li><strong>CLIP 的核心是“对齐”，不是“分类”。</strong> 分类只是用文本现场生成一个分类器。</li>
+        <li><strong>InfoNCE 是 batch 内的 N 路分类。</strong> 对角线是正样本，其它全是负样本；batch 大小改变候选集合。</li>
+        <li><strong>温度控制分布的尖锐程度。</strong> CLIP 让模型自己学 logit scale，并设上限防止爆炸。</li>
+        <li><strong>MetaCLIP 的贡献是数据配方。</strong> 概念表 + 子串匹配 + 概念平衡，让“CLIP 数据”从黑箱变成算法。</li>
+        <li><strong>数据分布是产品决策。</strong> 头部/尾部的取舍取决于任务；平均指标会掩盖切片差距。</li>
+      </ol>
+
+      <h3>术语小抄</h3>
+      <dl class="glossary">
+        <div><dt>对比学习 / contrastive learning</dt><dd>通过“拉近正样本、推远负样本”学习表征，不依赖逐样本标签。</dd></div>
+        <div><dt>InfoNCE</dt><dd>把正样本当作 N 路分类中的正确类，用交叉熵优化的对比损失。</dd></div>
+        <div><dt>温度 / temperature</dt><dd>softmax 前的缩放因子；越小分布越尖，越大越平滑。</dd></div>
+        <div><dt>零样本 / zero-shot</dt><dd>下游没有训练样本，用文本描述类别直接推理。</dd></div>
+        <div><dt>线性探针 / linear probe</dt><dd>冻结表征，只训练一个线性分类器来评估表征质量。</dd></div>
+        <div><dt>模态鸿沟 / modality gap</dt><dd>图像与文本 embedding 虽在同一空间，却占据不同区域，跨模态分数不可直接比较。</dd></div>
+        <div><dt>对齐 / alignment</dt><dd>正样本对在表征空间中靠近的程度。</dd></div>
+        <div><dt>均匀性 / uniformity</dt><dd>表征在球面上铺开的程度；太挤会丢失区分度。</dd></div>
+        <div><dt>假负样本 / false negative</dt><dd>语义上其实匹配、却被当作负样本推开的样本对。</dd></div>
+        <div><dt>Prompt ensembling</dt><dd>用多个模板编码同一类别，在 embedding 空间平均，得到一个更稳的类别向量。</dd></div>
+        <div><dt>概念平衡 / concept balancing</dt><dd>限制每个概念的最大样本数，防止头部概念统治训练分布。</dd></div>
+        <div><dt>长尾 / long tail</dt><dd>少数概念拥有绝大多数样本，大量概念只有很少样本的分布形态。</dd></div>
+      </dl>
+
+      <h3>自测：先写答案，再展开</h3>
+      <details>
+        <summary>1. CLIP 为什么用对称损失？只做“图选文”会怎样？</summary>
+        <div class="answer">
+          <p>图选文和文选图是两个不同的分类问题：前者在文本候选里选，后者在图像候选里选，负样本集合不同。只做一个方向，另一侧的编码器得到的梯度信号会弱很多，尤其是文本塔。对称损失让两个塔都被“对方视角”的负样本训练，通常更稳。</p>
+        </div>
+      </details>
+      <details>
+        <summary>2. 温度 τ 变小，softmax 和梯度会发生什么？</summary>
+        <div class="answer">
+          <p>τ 变小，logits 被放大，softmax 更尖，最大概率更接近 1；模型会更关注最难区分的负样本，梯度也更大。τ 太小会导致训练不稳定、对假负样本更敏感；CLIP 用可学习 logit scale + 上限 100 来控制。τ 变大则分布更平滑，梯度更分散。</p>
+        </div>
+      </details>
+      <details>
+        <summary>3. 为什么 zero-shot 分类器可以缓存？成本在哪里？</summary>
+        <div class="answer">
+          <p>类别文本向量只依赖文本塔和 prompt，与图像无关；对所有图片可以复用同一组类别向量。成本主要在：文本塔编码一次（可忽略）、图像塔编码每张图、以及大规模检索时的向量索引/距离计算。图像塔通常是推理瓶颈。</p>
+        </div>
+      </details>
+      <details>
+        <summary>4. 大 batch 的两个好处和两个代价？</summary>
+        <div class="answer">
+          <p>好处：更多负样本、更强的区分信号；更接近“从大候选集合里检索”的测试形态。代价：显存/通信/训练稳定性成本高；假负样本更多，模型可能被迫推开语义上正确的样本。SigLIP 的成对 sigmoid 损失就是为降低对超大 batch 的依赖而设计的。</p>
+        </div>
+      </details>
+      <details>
+        <summary>5. Prompt ensemble 为什么在 embedding 空间平均，而不是概率空间？</summary>
+        <div class="answer">
+          <p>因为要得到一个可缓存的类别向量：先对每个模板的文本向量归一化，再平均，再归一化，就得到一个“平均分类器权重”。如果对概率平均，就需要对每张图分别跑多个分类器，成本高且无法预计算。论文也发现 embedding 空间集成效果可靠。</p>
+        </div>
+      </details>
+      <details>
+        <summary>6. MetaCLIP 的 metadata 是什么？和网页 meta tag 有什么区别？</summary>
+        <div class="answer">
+          <p>是从 CLIP 论文描述重建的 50 万条概念/查询表（WordNet synset、Wikipedia 词、bi-gram、标题），用来匹配网页文本、给样本打概念标签。它不是 HTML 的 <code>&lt;meta&gt;</code> 标签，也不是 alt text 本身；alt text 只是被匹配的文本来源之一。</p>
+        </div>
+      </details>
+      <details>
+        <summary>7. 为什么 t=20k 不是“每个概念都取 20k 条”？</summary>
+        <div class="answer">
+          <p>它是上限，不是配额。命中数少于 20k 的尾部概念会全部保留；超过 20k 的头部概念才被下采样到 20k。这样既限制头部主导，又不人为放大稀疏概念。最终 400M 是“头部被截断 + 尾部全保留”的结果。</p>
+        </div>
+      </details>
+      <details>
+        <summary>8. 给你一个网页图文质量任务，如何判断 CLIP score 是否可用？</summary>
+        <div class="answer">
+          <p>先定义 rubric 和黄金集；计算 CLIP score 与人工判断的排序相关性/AUC/PR；按页面类型、语言、图像类型切片；看置信区间和失败样本；再决定阈值和是否组合其它信号。如果黄金集上区分度不足，或只在头部站点有效，就不应该直接上线。最后要监控漂移并保留人工复核。</p>
+        </div>
+      </details>
+
+      <div class="callout">
+        <span class="callout-title">最后一个判断</span>
+        <p>
+          CLIP 的故事容易被讲成“大力出奇迹”。但把 CLIP 和 MetaCLIP 放在一起看，
+          真正的教训是：<strong>规模是必要条件，分布才是可设计的变量</strong>。
+          对训练团队如此，对数据质量团队更是如此。
+        </p>
+      </div>
+    </section>
+
+    <section class="section reveal" id="refs">
+      <div class="section-head">
+        <div class="eyebrow"><span class="num">14</span> References</div>
+        <h2>参考文献与延伸阅读</h2>
+        <p class="section-intro">
+          一手论文优先。本文中的关键数字均来自下列论文；互动图表为教学示意，不替代原文实验。
+        </p>
+      </div>
+
+      <ol class="refs">
+        <li>
+          <span class="ref-title">Radford, A., Kim, J. W., Hallacy, C., et al. (2021).</span>
+          <a href="https://arxiv.org/abs/2103.00020" target="_blank" rel="noopener">Learning Transferable Visual Models From Natural Language Supervision</a>.
+          <em>ICML 2021.</em> CLIP 原论文：双塔、InfoNCE、零样本、prompt engineering 与鲁棒性分析。
+        </li>
+        <li>
+          <span class="ref-title">Xu, H., Xie, S., Tan, X. E., et al. (2023).</span>
+          <a href="https://arxiv.org/abs/2309.16671" target="_blank" rel="noopener">Demystifying CLIP Data</a>.
+          <em>MetaCLIP.</em> 数据策展、50 万 query 重建、概念平衡与 400M/2.5B 实验。
+        </li>
+        <li>
+          <span class="ref-title">van den Oord, A., Li, Y., &amp; Vinyals, O. (2018).</span>
+          <a href="https://arxiv.org/abs/1807.03748" target="_blank" rel="noopener">Representation Learning with Contrastive Predictive Coding</a>.
+          InfoNCE 损失的经典来源。
+        </li>
+        <li>
+          <span class="ref-title">Wang, T., &amp; Isola, P. (2020).</span>
+          <a href="https://arxiv.org/abs/2005.10242" target="_blank" rel="noopener">Understanding Contrastive Representation Learning through Alignment and Uniformity on the Hypersphere</a>.
+          <em>ICML 2020.</em> 用 alignment / uniformity 解释对比表征。
+        </li>
+        <li>
+          <span class="ref-title">Liang, V. W., Zhang, Y., Kwon, Y., et al. (2022).</span>
+          <a href="https://arxiv.org/abs/2203.02053" target="_blank" rel="noopener">Mind the Gap: Understanding the Modality Gap in Multi-modal Contrastive Representation Learning</a>.
+          <em>NeurIPS 2022.</em> 模态鸿沟的实证与分析。
+        </li>
+        <li>
+          <span class="ref-title">Zhai, X., Mustafa, B., Kolesnikov, A., &amp; Beyer, L. (2023).</span>
+          <a href="https://arxiv.org/abs/2303.15343" target="_blank" rel="noopener">Sigmoid Loss for Language Image Pre-Training</a>.
+          SigLIP：用成对 sigmoid 损失替代 softmax，降低对超大 batch 的依赖。
+        </li>
+        <li>
+          <span class="ref-title">Schuhmann, C., Beaumont, R., Vencu, R., et al. (2022).</span>
+          <a href="https://arxiv.org/abs/2210.08402" target="_blank" rel="noopener">LAION-5B: An open large-scale dataset for training next generation image-text models</a>.
+          <em>NeurIPS 2022.</em> 开源图文数据与 CLIP 过滤管线。
+        </li>
+        <li>
+          <span class="ref-title">Gadre, S. Y., Ilharco, G., Fang, A., et al. (2023).</span>
+          <a href="https://arxiv.org/abs/2304.14108" target="_blank" rel="noopener">DataComp: In search of the next generation of multimodal datasets</a>.
+          数据中心的图文预训练基准。
+        </li>
+        <li>
+          <span class="ref-title">Hessel, J., Holtzman, A., Forbes, M., et al. (2021).</span>
+          <a href="https://arxiv.org/abs/2104.08718" target="_blank" rel="noopener">CLIPScore: A Reference-free Evaluation Metric for Image Captioning</a>.
+          <em>EMNLP 2021.</em> 用 CLIP 相似度做图文一致性评估。
+        </li>
+        <li>
+          <span class="ref-title">Ramesh, A., Dhariwal, P., Nichol, A., et al. (2022).</span>
+          <a href="https://arxiv.org/abs/2204.06125" target="_blank" rel="noopener">Hierarchical Text-Conditional Image Generation with CLIP Latents</a>.
+          DALL·E 2 / unCLIP：CLIP 表征作为生成条件。
+        </li>
+        <li>
+          <span class="ref-title">Xu, H., Xie, S., Tan, X. E., et al. (2025).</span>
+          <a href="https://arxiv.org/abs/2507.22062" target="_blank" rel="noopener">Meta CLIP 2: A Worldwide Scaling Recipe</a>.
+          把 MetaCLIP 的数据配方扩展到全球多语言网页数据。
+        </li>
+        <li>
+          <span class="ref-title">OpenAI &amp; OpenCLIP communities.</span>
+          <a href="https://github.com/openai/CLIP" target="_blank" rel="noopener">openai/CLIP</a> ·
+          <a href="https://github.com/mlfoundations/open_clip" target="_blank" rel="noopener">mlfoundations/open_clip</a> ·
+          <a href="https://github.com/facebookresearch/MetaCLIP" target="_blank" rel="noopener">facebookresearch/MetaCLIP</a>.
+          代码、权重与可复现实验入口。
+        </li>
+      </ol>
+
+      <p class="small mt-24">
+        注：本文的互动矩阵、温度曲线、零样本 demo 和概念平衡图均为手写教学示意，
+        用于解释机制，不代表任何真实 CLIP/MetaCLIP checkpoint 的输出。若用于研究或生产判断，请以原论文、官方代码与实际评测为准。
+      </p>
+    </section>
+  </main>
+</div>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div>
+      <div class="mark">把一张图，和一句话，放进同一个空间。</div>
+      <p>写于 2026-11 · 基于 CLIP（2021）与 MetaCLIP（2023）原论文。页面中的互动图表均为教学示意，不是真实模型输出。</p>
+    </div>
+    <div>
+      <a href="#top">回到顶部 ↑</a><br>
+      <span>latent / notes · multimodal foundations</span>
+    </div>
+  </div>
+</footer>
+
+<button class="back-top" id="backTop" type="button" aria-label="回到顶部">↑</button>
+
+<script>
+(function () {
+  'use strict';
+
+  var $ = function (sel, root) { return (root || document).querySelector(sel); };
+  var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- progress + back to top ---------- */
+  var progressBar = $('#progressBar');
+  var backTop = $('#backTop');
+  var ticking = false;
+
+  function updateChrome() {
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    var y = window.scrollY || document.documentElement.scrollTop || 0;
+    if (progressBar) progressBar.style.width = (max > 0 ? Math.min(100, Math.max(0, (y / max) * 100)) : 0) + '%';
+    if (backTop) backTop.classList.toggle('show', y > 760);
+    updateToc();
+    ticking = false;
+  }
+  function onScroll() {
+    if (!ticking) {
+      ticking = true;
+      window.requestAnimationFrame(updateChrome);
+    }
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+
+  /* ---------- TOC active state ---------- */
+  var sectionEls = $$('main section[id]');
+  var tocLinks = $$('.toc a');
+  function updateToc() {
+    if (!sectionEls.length) return;
+    var marker = (window.scrollY || document.documentElement.scrollTop || 0) + Math.min(180, window.innerHeight * 0.22);
+    var current = null;
+    sectionEls.forEach(function (s) {
+      var top = s.getBoundingClientRect().top + (window.scrollY || document.documentElement.scrollTop || 0);
+      if (top <= marker) current = s.id;
+    });
+    tocLinks.forEach(function (a) {
+      a.classList.toggle('active', !!current && a.getAttribute('href') === '#' + current);
+    });
+  }
+
+  var printBtn = $('#printBtn');
+  if (printBtn) printBtn.addEventListener('click', function () { window.print(); });
+  if (backTop) backTop.addEventListener('click', function () {
+    window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+  });
+
+  /* ---------- reveal on scroll ---------- */
+  if ('IntersectionObserver' in window) {
+    var revealObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: '0px 0px -7% 0px', threshold: 0.04 });
+    $$('.reveal').forEach(function (el) { revealObserver.observe(el); });
+  } else {
+    $$('.reveal').forEach(function (el) { el.classList.add('is-visible'); });
+  }
+
+  /* ---------- copy code ---------- */
+  function legacyCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+  $$('.code-block').forEach(function (block) {
+    var btn = $('.copy-btn', block);
+    var code = $('pre code', block);
+    if (!btn || !code) return;
+    btn.addEventListener('click', function () {
+      var text = code.innerText;
+      var reset = function () {
+        btn.textContent = '已复制';
+        window.setTimeout(function () { btn.textContent = '复制'; }, 1400);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(reset).catch(function () {
+          legacyCopy(text); reset();
+        });
+      } else {
+        legacyCopy(text); reset();
+      }
+    });
+  });
+
+  /* ---------- shared softmax ---------- */
+  function softmax(values) {
+    var m = Math.max.apply(null, values);
+    var exps = values.map(function (v) { return Math.exp(v - m); });
+    var sum = exps.reduce(function (a, b) { return a + b; }, 0);
+    return exps.map(function (v) { return v / sum; });
+  }
+  function entropy(probs) {
+    return probs.reduce(function (acc, p) {
+      return p > 0 ? acc - p * Math.log(p) : acc;
+    }, 0);
+  }
+
+  /* ---------- CLIP matrix demo ---------- */
+  var matrixGrid = $('#matrixGrid');
+  if (matrixGrid) {
+    var matrixLabels = [
+      { emoji: '🐕', name: '狗' },
+      { emoji: '🐈', name: '猫' },
+      { emoji: '🍕', name: '披萨' },
+      { emoji: '🚗', name: '跑车' },
+      { emoji: '🏔️', name: '雪山' },
+      { emoji: '⌨️', name: '键盘' }
+    ];
+    var matrixValues = [
+      [0.36, 0.24, 0.08, 0.10, 0.13, 0.05],
+      [0.23, 0.35, 0.07, 0.06, 0.09, 0.04],
+      [0.06, 0.05, 0.34, 0.08, 0.02, 0.03],
+      [0.09, 0.06, 0.10, 0.37, 0.04, 0.16],
+      [0.11, 0.08, 0.02, 0.05, 0.33, 0.03],
+      [0.04, 0.03, 0.02, 0.15, 0.03, 0.36]
+    ];
+    var n = matrixLabels.length;
+    matrixGrid.style.gridTemplateColumns = 'repeat(' + (n + 1) + ', minmax(56px, 1fr))';
+
+    var corner = document.createElement('div');
+    corner.className = 'm-head corner';
+    corner.textContent = '图 \\ 文';
+    matrixGrid.appendChild(corner);
+
+    matrixLabels.forEach(function (label, j) {
+      var head = document.createElement('div');
+      head.className = 'm-head';
+      head.innerHTML = '<b>' + label.emoji + '</b>文 ' + (j + 1);
+      matrixGrid.appendChild(head);
+    });
+
+    matrixLabels.forEach(function (label, i) {
+      var rowHead = document.createElement('div');
+      rowHead.className = 'm-head';
+      rowHead.innerHTML = '<b>' + label.emoji + '</b>图 ' + (i + 1);
+      matrixGrid.appendChild(rowHead);
+
+      matrixValues[i].forEach(function (value, j) {
+        var cell = document.createElement('button');
+        var t = Math.max(0, Math.min(1, (value - 0.02) / 0.38));
+        cell.type = 'button';
+        cell.className = 'm-cell' + (i === j ? ' diag' : '');
+        cell.dataset.i = String(i);
+        cell.dataset.j = String(j);
+        cell.setAttribute('aria-label', '图 ' + (i + 1) + ' 与文 ' + (j + 1) + ' 的相似度 ' + value.toFixed(2));
+        if (t > 0.7) {
+          cell.style.background = 'rgba(255,180,84,' + (0.07 + (t - 0.5) * 0.55).toFixed(3) + ')';
+          cell.style.borderColor = 'rgba(255,180,84,' + (0.18 + t * 0.25).toFixed(3) + ')';
+        } else {
+          cell.style.background = 'rgba(110,231,249,' + (0.015 + t * 0.09).toFixed(3) + ')';
+          cell.style.borderColor = 'rgba(110,231,249,' + (0.05 + t * 0.12).toFixed(3) + ')';
+        }
+        cell.textContent = value.toFixed(2);
+        matrixGrid.appendChild(cell);
+      });
+    });
+
+    var matrixReadout = $('#matrixReadout');
+    var defaultMatrixHTML = matrixReadout ? matrixReadout.innerHTML : '';
+    function describeMatrix(i, j) {
+      if (!matrixReadout) return;
+      var positive = i === j;
+      var value = matrixValues[i][j];
+      matrixReadout.innerHTML =
+        '<span class="mr-badge ' + (positive ? 'pos' : 'neg') + '">' + (positive ? '正样本' : '负样本') + '</span>' +
+        '<div class="mr-text"><strong>图 ' + (i + 1) + ' ↔ 文 ' + (j + 1) + ' · 相似度 ' + value.toFixed(2) + '</strong>' +
+        '<span>' + (positive
+          ? '这是真实配对。训练会提高这一格的 logit，同时降低同一行和同一列的其它格子。'
+          : '这是 batch 内的错配。训练会把它当作负样本压低；但它也可能是语义上合理的“假负样本”。') +
+        '</span></div>';
+    }
+    function highlightMatrix(cell) {
+      $$('.m-cell', matrixGrid).forEach(function (c) {
+        c.classList.remove('row-hot', 'col-hot', 'cell-hot');
+      });
+      if (!cell) return;
+      var i = Number(cell.dataset.i);
+      var j = Number(cell.dataset.j);
+      $$('.m-cell', matrixGrid).forEach(function (c) {
+        var ci = Number(c.dataset.i);
+        var cj = Number(c.dataset.j);
+        if (ci === i) c.classList.add('row-hot');
+        if (cj === j) c.classList.add('col-hot');
+      });
+      cell.classList.add('cell-hot');
+    }
+    matrixGrid.addEventListener('pointerover', function (event) {
+      var cell = event.target.closest ? event.target.closest('.m-cell') : null;
+      if (!cell) return;
+      highlightMatrix(cell);
+      describeMatrix(Number(cell.dataset.i), Number(cell.dataset.j));
+    });
+    matrixGrid.addEventListener('pointerleave', function () {
+      highlightMatrix(null);
+      if (matrixReadout) matrixReadout.innerHTML = defaultMatrixHTML;
+    });
+    matrixGrid.addEventListener('focusin', function (event) {
+      var cell = event.target.closest ? event.target.closest('.m-cell') : null;
+      if (!cell) return;
+      highlightMatrix(cell);
+      describeMatrix(Number(cell.dataset.i), Number(cell.dataset.j));
+    });
+    matrixGrid.addEventListener('focusout', function () {
+      highlightMatrix(null);
+      if (matrixReadout) matrixReadout.innerHTML = defaultMatrixHTML;
+    });
+  }
+
+  /* ---------- temperature demo ---------- */
+  var tauRange = $('#tauRange');
+  if (tauRange) {
+    var tauOut = $('#tauOut');
+    var tempBars = $('#tempBars');
+    var tempMax = $('#tempMax');
+    var tempEntropy = $('#tempEntropy');
+    var tempEff = $('#tempEff');
+    var tempScores = [
+      { name: '猫', value: 2.4 },
+      { name: '狗', value: 1.9 },
+      { name: '汽车', value: 1.1 },
+      { name: '披萨', value: 0.4 },
+      { name: '键盘', value: -0.3 }
+    ];
+    function renderTemperature() {
+      var tau = Number(tauRange.value);
+      var probabilities = softmax(tempScores.map(function (d) { return d.value / tau; }));
+      var maxP = Math.max.apply(null, probabilities);
+      var H = entropy(probabilities);
+      tauOut.textContent = tau.toFixed(2);
+      tempMax.textContent = (maxP * 100).toFixed(1) + '%';
+      tempEntropy.textContent = H.toFixed(2);
+      tempEff.textContent = Math.exp(H).toFixed(2);
+      tempBars.innerHTML = tempScores.map(function (d, i) {
+        return '<div class="bar-row"><span class="name">' + d.name + '</span>' +
+          '<div class="bar-track"><div class="bar-fill' + (i === 0 ? ' pink' : '') + '" style="width:' +
+          (probabilities[i] * 100).toFixed(2) + '%"></div></div>' +
+          '<span class="val">' + (probabilities[i] * 100).toFixed(1) + '%</span></div>';
+      }).join('');
+    }
+    tauRange.addEventListener('input', renderTemperature);
+    $$('.preset-btns button', $('#temperatureDemo')).forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        tauRange.value = btn.dataset.tau;
+        tauRange.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+    });
+    renderTemperature();
+  }
+
+  /* ---------- zero-shot demo ---------- */
+  var zeroShotDemo = $('#zeroShotDemo');
+  if (zeroShotDemo) {
+    var zeroClasses = ['a dog', 'a cat', 'a pizza', 'a sports car'];
+    var zeroImages = {
+      dog: { emoji: '🐕', label: '草地上的狗', scores: [0.330, 0.220, 0.070, 0.090] },
+      cat: { emoji: '🐈', label: '沙发上的猫', scores: [0.300, 0.302, 0.060, 0.080] },
+      pizza: { emoji: '🍕', label: '桌上的披萨', scores: [0.060, 0.050, 0.340, 0.080] },
+      car: { emoji: '🚗', label: '路边的跑车', scores: [0.080, 0.060, 0.100, 0.350] }
+    };
+    var zeroTemplates = {
+      plain: { label: '只用类别名：{}', bonus: [0, 0, 0, 0] },
+      photo: { label: 'a photo of a {}', bonus: [0.030, 0.022, 0.020, 0.015] },
+      pet: { label: 'a photo of a {}, a type of pet', bonus: [0.012, 0.060, 0, 0] },
+      blurry: { label: 'a blurry photo of a {}', bonus: [-0.020, -0.015, -0.010, -0.015] }
+    };
+    var zeroState = { image: 'dog', template: 'photo' };
+    var zeroSelect = $('#promptSelect');
+    var zeroBars = $('#zsBars');
+    var zeroWinner = $('#zsWinner');
+    var zeroProb = $('#zsProb');
+    var zeroExplain = $('#zsExplain');
+    var zeroTau = $('#zsTau');
+
+    function renderZeroShot() {
+      var image = zeroImages[zeroState.image];
+      var template = zeroTemplates[zeroState.template];
+      var scores = image.scores.map(function (s, i) { return s + template.bonus[i]; });
+      var probabilities = softmax(scores.map(function (s) { return s / 0.10; }));
+      var best = 0;
+      probabilities.forEach(function (p, i) { if (p > probabilities[best]) best = i; });
+      zeroTau.textContent = 'τ = 0.10';
+      zeroWinner.textContent = zeroClasses[best];
+      zeroProb.textContent = (probabilities[best] * 100).toFixed(1) + '%';
+      zeroExplain.textContent = '模板：' + template.label.replace('{}', '…') +
+        '。概率由相似度 softmax 得到；换模板会移动类别向量的位置。';
+      if (zeroState.image === 'cat' && zeroState.template === 'photo') {
+        zeroExplain.textContent = '在这个示意里，“a photo of a {}” 对狗的增益更大，猫的图被狗以微弱优势反超——这就是 prompt 敏感性的直观版本。';
+      }
+      zeroBars.innerHTML = zeroClasses.map(function (name, i) {
+        return '<div class="bar-row"><span class="name">' + name + '</span>' +
+          '<div class="bar-track"><div class="bar-fill' + (i === best ? ' pink' : '') + '" style="width:' +
+          (probabilities[i] * 100).toFixed(2) + '%"></div></div>' +
+          '<span class="val">' + (probabilities[i] * 100).toFixed(1) + '%</span></div>';
+      }).join('');
+    }
+    $$('.zs-thumb', zeroShotDemo).forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        zeroState.image = btn.dataset.img;
+        $$('.zs-thumb', zeroShotDemo).forEach(function (b) { b.classList.toggle('active', b === btn); });
+        renderZeroShot();
+      });
+    });
+    if (zeroSelect) {
+      zeroSelect.addEventListener('change', function () {
+        zeroState.template = zeroSelect.value;
+        renderZeroShot();
+      });
+    }
+    renderZeroShot();
+  }
+
+  /* ---------- MetaCLIP balancing demo ---------- */
+  var capRange = $('#capRange');
+  if (capRange) {
+    var capOut = $('#capOut');
+    var balanceBars = $('#balanceBars');
+    var balKept = $('#balKept');
+    var balRaw = $('#balRaw');
+    var balTop4 = $('#balTop4');
+    var balTop4Raw = $('#balTop4Raw');
+    var balRate = $('#balRate');
+    var concepts = [
+      { name: 'photo', count: 54 },
+      { name: 'the', count: 48 },
+      { name: 'in', count: 33 },
+      { name: 'dog', count: 29 },
+      { name: 'cat', count: 20 },
+      { name: 'car', count: 14 },
+      { name: 'bird', count: 9 },
+      { name: 'flower', count: 6 },
+      { name: 'pizza', count: 4 },
+      { name: 'mountain', count: 2.5 },
+      { name: 'keyboard', count: 1.5 },
+      { name: 'stethoscope', count: 0.8 },
+      { name: 'narwhal', count: 0.3 },
+      { name: 'violin', count: 0.1 }
+    ];
+    var maxConcept = 54;
+    function formatCount(value) {
+      if (value >= 1000) return (value / 1000).toFixed(2) + 'M';
+      return value.toFixed(value < 10 ? 1 : 0) + 'k';
+    }
+    function renderBalance() {
+      var t = Number(capRange.value);
+      var kept = concepts.map(function (c) { return Math.min(c.count, t); });
+      var rawTotal = concepts.reduce(function (a, c) { return a + c.count; }, 0);
+      var keptTotal = kept.reduce(function (a, b) { return a + b; }, 0);
+      var keptTop4 = kept.slice(0, 4).reduce(function (a, b) { return a + b; }, 0);
+      var rawTop4 = concepts.slice(0, 4).reduce(function (a, c) { return a + c.count; }, 0);
+
+      capOut.textContent = t + 'k';
+      balKept.textContent = formatCount(keptTotal);
+      balRaw.textContent = formatCount(rawTotal);
+      balTop4.textContent = (keptTop4 / keptTotal * 100).toFixed(1) + '%';
+      if (balTop4Raw) balTop4Raw.textContent = (rawTop4 / rawTotal * 100).toFixed(1) + '%';
+      balRate.textContent = (keptTotal / rawTotal * 100).toFixed(1) + '%';
+
+      balanceBars.innerHTML = concepts.map(function (c, i) {
+        var rawWidth = Math.max(1.5, c.count / maxConcept * 100);
+        var keptWidth = Math.max(0, kept[i] / maxConcept * 100);
+        return '<div class="bal-row"><span class="bal-name">' + c.name + '</span>' +
+          '<div class="bal-track"><span class="bal-raw" style="width:' + rawWidth.toFixed(2) + '%"></span>' +
+          '<span class="bal-kept" style="width:' + keptWidth.toFixed(2) + '%"></span></div>' +
+          '<span class="bal-num">' + c.count + 'k → ' + kept[i] + 'k</span></div>';
+      }).join('');
+    }
+    capRange.addEventListener('input', renderBalance);
+    $$('.preset-btns button', $('#balanceDemo')).forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        capRange.value = btn.dataset.cap;
+        capRange.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+    });
+    renderBalance();
+  }
+
+  updateChrome();
+})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+<script>
+/* KaTeX 的自动渲染需要等外部脚本加载完；主交互逻辑不依赖它。 */
+(function () {
+  if (!window.renderMathInElement) return;
+  try {
+    window.renderMathInElement(document.body, {
+      delimiters: [
+        { left: '$$', right: '$$', display: true },
+        { left: '\\(', right: '\\)', display: false },
+        { left: '\\[', right: '\\]', display: true }
+      ],
+      throwOnError: false
+    });
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>
