@@ -61,7 +61,7 @@ body{
     radial-gradient(900px 700px at 50% 104%,rgba(42,111,91,.055),transparent 66%),
     var(--paper);
   font-family:var(--sans);
-  font-size:16px;
+  font-size:17px;
   line-height:1.75;
   overflow-x:hidden;
   text-rendering:optimizeLegibility;
@@ -137,7 +137,7 @@ pre code{background:none;border:0;padding:0;white-space:pre;color:inherit;font-s
 }
 .brand{
   display:inline-flex;align-items:center;gap:10px;
-  font-family:var(--mono);font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;
+  font-family:var(--mono);font-size:0.933rem;letter-spacing:.18em;text-transform:uppercase;
   color:var(--ink);text-decoration:none;white-space:nowrap;
 }
 .brand:hover{text-decoration:none}
@@ -148,7 +148,7 @@ pre code{background:none;border:0;padding:0;white-space:pre;color:inherit;font-s
 .brand small{color:var(--faint);letter-spacing:.12em}
 .top-current{
   flex:1;min-width:0;text-align:center;
-  font-family:var(--sans);font-size:.78rem;color:var(--faint);
+  font-family:var(--sans);font-size:0.947rem;color:var(--faint);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 .top-current b{color:var(--blue);font-weight:600;letter-spacing:.02em}
@@ -157,7 +157,7 @@ pre code{background:none;border:0;padding:0;white-space:pre;color:inherit;font-s
   display:inline-flex;align-items:center;gap:6px;
   border:1px solid var(--rule-strong);background:transparent;color:var(--ink);
   border-radius:999px;padding:6px 13px;
-  font-family:var(--mono);font-size:.68rem;letter-spacing:.06em;
+  font-family:var(--mono);font-size:0.93rem;letter-spacing:.06em;
   text-transform:uppercase;transition:background .18s,border-color .18s,color .18s;
 }
 .btn-ghost:hover{background:var(--paper-2);border-color:var(--faint);text-decoration:none}
@@ -191,14 +191,14 @@ pre code{background:none;border:0;padding:0;white-space:pre;color:inherit;font-s
 }
 .hero-inner{
   max-width:var(--wide);margin:0 auto;padding:0 30px;
-  display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,.94fr);
-  gap:52px;align-items:center;position:relative;z-index:1;
+  display:grid;grid-template-columns:minmax(0,.96fr) minmax(0,1.04fr);
+  gap:40px;align-items:center;position:relative;z-index:1;
 }
 .hero-inner > *,.hero-copy,.hero-art{min-width:0}
 .hero-art svg{max-width:100%;height:auto}
 .kicker{
   display:flex;align-items:center;gap:12px;flex-wrap:wrap;
-  font-family:var(--mono);font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;
+  font-family:var(--mono);font-size:0.93rem;letter-spacing:.2em;text-transform:uppercase;
   color:var(--faint);margin-bottom:22px;
 }
 .kicker .tag{
@@ -231,7 +231,7 @@ pre code{background:none;border:0;padding:0;white-space:pre;color:inherit;font-s
 .hero-lede strong{color:var(--ink)}
 .hero-meta{
   display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;
-  font-family:var(--mono);font-size:.7rem;letter-spacing:.04em;color:var(--faint);
+  font-family:var(--mono);font-size:0.933rem;letter-spacing:.04em;color:var(--faint);
   padding-top:18px;border-top:1px solid var(--rule);
 }
 .hero-meta span{display:inline-flex;align-items:center;gap:7px}
@@ -247,7 +247,7 @@ pre code{background:none;border:0;padding:0;white-space:pre;color:inherit;font-s
 .hero-art svg{display:block;width:100%;height:auto}
 .art-cap{
   border-top:1px solid var(--rule);
-  font-family:var(--mono);font-size:.6rem;letter-spacing:.08em;
+  font-family:var(--mono);font-size:0.92rem;letter-spacing:.08em;
   color:var(--faint);padding:9px 4px 10px;display:flex;justify-content:space-between;gap:12px;
   text-transform:uppercase;
 }
@@ -284,15 +284,15 @@ pre code{background:none;border:0;padding:0;white-space:pre;color:inherit;font-s
 .anchor:nth-child(3){border-top-color:var(--green)}
 .anchor:nth-child(4){border-top-color:var(--gold)}
 .anchor .num{
-  font-family:var(--mono);font-size:.63rem;letter-spacing:.12em;color:var(--faint);
+  font-family:var(--mono);font-size:0.924rem;letter-spacing:.12em;color:var(--faint);
   display:block;margin-bottom:7px;
 }
 .anchor h3{
   font-family:var(--serif);font-weight:600;font-size:1.04rem;line-height:1.35;
   margin-bottom:7px;letter-spacing:.005em;
 }
-.anchor p{font-size:.79rem;line-height:1.72;color:var(--faint);margin:0}
-.anchor .formula{font-family:var(--mono);font-size:.72rem;color:var(--blue)}
+.anchor p{font-size:0.949rem;line-height:1.72;color:var(--faint);margin:0}
+.anchor .formula{font-family:var(--mono);font-size:0.937rem;color:var(--blue)}
 
 /* ============================================================
    3. 主体布局 · 左目录 + 右阅读栏
@@ -306,7 +306,7 @@ pre code{background:none;border:0;padding:0;white-space:pre;color:inherit;font-s
 .toc::-webkit-scrollbar{width:4px}
 .toc::-webkit-scrollbar-thumb{background:rgba(28,35,33,.16);border-radius:4px}
 .toc-title{
-  font-family:var(--mono);font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;
+  font-family:var(--mono);font-size:0.923rem;letter-spacing:.18em;text-transform:uppercase;
   color:var(--faint);padding-bottom:12px;border-bottom:1px solid var(--rule);
   margin-bottom:12px;
 }
@@ -315,13 +315,13 @@ pre code{background:none;border:0;padding:0;white-space:pre;color:inherit;font-s
 .toc-link{
   display:flex;gap:9px;align-items:baseline;
   padding:6px 8px 6px 11px;margin-left:-11px;
-  font-size:.775rem;line-height:1.45;color:var(--faint);
+  font-size:0.946rem;line-height:1.45;color:var(--faint);
   border-left:1.5px solid transparent;
   transition:color .18s,border-color .18s,background .18s;
 }
 .toc-link:hover{color:var(--ink);text-decoration:none;background:rgba(232,220,200,.35)}
 .toc-link .tnum{
-  font-family:var(--mono);font-size:.6rem;letter-spacing:.03em;color:var(--faint);
+  font-family:var(--mono);font-size:0.92rem;letter-spacing:.03em;color:var(--faint);
   opacity:.8;flex:none;width:1.6em;
 }
 .toc-link.active{
@@ -331,18 +331,18 @@ pre code{background:none;border:0;padding:0;white-space:pre;color:inherit;font-s
 .toc-link.active .tnum{color:var(--blue);opacity:1}
 .toc-foot{
   margin-top:18px;padding-top:14px;border-top:1px solid var(--rule);
-  font-family:var(--mono);font-size:.6rem;letter-spacing:.05em;color:var(--faint);line-height:1.7;
+  font-family:var(--mono);font-size:0.92rem;letter-spacing:.05em;color:var(--faint);line-height:1.7;
 }
 .mobile-toc{display:none;margin-bottom:34px;border:1px solid var(--rule-strong);background:var(--paper-2);border-radius:4px}
 .mobile-toc summary{
   cursor:pointer;list-style:none;padding:13px 16px;
-  font-family:var(--mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--blue);
+  font-family:var(--mono);font-size:0.933rem;letter-spacing:.1em;text-transform:uppercase;color:var(--blue);
 }
 .mobile-toc summary::-webkit-details-marker{display:none}
 .mobile-toc summary::after{content:"＋";float:right;color:var(--faint)}
 .mobile-toc[open] summary::after{content:"－"}
 .mobile-toc .toc-list{padding:0 16px 12px}
-.mobile-toc .toc-link{font-size:.82rem}
+.mobile-toc .toc-link{font-size:0.951rem}
 
 .article{min-width:0}
 .section{
@@ -355,7 +355,7 @@ pre code{background:none;border:0;padding:0;white-space:pre;color:inherit;font-s
 .sec-head{margin-bottom:30px}
 .sec-line{
   display:flex;align-items:center;gap:14px;
-  font-family:var(--mono);font-size:.66rem;letter-spacing:.18em;text-transform:uppercase;
+  font-family:var(--mono);font-size:0.927rem;letter-spacing:.18em;text-transform:uppercase;
   color:var(--faint);margin-bottom:12px;
 }
 .sec-line .idx{
@@ -375,11 +375,11 @@ pre code{background:none;border:0;padding:0;white-space:pre;color:inherit;font-s
   margin:38px 0 14px;
 }
 .section h3 .h3num{
-  font-family:var(--mono);font-size:.68rem;color:var(--blue);
+  font-family:var(--mono);font-size:0.93rem;color:var(--blue);
   letter-spacing:.08em;margin-right:8px;vertical-align:.12em;
 }
 .section h4{
-  font-family:var(--sans);font-weight:700;font-size:.95rem;color:var(--ink);
+  font-family:var(--sans);font-weight:700;font-size:0.96rem;color:var(--ink);
   margin:26px 0 10px;
 }
 .lede{
@@ -394,7 +394,7 @@ pre code{background:none;border:0;padding:0;white-space:pre;color:inherit;font-s
 .section a{text-decoration:underline;text-decoration-color:rgba(29,78,111,.28)}
 .section a:hover{text-decoration-color:var(--blue)}
 .footnote{
-  font-size:.78rem;color:var(--faint);line-height:1.7;
+  font-size:0.947rem;color:var(--faint);line-height:1.7;
   border-top:1px solid var(--rule);padding-top:10px;margin-top:-.4em;
 }
 
@@ -416,11 +416,11 @@ pre code{background:none;border:0;padding:0;white-space:pre;color:inherit;font-s
 }
 .callout-title{
   display:flex;align-items:center;gap:8px;
-  font-family:var(--mono);font-size:.65rem;letter-spacing:.13em;text-transform:uppercase;
+  font-family:var(--mono);font-size:0.926rem;letter-spacing:.13em;text-transform:uppercase;
   color:var(--blue);margin-bottom:8px;font-weight:700;
 }
 .callout p:last-child,.callout ul:last-child,.callout ol:last-child{margin-bottom:0}
-.callout p,.callout li{font-size:.9rem;line-height:1.82;color:var(--body)}
+.callout p,.callout li{font-size:0.956rem;line-height:1.82;color:var(--body)}
 .callout.warn{border-left-color:var(--red);background:var(--red-soft)}
 .callout.warn .callout-title{color:var(--red)}
 .callout.good{border-left-color:var(--green);background:var(--green-soft)}
@@ -429,7 +429,7 @@ pre code{background:none;border:0;padding:0;white-space:pre;color:inherit;font-s
 .callout.note .callout-title{color:var(--gold)}
 .sidenote{
   margin:24px 0;padding:12px 0 12px 16px;border-left:1px solid var(--rule-strong);
-  font-size:.82rem;line-height:1.78;color:var(--faint);
+  font-size:0.951rem;line-height:1.78;color:var(--faint);
 }
 .sidenote b{color:var(--body);font-weight:600}
 .sidenote p{margin-bottom:.4em;font-size:inherit;color:inherit}
@@ -443,10 +443,10 @@ pre code{background:none;border:0;padding:0;white-space:pre;color:inherit;font-s
 }
 .eq-block .eq-label{
   position:absolute;top:8px;right:12px;
-  font-family:var(--mono);font-size:.57rem;letter-spacing:.11em;text-transform:uppercase;color:var(--faint);
+  font-family:var(--mono);font-size:0.91rem;letter-spacing:.11em;text-transform:uppercase;color:var(--faint);
 }
 .eq-block .katex-display{margin:.35em 0 .15em}
-.eq-block p{font-size:.82rem;color:var(--faint);margin:.55em 0 0;line-height:1.7}
+.eq-block p{font-size:0.951rem;color:var(--faint);margin:.55em 0 0;line-height:1.7}
 .eq-block p strong{color:var(--body)}
 .formula-inline{
   font-family:var(--mono);font-size:.9em;color:var(--blue);
@@ -460,11 +460,11 @@ pre code{background:none;border:0;padding:0;white-space:pre;color:inherit;font-s
 .figure{margin:30px 0}
 .figure svg{display:block;width:100%;height:auto;border:1px solid var(--rule);background:#f8f2e7;border-radius:4px}
 .figcaption{
-  margin-top:9px;font-size:.74rem;line-height:1.65;color:var(--faint);
+  margin-top:9px;font-size:0.94rem;line-height:1.65;color:var(--faint);
   display:flex;gap:10px;align-items:baseline;
 }
 .figcaption .fignum{
-  font-family:var(--mono);font-size:.62rem;letter-spacing:.08em;color:var(--blue);flex:none;
+  font-family:var(--mono);font-size:0.923rem;letter-spacing:.08em;color:var(--blue);flex:none;
 }
 
 /* ============================================================
@@ -484,27 +484,27 @@ pre code{background:none;border:0;padding:0;white-space:pre;color:inherit;font-s
   display:flex;align-items:flex-start;justify-content:space-between;gap:18px;
 }
 .lab-tag{
-  display:inline-block;font-family:var(--mono);font-size:.6rem;letter-spacing:.14em;
+  display:inline-block;font-family:var(--mono);font-size:0.92rem;letter-spacing:.14em;
   text-transform:uppercase;color:var(--red);margin-bottom:5px;
 }
 .lab-title{
   font-family:var(--serif);font-size:1.24rem;font-weight:600;line-height:1.4;
   color:var(--ink);margin:0;
 }
-.lab-title small{display:block;font-family:var(--sans);font-size:.76rem;font-weight:400;color:var(--faint);margin-top:4px;letter-spacing:.01em}
+.lab-title small{display:block;font-family:var(--sans);font-size:0.944rem;font-weight:400;color:var(--faint);margin-top:4px;letter-spacing:.01em}
 .lab-note{
-  font-family:var(--mono);font-size:.58rem;letter-spacing:.07em;text-transform:uppercase;
+  font-family:var(--mono);font-size:0.914rem;letter-spacing:.07em;text-transform:uppercase;
   color:var(--faint);border:1px solid var(--rule);border-radius:999px;padding:5px 10px;white-space:nowrap;
 }
 .lab-body{padding:20px 24px 22px}
-.lab-body p{font-size:.9rem}
+.lab-body p{font-size:0.956rem}
 .lab-grid{display:grid;grid-template-columns:minmax(0,1.28fr) minmax(0,1fr);gap:22px;align-items:start}
 .lab-grid.reverse{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
 .lab-panel{
   background:#fbf8f1;border:1px solid var(--rule);border-radius:4px;padding:12px;min-width:0;
 }
 .lab-panel-label{
-  font-family:var(--mono);font-size:.58rem;letter-spacing:.1em;text-transform:uppercase;
+  font-family:var(--mono);font-size:0.914rem;letter-spacing:.1em;text-transform:uppercase;
   color:var(--faint);margin-bottom:8px;display:flex;justify-content:space-between;gap:8px;
 }
 .lab-panel-label b{color:var(--blue);font-weight:600;letter-spacing:.02em}
@@ -516,10 +516,10 @@ canvas.clickable{cursor:crosshair}
   display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:7px;
 }
 .control-head label{
-  font-size:.78rem;font-weight:600;color:var(--body);letter-spacing:.01em;
+  font-size:0.947rem;font-weight:600;color:var(--body);letter-spacing:.01em;
 }
 .control-head output{
-  font-family:var(--mono);font-size:.72rem;color:var(--blue);
+  font-family:var(--mono);font-size:0.937rem;color:var(--blue);
   background:rgba(29,78,111,.06);border-radius:3px;padding:1px 7px;white-space:nowrap;
 }
 input[type="range"]{
@@ -552,7 +552,7 @@ input[type="range"].red::-moz-range-thumb{border-color:var(--red)}
 }
 .seg button{
   border:0;background:transparent;color:var(--faint);
-  font-size:.72rem;font-weight:600;padding:6px 10px;border-radius:3px;line-height:1.3;
+  font-size:0.937rem;font-weight:600;padding:6px 10px;border-radius:3px;line-height:1.3;
   transition:background .18s,color .18s;
 }
 .seg button:hover{color:var(--ink);background:rgba(232,220,200,.4)}
@@ -560,14 +560,14 @@ input[type="range"].red::-moz-range-thumb{border-color:var(--red)}
 .seg button.active.red{background:var(--red)}
 .seg button.active.green{background:var(--green)}
 .checkline{
-  display:flex;align-items:center;gap:8px;font-size:.78rem;color:var(--body);
+  display:flex;align-items:center;gap:8px;font-size:0.947rem;color:var(--body);
   cursor:pointer;user-select:none;
 }
 .checkline input{accent-color:var(--blue);width:14px;height:14px;margin:0}
 .presets{display:flex;flex-wrap:wrap;gap:7px}
 .presets button{
   border:1px solid var(--rule-strong);background:transparent;color:var(--body);
-  font-size:.69rem;padding:4px 9px;border-radius:999px;line-height:1.4;
+  font-size:0.932rem;padding:4px 9px;border-radius:999px;line-height:1.4;
   transition:background .18s,border-color .18s,color .18s;
 }
 .presets button:hover{background:var(--paper-3);border-color:var(--faint);color:var(--ink)}
@@ -577,11 +577,11 @@ input[type="range"].red::-moz-range-thumb{border-color:var(--red)}
 }
 .readout{background:#fbf8f1;padding:9px 11px}
 .readout .k{
-  display:block;font-family:var(--mono);font-size:.55rem;letter-spacing:.09em;
+  display:block;font-family:var(--mono);font-size:0.907rem;letter-spacing:.09em;
   text-transform:uppercase;color:var(--faint);margin-bottom:2px;
 }
 .readout .v{
-  font-family:var(--mono);font-size:.86rem;color:var(--ink);font-weight:500;
+  font-family:var(--mono);font-size:0.954rem;color:var(--ink);font-weight:500;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 .readout .v.blue{color:var(--blue)}
@@ -589,7 +589,7 @@ input[type="range"].red::-moz-range-thumb{border-color:var(--red)}
 .readout .v.green{color:var(--green)}
 .status-pill{
   display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);
-  font-size:.64rem;letter-spacing:.04em;padding:3px 9px;border-radius:999px;
+  font-size:0.925rem;letter-spacing:.04em;padding:3px 9px;border-radius:999px;
   background:rgba(42,111,91,.1);color:var(--green);border:1px solid rgba(42,111,91,.22);
   white-space:nowrap;
 }
@@ -597,7 +597,7 @@ input[type="range"].red::-moz-range-thumb{border-color:var(--red)}
 .status-pill.bad{background:rgba(192,73,43,.09);color:var(--red);border-color:rgba(192,73,43,.25)}
 .status-pill.warn{background:rgba(166,124,46,.1);color:var(--gold);border-color:rgba(166,124,46,.25)}
 .legend{
-  display:flex;flex-wrap:wrap;gap:10px 16px;font-size:.7rem;color:var(--faint);
+  display:flex;flex-wrap:wrap;gap:10px 16px;font-size:0.933rem;color:var(--faint);
   font-family:var(--mono);letter-spacing:.02em;
 }
 .legend span{display:inline-flex;align-items:center;gap:6px}
@@ -605,14 +605,14 @@ input[type="range"].red::-moz-range-thumb{border-color:var(--red)}
 .swatch.dot{width:8px;height:8px;border:0;border-radius:50%;background:currentColor}
 .swatch.dash{border-top-style:dashed}
 .lab-hint{
-  font-size:.72rem;line-height:1.65;color:var(--faint);margin:10px 0 0;
+  font-size:0.937rem;line-height:1.65;color:var(--faint);margin:10px 0 0;
   border-top:1px dashed var(--rule-strong);padding-top:8px;
 }
 .lab-hint b{color:var(--body);font-weight:600}
 .lab-hint:empty{display:none}
 .legend-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 12px;margin-top:8px}
 .legend-cols .lg{
-  display:flex;align-items:center;gap:6px;font-size:.67rem;color:var(--faint);
+  display:flex;align-items:center;gap:6px;font-size:0.929rem;color:var(--faint);
   font-family:var(--mono);white-space:nowrap;overflow:hidden;
 }
 .legend-cols .lg i{width:14px;height:2px;flex:none}
@@ -632,7 +632,7 @@ input[type="range"].red::-moz-range-thumb{border-color:var(--red)}
 .meter-row{display:flex;flex-direction:column;gap:4px}
 .meter-label{
   display:flex;justify-content:space-between;gap:8px;
-  font-family:var(--mono);font-size:.62rem;letter-spacing:.04em;color:var(--faint);
+  font-family:var(--mono);font-size:0.923rem;letter-spacing:.04em;color:var(--faint);
 }
 .meter-label b{color:var(--ink);font-weight:600}
 .meter-track{height:7px;background:rgba(28,35,33,.08);border-radius:4px;overflow:hidden}
@@ -650,13 +650,13 @@ input[type="range"].red::-moz-range-thumb{border-color:var(--red)}
 }
 .contrib-row:last-child{border-bottom:0}
 .contrib-row.is-zero{opacity:.38}
-.cname{font-size:.74rem;line-height:1.3;color:var(--ink);min-width:0}
+.cname{font-size:0.94rem;line-height:1.3;color:var(--ink);min-width:0}
 .cname small{
-  display:block;font-family:var(--mono);font-size:.56rem;color:var(--faint);
+  display:block;font-family:var(--mono);font-size:0.907rem;color:var(--faint);
   letter-spacing:.02em;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 .cname .leak-tag{
-  display:inline-block;font-family:var(--mono);font-size:.5rem;letter-spacing:.06em;
+  display:inline-block;font-family:var(--mono);font-size:0.907rem;letter-spacing:.06em;
   color:var(--red);border:1px solid rgba(192,73,43,.3);border-radius:2px;
   padding:0 3px;margin-left:4px;vertical-align:1px;
 }
@@ -676,7 +676,7 @@ input[type="range"].red::-moz-range-thumb{border-color:var(--red)}
 .cbar.pos{left:50%;background:var(--blue)}
 .cbar.neg{right:50%;background:var(--red)}
 .cval{
-  font-family:var(--mono);font-size:.68rem;text-align:right;color:var(--body);
+  font-family:var(--mono);font-size:0.93rem;text-align:right;color:var(--body);
   white-space:nowrap;
 }
 .cval.pos{color:var(--blue)}
@@ -687,18 +687,18 @@ input[type="range"].red::-moz-range-thumb{border-color:var(--red)}
   padding:14px 16px 15px;margin-bottom:12px;
 }
 .score-card .k{
-  font-family:var(--mono);font-size:.57rem;letter-spacing:.1em;text-transform:uppercase;
+  font-family:var(--mono);font-size:0.91rem;letter-spacing:.1em;text-transform:uppercase;
   color:var(--faint);display:block;margin-bottom:4px;
 }
 .score-big{
   font-family:var(--serif);font-size:2.15rem;line-height:1.15;color:var(--ink);
   letter-spacing:-.01em;margin-bottom:2px;
 }
-.score-big small{font-family:var(--mono);font-size:.62rem;color:var(--faint);letter-spacing:.04em;margin-left:6px}
+.score-big small{font-family:var(--mono);font-size:0.923rem;color:var(--faint);letter-spacing:.04em;margin-left:6px}
 .score-sub{
-  font-family:var(--mono);font-size:.72rem;color:var(--body);margin-bottom:10px;
+  font-family:var(--mono);font-size:0.937rem;color:var(--body);margin-bottom:10px;
 }
-.score-sub b{color:var(--green);font-size:.92rem}
+.score-sub b{color:var(--green);font-size:0.958rem}
 .score-track{
   position:relative;height:12px;border-radius:6px;margin:8px 0 10px;
   background:linear-gradient(90deg,rgba(192,73,43,.28),rgba(232,220,200,.6) 50%,rgba(29,78,111,.32));
@@ -713,10 +713,10 @@ input[type="range"].red::-moz-range-thumb{border-color:var(--red)}
 }
 .score-threshold::after{
   content:"0.5";position:absolute;top:-14px;left:50%;transform:translateX(-50%);
-  font-family:var(--mono);font-size:.52rem;color:var(--faint);
+  font-family:var(--mono);font-size:0.907rem;color:var(--faint);
 }
 .verdict{
-  font-size:.76rem;font-weight:700;letter-spacing:.02em;
+  font-size:0.944rem;font-weight:700;letter-spacing:.02em;
   display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;
   border:1px solid currentColor;
 }
@@ -724,12 +724,12 @@ input[type="range"].red::-moz-range-thumb{border-color:var(--red)}
 .verdict.low{color:var(--red);background:rgba(192,73,43,.06)}
 .verdict.mid{color:var(--gold);background:rgba(166,124,46,.08)}
 .diag-note{margin:0 0 12px;min-height:84px}
-.diag-note p{font-size:.76rem;line-height:1.7;margin:0;color:var(--body)}
+.diag-note p{font-size:0.944rem;line-height:1.7;margin:0;color:var(--body)}
 .diag-note strong{color:var(--ink)}
 .topw{display:flex;flex-direction:column;gap:4px}
 .topw-row{
   display:flex;align-items:baseline;justify-content:space-between;gap:10px;
-  font-family:var(--mono);font-size:.64rem;padding:3px 0;border-bottom:1px dotted var(--rule);
+  font-family:var(--mono);font-size:0.925rem;padding:3px 0;border-bottom:1px dotted var(--rule);
 }
 .topw-row:last-child{border-bottom:0}
 .topw-row span:first-child{color:var(--body);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -740,13 +740,13 @@ input[type="range"].red::-moz-range-thumb{border-color:var(--red)}
 .sample-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
 .sample-tabs button{
   border:1px solid var(--rule-strong);background:#fbf8f1;color:var(--body);
-  font-size:.72rem;font-weight:600;padding:6px 11px;border-radius:3px;line-height:1.4;
+  font-size:0.937rem;font-weight:600;padding:6px 11px;border-radius:3px;line-height:1.4;
   transition:background .18s,border-color .18s,color .18s;
 }
 .sample-tabs button:hover{background:var(--paper-3);color:var(--ink)}
 .sample-tabs button.active{background:var(--ink);color:#faf6ef;border-color:var(--ink)}
 .sample-desc{
-  font-size:.75rem;color:var(--faint);line-height:1.65;margin:-8px 0 14px;
+  font-size:0.942rem;color:var(--faint);line-height:1.65;margin:-8px 0 14px;
   padding-left:2px;
 }
 .sample-desc b{color:var(--body)}
@@ -758,9 +758,9 @@ input[type="range"].red::-moz-range-thumb{border-color:var(--red)}
   margin:24px 0;overflow-x:auto;border:1px solid var(--rule);border-radius:4px;
   background:#fbf8f1;
 }
-table{border-collapse:collapse;width:100%;font-size:.82rem;line-height:1.6;min-width:540px}
+table{border-collapse:collapse;width:100%;font-size:0.951rem;line-height:1.6;min-width:540px}
 th{
-  text-align:left;font-family:var(--mono);font-size:.61rem;letter-spacing:.08em;
+  text-align:left;font-family:var(--mono);font-size:0.921rem;letter-spacing:.08em;
   text-transform:uppercase;color:var(--faint);font-weight:600;
   padding:10px 14px;border-bottom:1px solid var(--rule-strong);background:var(--paper-2);white-space:nowrap;
 }
@@ -768,11 +768,11 @@ td{padding:10px 14px;border-top:1px solid var(--rule);color:var(--body);vertical
 tbody tr:first-child td{border-top:0}
 tbody tr:hover td{background:rgba(232,220,200,.22)}
 td b,td strong{color:var(--ink)}
-td.num,th.num{font-family:var(--mono);font-size:.75rem;white-space:nowrap}
+td.num,th.num{font-family:var(--mono);font-size:0.942rem;white-space:nowrap}
 td .good{color:var(--green);font-weight:600}
 td .bad{color:var(--red);font-weight:600}
 .table-caption{
-  font-size:.72rem;color:var(--faint);margin:-14px 0 24px;line-height:1.65;
+  font-size:0.937rem;color:var(--faint);margin:-14px 0 24px;line-height:1.65;
 }
 
 /* ============================================================
@@ -788,7 +788,7 @@ td .bad{color:var(--red);font-weight:600}
   background:var(--code-head);padding:8px 14px;border-bottom:1px solid rgba(255,255,255,.07);
 }
 .code-head .fname{
-  font-family:var(--mono);font-size:.65rem;letter-spacing:.06em;color:#a8b5a9;
+  font-family:var(--mono);font-size:0.926rem;letter-spacing:.06em;color:#a8b5a9;
   display:inline-flex;align-items:center;gap:8px;
 }
 .code-head .fname::before{
@@ -796,14 +796,14 @@ td .bad{color:var(--red);font-weight:600}
 }
 .copy-btn{
   border:1px solid rgba(255,255,255,.14);background:transparent;color:#cfd8cd;
-  font-family:var(--mono);font-size:.61rem;letter-spacing:.06em;
+  font-family:var(--mono);font-size:0.921rem;letter-spacing:.06em;
   border-radius:3px;padding:4px 9px;transition:background .18s,color .18s,border-color .18s;
 }
 .copy-btn:hover{background:rgba(255,255,255,.08);color:#fff}
 .copy-btn.copied{background:rgba(42,111,91,.35);border-color:rgba(120,190,160,.5);color:#d9efe4}
 pre{
   margin:0;padding:18px 18px 20px;overflow:auto;
-  font-family:var(--mono);font-size:.795rem;line-height:1.68;color:var(--code-text);
+  font-family:var(--mono);font-size:0.949rem;line-height:1.68;color:var(--code-text);
   tab-size:4;
 }
 pre::-webkit-scrollbar{height:8px;width:8px}
@@ -817,7 +817,7 @@ pre::-webkit-scrollbar-track{background:transparent}
 .tok-o{color:#c8c1b2}
 .tok-ty{color:#c7a9d8}
 .code-note{
-  font-size:.76rem;line-height:1.75;color:var(--faint);margin:-12px 0 26px;
+  font-size:0.944rem;line-height:1.75;color:var(--faint);margin:-12px 0 26px;
   border-left:2px solid var(--sand-deep);padding-left:12px;
 }
 .code-note b{color:var(--body)}
@@ -834,14 +834,14 @@ pre::-webkit-scrollbar-track{background:transparent}
 .cheat:nth-child(3){border-top-color:var(--green)}
 .cheat:nth-child(4){border-top-color:var(--gold)}
 .cheat h4{
-  font-family:var(--mono);font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;
+  font-family:var(--mono);font-size:0.923rem;letter-spacing:.12em;text-transform:uppercase;
   color:var(--faint);margin:0 0 8px;font-weight:600;
 }
 .cheat h4 b{color:var(--ink);font-family:var(--serif);font-size:1rem;letter-spacing:0;text-transform:none;margin-left:6px}
-.cheat p{font-size:.8rem;line-height:1.7;margin-bottom:.55em;color:var(--body)}
+.cheat p{font-size:0.95rem;line-height:1.7;margin-bottom:.55em;color:var(--body)}
 .cheat p:last-child{margin-bottom:0}
-.cheat .kv{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:.76rem;line-height:1.6}
-.cheat .kv dt{font-family:var(--mono);font-size:.6rem;letter-spacing:.05em;text-transform:uppercase;color:var(--faint);padding-top:.15em;white-space:nowrap}
+.cheat .kv{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:0.944rem;line-height:1.6}
+.cheat .kv dt{font-family:var(--mono);font-size:0.92rem;letter-spacing:.05em;text-transform:uppercase;color:var(--faint);padding-top:.15em;white-space:nowrap}
 .cheat .kv dd{margin:0;color:var(--body)}
 .cheat .kv dd b{color:var(--ink);font-weight:600}
 
@@ -849,12 +849,12 @@ pre::-webkit-scrollbar-track{background:transparent}
 .quiz-item{border-bottom:1px solid var(--rule)}
 .quiz-item summary{
   cursor:pointer;list-style:none;padding:15px 30px 15px 38px;position:relative;
-  font-size:.92rem;font-weight:600;color:var(--ink);line-height:1.65;
+  font-size:0.958rem;font-weight:600;color:var(--ink);line-height:1.65;
 }
 .quiz-item summary::-webkit-details-marker{display:none}
 .quiz-item summary::before{
   content:"Q";position:absolute;left:8px;top:16px;
-  font-family:var(--mono);font-size:.64rem;color:var(--blue);letter-spacing:.03em;
+  font-family:var(--mono);font-size:0.925rem;color:var(--blue);letter-spacing:.03em;
 }
 .quiz-item summary::after{
   content:"＋";position:absolute;right:8px;top:14px;color:var(--faint);
@@ -862,11 +862,11 @@ pre::-webkit-scrollbar-track{background:transparent}
 }
 .quiz-item[open] summary::after{content:"－"}
 .quiz-item summary:hover{color:var(--blue)}
-.quiz-answer{padding:0 12px 18px 38px;font-size:.86rem;line-height:1.85;color:var(--body)}
+.quiz-answer{padding:0 12px 18px 38px;font-size:0.954rem;line-height:1.85;color:var(--body)}
 .quiz-answer p{margin-bottom:.6em;font-size:inherit;color:inherit}
 .quiz-answer .why{
   margin-top:8px;padding-left:11px;border-left:2px solid var(--green);
-  font-size:.8rem;color:var(--faint);
+  font-size:0.95rem;color:var(--faint);
 }
 .quiz-answer code{font-size:.82em}
 
@@ -875,21 +875,21 @@ pre::-webkit-scrollbar-track{background:transparent}
   margin:22px 0 8px;border-top:1px solid var(--rule);
 }
 .terms .term{padding:11px 0;border-bottom:1px solid var(--rule)}
-.terms dt{font-weight:650;color:var(--ink);font-size:.85rem;margin-bottom:2px}
-.terms dd{margin:0;font-size:.78rem;line-height:1.7;color:var(--faint)}
+.terms dt{font-weight:650;color:var(--ink);font-size:0.953rem;margin-bottom:2px}
+.terms dd{margin:0;font-size:0.947rem;line-height:1.7;color:var(--faint)}
 .terms dd b{color:var(--body);font-weight:600}
 
 .refs{list-style:none;padding:0;margin:22px 0;counter-reset:ref}
 .refs li{
   counter-increment:ref;position:relative;padding:12px 0 12px 34px;
-  border-bottom:1px solid var(--rule);font-size:.84rem;line-height:1.72;color:var(--body);
+  border-bottom:1px solid var(--rule);font-size:0.953rem;line-height:1.72;color:var(--body);
 }
 .refs li::before{
   content:"[" counter(ref) "]";position:absolute;left:0;top:12px;
-  font-family:var(--mono);font-size:.66rem;color:var(--blue);
+  font-family:var(--mono);font-size:0.927rem;color:var(--blue);
 }
 .refs li b{color:var(--ink);font-weight:600}
-.refs li span{color:var(--faint);font-size:.78rem}
+.refs li span{color:var(--faint);font-size:0.947rem}
 
 .footer{
   border-top:1px solid var(--rule-strong);margin-top:20px;
@@ -900,8 +900,8 @@ pre::-webkit-scrollbar-track{background:transparent}
   display:grid;grid-template-columns:1fr auto;gap:28px;align-items:end;
 }
 .footer h4{font-family:var(--serif);font-size:1.15rem;font-weight:600;margin-bottom:8px;color:var(--ink)}
-.footer p{font-size:.78rem;color:var(--faint);line-height:1.75;margin:0;max-width:52em}
-.footer-meta{font-family:var(--mono);font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);text-align:right;line-height:1.8}
+.footer p{font-size:0.947rem;color:var(--faint);line-height:1.75;margin:0;max-width:52em}
+.footer-meta{font-family:var(--mono);font-size:0.92rem;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);text-align:right;line-height:1.8}
 .footer-meta b{color:var(--blue);font-weight:600}
 
 /* 滚动进入 */
@@ -939,20 +939,20 @@ pre::-webkit-scrollbar-track{background:transparent}
   .brand small{display:none}
   .top-current{display:none}
   .kicker .sep{display:none}
-  .btn-ghost{padding:5px 10px;font-size:.62rem}
+  .btn-ghost{padding:5px 10px;font-size:0.923rem}
   .hero{padding-top:105px;padding-bottom:28px}
   .hero h1{font-size:clamp(2rem,8.6vw,2.75rem);line-height:1.2}
-  .hero-lede{font-size:.96rem}
+  .hero-lede{font-size:0.96rem}
   .anchors{padding-top:26px}
   .anchor{padding-right:12px}
   .anchor + .anchor{padding-left:14px}
-  .anchor p{font-size:.74rem}
+  .anchor p{font-size:0.94rem}
   .layout{padding-top:32px}
   .section{margin-bottom:62px}
   .section + .section{padding-top:46px}
   .sec-line .idx{font-size:1.6rem}
   .section h2{font-size:1.62rem}
-  .lede{font-size:.98rem;padding-left:14px}
+  .lede{font-size:0.98rem;padding-left:14px}
   .pullquote{font-size:1.18rem}
   .lab{margin:30px 0 34px;border-radius:4px}
   .lab-head{padding:16px 16px 13px;flex-direction:column;gap:8px}
@@ -960,21 +960,21 @@ pre::-webkit-scrollbar-track{background:transparent}
   .lab-title{font-size:1.08rem}
   .readout-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .readout{padding:7px 9px}
-  .readout .v{font-size:.78rem}
-  table{min-width:0;font-size:.74rem}
+  .readout .v{font-size:0.947rem}
+  table{min-width:0;font-size:0.94rem}
   th,td{padding:8px 9px}
   th{white-space:normal}
   td{overflow-wrap:anywhere}
   p code,li code,td code,th code,dd code,dt code{white-space:normal;word-break:break-word}
   .eq-block{padding:16px 14px}
   .contrib-row{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) 52px;gap:6px}
-  .cname{font-size:.68rem}
-  .cname small{font-size:.52rem}
+  .cname{font-size:0.93rem}
+  .cname small{font-size:0.907rem}
   .legend-cols{grid-template-columns:1fr}
   .score-big{font-size:1.8rem}
   .code-head{padding:7px 11px}
-  pre{padding:15px 13px 17px;font-size:.72rem;line-height:1.65}
-  .quiz-item summary{padding-left:30px;font-size:.86rem}
+  pre{padding:15px 13px 17px;font-size:0.937rem;line-height:1.65}
+  .quiz-item summary{padding-left:30px;font-size:0.954rem}
   .quiz-answer{padding-left:30px}
   .back-top{right:14px;bottom:14px;width:38px;height:38px}
   .topbar{backdrop-filter:blur(10px)}
@@ -989,7 +989,7 @@ pre::-webkit-scrollbar-track{background:transparent}
   .terms{gap:0}
   .control-grid,.ce-controls{grid-template-columns:1fr}
   .ce-controls{display:flex;flex-direction:column}
-  .sample-tabs button{flex:1 1 42%;font-size:.67rem}
+  .sample-tabs button{flex:1 1 42%;font-size:0.929rem}
 }
 
 /* ============================================================
@@ -1070,10 +1070,10 @@ pre::-webkit-scrollbar-track{background:transparent}
       </div>
       <h1 id="hero-title">一条直线，<br>如何长出<span class="accent">概率</span>、<br>弯曲成边界，<br>又学会<span class="underline">自我克制</span></h1>
       <p class="hero-lede">
-        线性模型不是一个“过时的玩具”，而是<strong>假说空间、损失函数、正则化、凸优化</strong>四件套的最小完整闭环。
-        把它拆开，你会同时看见最小二乘的正交投影、sigmoid 背后安静的 log-odds 假设、
-        交叉熵在极端错判时那脚毫不犹豫的油门，以及 L1 菱形尖角上精确落在零点的解。
-        这也是做网页质量分类时，最诚实的一把标尺。
+        线性模型构成了<strong>假说空间、损失函数、正则化、凸优化</strong>四件套的最小完整闭环。
+        把它拆开，可以同时看清最小二乘的正交投影、sigmoid 背后的 log-odds 线性假设、
+        交叉熵在极端错判时维持的强纠正梯度，以及 L1 菱形尖角上精确落在零点的解。
+        这也是做网页质量分类时，最透明、最可靠的一把诊断标尺。
       </p>
       <div class="hero-meta">
         <span><i></i>阶段 01 · 第 1 篇</span>
@@ -1084,11 +1084,11 @@ pre::-webkit-scrollbar-track{background:transparent}
     </div>
 
     <figure class="hero-art" aria-labelledby="hero-art-cap">
-      <svg viewBox="0 0 760 566" role="img" aria-label="三联插画：特征空间中的分离超平面、sigmoid 概率曲线，以及 L1 菱形与 L2 圆形约束下的等高线切点">
+      <svg viewBox="0 0 640 520" role="img" aria-label="三联插画：特征空间中的分离超平面、sigmoid 概率曲线，以及 L1 菱形与 L2 圆形约束下的等高线切点">
         <defs>
-          <clipPath id="clipA"><rect x="26" y="26" width="330" height="250" rx="3"/></clipPath>
-          <clipPath id="clipB"><rect x="380" y="26" width="354" height="250" rx="3"/></clipPath>
-          <clipPath id="clipC"><rect x="26" y="300" width="708" height="226" rx="3"/></clipPath>
+          <clipPath id="clipA"><rect x="16" y="16" width="296" height="224" rx="4"/></clipPath>
+          <clipPath id="clipB"><rect x="328" y="16" width="296" height="224" rx="4"/></clipPath>
+          <clipPath id="clipC"><rect x="16" y="256" width="608" height="248" rx="4"/></clipPath>
           <pattern id="gridA" width="22" height="22" patternUnits="userSpaceOnUse">
             <path d="M22 0H0V22" fill="none" stroke="rgba(28,35,33,.055)" stroke-width="1"/>
           </pattern>
@@ -1101,102 +1101,115 @@ pre::-webkit-scrollbar-track{background:transparent}
             <stop offset="1" stop-color="#f4ecdf"/>
           </linearGradient>
           <marker id="arrowInk" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
-            <path d="M0 0L7 3.5L0 7z" fill="#75807c"/>
+            <path d="M0 0L7 3.5L0 7z" fill="#5b6662"/>
+          </marker>
+          <marker id="arrowRed" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+            <path d="M0 0L7 3.5L0 7z" fill="#c0492b"/>
           </marker>
         </defs>
 
-        <rect x="10" y="10" width="740" height="528" rx="4" fill="url(#panelWarm)" stroke="rgba(28,35,33,.18)"/>
+        <rect x="6" y="6" width="628" height="508" rx="6" fill="url(#panelWarm)" stroke="rgba(28,35,33,.18)"/>
 
         <!-- 面板 A：特征空间 -->
         <g clip-path="url(#clipA)">
-          <rect x="26" y="26" width="330" height="250" fill="url(#gridA)"/>
-          <text x="42" y="48" font-family="SFMono-Regular,Consolas,monospace" font-size="9.5" letter-spacing="1.4" fill="#75807c">FEATURE SPACE</text>
-          <!-- 平面 -->
-          <path d="M64 206 L196 132 L326 188 L202 252 Z" fill="rgba(232,220,200,.45)" stroke="rgba(28,35,33,.22)" stroke-width="1"/>
-          <!-- 超平面 / 分界线 -->
-          <line class="draw-line" x1="92" y1="238" x2="308" y2="150" stroke="#1d4e6f" stroke-width="1.8"/>
-          <line x1="92" y1="238" x2="308" y2="150" stroke="#1d4e6f" stroke-width="1.8" opacity=".18"/>
-          <text x="258" y="141" font-family="SFMono-Regular,Consolas,monospace" font-size="8" fill="#1d4e6f">wᵀx + b = 0</text>
+          <rect x="16" y="16" width="296" height="224" fill="url(#gridA)"/>
+          <rect x="16" y="16" width="296" height="224" fill="none" stroke="rgba(28,35,33,.12)" rx="4"/>
+          <text x="28" y="40" font-family="SFMono-Regular,Consolas,monospace" font-size="16" font-weight="600" letter-spacing="0.4" fill="#46514d">A · 特征空间与超平面</text>
+          <!-- 平面底影 -->
+          <path d="M40 182 L166 106 L292 154 L172 212 Z" fill="rgba(232,220,200,.45)" stroke="rgba(28,35,33,.20)" stroke-width="1"/>
+          <!-- 分界线 -->
+          <line class="draw-line" x1="56" y1="198" x2="278" y2="112" stroke="#1d4e6f" stroke-width="2.4"/>
+          <line x1="56" y1="198" x2="278" y2="112" stroke="#1d4e6f" stroke-width="2.4" opacity=".18"/>
+          <text x="172" y="98" font-family="SFMono-Regular,Consolas,monospace" font-size="16" font-weight="600" fill="#1d4e6f">wᵀx + b = 0</text>
           <!-- 两类点 -->
           <g fill="#1d4e6f">
-            <circle cx="150" cy="188" r="3.4"/><circle cx="176" cy="170" r="3"/><circle cx="132" cy="206" r="3.2"/>
-            <circle cx="204" cy="158" r="3.5"/><circle cx="226" cy="146" r="2.8"/><circle cx="256" cy="132" r="3.2"/>
-            <circle cx="112" cy="196" r="2.6"/><circle cx="166" cy="196" r="2.6"/>
+            <circle cx="104" cy="148" r="4"/><circle cx="132" cy="126" r="3.6"/><circle cx="84" cy="166" r="3.8"/>
+            <circle cx="164" cy="118" r="4.2"/><circle cx="192" cy="114" r="3.4"/><circle cx="222" cy="112" r="3.8"/>
+            <circle cx="70" cy="152" r="3.2"/><circle cx="126" cy="154" r="3.2"/>
           </g>
           <g fill="#c0492b">
-            <circle cx="170" cy="228" r="3.4"/><circle cx="204" cy="220" r="3"/><circle cx="238" cy="206" r="3.4"/>
-            <circle cx="268" cy="196" r="2.8"/><circle cx="146" cy="222" r="2.6"/><circle cx="284" cy="182" r="3"/><circle cx="220" cy="234" r="2.6"/>
+            <circle cx="148" cy="186" r="4"/><circle cx="182" cy="180" r="3.6"/><circle cx="216" cy="166" r="4"/>
+            <circle cx="246" cy="156" r="3.4"/><circle cx="122" cy="186" r="3.2"/><circle cx="262" cy="142" r="3.6"/><circle cx="196" cy="196" r="3.2"/>
           </g>
-          <!-- 法向量 -->
-          <line x1="196" y1="196" x2="226" y2="164" stroke="#c0492b" stroke-width="1.2" marker-end="url(#arrowInk)" opacity=".8"/>
-          <text x="230" y="160" font-family="SFMono-Regular,Consolas,monospace" font-size="8" fill="#c0492b">w</text>
-          <text x="42" y="264" font-family="Iowan Old Style,Palatino,serif" font-size="10" font-style="italic" fill="#46514d">每一侧，是同一个符号的 logit。</text>
+          <!-- 法向量（垂直于分界线指向正类） -->
+          <line x1="168" y1="154" x2="152" y2="116" stroke="#c0492b" stroke-width="2" marker-end="url(#arrowRed)"/>
+          <text x="132" y="114" font-family="SFMono-Regular,Consolas,monospace" font-size="16.5" font-weight="700" fill="#c0492b">w</text>
+          <text x="28" y="228" font-family="-apple-system,PingFang SC,sans-serif" font-size="15.5" fill="#46514d">法向量 w 指向 logit 增大方向</text>
         </g>
 
         <!-- 面板 B：sigmoid -->
         <g clip-path="url(#clipB)">
-          <rect x="380" y="26" width="354" height="250" fill="#fbf7ef"/>
-          <text x="396" y="48" font-family="SFMono-Regular,Consolas,monospace" font-size="9.5" letter-spacing="1.4" fill="#75807c">PROBABILITY</text>
-          <!-- 坐标轴 -->
-          <line x1="412" y1="252" x2="716" y2="252" stroke="rgba(28,35,33,.28)" stroke-width="1" marker-end="url(#arrowInk)"/>
-          <line x1="412" y1="252" x2="412" y2="58" stroke="rgba(28,35,33,.28)" stroke-width="1" marker-end="url(#arrowInk)"/>
-          <line x1="412" y1="180" x2="716" y2="180" stroke="rgba(28,35,33,.16)" stroke-dasharray="3 4"/>
-          <text x="702" y="268" font-family="SFMono-Regular,Consolas,monospace" font-size="8" fill="#75807c">z</text>
-          <text x="398" y="64" font-family="SFMono-Regular,Consolas,monospace" font-size="8" fill="#75807c">p</text>
-          <text x="418" y="176" font-family="SFMono-Regular,Consolas,monospace" font-size="7.5" fill="#75807c">0.5</text>
-          <text x="392" y="252" font-family="SFMono-Regular,Consolas,monospace" font-size="7.5" fill="#75807c">0</text>
-          <text x="390" y="68" font-family="SFMono-Regular,Consolas,monospace" font-size="7.5" fill="#75807c">1</text>
-          <line x1="564" y1="252" x2="564" y2="72" stroke="rgba(28,35,33,.12)" stroke-dasharray="2 4"/>
-          <!-- sigmoid 曲线 -->
-          <path d="M412 251 C444 250.5 470 249 488 244 C506 238 518 226 532 206 C544 188 552 170 564 152 C576 134 586 112 602 96 C618 80 646 70 688 63 L716 62 L716 252 L412 252 Z" fill="url(#sigmoidFill)"/>
-          <path class="draw-line-2" d="M412 251 C444 250.5 470 249 488 244 C506 238 518 226 532 206 C544 188 552 170 564 152 C576 134 586 112 602 96 C618 80 646 70 688 63 L716 62" fill="none" stroke="#2a6f5b" stroke-width="2.2"/>
-          <circle class="float-dot" cx="592" cy="102" r="4" fill="#2a6f5b"/>
-          <circle cx="592" cy="102" r="8" fill="none" stroke="rgba(42,111,91,.3)" stroke-width="1"/>
-          <line x1="592" y1="102" x2="592" y2="252" stroke="rgba(42,111,91,.35)" stroke-dasharray="2 3"/>
-          <line x1="592" y1="102" x2="412" y2="102" stroke="rgba(42,111,91,.35)" stroke-dasharray="2 3"/>
-          <text x="606" y="94" font-family="SFMono-Regular,Consolas,monospace" font-size="8" fill="#2a6f5b">p = σ(z)</text>
-          <text x="396" y="276" font-family="Iowan Old Style,Palatino,serif" font-size="10" font-style="italic" fill="#46514d">对数是线性的，概率才有曲线。</text>
-          <text x="650" y="230" font-family="SFMono-Regular,Consolas,monospace" font-size="7.5" fill="#75807c">logit p</text>
+          <rect x="328" y="16" width="296" height="224" fill="#fbf7ef"/>
+          <rect x="328" y="16" width="296" height="224" fill="none" stroke="rgba(28,35,33,.12)" rx="4"/>
+          <text x="340" y="40" font-family="SFMono-Regular,Consolas,monospace" font-size="16" font-weight="600" letter-spacing="0.4" fill="#46514d">B · LOG-ODDS → 概率</text>
+          <!-- 坐标轴：y=198 对应 p=0，y=62 对应 p=1，精确中点 y=130 对应 p=0.5 -->
+          <line x1="368" y1="196" x2="606" y2="196" stroke="rgba(28,35,33,.32)" stroke-width="1.2" marker-end="url(#arrowInk)"/>
+          <line x1="368" y1="196" x2="368" y2="54" stroke="rgba(28,35,33,.32)" stroke-width="1.2" marker-end="url(#arrowInk)"/>
+          <line x1="368" y1="129" x2="602" y2="129" stroke="rgba(28,35,33,.20)" stroke-dasharray="4 4"/>
+          <line x1="486" y1="196" x2="486" y2="62" stroke="rgba(28,35,33,.18)" stroke-dasharray="3 4"/>
+          <text x="598" y="213" font-family="SFMono-Regular,Consolas,monospace" font-size="16" font-weight="600" fill="#46514d">z</text>
+          <text x="346" y="66" font-family="SFMono-Regular,Consolas,monospace" font-size="16" font-weight="600" fill="#46514d">1</text>
+          <text x="333" y="135" font-family="SFMono-Regular,Consolas,monospace" font-size="15.5" fill="#46514d">0.5</text>
+          <text x="346" y="201" font-family="SFMono-Regular,Consolas,monospace" font-size="16" fill="#46514d">0</text>
+          <!-- 精确对称 sigmoid 曲线：z=0 处 (486, 129) -->
+          <path d="M368 195 C405 194 431 191 449 180 C467 168 477 148 486 129 C495 110 505 90 523 78 C541 67 567 64 602 63 L602 196 L368 196 Z" fill="url(#sigmoidFill)"/>
+          <path class="draw-line-2" d="M368 195 C405 194 431 191 449 180 C467 168 477 148 486 129 C495 110 505 90 523 78 C541 67 567 64 602 63" fill="none" stroke="#2a6f5b" stroke-width="2.6"/>
+          <circle class="float-dot" cx="516" cy="83" r="4.8" fill="#2a6f5b"/>
+          <circle cx="516" cy="83" r="9" fill="none" stroke="rgba(42,111,91,.35)" stroke-width="1.2"/>
+          <line x1="516" y1="83" x2="516" y2="196" stroke="rgba(42,111,91,.42)" stroke-dasharray="3 3"/>
+          <line x1="516" y1="83" x2="368" y2="83" stroke="rgba(42,111,91,.42)" stroke-dasharray="3 3"/>
+          <text x="526" y="88" font-family="SFMono-Regular,Consolas,monospace" font-size="16" font-weight="600" fill="#2a6f5b">p = σ(z)</text>
+          <text x="340" y="228" font-family="-apple-system,PingFang SC,sans-serif" font-size="15.5" fill="#46514d">对数几率线性，概率呈 S 曲线</text>
         </g>
 
-        <!-- 面板 C：约束几何 -->
+        <!-- 面板 C：约束几何（精确版：椭圆中心在可行域外的 w_OLS，L1 切纵轴 w₁=0，L2 切光滑弧） -->
         <g clip-path="url(#clipC)">
-          <rect x="26" y="300" width="708" height="226" fill="url(#gridA)"/>
-          <text x="42" y="322" font-family="SFMono-Regular,Consolas,monospace" font-size="9.5" letter-spacing="1.4" fill="#75807c">CONSTRAINED GEOMETRY</text>
-          <!-- 等高线 -->
-          <g fill="none" stroke="#1d4e6f" stroke-width="1">
-            <ellipse cx="382" cy="416" rx="150" ry="86" transform="rotate(-24 382 416)" opacity=".16"/>
-            <ellipse cx="382" cy="416" rx="115" ry="64" transform="rotate(-24 382 416)" opacity=".23"/>
-            <ellipse cx="382" cy="416" rx="82" ry="46" transform="rotate(-24 382 416)" opacity=".32"/>
-            <ellipse cx="382" cy="416" rx="54" ry="30" transform="rotate(-24 382 416)" opacity=".45"/>
-          </g>
-          <!-- L1 菱形 -->
-          <path d="M382 334 L458 416 L382 498 L306 416 Z" fill="rgba(192,73,43,.06)" stroke="#c0492b" stroke-width="1.8"/>
-          <!-- L2 圆 -->
-          <circle cx="382" cy="416" r="82" fill="rgba(42,111,91,.045)" stroke="#2a6f5b" stroke-width="1.7"/>
-          <!-- OLS -->
-          <circle cx="438" cy="386" r="4.5" fill="#1c2321"/>
-          <text x="447" y="383" font-family="SFMono-Regular,Consolas,monospace" font-size="8" fill="#1c2321">w_OLS</text>
-          <!-- 切点 -->
-          <circle cx="382" cy="334" r="5" fill="#c0492b"/>
-          <circle cx="438" cy="386" r="5" fill="none" stroke="#2a6f5b" stroke-width="2"/>
-          <text x="390" y="330" font-family="SFMono-Regular,Consolas,monospace" font-size="8" fill="#c0492b">w₂ = 0</text>
-          <text x="450" y="402" font-family="SFMono-Regular,Consolas,monospace" font-size="8" fill="#2a6f5b">shrink</text>
-          <!-- 轴 -->
-          <line x1="270" y1="416" x2="504" y2="416" stroke="rgba(28,35,33,.24)" stroke-width="1" marker-end="url(#arrowInk)"/>
-          <line x1="382" y1="510" x2="382" y2="330" stroke="rgba(28,35,33,.24)" stroke-width="1" marker-end="url(#arrowInk)"/>
-          <text x="508" y="420" font-family="SFMono-Regular,Consolas,monospace" font-size="8" fill="#75807c">w₁</text>
-          <text x="388" y="508" font-family="SFMono-Regular,Consolas,monospace" font-size="8" fill="#75807c">w₂</text>
-          <!-- 图例 -->
-          <g font-family="SFMono-Regular,Consolas,monospace" font-size="8" fill="#75807c">
-            <line x1="560" y1="352" x2="584" y2="352" stroke="#c0492b" stroke-width="1.8"/><text x="590" y="355">L1 · 尖角 → 精确 0</text>
-            <line x1="560" y1="372" x2="584" y2="372" stroke="#2a6f5b" stroke-width="1.8"/><text x="590" y="375">L2 · 光滑 → 收缩</text>
-            <line x1="560" y1="392" x2="584" y2="392" stroke="#1d4e6f" stroke-width="1" opacity=".5"/><text x="590" y="395">损失等高线</text>
-          </g>
-          <text x="42" y="512" font-family="Iowan Old Style,Palatino,serif" font-size="10" font-style="italic" fill="#46514d">“撞上边界的那一刻，决定了权重是否为零。”</text>
-        </g>
+          <rect x="16" y="256" width="608" height="248" fill="url(#gridA)"/>
+          <rect x="16" y="256" width="608" height="248" fill="none" stroke="rgba(28,35,33,.12)" rx="4"/>
+          <text x="28" y="280" font-family="SFMono-Regular,Consolas,monospace" font-size="16" font-weight="600" letter-spacing="0.4" fill="#46514d">C · 正则约束几何（等高线从 w_OLS 向外扩张）</text>
 
-        <text x="700" y="548" font-family="SFMono-Regular,Consolas,monospace" font-size="7.5" fill="#75807c" text-anchor="end">FIG. 01</text>
+          <!-- 坐标系原点 O=(174, 396)，w₁ 向右，w₂ 向上 -->
+          <line x1="56" y1="396" x2="378" y2="396" stroke="rgba(28,35,33,.32)" stroke-width="1.2" marker-end="url(#arrowInk)"/>
+          <line x1="174" y1="476" x2="174" y2="292" stroke="rgba(28,35,33,.32)" stroke-width="1.2" marker-end="url(#arrowInk)"/>
+          <text x="383" y="402" font-family="SFMono-Regular,Consolas,monospace" font-size="16" font-weight="600" fill="#46514d">w₁</text>
+          <text x="182" y="303" font-family="SFMono-Regular,Consolas,monospace" font-size="16" font-weight="600" fill="#46514d">w₂</text>
+
+          <!-- L2 圆（半径 68，圆心 O=(174,396)） -->
+          <circle cx="174" cy="396" r="68" fill="rgba(42,111,91,.06)" stroke="#2a6f5b" stroke-width="2.2"/>
+          <!-- L1 等轴菱形（半径 68，顶点在 (174,328),(242,396),(174,464),(106,396)） -->
+          <path d="M174 328 L242 396 L174 464 L106 396 Z" fill="rgba(192,73,43,.07)" stroke="#c0492b" stroke-width="2.2"/>
+
+          <!-- 损失等高线：中心在可行域外部 w_OLS=(276, 326)，向可行域扩张 -->
+          <g fill="none" stroke="#1d4e6f" stroke-width="1.25">
+            <ellipse cx="276" cy="326" rx="28" ry="15" transform="rotate(-14 276 326)" opacity=".65"/>
+            <ellipse cx="276" cy="326" rx="56" ry="30" transform="rotate(-14 276 326)" opacity=".48"/>
+            <ellipse cx="276" cy="326" rx="86" ry="46" transform="rotate(-14 276 326)" opacity=".36"/>
+            <ellipse cx="276" cy="326" rx="112" ry="60" transform="rotate(-14 276 326)" opacity=".26"/>
+          </g>
+
+          <!-- 无约束解 w_OLS -->
+          <circle cx="276" cy="326" r="5" fill="#1c2321"/>
+          <text x="286" y="324" font-family="SFMono-Regular,Consolas,monospace" font-size="16" font-weight="700" fill="#1c2321">w_OLS</text>
+
+          <!-- L1 切点：恰好落在纵轴尖角 (174, 328)，即 w₁ = 0 -->
+          <circle cx="174" cy="328" r="5.5" fill="#c0492b" stroke="#fbf7ef" stroke-width="1.5"/>
+          <text x="162" y="322" text-anchor="end" font-family="SFMono-Regular,Consolas,monospace" font-size="15.5" font-weight="700" fill="#c0492b">L1 切点 (w₁=0)</text>
+
+          <!-- L2 切点：落在光滑圆弧第一象限 (226, 352)，w₁, w₂ 均非零 -->
+          <circle cx="226" cy="352" r="5.5" fill="#2a6f5b" stroke="#fbf7ef" stroke-width="1.5"/>
+          <text x="238" y="376" font-family="SFMono-Regular,Consolas,monospace" font-size="15.5" font-weight="700" fill="#2a6f5b">L2 切点 (双非零)</text>
+
+          <!-- 右侧图例 -->
+          <g font-family="-apple-system,PingFang SC,sans-serif" font-size="15.5" fill="#3a4541">
+            <line x1="414" y1="334" x2="438" y2="334" stroke="#c0492b" stroke-width="2.4"/>
+            <text x="444" y="339">L1 菱形 · 尖角出精确 0</text>
+            <line x1="414" y1="366" x2="438" y2="366" stroke="#2a6f5b" stroke-width="2.4"/>
+            <text x="444" y="371">L2 圆形 · 光滑收缩</text>
+            <line x1="414" y1="398" x2="438" y2="398" stroke="#1d4e6f" stroke-width="1.5" opacity=".7"/>
+            <text x="444" y="403">损失等高线</text>
+          </g>
+          <text x="28" y="494" font-family="-apple-system,PingFang SC,sans-serif" font-size="15.5" fill="#46514d">等高线从 w_OLS 向外扩张：撞 L1 尖角坐标归零，撞 L2 圆弧双维收缩</text>
+        </g>
       </svg>
       <figcaption class="art-cap" id="hero-art-cap">
         <span>从超平面，到概率，再到约束</span>
@@ -1209,12 +1222,12 @@ pre::-webkit-scrollbar-track{background:transparent}
     <article class="anchor">
       <span class="num">01 / GEOMETRY</span>
       <h3>残差正交于列空间</h3>
-      <p>最小二乘不是“画一条最接近的线”，而是把 <span class="formula">y</span> 正交投影到 <span class="formula">col(X)</span>。投影残差与每个特征列内积为零。</p>
+      <p>最小二乘在几何上等价于把 <span class="formula">y</span> 正交投影到 <span class="formula">col(X)</span>。投影残差与每个特征列内积为零。</p>
     </article>
     <article class="anchor">
       <span class="num">02 / LOG-ODDS</span>
-      <h3>概率被掰回实数轴</h3>
-      <p>逻辑回归不假设概率线性，而假设<span class="formula">对数几率</span>线性。权重因此可以直接翻译成“赔率乘以多少”。</p>
+      <h3>把概率映射到实数轴</h3>
+      <p>逻辑回归不直接假设概率线性，而假设<span class="formula">对数几率</span>线性。权重因此可以直接翻译成“赔率乘以多少”。</p>
     </article>
     <article class="anchor">
       <span class="num">03 / GRADIENT</span>
@@ -1305,7 +1318,7 @@ pre::-webkit-scrollbar-track{background:transparent}
         设想你手上的任务是网页质量分类：约 5,000 条人工标注页面，正例是“值得进入索引/推荐”的高质量内容，
         负例是内容农场、采集站、导航页、软文。特征工程刚起步时，你会自然地造出 10 万维以上的稀疏特征：
         词 unigram/bigram、字符 n-gram、URL path token、域名后缀、HTML 标签模式、正文密度、广告块比例……
-        在这个场景里，逻辑回归不是“先用个简单模型凑合”，而是一个同时具备四种身份的工具：
+        在这个场景里，逻辑回归同时承担着四种工程角色：
       </p>
 
       <div class="table-wrap">
@@ -1315,7 +1328,7 @@ pre::-webkit-scrollbar-track{background:transparent}
           </thead>
           <tbody>
             <tr><td><b>基线标尺</b></td><td>给出“只用线性信号能做到多少”的下界</td><td>凸问题、全局最优、结果可复现；后续模型赢它多少，才有意义</td></tr>
-            <tr><td><b>数据照妖镜</b></td><td>用权重符号与量级定位泄漏、模板词、标注偏见</td><td>权重可直接映射回特征名；几万维里异常的那 3 个特征一眼可见</td></tr>
+            <tr><td><b>数据诊断器</b></td><td>用权重符号与量级定位泄漏、模板词、标注偏见</td><td>权重可直接映射回特征名；几万维里异常的那 3 个特征一眼可见</td></tr>
             <tr><td><b>线上兜底</b></td><td>微秒级打分、字典热更新、单机可承载亿级请求</td><td>一次稀疏点积 \(O(\mathrm{nnz})\)；不依赖 GPU，不依赖复杂特征流水线</td></tr>
             <tr><td><b>蒸馏/ stacking 的底座</b></td><td>把大模型输出、人工规则、统计特征拼成线性层</td><td>校准好、方差低、易解释；常作为最终可解释层或融合层</td></tr>
           </tbody>
@@ -1325,14 +1338,14 @@ pre::-webkit-scrollbar-track{background:transparent}
 
       <p>
         更重要的是，<strong>基线是一种测量仪器</strong>。如果你的逻辑回归在清洗过的特征上 AUC 只有 0.55，
-        而你正准备上一个 7 亿参数的 Transformer，最理性的动作不是调大模型，而是先问：
+        而你正准备上一个 7 亿参数的 Transformer，此时最理性的动作应先停下来排查数据：
         标签定义清楚了吗？训练集和线上的时间分布一致吗？那个 AUC 0.99 的特征是不是把标注员的工号编码进去了？
       </p>
 
       <div class="callout note">
-        <div class="callout-title">工程镜头 · 先让简单模型失败</div>
+        <div class="callout-title">工程镜头 · 先让简单模型暴露边界</div>
         <p>
-          一个健康的建模流程，往往先让逻辑回归“体面地失败”：它能学到正文长度、关键词密度、链接结构的线性信号，
+          一个健康的建模流程，往往先让逻辑回归把线性信号的上限测出来：它能学到正文长度、关键词密度、链接结构的线性信号，
           但学不会“短正文 + 多代码块”与“短正文 + 多广告”的区别。这个失败边界非常具体，
           它告诉你下一步该加交叉特征、分箱，还是该换树模型。相比之下，一个端到端大模型直接给你 0.93 AUC，
           你很难知道这 0.93 里有多少是数据泄漏、多少是真正的语义理解。
@@ -1340,13 +1353,13 @@ pre::-webkit-scrollbar-track{background:transparent}
       </div>
 
       <p>
-        当然，别把它神化。线性模型的表达能力有硬天花板：它不会自动发现特征交互，对异常值敏感，
-        在高度非线性的视觉/语义任务上会被深度模型碾压。后面的章节会把这个天花板讲清楚。
+        当然，线性模型的表达能力有明确的上限：它不会自动发现特征交互，对异常值敏感，
+        在高度非线性的视觉或语义任务上远不如深度模型。后面的章节会把这个天花板讲清楚。
         但现在先记住一句话：<strong>线性模型的价值，一半在它能拟合什么，另一半在它能让你看见什么。</strong>
       </p>
 
       <div class="pullquote">
-        先跑线性模型，不是为了得到一个足够好的答案，而是为了得到一个<em>足够诚实的错误</em>。
+        先跑线性模型，是为了拿到一份<em>诚实且可归因的误差分析</em>，再决定后续投入的复杂度。
       </div>
     </section>
 
@@ -1401,8 +1414,8 @@ pre::-webkit-scrollbar-track{background:transparent}
         计算上，正规方程需要构造 \(d\times d\) 的 \(X^\top X\)（\(O(nd^2)\)），再求逆或分解（\(O(d^3)\)）。
         当 \(d=10^5\) 时，这个矩阵就有 \(10^{10}\) 个元素，单是内存就不可接受。更糟的是，
         数值上直接求逆会把条件数平方，\(X^\top X\) 的 \(\kappa\) 是 \(X\) 的 \(\kappa\) 的平方：
-        原本还能算的问题，转成正规方程后可能已经病态。生产里应优先用 QR、SVD 或 `lstsq`，
-        而不是手写 `inv(X.T @ X)`。
+        原本还能算的问题，转成正规方程后可能已经病态。生产里应优先用 QR、SVD 或 <code>lstsq</code>，
+        而不是手写 <code>inv(X.T @ X)</code>。
       </p>
 
       <h3><span class="h3num">2.2</span>几何：\(\hat{\mathbf{y}}\) 是 \(\mathbf{y}\) 在列空间上的影子</h3>
@@ -1421,33 +1434,33 @@ pre::-webkit-scrollbar-track{background:transparent}
             <marker id="arrK" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#1c2321"/></marker>
           </defs>
           <rect width="720" height="330" fill="#f8f2e7"/>
-          <text x="26" y="34" font-family="SFMono-Regular,Consolas,monospace" font-size="10" letter-spacing="1.5" fill="#75807c">Rⁿ 中的正交分解</text>
+          <text x="26" y="34" font-family="SFMono-Regular,Consolas,monospace" font-size="13" letter-spacing="1.5" fill="#75807c">Rⁿ 中的正交分解</text>
           <!-- 平面 -->
           <path d="M120 258 L368 156 L626 214 L396 314 Z" fill="rgba(29,78,111,.055)" stroke="rgba(29,78,111,.45)" stroke-width="1.2"/>
           <path d="M152 262 L384 168 M208 286 L438 194 M270 298 L500 206 M330 308 L562 218 M404 292 L606 210 M470 270 L612 202" stroke="rgba(29,78,111,.12)" stroke-width="1"/>
           <path d="M120 258 L222 216 M198 292 L300 250 M276 307 L378 265 M354 300 L456 258 M432 278 L534 236 M510 250 L612 208" stroke="rgba(29,78,111,.12)" stroke-width="1"/>
           <text x="472" y="278" font-family="Iowan Old Style,Palatino,serif" font-size="14" font-style="italic" fill="#1d4e6f">col(X)</text>
-          <text x="484" y="294" font-family="SFMono-Regular,Consolas,monospace" font-size="8" fill="#75807c">dim = rank(X)</text>
+          <text x="484" y="294" font-family="SFMono-Regular,Consolas,monospace" font-size="12.4" fill="#75807c">dim = rank(X)</text>
           <!-- 原点 -->
           <circle cx="350" cy="236" r="3" fill="#1c2321"/>
-          <text x="330" y="252" font-family="SFMono-Regular,Consolas,monospace" font-size="9" fill="#75807c">0</text>
+          <text x="330" y="252" font-family="SFMono-Regular,Consolas,monospace" font-size="12.7" fill="#75807c">0</text>
           <!-- y 向量 -->
           <line x1="350" y1="236" x2="470" y2="92" stroke="#c0492b" stroke-width="2.2" marker-end="url(#arrR)"/>
-          <text x="478" y="90" font-family="SFMono-Regular,Consolas,monospace" font-size="11" fill="#c0492b">y</text>
-          <text x="492" y="108" font-family="Iowan Old Style,Palatino,serif" font-size="10" font-style="italic" fill="#75807c">观测标签</text>
+          <text x="478" y="90" font-family="SFMono-Regular,Consolas,monospace" font-size="13.2" fill="#c0492b">y</text>
+          <text x="492" y="108" font-family="Iowan Old Style,Palatino,serif" font-size="13" font-style="italic" fill="#75807c">观测标签</text>
           <!-- 投影 -->
           <line x1="350" y1="236" x2="466" y2="206" stroke="#1d4e6f" stroke-width="2.4" marker-end="url(#arrB)"/>
-          <text x="472" y="208" font-family="SFMono-Regular,Consolas,monospace" font-size="11" fill="#1d4e6f">ŷ = Xw*</text>
-          <text x="474" y="224" font-family="Iowan Old Style,Palatino,serif" font-size="10" font-style="italic" fill="#75807c">列空间内的最近点</text>
+          <text x="472" y="208" font-family="SFMono-Regular,Consolas,monospace" font-size="13.2" fill="#1d4e6f">ŷ = Xw*</text>
+          <text x="474" y="224" font-family="Iowan Old Style,Palatino,serif" font-size="13" font-style="italic" fill="#75807c">列空间内的最近点</text>
           <!-- 残差 -->
           <line x1="470" y1="92" x2="466" y2="206" stroke="#2a6f5b" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#arrK)"/>
-          <text x="476" y="158" font-family="SFMono-Regular,Consolas,monospace" font-size="10" fill="#2a6f5b">e = y − ŷ</text>
+          <text x="476" y="158" font-family="SFMono-Regular,Consolas,monospace" font-size="13" fill="#2a6f5b">e = y − ŷ</text>
           <!-- 直角标记 -->
           <path d="M452 199 L458 188 L470 193" fill="none" stroke="#2a6f5b" stroke-width="1.4"/>
-          <text x="474" y="184" font-family="SFMono-Regular,Consolas,monospace" font-size="8.5" fill="#2a6f5b">e ⊥ col(X)</text>
+          <text x="474" y="184" font-family="SFMono-Regular,Consolas,monospace" font-size="12.6" fill="#2a6f5b">e ⊥ col(X)</text>
           <!-- 说明 -->
-          <text x="26" y="300" font-family="SFMono-Regular,Consolas,monospace" font-size="9" fill="#46514d">Xᵀ(y − Xw*) = 0</text>
-          <text x="26" y="316" font-family="Iowan Old Style,Palatino,serif" font-size="10" font-style="italic" fill="#75807c">“影子”由正交性唯一确定。</text>
+          <text x="26" y="300" font-family="SFMono-Regular,Consolas,monospace" font-size="12.7" fill="#46514d">Xᵀ(y − Xw*) = 0</text>
+          <text x="26" y="316" font-family="Iowan Old Style,Palatino,serif" font-size="13" font-style="italic" fill="#75807c">“影子”由正交性唯一确定。</text>
         </svg>
         <figcaption class="figcaption"><span class="fignum">FIG. 02</span><span>最小二乘的几何图景：预测 \(\hat{\mathbf{y}}\) 落在 \(X\) 的列空间里，残差 \(\mathbf{e}\) 与整个列空间正交。正交条件 \(X^\top\mathbf{e}=0\) 展开就是正规方程。</span></figcaption>
       </figure>
@@ -1504,7 +1517,7 @@ pre::-webkit-scrollbar-track{background:transparent}
       </div>
 
       <div class="callout">
-        <div class="callout-title">关键直觉 · MSE 不是“自然选择”，而是高斯假设的产物</div>
+        <div class="callout-title">关键直觉 · MSE 隐含了高斯噪声假设</div>
         <p>
           平方损失对异常值极其敏感，因为高斯分布的尾部按 \(e^{-x^2}\) 衰减得太快：为了让一个远离直线的点也落在高概率区域，
           模型会不惜大幅移动整条直线。若你的数据噪声是重尾的（网页质量标注里很常见：标注员偶尔手滑、
@@ -1515,7 +1528,7 @@ pre::-webkit-scrollbar-track{background:transparent}
       <div class="table-wrap">
         <table>
           <thead>
-            <tr><th>损失</th><th>形式</th><th>对残差的梯度</th><th>噪声假设 / 性格</th><th>工程建议</th></tr>
+            <tr><th>损失</th><th>形式</th><th>对残差的梯度</th><th>噪声假设 / 行为特征</th><th>工程建议</th></tr>
           </thead>
           <tbody>
             <tr><td><b>MSE</b></td><td class="num">\(r^2\)</td><td class="num">\(2r\)</td><td>高斯；对尾部极敏感</td><td>干净连续标签、需要解析解时</td></tr>
@@ -1532,13 +1545,13 @@ pre::-webkit-scrollbar-track{background:transparent}
         通常没有闭式解，需要线性规划或迭代加权最小二乘。损失函数的选择，实质上是在选择你对噪声分布的信念。
       </p>
 
-      <h3><span class="h3num">2.4</span>闭式解什么时候会翻车</h3>
+      <h3><span class="h3num">2.4</span>闭式解何时失效</h3>
 
       <ul>
         <li><strong>\(X^\top X\) 奇异：</strong>特征完全共线（例如“是否含关键词 A”和“关键词 A 出现次数”在二值化后重复），或 \(d>n\)。此时有无穷多解，矩阵不可逆。工程解法：删冗余列、用伪逆、或直接加 L2（Ridge）让解唯一。</li>
         <li><strong>近似共线：</strong>\(X^\top X\) 的最小特征值接近 0，条件数爆炸。系数对数据扰动极敏感，符号可能随机翻转，解释性崩塌。用 VIF 检查、做主成分/特征聚类、或加正则。</li>
         <li><strong>维度太高：</strong>\(O(d^3)\) 的分解在 \(d=10^5\) 时不可行，而且 \(X^\top X\) 根本存不下。此时用梯度法、随机投影、特征哈希，或利用稀疏结构直接优化原问题。</li>
-        <li><strong>数值精度：</strong>直接求逆会把误差放大约 \(\kappa(X)^2\) 倍。用 QR/SVD 求解，或调用 `np.linalg.lstsq`、`scipy.linalg.lstsq`。</li>
+        <li><strong>数值精度：</strong>直接求逆会把误差放大约 \(\kappa(X)^2\) 倍。用 QR/SVD 求解，或调用 <code>np.linalg.lstsq</code>、<code>scipy.linalg.lstsq</code>。</li>
       </ul>
 
       <div class="callout warn">
@@ -1567,8 +1580,8 @@ pre::-webkit-scrollbar-track{background:transparent}
 
       <p class="lede">
         梯度只保证一件事：沿着它走，局部下降最快。它从不承诺指向谷底。当损失等高线是被拉长的椭圆时，
-        最陡方向与谷底方向几乎垂直，于是优化轨迹在狭长山谷两侧来回横跳，形成经典的“之”字形。
-        条件数越大，跳得越狼狈。
+        最陡方向与谷底方向几乎垂直，于是优化轨迹在狭长山谷两侧来回振荡，形成经典的“之”字形。
+        条件数越大，振荡越剧烈、推进越慢。
       </p>
 
       <h3><span class="h3num">3.1</span>二次型、等高线与条件数</h3>
@@ -1596,14 +1609,14 @@ pre::-webkit-scrollbar-track{background:transparent}
         \[
           \kappa(H)=\frac{\lambda_{\max}}{\lambda_{\min}}=\frac{\max(a,b)}{\min(a,b)}\ \ge 1 .
         \]
-        <p>\(\kappa=1\) 是完美圆碗；\(\kappa=100\) 是又长又窄的峡谷。梯度下降的收敛速率大致是 \(\left(\frac{\kappa-1}{\kappa+1}\right)^2\) 每步，\(\kappa\) 越大越慢。</p>
+        <p>\(\kappa=1\) 时等高线是同心圆，各方向曲率一致；\(\kappa=100\) 时等高线被拉成长短轴相差 10 倍的狭长椭圆。梯度下降的收敛速率大致是 \(\left(\frac{\kappa-1}{\kappa+1}\right)^2\) 每步，\(\kappa\) 越大越慢。</p>
       </div>
 
       <p>
         为什么会“之”字？假设 \(\eta\) 取得接近稳定边界。在长轴方向（小特征值 \(b\)），每步只缩短一点点；
         在短轴方向（大特征值 \(a\)），一步可能冲过谷底，跑到另一侧。于是轨迹在短轴方向反复过冲，
         在长轴方向缓慢前进，整体看起来就是一个越来越窄的锯齿。归一化之所以有效，是因为它把各维的尺度拉到同一量级，
-        让 Hessian 接近单位阵，从“峡谷”变回“圆碗”。
+        让 Hessian 接近单位阵，将各向异性的狭长等高线拉回接近圆形。
       </p>
 
       <h3><span class="h3num">3.2</span>学习率的稳定性边界</h3>
@@ -1629,7 +1642,7 @@ pre::-webkit-scrollbar-track{background:transparent}
 
       <p>
         在真实模型上，\(H\) 是损失的海森矩阵，\(\lambda_{\max}\) 决定了“最陡的曲率”。对最小二乘，\(H=2X^\top X\)；
-        对逻辑回归，\(H=2X^\top SX\)，其中 \(S=\operatorname{diag}(\hat p_i(1-\hat p_i))\)。
+        对逻辑回归（总和口径），\(H=X^\top SX\)，其中 \(S=\operatorname{diag}(\hat p_i(1-\hat p_i))\)。
         如果特征没有标准化，某一列的方差是另一列的 \(10^4\) 倍，\(H\) 的特征值就会跨越四个数量级，
         条件数与学习率边界同时恶化。
       </p>
@@ -1639,11 +1652,11 @@ pre::-webkit-scrollbar-track{background:transparent}
       <div class="table-wrap">
         <table>
           <thead>
-            <tr><th>方式</th><th>每步梯度</th><th>单步成本</th><th>方差</th><th>性格与适用</th></tr>
+            <tr><th>方式</th><th>每步梯度</th><th>单步成本</th><th>方差</th><th>特性与适用</th></tr>
           </thead>
           <tbody>
             <tr><td><b>Batch GD</b></td><td>全量数据精确梯度</td><td class="num">\(O(nd)\)</td><td>零</td><td>轨迹平滑、可预测；大数据下每步太贵，且容易卡在平坦区</td></tr>
-            <tr><td><b>SGD</b></td><td>单样本梯度</td><td class="num">\(O(d)\)</td><td>高</td><td>噪声大但便宜；噪声本身有助于逃离病态峡谷的窄方向，需学习率衰减</td></tr>
+            <tr><td><b>SGD</b></td><td>单样本梯度</td><td class="num">\(O(d)\)</td><td>高</td><td>噪声大但便宜；随机扰动有助于跳出窄方向振荡，需学习率衰减</td></tr>
             <tr><td><b>Mini-batch</b></td><td>小批量平均</td><td class="num">\(O(Bd)\)</td><td>\(O(1/B)\)</td><td>工程默认；\(B=32\sim1024\) 兼顾吞吐与梯度质量，GPU 友好</td></tr>
           </tbody>
         </table>
@@ -1663,12 +1676,11 @@ pre::-webkit-scrollbar-track{background:transparent}
       </p>
 
       <div class="callout good">
-        <div class="callout-title">工程师的直觉工具箱</div>
+        <div class="callout-title">优化器的几何视角 · 都在改写局部曲率</div>
         <p>
-          把优化想成“在一个碗里找最低点”。学习率是步长，条件数是碗的扁平程度，梯度是脚下最陡的方向。
-          动量（Momentum）像给小球加了惯性，能冲过窄方向的震荡；Adam 像给每个坐标配了自适应步长，
-          近似一种对角预条件；牛顿法直接用 \(H^{-1}\) 把碗“掰圆”，但 \(d\) 大时算不动。
-          这些方法没有改变问题，只是在改变你观察问题的坐标系。
+          凸优化的核心几何对象是损失曲面的局部曲率：学习率 \(\eta\) 决定沿负梯度方向的更新步长，条件数 \(\kappa\) 刻画不同特征方向上曲率的悬殊程度，梯度则给出当前位置的一阶最速下降方向。
+          动量（Momentum）对历史梯度做指数滑动平均，抵消短轴方向的往复振荡并累积长轴方向的分量；Adam 为每个坐标维护二阶矩缩放，等价于近似的对角预条件；牛顿法直接乘以 \(H^{-1}\) 对局部二次曲面做白化变换，使各方向曲率归一，但在高维 \(d\) 下计算与求逆代价过高。
+          从几何上看，这些优化器都没有改变极小值本身，而是在重塑迭代所处的度量坐标系。
         </p>
       </div>
 
@@ -1749,8 +1761,8 @@ pre::-webkit-scrollbar-track{background:transparent}
       <p>
         实验里有三个值得亲手确认的现象。第一，当 \(\kappa=1\) 时，无论起点在哪，轨迹都沿直线一步到位（或几步收敛），
         因为负梯度正指向原点；第二，当 \(\kappa\) 增大而 \(\eta\) 不变时，短轴方向开始过冲，轨迹出现锯齿，
-        但长轴方向的进展仍然缓慢；第三，当 \(\eta\) 跨过 \(2/\kappa\) 时，损失曲线不是“收敛得慢”，而是直接抬头向上，
-        几步内溢出。最后，把 \(\kappa\) 拉到 1 再跑，你会看到“标准化”并不是让模型更聪明，
+        但长轴方向的进展仍然缓慢；第三，当 \(\eta\) 跨过 \(2/\kappa\) 时，损失曲线会直接抬头向上，
+        几步内溢出。最后，把 \(\kappa\) 拉到 1 再跑，你会看到“标准化”并没有改变模型的表达能力，
         只是把问题的坐标系换成了一个更适合梯度下降的。
       </p>
     </section>
@@ -1761,7 +1773,7 @@ pre::-webkit-scrollbar-track{background:transparent}
     <section class="section reveal" id="logit" aria-labelledby="logit-h">
       <div class="sec-head">
         <div class="sec-line"><span class="idx">04</span><span>From real line to probability</span><span class="bar"></span></div>
-        <h2 id="logit-h">逻辑回归：不是“套了个 sigmoid”，<br>而是假设 log-odds 是线性的</h2>
+        <h2 id="logit-h">逻辑回归的核心假设：<br>让 log-odds 关于特征线性</h2>
       </div>
 
       <p class="lede">
@@ -1802,10 +1814,9 @@ pre::-webkit-scrollbar-track{background:transparent}
       <h3><span class="h3num">4.2</span>核心假设：\(\log\!\bigl(p/(1-p)\bigr)=\mathbf{w}^\top\mathbf{x}+b\)</h3>
 
       <p>
-        逻辑回归的模型假设可以一句话说完：<strong>正例与负例的赔率之比，随特征线性变化。</strong>
+        逻辑回归的模型假设可以一句话说完：<strong>正负类概率之比的对数（log-odds），随特征线性变化。</strong>
         等价地，模型输出 <span class="nowrap">\(p=\sigma(\mathbf{w}^\top\mathbf{x}+b)\)</span> 作为正例概率。
-        这不是“在线性输出外面包一层”，而是对“几率”这个量做了线性假设。它属于广义线性模型（GLM）：
-        伯努利分布的典则链接函数正是 logit，因此 sigmoid 不是拍脑袋选的，而是指数族分布的自然结果。
+        这并非随意在外面套一层激活函数，而是广义线性模型（GLM）的自然推论：把伯努利分布写成指数族标准形式 \(p(y)=\exp\bigl(y\log\frac{p}{1-p}+\log(1-p)\bigr)\)，其自然参数（典则链接函数）正是 \(\log\frac{p}{1-p}\)，于是令自然参数等于 \(\mathbf{w}^\top\mathbf{x}+b\) 就直接得到 sigmoid。
       </p>
 
       <p>
@@ -1867,7 +1878,7 @@ pre::-webkit-scrollbar-track{background:transparent}
     <section class="section reveal" id="crossentropy" aria-labelledby="ce-h">
       <div class="sec-head">
         <div class="sec-line"><span class="idx">05</span><span>Why cross-entropy</span><span class="bar"></span></div>
-        <h2 id="ce-h">灵魂拷问：分类为什么不能用<br>MSE，而必须用交叉熵？</h2>
+        <h2 id="ce-h">分类为什么不能用<br>MSE，而必须用交叉熵？</h2>
       </div>
 
       <p class="lede">
@@ -1898,9 +1909,9 @@ pre::-webkit-scrollbar-track{background:transparent}
         <span class="eq-label">Non-convexity, concretely</span>
         \[
           \frac{\partial^2\mathcal{L}_{\text{MSE}}}{\partial z^2}
-          =2p(1-p)(3p-1),
+          =2p(1-p)^2(3p-1),
         \]
-        <p>它在 \(p=1/3\) 处变号：\(p&lt;1/3\) 时曲率为负（凹），\(p&gt;1/3\) 时为正（凸）。所以整条曲线不是凸碗，而是一段“先凹后凸”的 S 形平台。相反，BCE 对 \(z\) 的二阶导数是 \(p(1-p)&gt;0\)，对 \(\mathbf{w}\) 的 Hessian 为 \(X^\top S X\)（\(S=\operatorname{diag}(p_i(1-p_i))\)），半正定；当 \(X\) 满列秩时正定。</p>
+        <p>由 \(\frac{\partial \mathcal{L}_{\text{MSE}}}{\partial z}=2(p-1)p(1-p)=-2p(1-p)^2\) 再求一次导即可得到。它在 \(p=1/3\) 处变号：\(p&lt;1/3\) 时曲率为负（凹），\(p&gt;1/3\) 时为正（凸），所以整条曲线是一段“先凹后凸”的非凸平台。相反，BCE 对 \(z\) 的二阶导数是 \(p(1-p)&gt;0\)，对 \(\mathbf{w}\) 的 Hessian 为 \(X^\top S X\)（\(S=\operatorname{diag}(p_i(1-p_i))\)），恒半正定；当 \(X\) 满列秩时严格正定。</p>
       </div>
 
       <p>
@@ -1955,8 +1966,8 @@ pre::-webkit-scrollbar-track{background:transparent}
       </ul>
 
       <p>
-        这不是“收敛速度差一点”，而是两种完全不同的动力学：MSE 把“极端错判”识别成一个近似驻点，
-        因为它只关心 \(p\) 与 \(y\) 的欧氏距离；BCE 则对“把正例判成几乎不可能”施加无上界的惩罚。
+        两种损失的优化动力学截然不同：MSE 只关心 \(p\) 与 \(y\) 的欧氏距离，会把“极端错判”识别成一个近似驻点；
+        BCE 则对“把正例判成几乎不可能”施加无上界的惩罚。
         在网页质量场景里，一个高质量长文被模型以 \(p=0.001\) 判成垃圾，这是最应该被纠正的错误；
         MSE 偏偏在这种时刻最无力。
       </p>
@@ -1973,22 +1984,22 @@ pre::-webkit-scrollbar-track{background:transparent}
           -\log\prod_{i=1}^{n}p_i^{y_i}(1-p_i)^{1-y_i}
           =\sum_{i=1}^{n}\Bigl[-y_i\log p_i-(1-y_i)\log(1-p_i)\Bigr].
         \]
-        <p>因此最小化 BCE 就是最大化似然。它不是在拟合一个“分数”，而是在拟合一个概率分布。</p>
+        <p>因此最小化 BCE 等价于极大似然估计，模型拟合的是条件概率分布 \(p(y=1\mid\mathbf{x})\)，而不仅仅是排序分数。</p>
       </div>
 
       <p>
         信息论视角更进一步。对真实标签分布 \(q\)（0/1）与模型分布 \(p\)，交叉熵为
         \(H(q,p)=H(q)+\mathrm{KL}(q\Vert p)\)。\(H(q)\) 与模型无关，所以最小化交叉熵等价于最小化 KL 散度——
-        让模型分布尽可能接近真实分布。而 \(\log\) 损失是一个<strong>严格适当评分规则</strong>（strictly proper scoring rule）：
-        在期望意义下，只有当模型输出真实概率时，得分才最优。这直接支撑了概率校准：
-        你输出的 0.7 应该真的对应 70% 的正例率，而不是一个随便的排序分数。
+        让模型分布尽可能接近真实分布。换个更直观的说法，\(\log\) 损失是一个<strong>严格适当评分规则</strong>（strictly proper scoring rule）：
+        如果样本的真实正例概率是 \(q^*\)，假设模型可以自由报出任意预测概率 \(p\in(0,1)\) 来最小化期望损失 \(\mathbb{E}_{y\sim\mathrm{Bernoulli}(q^*)}[\ell(p,y)]\)，那么唯有“老实报出 \(p=q^*\)”能拿到唯一最小期望损失，任何夸大或压低置信度的作弊都会让期望得分变差。
+        这一性质直接支撑了概率校准：你输出的 0.7 应当真的对应 70% 的正例率，而不是一个随便的排序分数。
       </p>
 
       <p>
         MSE（Brier 分数）也是适当的评分规则，但它的惩罚有界（最大为 1），对“自信地错”不够敏感；
-        它衡量的是概率的平方距离，而不是对数似然，因而在尾部缺乏区分度。
+        它衡量的是概率的平方距离，而非对数似然，因而在尾部缺乏区分度。
         准确率则连“适当”都不是：它只看阈值两侧，完全忽略置信度，且不可微、非凸。
-        所以分类任务的标准答案不是“MSE 也行”，而是“用对数损失，必要时再做校准”。
+        因此分类任务的标准做法是采用对数损失（BCE），在需要精确概率决策时再辅以后处理校准。
       </p>
 
       <div class="table-wrap">
@@ -2030,8 +2041,7 @@ pre::-webkit-scrollbar-track{background:transparent}
               <div class="legend" style="margin-top:4px">
                 <span style="color:#c0492b"><i class="swatch"></i>MSE</span>
                 <span style="color:#2a6f5b"><i class="swatch"></i>交叉熵 BCE</span>
-                <span style="color:#1c2321"><i class="swatch dot"></i>当前 z</span>
-                <span style="color:#75807c"><i class="swatch dash"></i>p = 0.5</span>
+                <span style="color:#1c2321"><i class="swatch dot"></i>当前 z（竖虚线）</span>
               </div>
               <div class="lab-hint">
                 左图纵轴截断在 4，BCE 在极端错判时继续向上（无上界）；右图是梯度幅值，注意 MSE 在两端都趋近 0。
@@ -2074,8 +2084,8 @@ pre::-webkit-scrollbar-track{background:transparent}
 
               <div class="lab-panel ce-onestep" style="padding:10px 12px">
                 <div class="lab-panel-label"><span>一步更新 · η = 1.0</span><b>z′ = z − η∇</b></div>
-                <p style="margin:0 0 6px;font-size:.73rem;line-height:1.65;color:#46514d" id="ceUpdateB">BCE：—</p>
-                <p style="margin:0;font-size:.73rem;line-height:1.65;color:#46514d" id="ceUpdateM">MSE：—</p>
+                <p style="margin:0 0 6px;font-size:0.873rem;line-height:1.65;color:#46514d" id="ceUpdateB">BCE：—</p>
+                <p style="margin:0;font-size:0.873rem;line-height:1.65;color:#46514d" id="ceUpdateM">MSE：—</p>
               </div>
           </div>
 
@@ -2083,8 +2093,8 @@ pre::-webkit-scrollbar-track{background:transparent}
             <div class="lab-panel-label">
               <span>损失 vs 参数 w · sigmoid 复合后的地形</span>
               <div class="seg" id="ceDataButtons" style="padding:1px">
-                <button type="button" data-data="single" class="active" style="font-size:.65rem;padding:4px 8px">单样本 y=1</button>
-                <button type="button" data-data="conflict" style="font-size:.65rem;padding:4px 8px">冲突样本 x=1, y∈{0,1}</button>
+                <button type="button" data-data="single" class="active" style="font-size:0.825rem;padding:4px 8px">单样本 y=1</button>
+                <button type="button" data-data="conflict" style="font-size:0.825rem;padding:4px 8px">冲突样本 x=1, y∈{0,1}</button>
               </div>
             </div>
             <canvas id="ceLandscape" width="640" height="230" role="img" aria-label="MSE与交叉熵随参数w变化的损失曲线"></canvas>
@@ -2096,7 +2106,7 @@ pre::-webkit-scrollbar-track{background:transparent}
       </div>
 
       <p>
-        实验里最值得盯住的是两端。把 \(z\) 拖到 \(-8\) 且保持 \(y=1\)：MSE 损失停在接近 1 的平台，梯度只有约 \(2\times10^{-3}\)；
+        实验里最值得盯住的是两端。把 \(z\) 拖到 \(-8\) 且保持 \(y=1\)：此时 \(p=\sigma(-8)\approx3.35\times10^{-4}\)，MSE 损失停在接近 1 的平台，梯度幅值只有约 \(6.7\times10^{-4}\)；
         BCE 损失接近 8，梯度接近 1。一步更新后，BCE 把 \(z\) 从 \(-8\) 拉到约 \(-7\)，损失下降约 1；
         MSE 几乎不动。再把 \(y\) 切成 0，让 \(z=8\)，你会看到完全对称的现象。
         这就是“错得越离谱，交叉熵越用力”的量化版本。
@@ -2128,8 +2138,8 @@ pre::-webkit-scrollbar-track{background:transparent}
 
       <p>
         如果数据还线性可分，逻辑回归的极大似然解甚至不存在有限值：沿着让所有样本间隔增大的方向，
-        似然单调上升，\(\|\mathbf{w}\|\to\infty\)。权重疯长，概率变成 0 或 1 的硬判决，
-        模型对任何微小扰动都极度敏感，校准彻底失效。这不是“训练太久”，而是目标函数本身没有有限最优解。
+        似然单调上升，\(\|\mathbf{w}\|\to\infty\)。权重持续发散，概率变成 0 或 1 的硬判决，
+        模型对任何微小扰动都极度敏感，校准彻底失效——根本原因在于目标函数本身没有有限最优解。
       </p>
 
       <div class="callout note">
@@ -2141,7 +2151,7 @@ pre::-webkit-scrollbar-track{background:transparent}
             =\operatorname{Bias}^2(\hat f)+\operatorname{Var}(\hat f)+\sigma^2 .
           \]
           高维线性模型的偏差很小（能拟合很复杂的线性关系），但方差很大（系数随训练集扰动剧烈变化）。
-          正则化主动引入一点偏差，换取方差的显著下降。关键不是“消除过拟合”，而是找到总误差最小的那个点。
+          正则化主动引入少量偏差以换取方差的大幅下降，核心目标是在偏差与方差的权衡中找到总泛化误差的极小点。
         </p>
       </div>
 
@@ -2203,12 +2213,12 @@ pre::-webkit-scrollbar-track{background:transparent}
           </tbody>
         </table>
       </div>
-      <p class="table-caption">表 5 · 三种正则的约束、先验与行为。注意 L1 的先验不是“更稀疏的噪声”，而是一种不同的分布假设。</p>
+      <p class="table-caption">表 5 · 三种正则的约束、先验与行为。注意 L1 对应拉普拉斯先验，与 L2 的高斯先验是两种不同的参数分布假设。</p>
 
       <p>
         一个常被忽略的工程细节：<strong>截距项通常不参与正则</strong>。截距控制的是基准概率（正例的先验），
         把它一起惩罚会强行把平均预测拉向 0.5，尤其是在类别不平衡时造成系统性偏差。
-        scikit-learn 的 `LogisticRegression` 默认 `fit_intercept=True` 且只惩罚系数，这是有意的设计，不是遗漏。
+        scikit-learn 的 <code>LogisticRegression</code> 默认 <code>fit_intercept=True</code> 且只惩罚系数，这是有意的设计，不是遗漏。
       </p>
 
       <p>
@@ -2250,62 +2260,92 @@ pre::-webkit-scrollbar-track{background:transparent}
       </p>
 
       <figure class="figure">
-        <svg viewBox="0 0 720 330" role="img" aria-label="左侧L1菱形约束与损失等高线在坐标轴相切，右侧L2圆形约束在非轴位置相切">
-          <rect width="720" height="330" fill="#f8f2e7"/>
-          <line x1="360" y1="24" x2="360" y2="306" stroke="rgba(28,35,33,.12)"/>
-          <text x="24" y="34" font-family="SFMono-Regular,Consolas,monospace" font-size="9.5" letter-spacing="1.4" fill="#75807c">L1 · 菱形</text>
-          <text x="392" y="34" font-family="SFMono-Regular,Consolas,monospace" font-size="9.5" letter-spacing="1.4" fill="#75807c">L2 · 圆</text>
+        <svg viewBox="0 0 720 345" role="img" aria-label="左侧L1菱形约束与损失等高线在纵轴尖角w₁*=0相切，右侧L2圆形约束在圆弧双非零点相切">
+          <defs>
+            <clipPath id="fig03Left"><rect x="12" y="42" width="336" height="260"/></clipPath>
+            <clipPath id="fig03Right"><rect x="372" y="42" width="336" height="260"/></clipPath>
+            <marker id="fig03Arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+              <path d="M0 0L6 3L0 6z" fill="#5b6662"/>
+            </marker>
+          </defs>
+          <rect width="720" height="345" fill="#f8f2e7"/>
+          <line x1="360" y1="22" x2="360" y2="323" stroke="rgba(28,35,33,.14)"/>
+          <text x="24" y="34" font-family="SFMono-Regular,Consolas,monospace" font-size="14" font-weight="600" letter-spacing="1.0" fill="#46514d">L1 · 等轴菱形 |w₁| + |w₂| ≤ C</text>
+          <text x="384" y="34" font-family="SFMono-Regular,Consolas,monospace" font-size="14" font-weight="600" letter-spacing="1.0" fill="#46514d">L2 · 圆形 w₁² + w₂² ≤ C²</text>
 
-          <!-- 左：L1 -->
-          <g>
-            <ellipse cx="196" cy="166" rx="124" ry="70" transform="rotate(28 196 166)" fill="none" stroke="#1d4e6f" stroke-width="1.1" opacity=".18"/>
-            <ellipse cx="196" cy="166" rx="96" ry="54" transform="rotate(28 196 166)" fill="none" stroke="#1d4e6f" stroke-width="1.1" opacity=".28"/>
-            <ellipse cx="196" cy="166" rx="70" ry="39" transform="rotate(28 196 166)" fill="none" stroke="#1d4e6f" stroke-width="1.1" opacity=".4"/>
-            <ellipse cx="196" cy="166" rx="44" ry="25" transform="rotate(28 196 166)" fill="none" stroke="#1d4e6f" stroke-width="1.1" opacity=".55"/>
-            <path d="M196 70 L272 166 L196 262 L120 166 Z" fill="rgba(192,73,43,.055)" stroke="#c0492b" stroke-width="1.8"/>
-            <line x1="196" y1="166" x2="196" y2="70" stroke="#c0492b" stroke-width="2.6"/>
-            <circle cx="196" cy="70" r="5.2" fill="#c0492b"/>
-            <circle cx="235" cy="132" r="4" fill="#1c2321"/>
-            <text x="242" y="130" font-family="SFMono-Regular,Consolas,monospace" font-size="8" fill="#1c2321">w_OLS</text>
-            <text x="203" y="64" font-family="SFMono-Regular,Consolas,monospace" font-size="8.5" fill="#c0492b">w₂* = 0</text>
-            <line x1="90" y1="166" x2="300" y2="166" stroke="rgba(28,35,33,.25)" stroke-width="1"/>
-            <line x1="196" y1="278" x2="196" y2="58" stroke="rgba(28,35,33,.25)" stroke-width="1"/>
-            <text x="304" y="170" font-family="SFMono-Regular,Consolas,monospace" font-size="8" fill="#75807c">w₁</text>
-            <text x="202" y="280" font-family="SFMono-Regular,Consolas,monospace" font-size="8" fill="#75807c">w₂</text>
-            <text x="36" y="304" font-family="Iowan Old Style,Palatino,serif" font-size="10.5" font-style="italic" fill="#46514d">椭圆向外长，首触点是轴上的尖角 → 精确零。</text>
-          </g>
+          <!-- 左：L1（原点 O=(152,208)，菱形半径 58，w_OLS=(204,118) 在菱形外部，等高线首触纵轴尖角 (152,150) 即 w₁*=0） -->
+          <g clip-path="url(#fig03Left)">
+            <!-- 坐标轴 -->
+            <line x1="48" y1="208" x2="320" y2="208" stroke="rgba(28,35,33,.30)" stroke-width="1.2" marker-end="url(#fig03Arrow)"/>
+            <line x1="152" y1="290" x2="152" y2="56" stroke="rgba(28,35,33,.30)" stroke-width="1.2" marker-end="url(#fig03Arrow)"/>
+            <text x="326" y="213" font-family="SFMono-Regular,Consolas,monospace" font-size="14" font-weight="600" fill="#5b6662">w₁</text>
+            <text x="160" y="64" font-family="SFMono-Regular,Consolas,monospace" font-size="14" font-weight="600" fill="#5b6662">w₂</text>
 
-          <!-- 右：L2 -->
-          <g>
-            <ellipse cx="552" cy="166" rx="124" ry="70" transform="rotate(-28 552 166)" fill="none" stroke="#1d4e6f" stroke-width="1.1" opacity=".18"/>
-            <ellipse cx="552" cy="166" rx="96" ry="54" transform="rotate(-28 552 166)" fill="none" stroke="#1d4e6f" stroke-width="1.1" opacity=".28"/>
-            <ellipse cx="552" cy="166" rx="70" ry="39" transform="rotate(-28 552 166)" fill="none" stroke="#1d4e6f" stroke-width="1.1" opacity=".4"/>
-            <circle cx="552" cy="166" r="78" fill="rgba(42,111,91,.04)" stroke="#2a6f5b" stroke-width="1.8"/>
-            <circle cx="552" cy="166" r="4.5" fill="#1c2321"/>
-            <text x="560" y="160" font-family="SFMono-Regular,Consolas,monospace" font-size="8" fill="#1c2321">w_OLS</text>
-            <circle cx="596" cy="108" r="5" fill="#2a6f5b"/>
-            <line x1="552" y1="166" x2="596" y2="108" stroke="#2a6f5b" stroke-width="1.2" stroke-dasharray="3 3"/>
-            <text x="604" y="104" font-family="SFMono-Regular,Consolas,monospace" font-size="8.5" fill="#2a6f5b">w* 非零</text>
-            <text x="560" y="182" font-family="SFMono-Regular,Consolas,monospace" font-size="8" fill="#75807c">shrink, not zero</text>
-            <line x1="446" y1="166" x2="656" y2="166" stroke="rgba(28,35,33,.25)" stroke-width="1"/>
-            <line x1="552" y1="278" x2="552" y2="58" stroke="rgba(28,35,33,.25)" stroke-width="1"/>
-            <text x="660" y="170" font-family="SFMono-Regular,Consolas,monospace" font-size="8" fill="#75807c">w₁</text>
-            <text x="558" y="280" font-family="SFMono-Regular,Consolas,monospace" font-size="8" fill="#75807c">w₂</text>
-            <text x="392" y="304" font-family="Iowan Old Style,Palatino,serif" font-size="10.5" font-style="italic" fill="#46514d">光滑边界，切点一般不在轴上 → 成比例缩小。</text>
+            <!-- L1 等轴菱形：顶点 (152,150), (210,208), (152,266), (94,208) -->
+            <path d="M152 150 L210 208 L152 266 L94 208 Z" fill="rgba(192,73,43,.07)" stroke="#c0492b" stroke-width="2.1"/>
+
+            <!-- 损失等高线族：严格以 w_OLS=(204,118) 为中心向外扩张，最外层严格经过 (152,150) 且不穿透菱形 -->
+            <ellipse cx="204" cy="118" rx="26.14" ry="14.38" transform="rotate(18 204 118)" fill="none" stroke="#1d4e6f" stroke-width="1.15" opacity=".52"/>
+            <ellipse cx="204" cy="118" rx="52.28" ry="28.75" transform="rotate(18 204 118)" fill="none" stroke="#1d4e6f" stroke-width="1.15" opacity=".38"/>
+            <ellipse cx="204" cy="118" rx="74.68" ry="41.07" transform="rotate(18 204 118)" fill="none" stroke="#1d4e6f" stroke-width="1.15" opacity=".28"/>
+            <ellipse cx="204" cy="118" rx="93.35" ry="51.34" transform="rotate(18 204 118)" fill="none" stroke="#c0492b" stroke-width="1.8" stroke-dasharray="5 3"/>
+
+            <!-- 原点到切点高亮段（标明解落在纵轴上） -->
+            <line x1="152" y1="208" x2="152" y2="150" stroke="#c0492b" stroke-width="2.6"/>
+
+            <!-- 无约束解 w_OLS -->
+            <circle cx="204" cy="118" r="4.8" fill="#1c2321"/>
+            <text x="215" y="114" font-family="SFMono-Regular,Consolas,monospace" font-size="14" font-weight="700" fill="#1c2321">w_OLS</text>
+
+            <!-- L1 纵轴尖角切点 (152,150)：w₁* = 0 -->
+            <circle cx="152" cy="150" r="5.5" fill="#c0492b" stroke="#f8f2e7" stroke-width="1.6"/>
+            <text x="138" y="144" text-anchor="end" font-family="SFMono-Regular,Consolas,monospace" font-size="14" font-weight="700" fill="#c0492b">w₁* = 0</text>
           </g>
+          <text x="24" y="324" font-family="-apple-system,PingFang SC,sans-serif" font-size="13.5" fill="#46514d">等高线从 w_OLS 向外扩张，先碰纵轴尖角 → 精确稀疏</text>
+
+          <!-- 右：L2（原点 O=(512,208)，圆半径 58，w_OLS=(564,118) 在圆外部，等高线在圆弧 (535.66,155.05) 严格相切，w₁*≠0, w₂*≠0） -->
+          <g clip-path="url(#fig03Right)">
+            <!-- 坐标轴 -->
+            <line x1="408" y1="208" x2="680" y2="208" stroke="rgba(28,35,33,.30)" stroke-width="1.2" marker-end="url(#fig03Arrow)"/>
+            <line x1="512" y1="290" x2="512" y2="56" stroke="rgba(28,35,33,.30)" stroke-width="1.2" marker-end="url(#fig03Arrow)"/>
+            <text x="686" y="213" font-family="SFMono-Regular,Consolas,monospace" font-size="14" font-weight="600" fill="#5b6662">w₁</text>
+            <text x="520" y="64" font-family="SFMono-Regular,Consolas,monospace" font-size="14" font-weight="600" fill="#5b6662">w₂</text>
+
+            <!-- L2 圆：圆心 (512,208)，半径 58 -->
+            <circle cx="512" cy="208" r="58" fill="rgba(42,111,91,.06)" stroke="#2a6f5b" stroke-width="2.1"/>
+
+            <!-- 损失等高线族：严格以圆外部 w_OLS=(564,118) 为中心向外扩张，外层严格在 (535.66,155.05) 与圆相切 -->
+            <ellipse cx="564" cy="118" rx="24.44" ry="13.44" transform="rotate(18 564 118)" fill="none" stroke="#1d4e6f" stroke-width="1.15" opacity=".52"/>
+            <ellipse cx="564" cy="118" rx="50.51" ry="27.78" transform="rotate(18 564 118)" fill="none" stroke="#1d4e6f" stroke-width="1.15" opacity=".36"/>
+            <ellipse cx="564" cy="118" rx="81.47" ry="44.81" transform="rotate(18 564 118)" fill="none" stroke="#2a6f5b" stroke-width="1.8" stroke-dasharray="5 3"/>
+
+            <!-- 切点坐标投影虚线（标明双坐标均非零） -->
+            <line x1="535.66" y1="155.05" x2="535.66" y2="208" stroke="rgba(42,111,91,.45)" stroke-width="1.2" stroke-dasharray="3 3"/>
+            <line x1="535.66" y1="155.05" x2="512" y2="155.05" stroke="rgba(42,111,91,.45)" stroke-width="1.2" stroke-dasharray="3 3"/>
+
+            <!-- 无约束解 w_OLS -->
+            <circle cx="564" cy="118" r="4.8" fill="#1c2321"/>
+            <text x="575" y="114" font-family="SFMono-Regular,Consolas,monospace" font-size="14" font-weight="700" fill="#1c2321">w_OLS</text>
+
+            <!-- L2 圆弧切点 (535.66, 155.05)：w₁*≠0, w₂*≠0 -->
+            <circle cx="535.66" cy="155.05" r="5.5" fill="#2a6f5b" stroke="#f8f2e7" stroke-width="1.6"/>
+            <line x1="541" y1="159" x2="578" y2="184" stroke="rgba(42,111,91,.55)" stroke-width="1.1"/>
+            <text x="582" y="188" font-family="SFMono-Regular,Consolas,monospace" font-size="13.5" font-weight="700" fill="#2a6f5b">w₁*≠0, w₂*≠0</text>
+          </g>
+          <text x="384" y="324" font-family="-apple-system,PingFang SC,sans-serif" font-size="13.5" fill="#46514d">圆弧边界光滑，切点一般不在轴上 → 双坐标收缩非零</text>
         </svg>
-        <figcaption class="figcaption"><span class="fignum">FIG. 03</span><span>L1 与 L2 的约束几何。菱形（交叉多面体）的顶点落在坐标轴上，椭圆“更容易”首先接触这些低维面；球面光滑，切点通常所有坐标都非零。</span></figcaption>
+        <figcaption class="figcaption"><span class="fignum">FIG. 03</span><span>L1 与 L2 的约束几何。同一组损失等高线从可行域外部的 \(\mathbf{w}_{\text{OLS}}\) 向外扩张：左侧菱形（交叉多面体）的顶点落在坐标轴上，等高线首先在纵轴尖角 \(w_1^*=0\) 相切；右侧圆形边界光滑，切点落在圆弧上，\(w_1^*, w_2^*\) 均非零。</span></figcaption>
       </figure>
 
       <p>
-        “更容易”不是一句含糊的直觉，可以量化为：在 \(d\) 维中，L1 球是一个交叉多面体（cross-polytope），有 \(2d\) 个顶点、
-        大量低维面；而 L2 球是光滑的，边界上每一点都同样“普通”。损失椭圆的扩张方向是连续的，
-        它撞上低维面（特别是顶点）的概率远高于撞上球面上某个特定点。撞上“某个坐标为零”的面，就得到稀疏解。
+        “更容易”并非含糊直觉，可以量化为：在 \(d\) 维中，L1 球是一个交叉多面体（cross-polytope），有 \(2d\) 个顶点和
+        大量低维面；而 L2 球是光滑的，边界上每一点曲率完全相同。损失椭圆的扩张方向是连续的，
+        它撞上低维面（特别是顶点）的概率远高于撞上球面上某个特定坐标轴交点。撞上“某个坐标为零”的面，就得到稀疏解。
       </p>
 
       <p>
-        这也解释了一个实践现象：L1 在二维时稀疏性看起来还不算惊人，维度一高，稀疏性会急剧增强。
-        不是因为损失变了，而是因为高维菱形“满身尖刺”，低维面的数量呈组合爆炸。
+        这也解释了一个实践现象：L1 在二维时稀疏性看起来还不算惊人，维度一高，稀疏性会急剧增强——
+        高维交叉多面体的棱与低维面数量随维度呈组合级增长，等高线几乎必然先接触坐标为零的边界。
       </p>
 
       <h3><span class="h3num">7.2</span>代数：权重衰减 vs 软阈值</h3>
@@ -2332,7 +2372,9 @@ pre::-webkit-scrollbar-track{background:transparent}
       </p>
 
       <p>
-        再看 L1。它在 0 点不可导，需要用次梯度。对单个坐标，最小化 \(\frac12(w-z)^2+\eta\lambda|w|\) 的解是软阈值算子：
+        再看 L1。它在 0 点不可导，不能直接做普通梯度下降，但可以借助<strong>近端算子</strong>（proximal operator）处理：
+        把平滑损失 \(\mathcal{L}\) 在当前点做一次一阶泰勒展开并加上步长约束 \(\frac{1}{2\eta}\|\mathbf{w}-\mathbf{w}_t\|_2^2\)，配方后就变成“先沿平滑部分梯度走到临时点 \(\mathbf{z}=\mathbf{w}_t-\eta\nabla\mathcal{L}(\mathbf{w}_t)\)，再在 \(\mathbf{z}\) 附近找一个既离 \(\mathbf{z}\) 近、又让正则项 \(\eta\lambda\|\mathbf{w}\|_1\) 小的点”。
+        该子问题按坐标可分离，对单个坐标最小化 \(\frac12(w-z)^2+\eta\lambda|w|\) 的闭式解正是软阈值算子：
       </p>
 
       <div class="eq-block">
@@ -2470,9 +2512,9 @@ pre::-webkit-scrollbar-track{background:transparent}
       </div>
 
       <p>
-        观察路径图时，注意两件事。第一，L1 的路径是分段线性的：在某个 λ 处，某条系数突然折到 0 并保持水平；
-        这不是绘图误差，而是软阈值的精确结果。第二，L2 的路径永远不会真正贴到 0，它只是渐近地接近；
-        在相同 λ 下，L2 保留所有特征，把“重要性”摊薄到所有维度。两种正则不是“强度的差别”，而是“假设的差别”。
+        观察路径图时，注意两件事。第一，L1 的路径是分段线性的：在某个 λ 处，某条系数突然折到 0 并保持水平，
+        这是软阈值死区的精确数学结果。第二，L2 的路径永远不会真正贴到 0，它只是渐近地接近；
+        在相同 λ 下，L2 保留所有特征，把“重要性”摊薄到所有维度。两种正则的本质差异在于先验假设不同，而不仅仅是惩罚力度不同。
       </p>
     </section>
 
@@ -2505,6 +2547,7 @@ pre::-webkit-scrollbar-track{background:transparent}
 
 <span class="tok-k">def</span> <span class="tok-f">sigmoid</span>(z: np.ndarray) -&gt; np.ndarray:
     <span class="tok-s">"""分枝写法：避免 exp 溢出，也避免 clip 在两端切断梯度。"""</span>
+    z = np.asarray(z, dtype=float)
     out = np.empty_like(z, dtype=float)
     pos = z &gt;= <span class="tok-n">0</span>
     out[pos] = <span class="tok-n">1.0</span> / (<span class="tok-n">1.0</span> + np.exp(-z[pos]))
@@ -2538,14 +2581,14 @@ pre::-webkit-scrollbar-track{background:transparent}
     <span class="tok-k">return</span> float(np.mean(np.logaddexp(<span class="tok-n">0.0</span>, z) - y * z))</code></pre>
       </div>
       <p class="code-note">
-        第 28 行的软阈值步长是 <code>lr * l1</code>，不是 <code>l1</code>：近端算子必须与梯度步的尺度一致。
+        <code>fit_lr</code> 中软阈值的步长是 <code>lr * l1</code>，而不是 <code>l1</code>：近端算子必须与梯度步的尺度一致。
         若忘记乘学习率，L1 的实际强度会随 <code>lr</code> 漂移，调参时会出现“换个学习率，稀疏度全变”的假象。
       </p>
 
-      <h3><span class="h3num">8.1</span>三个数值细节，少一个都会在极端样本上炸</h3>
+      <h3><span class="h3num">8.1</span>三个数值细节，少一个都会在极端样本上出错</h3>
 
       <ul>
-        <li><strong>Sigmoid：</strong>直接写 <code>1/(1+exp(-z))</code>，当 \(z=-800\) 时 <code>exp(800)</code> 溢出为 inf。分枝写法对正负分别计算，永远只对非正数取指数；也可以用 <code>np.clip(z,-30,30)</code>，但那会把两端的梯度截断为 0，严格来说改变了目标函数。</li>
+        <li><strong>Sigmoid：</strong>直接写 <code>1/(1+exp(-z))</code>，当 \(z=-800\) 时 <code>exp(800)</code> 溢出为 inf。分枝写法对正负分别计算，永远只对非正数取指数；首行加上 <code>np.asarray(z, dtype=float)</code> 可同时兼容 Python 标量与 NumPy 数组。也可以用 <code>np.clip(z,-30,30)</code>，但那会把两端的梯度截断为 0，严格来说改变了目标函数。</li>
         <li><strong>BCE：</strong>当 \(p\) 被浮点舍入成 0 或 1 时，<code>log(p)</code> 变成 \(-\infty\)，梯度变 NaN。稳定写法是直接在 logit 空间计算：\(\log(1+e^z)-yz\)，或等价的 \(\max(z,0)-yz+\log(1+e^{-|z|})\)，配合 <code>np.logaddexp</code>。</li>
         <li><strong>L1：</strong>不要写 <code>w -= lr * l1 * np.sign(w)</code>。符号函数在 0 点没有定义（NumPy 返回 0），而且它不会产生精确零，只会在 0 附近抖动。必须用软阈值，或交给支持近端算子的求解器。</li>
       </ul>
@@ -2553,7 +2596,7 @@ pre::-webkit-scrollbar-track{background:transparent}
       <h3><span class="h3num">8.2</span>怎么和 scikit-learn 对拍</h3>
 
       <p>
-        对拍的目的不是“数值完全相等”，而是确认目标函数、正则约定和预处理一致。建议按下面的顺序检查：
+        对拍的目标在于确认目标函数、正则约定和预处理一致，而非强求每位小数完全一致。建议按下面的顺序检查：
       </p>
 
       <ol>
@@ -2575,8 +2618,10 @@ pre::-webkit-scrollbar-track{background:transparent}
 
       <p>
         还有一个常被忽略的点：ISTA 的步长需要满足 \(\eta&lt;2/L\)，其中 \(L\) 是平滑部分梯度的 Lipschitz 常数。
-        对逻辑回归，Hessian 满足 \(\nabla^2\mathcal{L}\preceq\frac14X^\top X\)，所以 \(L\le\lambda_{\max}(X^\top X)/4\)。
-        特征没标准化时，\(\lambda_{\max}\) 可能很大，固定学习率 0.1 会直接发散。生产求解器通常用线搜索或每坐标自适应步长来避开这件事。
+        在上面代码按样本求平均的口径下（含 L2 正则），平滑部分的 Hessian 满足
+        \(\nabla^2\mathcal{L}_{\text{smooth}}\preceq\frac{1}{4n}X^\top X+\lambda_2 I\)，
+        因此 \(L\le\frac{1}{4n}\lambda_{\max}(X^\top X)+\lambda_2\)。
+        特征没标准化时，\(\frac{1}{n}\lambda_{\max}(X^\top X)\) 可能很大，固定学习率 0.1 会直接发散。生产求解器通常用线搜索或每坐标自适应步长来避开这件事。
       </p>
     </section>
 
@@ -2590,7 +2635,7 @@ pre::-webkit-scrollbar-track{background:transparent}
       </div>
 
       <p class="lede">
-        在“百万维稀疏特征、亿级网页、毫秒级预算”的战场上，逻辑回归不是靠精度取胜，而是靠<strong>复杂度结构</strong>取胜：
+        在“百万维稀疏特征、亿级网页、毫秒级预算”的工程场景下，逻辑回归的核心优势在于<strong>复杂度结构</strong>：
         一次打分只碰非零特征，一张权重字典就能上线，一个权重列表就能审计。这些性质，GBDT 与 Transformer 都不具备。
       </p>
 
@@ -2640,7 +2685,7 @@ pre::-webkit-scrollbar-track{background:transparent}
           </tbody>
         </table>
       </div>
-      <p class="table-caption">表 7 · 量级对比，具体数字随硬件、实现与特征分布变化。关键不是绝对速度，而是复杂度随维度增长的方式。</p>
+      <p class="table-caption">表 7 · 量级对比，具体数字随硬件、实现与特征分布变化。核心差异在于复杂度随特征维度增长的方式。</p>
 
       <p>
         为什么 GBDT 不直接吃百万维稀疏？因为树在每次分裂时要对特征排序/分箱，稀疏高维会让候选分裂爆炸，
@@ -2653,8 +2698,7 @@ pre::-webkit-scrollbar-track{background:transparent}
       <h3><span class="h3num">9.3</span>权重就是审计日志</h3>
 
       <p>
-        这是逻辑回归最被低估的能力。训练完，按权重排序，打印 Top-20 正权重与 Top-20 负权重，你得到的不是一组抽象数字，
-        而是一份可以直接读的“模型信念清单”。在网页质量任务里，它经常在几分钟内暴露三类问题：
+        这是逻辑回归最被低估的能力。训练完，按权重排序，打印 Top-20 正权重与 Top-20 负权重，可以直接得到一份可读的“模型特征依赖清单”。在网页质量任务里，它经常在几分钟内暴露三类问题：
       </p>
 
       <ul>
@@ -2668,7 +2712,7 @@ pre::-webkit-scrollbar-track{background:transparent}
         <p>
           如果一个特征单独训练就能把 AUC 推到 0.99，先别庆祝。检查它的取值是否在标注之后才产生、
           是否与标注批次/站点/时间强相关、是否在训练集与线上分布不同。逻辑回归会把这种信号放大成巨大的权重，
-          因为它用一条直线就能把两类分开——这恰恰是它作为“照妖镜”的价值。
+          因为它用一条直线就能把两类分开——这恰恰是它作为数据诊断器的价值。
         </p>
       </div>
 
@@ -2682,7 +2726,7 @@ pre::-webkit-scrollbar-track{background:transparent}
 
       <p>
         因为它的失败模式是可读的。GBDT 过拟合时，你看到的是验证集掉点；Transformer 过拟合时，你看到的是 loss 曲线分叉。
-        逻辑回归过拟合时，你看到的是某几个特征的权重疯长，而那几个特征的名字就写在表里。
+        逻辑回归过拟合时，你看到的是某几个特征的权重异常增大，而那几个特征的名字就写在表里。
         它把“模型问题”翻译成“数据问题”的速度，比任何复杂模型都快。
       </p>
 
@@ -2702,7 +2746,7 @@ pre::-webkit-scrollbar-track{background:transparent}
       </div>
 
       <p class="lede">
-        逻辑回归的每个预测都可以被完整拆成“截距 + 每个特征的贡献”。这不是近似解释，而是模型的真实计算过程。
+        逻辑回归的每个预测都可以被完整拆成“截距 + 每个特征的贡献”，这就是模型的精确前向计算过程，无需近似解释。
         下面这个诊断台模拟了一个网页质量分类器，你可以逐特征看到分数如何累加，并亲手发现一条隐蔽的泄漏特征。
       </p>
 
@@ -2770,11 +2814,11 @@ pre::-webkit-scrollbar-track{background:transparent}
               </div>
               <div style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--rule-strong)">
                 <div class="lab-panel-label"><span>读图提示</span><b>logit 是可加的</b></div>
-                <p style="font-size:.74rem;line-height:1.7;color:#46514d;margin:0 0 7px">
+                <p style="font-size:0.88rem;line-height:1.7;color:#46514d;margin:0 0 7px">
                   蓝色条是正的 \(w_jx_j\)，红色条是负的，灰色条代表 L1 把权重精确压成 0。
                   按绝对值排序后，最上面那一项就是模型此刻最依赖的证据。
                 </p>
-                <p style="font-size:.74rem;line-height:1.7;color:#75807c;margin:0">
+                <p style="font-size:0.88rem;line-height:1.7;color:#75807c;margin:0">
                   关闭特征（数据管道问题）和增大 L1（模型选择）是两种不同动作：前者是删证据，后者是让模型学会不依赖弱证据。
                 </p>
               </div>
@@ -2825,7 +2869,7 @@ pre::-webkit-scrollbar-track{background:transparent}
         <li><strong>看量级：</strong>把标准化系数换算回原始单位，找出“单个特征就能主导 logit”的异常项。若它语义上不合理，优先怀疑泄漏。</li>
         <li><strong>做消融：</strong>把可疑特征的权重置零，看验证集 AUC 掉多少。真实信号通常有冗余，泄漏特征往往是“掉了就崩”。</li>
         <li><strong>切时间与域名：</strong>按抓取月份、站点分组算 AUC 与校准曲线。若某个域名贡献了大部分正例，模型很可能在学站点先验。</li>
-        <li><strong>洗标签：</strong>随机打乱标签重训。如果 AUC 仍显著高于 0.5，说明特征里存在与标签同步产生的信息（泄漏），而不是真实预测力。</li>
+        <li><strong>洗标签（查管道泄漏）：</strong>将标签 \(y\) 随机打乱后重跑<strong>整条特征工程与训练流水线</strong>。如果验证集 AUC 仍显著高于 0.5，说明代码流程本身存在泄漏——例如在切分训练/验证集之前就用了标签 \(y\) 做目标编码（target encoding）、监督特征选择或全局统计。注意：对于像 <code>crawl_date</code> 这类本身存在表里的静态批次特征，洗标签会切断它与 \(y\) 的偶然关联，AUC 同样会掉回 0.5；这类特征泄漏必须靠上面的<strong>按时间/站点切分 + 单特征消融</strong>来定位。</li>
         <li><strong>看校准：</strong>画预测概率分桶后的实际正例率。L1 会带来收缩偏差，类别不平衡或过采样会破坏校准，需要 Platt/isotonic 修正或 prior shift。</li>
       </ol>
 
@@ -2849,7 +2893,7 @@ pre::-webkit-scrollbar-track{background:transparent}
       </div>
 
       <p class="lede">
-        线性模型的坑，大多不是数学错误，而是<strong>约定错误</strong>：尺度、截距、先验、正则方向、特征表达。
+        线性模型的常见故障大多源自<strong>工程约定失配</strong>而非数学推导失误：尺度、截距、先验、正则方向、特征表达。
         这些坑的共同点是——训练不会报错，指标甚至可能很好看，但模型的概率与解释已经悄悄失真。
       </p>
 
@@ -2859,7 +2903,7 @@ pre::-webkit-scrollbar-track{background:transparent}
         假设两个特征：<code>page_bytes</code>（取值范围 500–50,000）和 <code>content_ratio</code>（0–1）。
         为了让 <code>page_bytes</code> 对 logit 产生 1 个单位的影响，权重只需要约 \(2\times10^{-5}\)；
         而 <code>content_ratio</code> 可能需要权重 2。在 L2 下，惩罚 \(\lambda w^2\) 对前者几乎为零，对后者却很强；
-        在 L1 下，前者因权重绝对值极小，反而最先被压到 0。结果不是“正则化太强”，而是“正则化对不同单位的特征不公平”。
+        在 L1 下，前者因权重绝对值极小，反而最先被压到 0。问题在于正则项对不同量纲的特征施加了极不均等的惩罚。
       </p>
 
       <div class="callout warn">
@@ -2926,7 +2970,7 @@ pre::-webkit-scrollbar-track{background:transparent}
 
       <p>
         在线性模型里，“正文短”只有一个权重，它对 A 和 B 的贡献完全相同。模型无法表达“正文短<em>且</em>代码多”与
-        “正文短<em>且</em>广告多”方向相反这种关系。这不是训练不充分，而是假说空间的硬限制。
+        “正文短<em>且</em>广告多”方向相反这种关系——这是线性假说空间的硬限制，与训练轮数无关。
       </p>
 
       <p>
@@ -2965,7 +3009,7 @@ pre::-webkit-scrollbar-track{background:transparent}
             <tr><td><b>类别不平衡</b></td><td>阈值 0.5，accuracy 很高但 recall 很低</td><td>用 PR-AUC / precision@k；按代价选阈值；校准</td></tr>
             <tr><td><b>采样偏差</b></td><td>过采样后概率整体偏高</td><td>class weight 或 prior shift 修正截距；重新校准</td></tr>
             <tr><td><b>时间泄漏</b></td><td>随机切分 AUC 远高于按时间切分</td><td>按时间切分；检查抓取批次、模板指纹特征</td></tr>
-            <tr><td><b>Top 权重</b></td><td>语义上不该主导的字段权重最大</td><td>消融、洗标签、按域名/时间切片复验</td></tr>
+            <tr><td><b>Top 权重</b></td><td>语义上不该主导的字段权重最大</td><td>单特征消融、按域名/时间切片复验；查管道泄漏时重跑全流程洗标签</td></tr>
             <tr><td><b>校准</b></td><td>预测 0.8 的桶实际正例率只有 0.4</td><td>Platt / isotonic；检查正则与采样偏差</td></tr>
             <tr><td><b>推理预算</b></td><td>稀疏点积耗时随维度线性增长</td><td>L1 裁剪、特征哈希、限制 nnz、缓存权重</td></tr>
           </tbody>
@@ -3033,7 +3077,7 @@ pre::-webkit-scrollbar-track{background:transparent}
             <dt>加特征</dt><dd>交互/分箱/样条能解决非线性，且维度可控</dd>
             <dt>换 GBDT</dt><dd>表格特征、自动交互、可接受毫秒级推理</dd>
             <dt>换 Transformer</dt><dd>语义是主要信号、有预训练与 GPU 预算</dd>
-            <dt>永远先做</dt><dd>时间切分、Top 权重审计、洗标签、校准</dd>
+            <dt>永远先做</dt><dd>时间切分、Top 权重审计、单特征消融、校准</dd>
           </dl>
         </div>
       </div>
@@ -3081,7 +3125,7 @@ pre::-webkit-scrollbar-track{background:transparent}
           <summary>【直觉关】逻辑回归为什么不直接假设 \(p=\mathbf{w}^\top\mathbf{x}+b\)，而要绕到 log-odds？</summary>
           <div class="quiz-answer">
             <p>因为 \(p\) 被限制在 \((0,1)\)，而线性函数无界：会出现负概率和大于 1 的概率。更重要的是，线性概率意味着特征对概率的边际影响恒定，这通常不符合实际；log-odds 的线性则允许概率在两端饱和，同时保持每个特征对“赔率倍数”的恒定影响。</p>
-            <p>从分布角度，logit 是伯努利分布的典则链接函数，因此 \(\sigma(\mathbf{w}^\top\mathbf{x}+b)\) 不是随手套的非线性，而是指数族假设的自然结果。</p>
+            <p>从分布角度，logit 是伯努利分布的典则链接函数，因此 \(\sigma(\mathbf{w}^\top\mathbf{x}+b)\) 是广义线性模型指数族假设的自然推论。</p>
             <div class="why">例子：若 \(w_j=0.7\)，\(x_j\) 增加 1，odds 乘以 \(e^{0.7}\approx2.01\)；但概率的绝对增量取决于当前 \(p\)，不是固定值。</div>
           </div>
         </details>
@@ -3103,7 +3147,7 @@ pre::-webkit-scrollbar-track{background:transparent}
           <summary>【手推关】软阈值 \(S_t(z)=\operatorname{sign}(z)\max(|z|-t,0)\)。取 \(t=0.5\)，分别求 \(z=0.3\)、\(z=1.2\)、\(z=-0.8\) 的输出。</summary>
           <div class="quiz-answer">
             <p>\(S_{0.5}(0.3)=0\)（落入死区，精确归零）；\(S_{0.5}(1.2)=0.7\)；\(S_{0.5}(-0.8)=-0.3\)。</p>
-            <p>关键不是“把小的变成 0”这么简单，而是：一旦 \(|z|\le t\)，输出就是精确的 0，不存在“很小但非零”的残留；超过阈值后，整体向零平移 \(t\)，因此 L1 估计是有偏的。</p>
+            <p>软阈值有两层效应：一旦 \(|z|\le t\)，输出精确为 0，不存在“很小但非零”的残留；超过阈值后，数值仍整体向零平移 \(t\)，因此 L1 估计是有偏的。</p>
             <div class="why">对照 L2 的比例收缩：\(z=0.3\) 在因子 0.9 下变成 0.27，永远到不了 0。这就是“稀疏”与“变小”的本质区别。</div>
           </div>
         </details>
@@ -3112,8 +3156,8 @@ pre::-webkit-scrollbar-track{background:transparent}
           <summary>【场景关】10 万维 TF-IDF、5 千条标注，训练 AUC=1.00，验证 AUC=0.58。你会先做什么？</summary>
           <div class="quiz-answer">
             <p>先不要调模型。训练集完美、验证集接近随机，典型的高维过拟合或泄漏。优先做四件事：</p>
-            <p>① 检查切分方式：网页数据必须按时间/站点切分，随机切分会让同一站点的模板词同时出现在训练和验证；② 加 L2/L1 正则并做交叉验证，观察验证 AUC 是否回升；③ 审计 Top 权重，看是否有抓取日期、域名哈希、模板串等泄漏特征；④ 洗标签重训，若 AUC 仍显著高于 0.5，说明特征与标签同步产生。</p>
-            <div class="why">5 千样本对 10 万维，线性模型可以完美插值训练集。此时“训练 AUC=1”不是好消息，而是过拟合/泄漏的警报。</div>
+            <p>① 检查切分方式：网页数据必须按时间/站点切分，随机切分会让同一站点的模板词同时出现在训练和验证；② 加 L2/L1 正则并做交叉验证，观察验证 AUC 是否回升；③ 审计 Top 权重并做单特征消融，看是否有抓取日期、域名哈希、模板串等批次特征泄漏；④ 若怀疑特征工程代码在切分前用了标签 \(y\)（如全局目标编码或监督特征选择），可洗标签后重跑整条管道——正常应回到 0.5，仍显著高于 0.5 则确认存在流程泄漏。</p>
+            <div class="why">5 千样本对 10 万维，线性模型可以完美插值训练集。此时“训练 AUC=1”意味着高维过拟合或数据泄漏，应立即排查。</div>
           </div>
         </details>
 
@@ -3134,9 +3178,9 @@ pre::-webkit-scrollbar-track{background:transparent}
         <details class="quiz-item">
           <summary>【场景关】Top 正权重第一名是 <code>crawl_date_20240312</code>，权重 6.8。你怎么判断它是泄漏，而不是真实信号？</summary>
           <div class="quiz-answer">
-            <p>先做消融：把该特征置零，重算验证集 AUC。如果 AUC 从 0.93 掉到 0.62，说明模型高度依赖它，可疑度极高。再做切片：按抓取月份分组算 AUC，若只有 2024-03 的样本表现异常，基本可确认是批次泄漏。</p>
-            <p>还可以洗标签：随机打乱标签重训，若该特征权重仍然很大且 AUC 高于 0.5，说明它与标签同步产生。最后按时间切分重训，观察权重是否消失。</p>
-            <div class="why">不要只因为“它看起来像日期”就删除；用消融、切片、洗标签三步验证。确认后，修复数据管道，而不是只在特征表里打补丁。</div>
+            <p>先做<strong>单特征消融</strong>：移除该特征（或将权重置零）重算验证集 AUC，如果 AUC 骤降，同时单独拿该特征就能拿到异常高的 AUC，说明模型高度依赖这个日期字段。接着做<strong>按时间/站点切分与切片复验</strong>：把训练集和验证集严格按抓取日期前后切开（例如用 3 月前数据训练、3 月后数据验证），并按抓取月份分组看正例率与 AUC——若正例高度集中在 2024-03-12 这一批次、按时间切分后该特征完全失效，即可确认为批次/采样泄漏。</p>
+            <p>注意这里<strong>不能靠“随机洗标签重训”来判定</strong>：<code>crawl_date_20240312</code> 是特征表里的静态列，洗标签会打断它与原标签 \(y\) 的批次相关性，洗完后它的权重会归近于 0、AUC 也会回到 0.5（跟真实特征表现一样）。洗标签抓的是“切分前就使用了标签 \(y\) 的特征工程/目标编码/特征选择等代码流程泄漏”，而不是这类静态批次特征。</p>
+            <div class="why">不要只因为“它看起来像日期”就盲删，也不要把洗标签当成万能检测器；针对批次特征，正确手段是按时间/站点切分 + 单特征消融 + 排查标注采样口径，确认后回到数据管道修复根因。</div>
           </div>
         </details>
       </div>
@@ -3146,7 +3190,7 @@ pre::-webkit-scrollbar-track{background:transparent}
         <p>
           <strong>直觉关</strong>：合上页面，用一句话解释“为什么”。<strong>手推关</strong>：在白纸上写出梯度、更新式或约束解。
           <strong>场景关</strong>：给定一个网页质量场景，先预测模型会怎么错，再用实验验证。
-          如果三关都能过，你掌握的就不是“逻辑回归的 API”，而是“线性模型作为测量仪器的使用方法”。
+          三关都过之后，线性模型就能真正成为你手里可复用的数据测量仪器，而不止停留在调包层面。
         </p>
       </div>
     </section>
@@ -4270,7 +4314,7 @@ pre::-webkit-scrollbar-track{background:transparent}
             var aa2 = 0.5 * (1 - st.alpha);
             var bb2 = st.alpha * S;
             var r = aa2 > 1e-9
-              ? (-bb2 + Math.sqrt(bb2 * bb2 + 2 * aa2 * V)) / aa2
+              ? (-bb2 + Math.sqrt(bb2 * bb2 + 4 * aa2 * V)) / (2 * aa2)
               : V / Math.max(S, 1e-9);
             var ex = r * cs, ey = r * sn;
             if (q === 0) { gctx.moveTo(px(ex), py(ey)); }
@@ -4336,7 +4380,7 @@ pre::-webkit-scrollbar-track{background:transparent}
 
       gctx.fillStyle = FAINT;
       gctx.font = MONO_SM;
-      gctx.fillText('虚线：损失等高线', pad + 2, GH - 12);
+      gctx.fillText('淡蓝实线：损失等高线', pad + 2, GH - 12);
       gctx.fillStyle = color;
       gctx.fillText(MODE_LABEL[st.mode] + ' 约束', GW - 92, GH - 12);
     }
@@ -4910,8 +4954,6 @@ pre::-webkit-scrollbar-track{background:transparent}
 
 })();
 </script>
-</body>
-</html>
 <script src="site-nav.js" defer></script>
 </body>
 </html>

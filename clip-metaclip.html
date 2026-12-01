@@ -24,7 +24,7 @@
   --line-strong:rgba(255,255,255,.20);
   --text:#e9eef6;
   --muted:#a8b4c5;
-  --dim:#718096;
+  --dim:#8c9cb0;
   --amber:#ffb454;
   --amber-2:#ff8a3d;
   --cyan:#6ee7f9;
@@ -55,7 +55,7 @@ body{
     var(--bg);
   color:var(--text);
   font-family:var(--font-sans);
-  font-size:16px;
+  font-size:17px;
   line-height:1.7;
   overflow-x:hidden;
 }
@@ -130,7 +130,7 @@ pre code{background:none;border:0;padding:0;white-space:pre;font-size:inherit;co
 .brand{
   display:inline-flex;align-items:center;gap:10px;
   color:#f2f6fc;text-decoration:none;font-family:var(--font-mono);
-  font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;
+  font-size:0.937rem;letter-spacing:.16em;text-transform:uppercase;
 }
 .brand:hover{text-decoration:none}
 .brand-dot{
@@ -140,13 +140,13 @@ pre code{background:none;border:0;padding:0;white-space:pre;font-size:inherit;co
 .brand span{color:var(--dim)}
 .topnav{display:flex;align-items:center;gap:6px}
 .topnav a{
-  color:var(--dim);text-decoration:none;font-size:.78rem;
+  color:var(--dim);text-decoration:none;font-size:0.947rem;
   padding:7px 11px;border-radius:999px;transition:color .2s,background .2s;
 }
 .topnav a:hover{color:var(--text);background:rgba(255,255,255,.05);text-decoration:none}
 .print-btn{
   border:1px solid var(--line);background:rgba(255,255,255,.04);
-  color:var(--muted);font-size:.72rem;border-radius:999px;
+  color:var(--muted);font-size:0.937rem;border-radius:999px;
   padding:7px 12px;cursor:pointer;transition:border-color .2s,color .2s,background .2s;
 }
 .print-btn:hover{border-color:var(--line-strong);color:var(--text);background:rgba(255,255,255,.07)}
@@ -189,7 +189,7 @@ pre code{background:none;border:0;padding:0;white-space:pre;font-size:inherit;co
 .kicker{
   display:flex;align-items:center;gap:12px;margin-bottom:20px;
   color:var(--amber);font-family:var(--font-mono);
-  font-size:.68rem;letter-spacing:.19em;text-transform:uppercase;
+  font-size:0.93rem;letter-spacing:.19em;text-transform:uppercase;
 }
 .kicker::before{content:"";display:block;width:36px;height:1px;background:var(--amber)}
 .hero h1{
@@ -216,7 +216,7 @@ pre code{background:none;border:0;padding:0;white-space:pre;font-size:inherit;co
   display:inline-flex;align-items:center;gap:7px;
   padding:6px 11px;border-radius:999px;
   border:1px solid var(--line);background:rgba(255,255,255,.035);
-  color:var(--dim);font-family:var(--font-mono);font-size:.65rem;letter-spacing:.04em;
+  color:var(--dim);font-family:var(--font-mono);font-size:0.926rem;letter-spacing:.04em;
 }
 .pill .dot{width:5px;height:5px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
 .pill.amber .dot{background:var(--amber);box-shadow:0 0 8px var(--amber)}
@@ -246,7 +246,7 @@ pre code{background:none;border:0;padding:0;white-space:pre;font-size:inherit;co
 .hv-label{
   display:flex;align-items:center;justify-content:space-between;gap:8px;
   margin-bottom:9px;font-family:var(--font-mono);
-  font-size:.58rem;letter-spacing:.14em;color:var(--dim);text-transform:uppercase;
+  font-size:0.914rem;letter-spacing:.14em;color:var(--dim);text-transform:uppercase;
 }
 .hv-label span{color:rgba(255,180,84,.8)}
 .hv-image svg{display:block;width:100%;height:auto;border-radius:12px}
@@ -266,7 +266,7 @@ pre code{background:none;border:0;padding:0;white-space:pre;font-size:inherit;co
 @keyframes blink{50%{opacity:0}}
 .hv-sub{
   margin-top:14px;font-family:var(--font-mono);
-  font-size:.59rem;letter-spacing:.09em;color:var(--dim);
+  font-size:0.917rem;letter-spacing:.09em;color:var(--dim);
 }
 .hv-arrow{
   position:relative;height:2px;
@@ -278,10 +278,10 @@ pre code{background:none;border:0;padding:0;white-space:pre;font-size:inherit;co
   animation:travel 2.6s linear infinite;
 }
 .hv-arrow.amber{background:linear-gradient(90deg,transparent,rgba(255,180,84,.55),transparent)}
-.hv-arrow.amber::after{background:var(--amber);box-shadow:0 0 12px var(--amber);animation-delay:-1.3s}
+.hv-arrow.amber::after{background:var(--amber);box-shadow:0 0 12px var(--amber);animation-delay:-1.3s;animation-direction:reverse}
 .hv-arrow small{
   position:absolute;left:50%;top:12px;transform:translateX(-50%);
-  white-space:nowrap;font-family:var(--font-mono);font-size:.55rem;color:var(--dim);
+  white-space:nowrap;font-family:var(--font-mono);font-size:0.907rem;color:var(--dim);
 }
 @keyframes travel{0%{left:0;opacity:0}12%{opacity:1}88%{opacity:1}100%{left:calc(100% - 6px);opacity:0}}
 .hv-core{
@@ -313,7 +313,7 @@ pre code{background:none;border:0;padding:0;white-space:pre;font-size:inherit;co
 .hv-ring.r2{inset:38%;border-color:rgba(255,180,84,.16)}
 .hv-core-label{
   position:relative;z-index:3;text-align:center;
-  font-family:var(--font-mono);font-size:.56rem;line-height:1.6;
+  font-family:var(--font-mono);font-size:0.907rem;line-height:1.6;
   letter-spacing:.11em;text-transform:uppercase;color:rgba(235,244,255,.64);
 }
 .hv-core-label b{display:block;color:var(--amber);font-weight:500}
@@ -341,11 +341,11 @@ pre code{background:none;border:0;padding:0;white-space:pre;font-size:inherit;co
   display:block;font-family:var(--font-mono);font-size:1.27rem;
   letter-spacing:-.03em;color:#fff;line-height:1.2;
 }
-.hero-stat span{display:block;margin-top:4px;font-size:.68rem;color:var(--dim);letter-spacing:.02em}
+.hero-stat span{display:block;margin-top:4px;font-size:0.93rem;color:var(--dim);letter-spacing:.02em}
 .scroll-cue{
   position:relative;z-index:2;display:inline-flex;align-items:center;gap:10px;
   margin-top:30px;color:var(--dim);font-family:var(--font-mono);
-  font-size:.64rem;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;
+  font-size:0.925rem;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;
 }
 .scroll-cue:hover{color:var(--amber);text-decoration:none}
 .scroll-cue svg{animation:bob 1.8s ease-in-out infinite}
@@ -367,19 +367,19 @@ pre code{background:none;border:0;padding:0;white-space:pre;font-size:inherit;co
 }
 .toc-title{
   margin:0 0 14px;font-family:var(--font-mono);
-  font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);
+  font-size:0.923rem;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);
 }
 .toc ol{list-style:none;margin:0;padding:0;border-left:1px solid var(--line)}
 .toc li{margin:0}
 .toc a{
   display:block;margin-left:-1px;padding:6px 0 6px 17px;
   border-left:1px solid transparent;color:var(--dim);
-  font-size:.79rem;line-height:1.45;text-decoration:none;
+  font-size:0.949rem;line-height:1.45;text-decoration:none;
   transition:color .18s,border-color .18s,background .18s;
 }
 .toc a:hover{color:var(--text);text-decoration:none}
 .toc a.active{color:var(--amber);border-left-color:var(--amber);background:linear-gradient(90deg,rgba(255,180,84,.06),transparent)}
-.toc .sub a{padding-left:32px;font-size:.72rem}
+.toc .sub a{padding-left:32px;font-size:0.937rem}
 .toc .toc-sep{height:10px}
 main{min-width:0;max-width:var(--main);padding-bottom:110px;overflow-x:clip}
 
@@ -391,14 +391,14 @@ main{min-width:0;max-width:var(--main);padding-bottom:110px;overflow-x:clip}
 .section-head{margin-bottom:30px}
 .eyebrow{
   display:flex;align-items:center;gap:10px;margin-bottom:14px;
-  font-family:var(--font-mono);font-size:.64rem;letter-spacing:.17em;
+  font-family:var(--font-mono);font-size:0.925rem;letter-spacing:.17em;
   text-transform:uppercase;color:var(--amber);
 }
 .eyebrow .num{
   display:inline-flex;align-items:center;justify-content:center;
   min-width:24px;height:20px;padding:0 6px;border-radius:5px;
   background:rgba(255,180,84,.10);border:1px solid rgba(255,180,84,.22);
-  color:var(--amber);font-size:.6rem;letter-spacing:.05em;
+  color:var(--amber);font-size:0.92rem;letter-spacing:.05em;
 }
 .eyebrow::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
 h2{
@@ -412,14 +412,14 @@ h3{
   letter-spacing:-.015em;font-weight:600;color:#eef3fa;
 }
 h4{
-  margin:0 0 8px;font-size:.98rem;line-height:1.45;
+  margin:0 0 8px;font-size:0.98rem;line-height:1.45;
   font-weight:600;color:#eaf0f8;
 }
 .section-intro{
   max-width:700px;font-size:1.03rem;line-height:1.9;color:#b7c3d2;
 }
 .section-intro strong{color:#fff}
-.small{font-size:.82rem;line-height:1.7;color:var(--dim)}
+.small{font-size:0.951rem;line-height:1.7;color:var(--dim)}
 .mono{font-family:var(--font-mono)}
 .center{text-align:center}
 .mt-0{margin-top:0}
@@ -440,8 +440,8 @@ h4{
 .card h3{margin-bottom:8px}
 .card h4{margin-bottom:7px}
 .card p:last-child,.card ul:last-child{margin-bottom:0}
-.card p{font-size:.91rem;line-height:1.78}
-.card ul{font-size:.9rem;line-height:1.75;color:var(--muted);padding-left:1.15em;margin:10px 0 0}
+.card p{font-size:0.957rem;line-height:1.78}
+.card ul{font-size:0.956rem;line-height:1.75;color:var(--muted);padding-left:1.15em;margin:10px 0 0}
 .card li{margin:5px 0}
 .card .tag{margin-bottom:12px}
 .grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
@@ -456,12 +456,12 @@ h4{
 .callout.cyan{border-left-color:var(--cyan);background:linear-gradient(90deg,rgba(110,231,249,.09),rgba(110,231,249,.015) 60%,transparent)}
 .callout.pink{border-left-color:var(--pink);background:linear-gradient(90deg,rgba(244,114,182,.09),rgba(244,114,182,.015) 60%,transparent)}
 .callout.green{border-left-color:var(--green);background:linear-gradient(90deg,rgba(134,239,172,.08),rgba(134,239,172,.012) 60%,transparent)}
-.callout p{font-size:.93rem;line-height:1.8;margin:0;color:#c9d4e2}
+.callout p{font-size:0.958rem;line-height:1.8;margin:0;color:#c9d4e2}
 .callout p + p{margin-top:10px}
 .callout strong{color:#fff}
 .callout .callout-title{
   display:block;margin-bottom:5px;font-family:var(--font-mono);
-  font-size:.61rem;letter-spacing:.13em;text-transform:uppercase;color:var(--amber);
+  font-size:0.921rem;letter-spacing:.13em;text-transform:uppercase;color:var(--amber);
 }
 .callout.cyan .callout-title{color:var(--cyan)}
 .callout.pink .callout-title{color:var(--pink)}
@@ -474,21 +474,21 @@ h4{
 .paper-quote p{color:inherit;font-size:inherit;line-height:inherit;margin:0}
 .paper-quote cite{
   display:block;margin-top:10px;font-family:var(--font-mono);
-  font-size:.62rem;letter-spacing:.08em;color:var(--dim);font-style:normal;
+  font-size:0.923rem;letter-spacing:.08em;color:var(--dim);font-style:normal;
 }
 .formula{
   margin:24px 0;padding:18px 20px;border:1px solid var(--line);border-radius:14px;
   background:rgba(0,0,0,.26);overflow-x:auto;
-  font-size:.95rem;
+  font-size:0.96rem;
 }
 .formula .katex-display{margin:.35em 0}
-.formula-note{font-size:.76rem;line-height:1.65;color:var(--dim);margin:10px 2px 0}
+.formula-note{font-size:0.944rem;line-height:1.65;color:var(--dim);margin:10px 2px 0}
 .tag{
   display:inline-flex;align-items:center;gap:6px;
   padding:4px 9px;border-radius:999px;border:1px solid var(--line);
   background:rgba(255,255,255,.035);
   color:var(--dim);font-family:var(--font-mono);
-  font-size:.59rem;letter-spacing:.08em;text-transform:uppercase;
+  font-size:0.917rem;letter-spacing:.08em;text-transform:uppercase;
 }
 .tag.amber{border-color:rgba(255,180,84,.28);background:rgba(255,180,84,.08);color:#ffd39a}
 .tag.cyan{border-color:rgba(110,231,249,.28);background:rgba(110,231,249,.07);color:#b7f4ff}
@@ -504,7 +504,7 @@ h4{
   display:block;font-family:var(--font-mono);font-size:1.36rem;
   line-height:1.15;letter-spacing:-.035em;color:#fff;
 }
-.stat-card span{display:block;margin-top:6px;font-size:.69rem;line-height:1.45;color:var(--dim)}
+.stat-card span{display:block;margin-top:6px;font-size:0.932rem;line-height:1.45;color:var(--dim)}
 .stat-card.amber strong{color:var(--amber)}
 .stat-card.cyan strong{color:var(--cyan)}
 .stat-card.pink strong{color:var(--pink)}
@@ -518,7 +518,7 @@ h4{
   display:flex;align-items:center;justify-content:space-between;gap:12px;
   padding:9px 13px;border-bottom:1px solid var(--line);
   background:rgba(255,255,255,.025);
-  font-family:var(--font-mono);font-size:.64rem;color:var(--dim);letter-spacing:.05em;
+  font-family:var(--font-mono);font-size:0.925rem;color:var(--dim);letter-spacing:.05em;
 }
 .code-head .dots{display:inline-flex;gap:5px;margin-right:8px;vertical-align:middle}
 .code-head .dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.18)}
@@ -527,13 +527,13 @@ h4{
 .code-head .dots i:nth-child(3){background:#86efac}
 .copy-btn{
   border:1px solid var(--line);border-radius:7px;background:rgba(255,255,255,.04);
-  color:var(--dim);font-family:var(--font-mono);font-size:.6rem;
+  color:var(--dim);font-family:var(--font-mono);font-size:0.92rem;
   padding:4px 8px;cursor:pointer;transition:color .2s,border-color .2s;
 }
 .copy-btn:hover{color:var(--amber);border-color:rgba(255,180,84,.35)}
 .code-block pre{
   margin:0;padding:18px 18px 20px;overflow-x:auto;
-  font-family:var(--font-mono);font-size:.78rem;line-height:1.75;color:#d4e1f1;
+  font-family:var(--font-mono);font-size:0.947rem;line-height:1.75;color:#d4e1f1;
   tab-size:4;
 }
 .code-block .cm{color:#6f8197}
@@ -546,11 +546,11 @@ h4{
 .table-wrap{
   margin:24px 0;overflow-x:auto;border:1px solid var(--line);border-radius:14px;
 }
-table{width:100%;border-collapse:collapse;font-size:.84rem;min-width:520px}
+table{width:100%;border-collapse:collapse;font-size:0.953rem;min-width:520px}
 th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
 th{
   background:rgba(255,255,255,.035);color:#c1ccda;font-weight:500;
-  font-family:var(--font-mono);font-size:.63rem;letter-spacing:.06em;text-transform:uppercase;
+  font-family:var(--font-mono);font-size:0.924rem;letter-spacing:.06em;text-transform:uppercase;
 }
 td{color:var(--muted);line-height:1.6}
 td strong{color:#f1f5fb}
@@ -559,7 +559,7 @@ td.num,th.num{font-family:var(--font-mono);white-space:nowrap}
 .table-wrap th:first-child,.table-wrap td:first-child{white-space:nowrap;width:1%}
 td .up{color:var(--green)}
 td .down{color:var(--red)}
-.table-caption{font-size:.72rem;line-height:1.6;color:var(--dim);margin:-12px 2px 22px}
+.table-caption{font-size:0.937rem;line-height:1.6;color:var(--dim);margin:-12px 2px 22px}
 
 /* details / glossary */
 details{
@@ -567,17 +567,17 @@ details{
   background:rgba(255,255,255,.028);padding:0 16px;
 }
 details summary{
-  cursor:pointer;padding:14px 0;font-size:.92rem;font-weight:600;color:#e5edf7;
+  cursor:pointer;padding:14px 0;font-size:0.958rem;font-weight:600;color:#e5edf7;
   list-style:none;display:flex;align-items:center;gap:10px;
 }
 details summary::-webkit-details-marker{display:none}
 details summary::before{
   content:"+";display:inline-flex;align-items:center;justify-content:center;
   width:18px;height:18px;border-radius:5px;border:1px solid var(--line);
-  color:var(--amber);font-family:var(--font-mono);font-size:.75rem;flex:0 0 auto;
+  color:var(--amber);font-family:var(--font-mono);font-size:0.942rem;flex:0 0 auto;
 }
 details[open] summary::before{content:"−"}
-details .answer{padding:0 0 16px 28px;font-size:.88rem;line-height:1.78;color:var(--muted)}
+details .answer{padding:0 0 16px 28px;font-size:0.955rem;line-height:1.78;color:var(--muted)}
 details .answer p{font-size:inherit;line-height:inherit;color:inherit;margin:0 0 10px}
 details .answer p:last-child{margin-bottom:0}
 
@@ -593,7 +593,7 @@ details .answer p:last-child{margin-bottom:0}
 .cv-panel.highlight{border-color:rgba(255,180,84,.25);background:linear-gradient(160deg,rgba(255,180,84,.08),rgba(255,255,255,.025))}
 .cv-label{
   display:flex;align-items:center;justify-content:space-between;gap:8px;
-  margin-bottom:14px;font-family:var(--font-mono);font-size:.62rem;
+  margin-bottom:14px;font-family:var(--font-mono);font-size:0.923rem;
   letter-spacing:.1em;text-transform:uppercase;color:var(--dim);
 }
 .cv-panel.highlight .cv-label{color:var(--amber)}
@@ -602,13 +602,13 @@ details .answer p:last-child{margin-bottom:0}
   display:inline-flex;align-items:center;min-height:30px;padding:5px 9px;
   border:1px solid var(--line);border-radius:8px;
   background:rgba(255,255,255,.045);color:#dce6f2;
-  font-family:var(--font-mono);font-size:.65rem;line-height:1.35;
+  font-family:var(--font-mono);font-size:0.926rem;line-height:1.35;
 }
 .chip.amber{border-color:rgba(255,180,84,.28);background:rgba(255,180,84,.08);color:#ffd39a}
 .chip.cyan{border-color:rgba(110,231,249,.25);background:rgba(110,231,249,.06);color:#b7f4ff}
 .chip.muted{color:var(--dim);background:rgba(255,255,255,.02)}
-.cv-arrow{color:var(--dim);font-family:var(--font-mono);font-size:.8rem;padding:0 1px}
-.cv-note{margin-top:12px;font-size:.75rem;line-height:1.65;color:var(--dim)}
+.cv-arrow{color:var(--dim);font-family:var(--font-mono);font-size:0.95rem;padding:0 1px}
+.cv-note{margin-top:12px;font-size:0.942rem;line-height:1.65;color:var(--dim)}
 
 .tower-diagram{
   display:grid;grid-template-columns:1fr 44px 1.1fr 44px 1fr;gap:8px;align-items:center;
@@ -626,12 +626,12 @@ details .answer p:last-child{margin-bottom:0}
   color:var(--cyan);font-size:1.1rem;
 }
 .tower.text .icon{background:rgba(255,180,84,.08);border-color:rgba(255,180,84,.22);color:var(--amber)}
-.tower h4{margin-bottom:3px;font-size:.91rem}
-.tower p{margin:0;font-size:.72rem;color:var(--dim);line-height:1.5}
+.tower h4{margin-bottom:3px;font-size:0.957rem}
+.tower p{margin:0;font-size:0.937rem;color:var(--dim);line-height:1.5}
 .tower .vec{
   display:inline-block;margin-top:9px;padding:3px 7px;border-radius:5px;
   background:rgba(255,255,255,.05);color:var(--muted);
-  font-family:var(--font-mono);font-size:.58rem;
+  font-family:var(--font-mono);font-size:0.914rem;
 }
 .td-arrow{color:var(--dim);text-align:center;font-family:var(--font-mono)}
 @media(max-width:700px){.td-arrow{transform:rotate(90deg);padding:2px 0}}
@@ -643,7 +643,7 @@ details .answer p:last-child{margin-bottom:0}
 }
 .shared-space .label{
   position:relative;z-index:2;font-family:var(--font-mono);
-  font-size:.62rem;line-height:1.65;letter-spacing:.1em;text-transform:uppercase;color:#ffd39a;
+  font-size:0.923rem;line-height:1.65;letter-spacing:.1em;text-transform:uppercase;color:#ffd39a;
 }
 .shared-space .spark{
   position:absolute;width:6px;height:6px;border-radius:50%;
@@ -663,11 +663,11 @@ details .answer p:last-child{margin-bottom:0}
   display:inline-flex;align-items:center;justify-content:center;
   width:18px;height:18px;border-radius:5px;margin-bottom:7px;
   background:rgba(255,180,84,.1);border:1px solid rgba(255,180,84,.2);
-  color:var(--amber);font-family:var(--font-mono);font-size:.58rem;
+  color:var(--amber);font-family:var(--font-mono);font-size:0.914rem;
 }
-.pipe-step strong{display:block;font-size:.79rem;color:#e9f0f8;line-height:1.35}
-.pipe-step small{display:block;margin-top:3px;font-size:.63rem;line-height:1.5;color:var(--dim)}
-.pipe-arrow{display:flex;align-items:center;color:var(--dim);font-family:var(--font-mono);font-size:.8rem;padding:0 1px}
+.pipe-step strong{display:block;font-size:0.949rem;color:#e9f0f8;line-height:1.35}
+.pipe-step small{display:block;margin-top:3px;font-size:0.924rem;line-height:1.5;color:var(--dim)}
+.pipe-arrow{display:flex;align-items:center;color:var(--dim);font-family:var(--font-mono);font-size:0.95rem;padding:0 1px}
 @media(max-width:720px){
   .pipeline{gap:6px}
   .pipe-step{flex:1 1 42%}
@@ -678,7 +678,7 @@ details .answer p:last-child{margin-bottom:0}
   display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;
 }
 .flow-note span{
-  font-family:var(--font-mono);font-size:.6rem;color:var(--dim);
+  font-family:var(--font-mono);font-size:0.92rem;color:var(--dim);
   border:1px solid var(--line);border-radius:999px;padding:4px 8px;
 }
 
@@ -692,24 +692,24 @@ details .answer p:last-child{margin-bottom:0}
     rgba(255,255,255,.025);
 }
 .demo-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:16px}
-.demo-head h4{margin:0;font-size:.97rem}
+.demo-head h4{margin:0;font-size:0.97rem}
 .demo-head .small{margin:0;text-align:right;max-width:260px}
 @media(max-width:600px){.demo-head{display:block}.demo-head .small{text-align:left;margin-top:6px}}
 .matrix-wrap{overflow-x:auto;padding-bottom:6px}
-.matrix-swipe{display:none;margin:0 0 8px;font-family:var(--font-mono);font-size:.6rem;color:var(--dim);letter-spacing:.04em}
+.matrix-swipe{display:none;margin:0 0 8px;font-family:var(--font-mono);font-size:0.92rem;color:var(--dim);letter-spacing:.04em}
 @media(max-width:720px){.matrix-swipe{display:block}}
 .matrix-grid{display:grid;gap:5px;min-width:520px}
 .m-head{
   display:flex;align-items:center;justify-content:center;text-align:center;
   min-height:42px;padding:3px;font-family:var(--font-mono);
-  font-size:.59rem;line-height:1.35;color:var(--dim);
+  font-size:0.917rem;line-height:1.35;color:var(--dim);
 }
 .m-head.corner{justify-content:flex-end;align-items:flex-end;padding:0 4px 4px 0;color:rgba(255,255,255,.28)}
 .m-head b{display:block;font-weight:500;color:#aebccc}
 .m-cell{
   position:relative;height:44px;border:1px solid rgba(255,255,255,.075);
   border-radius:8px;background:#0d1420;color:#dce7f4;
-  font-family:var(--font-mono);font-size:.7rem;cursor:crosshair;
+  font-family:var(--font-mono);font-size:0.933rem;cursor:crosshair;
   transition:filter .15s,box-shadow .15s,transform .15s;
 }
 .m-cell:hover,.m-cell:focus-visible{filter:brightness(1.45);transform:translateY(-1px);z-index:2}
@@ -730,13 +730,13 @@ details .answer p:last-child{margin-bottom:0}
 }
 .mr-badge{
   display:inline-flex;align-items:center;padding:4px 7px;border-radius:5px;
-  font-family:var(--font-mono);font-size:.57rem;letter-spacing:.05em;white-space:nowrap;
+  font-family:var(--font-mono);font-size:0.91rem;letter-spacing:.05em;white-space:nowrap;
 }
 .mr-badge.pos{background:rgba(255,180,84,.14);border:1px solid rgba(255,180,84,.25);color:#ffd39a}
 .mr-badge.neg{background:rgba(110,231,249,.08);border:1px solid rgba(110,231,249,.18);color:#b7f4ff}
-.mr-text strong{display:block;margin-bottom:3px;font-size:.82rem;color:#eaf1f9}
-.mr-text span{display:block;font-size:.76rem;line-height:1.6;color:var(--dim)}
-.matrix-legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:.68rem;color:var(--dim)}
+.mr-text strong{display:block;margin-bottom:3px;font-size:0.951rem;color:#eaf1f9}
+.mr-text span{display:block;font-size:0.944rem;line-height:1.6;color:var(--dim)}
+.matrix-legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:0.93rem;color:var(--dim)}
 .matrix-legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;vertical-align:0}
 .matrix-legend .lg-pos{background:rgba(255,180,84,.6)}
 .matrix-legend .lg-neg{background:rgba(110,231,249,.35)}
@@ -747,12 +747,12 @@ details .answer p:last-child{margin-bottom:0}
 .slider-row{display:flex;align-items:center;flex-wrap:wrap;gap:14px;margin:14px 0 4px}
 .slider-row label{
   display:flex;align-items:center;gap:7px;font-family:var(--font-mono);
-  font-size:.65rem;letter-spacing:.04em;color:var(--dim);white-space:nowrap;
+  font-size:0.926rem;letter-spacing:.04em;color:var(--dim);white-space:nowrap;
 }
 .slider-row output{
   min-width:58px;padding:3px 7px;border-radius:5px;
   background:rgba(255,180,84,.08);border:1px solid rgba(255,180,84,.18);
-  color:var(--amber);text-align:center;font-size:.65rem;
+  color:var(--amber);text-align:center;font-size:0.926rem;
 }
 input[type="range"]{
   -webkit-appearance:none;appearance:none;width:min(100%,340px);height:5px;
@@ -770,12 +770,12 @@ input[type="range"]::-moz-range-thumb{
 .preset-btns{display:flex;gap:6px;flex-wrap:wrap}
 .preset-btns button{
   border:1px solid var(--line);border-radius:7px;background:rgba(255,255,255,.04);
-  color:var(--dim);font-family:var(--font-mono);font-size:.6rem;padding:5px 8px;cursor:pointer;
+  color:var(--dim);font-family:var(--font-mono);font-size:0.92rem;padding:5px 8px;cursor:pointer;
 }
 .preset-btns button:hover{color:var(--amber);border-color:rgba(255,180,84,.3)}
 .temp-bars,.zs-bars{display:grid;gap:9px;margin-top:18px}
 .bar-row{display:grid;grid-template-columns:94px 1fr 62px;gap:10px;align-items:center}
-.bar-row .name{font-size:.72rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar-row .name{font-size:0.937rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bar-track{height:18px;border-radius:999px;background:rgba(255,255,255,.045);overflow:hidden}
 .bar-fill{
   height:100%;width:0%;border-radius:999px;
@@ -783,13 +783,13 @@ input[type="range"]::-moz-range-thumb{
   transition:width .3s ease;
 }
 .bar-fill.pink{background:linear-gradient(90deg,rgba(244,114,182,.7),rgba(255,180,84,.95))}
-.bar-row .val{font-family:var(--font-mono);font-size:.66rem;color:var(--dim);text-align:right}
+.bar-row .val{font-family:var(--font-mono);font-size:0.927rem;color:var(--dim);text-align:right}
 .demo-readout{
   display:flex;flex-wrap:wrap;gap:18px;margin-top:16px;padding-top:14px;
-  border-top:1px solid var(--line);font-size:.72rem;color:var(--dim);
+  border-top:1px solid var(--line);font-size:0.937rem;color:var(--dim);
 }
 .demo-readout b{color:#eaf1f9;font-family:var(--font-mono);font-weight:500}
-.demo-note{font-size:.68rem;line-height:1.6;color:rgba(255,255,255,.33);margin:12px 0 0}
+.demo-note{font-size:0.93rem;line-height:1.6;color:rgba(255,255,255,.33);margin:12px 0 0}
 
 .zs-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:18px;margin-top:18px}
 @media(max-width:700px){.zs-grid{grid-template-columns:1fr}}
@@ -802,10 +802,10 @@ input[type="range"]::-moz-range-thumb{
 .zs-thumb:hover{border-color:var(--line-strong);background:rgba(255,255,255,.05);transform:translateY(-1px)}
 .zs-thumb.active{border-color:rgba(255,180,84,.55);background:rgba(255,180,84,.07)}
 .zs-thumb .emoji{font-size:1.5rem;line-height:1;flex:0 0 auto}
-.zs-thumb .t{font-size:.7rem;line-height:1.35;color:var(--muted)}
+.zs-thumb .t{font-size:0.933rem;line-height:1.35;color:var(--muted)}
 .zs-thumb.active .t{color:#ffd8a5}
 .zs-select-row{display:flex;align-items:center;gap:9px;margin-top:14px;flex-wrap:wrap}
-.zs-select-row label{font-family:var(--font-mono);font-size:.63rem;color:var(--dim)}
+.zs-select-row label{font-family:var(--font-mono);font-size:0.924rem;color:var(--dim)}
 select{
   -webkit-appearance:none;appearance:none;
   min-width:220px;max-width:100%;padding:8px 30px 8px 10px;
@@ -813,7 +813,7 @@ select{
     linear-gradient(45deg,transparent 50%,var(--dim) 50%) calc(100% - 14px) 52%/5px 5px no-repeat,
     linear-gradient(135deg,var(--dim) 50%,transparent 50%) calc(100% - 9px) 52%/5px 5px no-repeat,
     #0d1420;
-  color:#dbe7f4;font-size:.72rem;cursor:pointer;
+  color:#dbe7f4;font-size:0.937rem;cursor:pointer;
 }
 .zs-result{
   margin-top:16px;padding:13px 14px;border:1px solid var(--line);border-radius:11px;
@@ -821,16 +821,16 @@ select{
 }
 .zs-result .top{
   display:flex;align-items:center;justify-content:space-between;gap:12px;
-  margin-bottom:5px;font-family:var(--font-mono);font-size:.6rem;color:var(--dim);
+  margin-bottom:5px;font-family:var(--font-mono);font-size:0.92rem;color:var(--dim);
   letter-spacing:.08em;text-transform:uppercase;
 }
 .zs-result .winner{font-family:var(--font-serif);font-size:1.2rem;color:#ffd39a}
 .zs-result .prob{font-family:var(--font-mono);font-size:1.35rem;color:#fff}
-.zs-result p{margin:4px 0 0;font-size:.72rem;color:var(--dim);line-height:1.55}
+.zs-result p{margin:4px 0 0;font-size:0.937rem;color:var(--dim);line-height:1.55}
 
 .balance-grid{margin-top:18px}
-.bal-row{display:grid;grid-template-columns:74px 1fr 104px;gap:10px;align-items:center;margin:7px 0}
-.bal-name{font-family:var(--font-mono);font-size:.62rem;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bal-row{display:grid;grid-template-columns:96px 1fr 104px;gap:10px;align-items:center;margin:7px 0}
+.bal-name{font-family:var(--font-mono);font-size:0.923rem;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bal-track{position:relative;height:16px;border-radius:999px;background:rgba(255,255,255,.035);overflow:hidden}
 .bal-raw{position:absolute;inset:0;border-radius:999px;background:rgba(255,255,255,.055)}
 .bal-kept{
@@ -838,8 +838,8 @@ select{
   background:linear-gradient(90deg,rgba(255,180,84,.55),rgba(255,138,61,.95));
   transition:width .3s ease;
 }
-.bal-num{font-family:var(--font-mono);font-size:.6rem;color:var(--dim);text-align:right;white-space:nowrap}
-.bal-summary{display:flex;flex-wrap:wrap;gap:16px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:.72rem;color:var(--dim)}
+.bal-num{font-family:var(--font-mono);font-size:0.92rem;color:var(--dim);text-align:right;white-space:nowrap}
+.bal-summary{display:flex;flex-wrap:wrap;gap:16px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:0.937rem;color:var(--dim)}
 .bal-summary b{color:#fff;font-family:var(--font-mono);font-weight:500}
 
 /* ============================================================
@@ -857,20 +857,20 @@ select{
   opacity:.5;
 }
 .app-item:nth-child(2n)::before{background:linear-gradient(180deg,var(--amber),transparent)}
-.app-item h4{font-size:.87rem;margin-bottom:4px}
-.app-item p{font-size:.76rem;line-height:1.65;margin:0;color:var(--dim)}
+.app-item h4{font-size:0.955rem;margin-bottom:4px}
+.app-item p{font-size:0.944rem;line-height:1.65;margin:0;color:var(--dim)}
 .app-item .use{
   display:inline-block;margin-top:9px;font-family:var(--font-mono);
-  font-size:.56rem;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,180,84,.7);
+  font-size:0.907rem;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,180,84,.7);
 }
 .lineage{display:flex;gap:10px;overflow-x:auto;padding-bottom:10px;margin:24px 0}
 .lineage-card{
   flex:1 0 186px;border:1px solid var(--line);border-radius:13px;padding:14px;
   background:rgba(255,255,255,.03);
 }
-.lineage-card .year{font-family:var(--font-mono);font-size:.58rem;letter-spacing:.1em;color:var(--amber)}
-.lineage-card h4{margin:5px 0 5px;font-size:.86rem}
-.lineage-card p{margin:0;font-size:.7rem;line-height:1.6;color:var(--dim)}
+.lineage-card .year{font-family:var(--font-mono);font-size:0.914rem;letter-spacing:.1em;color:var(--amber)}
+.lineage-card h4{margin:5px 0 5px;font-size:0.954rem}
+.lineage-card p{margin:0;font-size:0.933rem;line-height:1.6;color:var(--dim)}
 .lineage-card.clip{border-color:rgba(255,180,84,.3);background:rgba(255,180,84,.055)}
 .lineage-card.meta{border-color:rgba(110,231,249,.25);background:rgba(110,231,249,.045)}
 
@@ -880,22 +880,22 @@ select{
   border:1px solid var(--line);border-radius:13px;padding:16px;
   background:linear-gradient(150deg,rgba(255,255,255,.05),rgba(255,255,255,.02));
 }
-.summary-card .k{font-family:var(--font-mono);font-size:.58rem;letter-spacing:.09em;color:var(--amber);text-transform:uppercase}
-.summary-card p{margin:6px 0 0;font-size:.8rem;line-height:1.68;color:var(--muted)}
+.summary-card .k{font-family:var(--font-mono);font-size:0.914rem;letter-spacing:.09em;color:var(--amber);text-transform:uppercase}
+.summary-card p{margin:6px 0 0;font-size:0.95rem;line-height:1.68;color:var(--muted)}
 .glossary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 20px;margin:20px 0}
 @media(max-width:700px){.glossary{grid-template-columns:1fr}}
 .glossary div{border-bottom:1px solid rgba(255,255,255,.06);padding-bottom:9px}
-.glossary dt{font-family:var(--font-mono);font-size:.68rem;color:#dce7f4;margin-bottom:2px}
-.glossary dd{margin:0;font-size:.73rem;line-height:1.6;color:var(--dim)}
+.glossary dt{font-family:var(--font-mono);font-size:0.93rem;color:#dce7f4;margin-bottom:2px}
+.glossary dd{margin:0;font-size:0.938rem;line-height:1.6;color:var(--dim)}
 
 .refs{list-style:none;margin:18px 0 0;padding:0;counter-reset:ref}
 .refs li{
   position:relative;padding:0 0 14px 30px;margin:0 0 2px;
-  font-size:.79rem;line-height:1.7;color:var(--dim);
+  font-size:0.949rem;line-height:1.7;color:var(--dim);
 }
 .refs li::before{
   counter-increment:ref;content:"["counter(ref)"]";
-  position:absolute;left:0;top:0;font-family:var(--font-mono);font-size:.62rem;color:rgba(255,180,84,.6);
+  position:absolute;left:0;top:0;font-family:var(--font-mono);font-size:0.923rem;color:rgba(255,180,84,.6);
 }
 .refs a{color:#b9dff0;text-decoration:none;border-bottom:1px solid rgba(110,231,249,.18)}
 .refs a:hover{color:var(--cyan);border-bottom-color:var(--cyan);text-decoration:none}
@@ -907,7 +907,7 @@ select{
 .footer-inner{
   max-width:var(--max);margin:0 auto;display:flex;align-items:flex-start;
   justify-content:space-between;gap:24px;flex-wrap:wrap;
-  font-size:.72rem;line-height:1.7;color:var(--dim);
+  font-size:0.937rem;line-height:1.7;color:var(--dim);
 }
 .footer-inner p{margin:0;font-size:inherit;color:inherit;max-width:620px}
 .footer-inner .mark{font-family:var(--font-serif);font-size:1rem;color:#dfe8f3}
@@ -932,7 +932,7 @@ select{
   .hv-arrow{width:2px;height:24px;justify-self:center;background:linear-gradient(180deg,transparent,rgba(110,231,249,.55),transparent)}
   .hv-arrow::after{left:-2px;top:0;animation:travel-y 2.6s linear infinite}
   .hv-arrow.amber{background:linear-gradient(180deg,transparent,rgba(255,180,84,.55),transparent)}
-  .hv-arrow.amber::after{animation-delay:-1.3s}
+  .hv-arrow.amber::after{animation-delay:-1.3s;animation-direction:reverse}
   .hv-arrow small{display:none}
   .hv-core{width:min(100%,250px)}
   .hero-stats{grid-template-columns:repeat(2,1fr)}
@@ -946,7 +946,7 @@ select{
   .topnav a{display:none}
   .hero{padding:116px 20px 54px}
   .hero h1{font-size:clamp(2.55rem,11vw,4.2rem)}
-  .hero-lede{font-size:.98rem}
+  .hero-lede{font-size:0.98rem}
   .section{padding:72px 0}
   .section-head{margin-bottom:24px}
   .hero-stats{margin-top:32px}
@@ -955,7 +955,7 @@ select{
   .card{padding:18px}
   .demo{padding:15px}
   .bar-row{grid-template-columns:76px 1fr 54px;gap:7px}
-  .bal-row{grid-template-columns:58px 1fr 90px;gap:7px}
+  .bal-row{grid-template-columns:92px 1fr 84px;gap:7px}
   .back-top{right:14px;bottom:14px}
   .footer{padding:28px 20px 46px}
 }
@@ -1012,9 +1012,8 @@ select{
       <span class="line"><em>放进同一个空间</em></span>
     </h1>
     <p class="hero-lede">
-      CLIP 用 4 亿对网页图文，学会了把“看见的”和“说出的”映射到同一个坐标系。
-      MetaCLIP 则把 CLIP 没有公开的<strong>数据配方</strong>拆开，告诉你：
-      决定模型上限的，往往不是网络结构，而是数据分布。
+      CLIP 用 4 亿对网页图文，把图像与文本映射到同一个 L2 归一化向量空间。
+      MetaCLIP 则把 CLIP 没有公开的<strong>数据配方</strong>拆解为可复现的算法流程，证明决定模型上限的关键变量在于数据分布本身。
     </p>
     <div class="hero-meta">
       <span class="pill"><span class="dot"></span>CLIP · 2021</span>
@@ -1111,7 +1110,7 @@ select{
     <p class="toc-title">Contents</p>
     <ol>
       <li><a href="#shift">01 · 范式的转变</a></li>
-      <li><a href="#intuition">02 · 配对游戏</a></li>
+      <li><a href="#intuition">02 · 批内对比匹配</a></li>
       <li><a href="#architecture">03 · 双塔结构</a></li>
       <li><a href="#objective">04 · InfoNCE</a></li>
       <li><a href="#zeroshot">05 · 零样本</a></li>
@@ -1120,7 +1119,7 @@ select{
       <li><a href="#limits">08 · 能力边界</a></li>
       <li class="toc-sep" aria-hidden="true"></li>
       <li><a href="#metaclip">09 · MetaCLIP</a></li>
-      <li><a href="#balance">10 · 20k 的魔法</a></li>
+      <li><a href="#balance">10 · 概念上限 t = 20k</a></li>
       <li><a href="#compare">11 · 同与不同</a></li>
       <li><a href="#practice">12 · 工作实践</a></li>
       <li><a href="#summary">13 · 总结与自测</a></li>
@@ -1192,26 +1191,24 @@ select{
       <div class="callout">
         <span class="callout-title">一句话抓住 CLIP</span>
         <p>
-          CLIP 不是“认识 1000 个类”的分类器，而是一个把图像和任意短语放进同一坐标系的<strong>对齐器</strong>。
-          它把“分类”变成了“在文本候选里做检索”，于是标签可以现场用自然语言写出来。
+          CLIP 本质上是一个把图像和任意短语放进同一坐标系的<strong>对齐器</strong>，它把固定类别的分类转化为开放文本候选里的检索，因此标签可以按需用自然语言实时指定。
         </p>
       </div>
 
       <p>
         但“用语言监督”并不是免费的午餐。网页图文对噪声很大：alt text 可能是“IMG_2043.jpg”，
-        可能是一串 SEO 关键词，也可能和图片毫无关系。CLIP 的解法不是手工清洗每一张图，而是用<strong>对比学习 + 超大规模 + 数据分布设计</strong>
-        把噪声变成可承受的背景。数据问题会在 MetaCLIP 部分被彻底摊开。
+        可能是一串 SEO 关键词，也可能和图片毫无关系。CLIP 没有逐条人工清洗图像，而是依靠<strong>对比学习 + 超大规模 + 数据分布设计</strong>
+        把噪声稀释成可承受的背景。数据问题会在 MetaCLIP 部分被彻底摊开。
       </p>
     </section>
 
     <section class="section reveal" id="intuition">
       <div class="section-head">
-        <div class="eyebrow"><span class="num">02</span> The matching game</div>
-        <h2>一场 32,768 人的配对游戏</h2>
+        <div class="eyebrow"><span class="num">02</span> In-batch contrastive matching</div>
+        <h2>32,768 × 32,768 的批内对比匹配</h2>
         <p class="section-intro">
-          想象一个巨大的候机厅，32,768 个人每人手里拿着一张照片和一句话。
-          规则只有一条：<strong>找到原本和你配对的那个人</strong>。其他人全是干扰项。
-          CLIP 的训练，本质上就是让模型在这个巨大的候选集合里做选择。
+          在一个包含 32,768 对图文的 batch 里，每张图片都必须在全部 32,768 条候选文本中识别出与自己原始配对的那一条，
+          其余 32,767 条全部作为干扰项。CLIP 的预训练本质上就是在海量批内负样本中持续执行检索判别。
         </p>
       </div>
 
@@ -1266,17 +1263,20 @@ select{
       </div>
 
       <p>
-        从梯度看会更直观。对行方向，记 \(p_{i\to j}\) 为第 \(i\) 张图把第 \(j\) 段文本选为正样本的概率，则
+        从梯度看会更直观。对行方向，记第 \(i\) 张图的单样本损失为 \(\mathcal{L}_{I,i}=-\log p_{i\to i}\)（平均损失 \(\mathcal{L}_I=\frac{1}{N}\sum_{i=1}^N \mathcal{L}_{I,i}\)），其中 \(p_{i\to j}\) 为第 \(i\) 张图把第 \(j\) 段文本选为正样本的概率，则
       </p>
 
       <div class="formula">
         \[
+        \frac{\partial \mathcal{L}_{I,i}}{\partial \ell_{ij}}
+        = p_{i\to j} - \mathbf{1}[j=i],
+        \qquad
         \frac{\partial \mathcal{L}_I}{\partial \ell_{ij}}
-        = p_{i\to j} - \mathbf{1}[j=i]
+        = \frac{1}{N}\bigl(p_{i\to j} - \mathbf{1}[j=i]\bigr)
         \]
         <p class="formula-note">
-          对正样本（\(j=i\)），梯度是 \(p_{ii}-1<0\)：梯度下降会<strong>增大</strong>它；
-          对负样本，梯度是 \(p_{ij}>0\)：梯度下降会<strong>减小</strong>它。每一行的梯度之和为 0，像一场零和的注意力重新分配。
+          对正样本（\(j=i\)），梯度是 \(\frac{1}{N}(p_{ii}-1)&lt;0\)：梯度下降会<strong>增大</strong>它；
+          对负样本，梯度是 \(\frac{1}{N}p_{ij}&gt;0\)：梯度下降会<strong>减小</strong>它。每一行的梯度之和恒为 0，在正负样本之间重新分配概率质量。
         </p>
       </div>
 
@@ -1323,14 +1323,14 @@ select{
         <div class="shared-space">
           <span class="spark s1"></span><span class="spark s2"></span>
           <span class="spark s3"></span><span class="spark s4"></span>
-          <span class="label">shared<br>embedding space<br><span style="color:var(--dim);font-size:.55rem">L2-normalized · cosine</span></span>
+          <span class="label">shared<br>embedding space<br><span style="color:var(--dim);font-size:0.78rem">L2-normalized · cosine</span></span>
         </div>
-        <div class="td-arrow" aria-hidden="true">→</div>
+        <div class="td-arrow" aria-hidden="true">←</div>
         <div class="tower text">
           <div class="icon" aria-hidden="true">¶</div>
           <h4>Text encoder</h4>
           <p>12 层 Transformer，512 宽，8 头，约 63M 参数</p>
-          <span class="vec">BPE · 49,152 vocab</span>
+          <span class="vec">← BPE · 49,152 vocab</span>
         </div>
       </div>
 
@@ -1348,7 +1348,7 @@ select{
             </tr>
             <tr>
               <td><strong>文本塔</strong></td>
-              <td>12 层、512 宽、8 头；BPE 词表 49,152；最大 76 token</td>
+              <td>12 层、512 宽、8 头；BPE 词表 49,152；最大 77 token（含 <code>[SOS]</code>/<code>[EOS]</code>）</td>
               <td>取 <code>[EOS]</code> 位置的最高层表示，做 LayerNorm + 线性投影</td>
             </tr>
             <tr>
@@ -1396,11 +1396,9 @@ select{
         image_emb = F.normalize(image_emb, dim=<span class="num">-1</span>)
         text_emb  = F.normalize(text_emb,  dim=<span class="num">-1</span>)
 
-        <span class="cm"># 防止温度过小导致 logits 爆炸；CLIP 把 scale 上限设为 100</span>
-        <span class="kw">with</span> torch.no_grad():
-            self.logit_scale.clamp_(max=math.log(<span class="num">100.0</span>))
-
-        logits = self.logit_scale.exp() * (image_emb @ text_emb.t())
+        <span class="cm"># 非原地截断上限（exp <= 100），避免 forward 内修改参数触发 DDP / torch.compile 副作用</span>
+        logit_scale = self.logit_scale.clamp(max=math.log(<span class="num">100.0</span>)).exp()
+        logits = logit_scale * (image_emb @ text_emb.t())
         labels = torch.arange(logits.size(<span class="num">0</span>), device=logits.device)
 
         loss_i = F.cross_entropy(logits, labels)       <span class="cm"># 图选文</span>
@@ -1474,7 +1472,7 @@ select{
           <span>分布熵 <b id="tempEntropy">—</b></span>
           <span>有效候选数 <b id="tempEff">—</b></span>
         </div>
-        <p class="demo-note">教学示意：logits = [2.4, 1.9, 1.1, 0.4, −0.3]。真实 CLIP 的相似度范围、温度学习轨迹与 batch 组成都会影响分布。</p>
+        <p class="demo-note">教学示意：余弦相似度 cos = [0.34, 0.28, 0.19, 0.11, 0.02]（接近真实 CLIP 跨模态相似度量级）。观察默认 \(\tau=0.07\)（scale≈14.3）到 \(\tau=0.50\) 时 softmax 分布的尖锐度变化。</p>
       </div>
 
       <p>
@@ -1508,9 +1506,9 @@ select{
     <section class="section reveal" id="zeroshot">
       <div class="section-head">
         <div class="eyebrow"><span class="num">05</span> Zero-shot</div>
-        <h2>零样本：用一句话，现场印一个分类器</h2>
+        <h2>零样本：用文本塔即时生成分类器</h2>
         <p class="section-intro">
-          CLIP 最迷人的能力不是“分类”，而是<strong>用文本塔生成分类器</strong>。
+          CLIP 零样本迁移的核心机制是<strong>用文本塔权重替代固定分类头</strong>。
           你写下候选类别名，文本塔把它们变成一组权重；图像塔输出特征；两者做余弦相似度 + softmax，就得到分类结果。
           整个过程不需要任何下游训练样本。
         </p>
@@ -1551,9 +1549,9 @@ select{
         换一种说法，等于换了一组权重；prompt 的写法会改变决策边界。
       </p>
 
-      <h3>Prompt 不是玄学，它是在补分布</h3>
+      <h3>Prompt 模板的实质：对齐预训练文本分布</h3>
       <p>
-        预训练文大多不是孤零零的一个词，而是“a photo of a dog”“a cat sitting on a sofa”这样的句子。
+        预训练文本大多是完整短语或句子（如 “a photo of a dog”“a cat sitting on a sofa”），很少出现孤立的单个词。
         测试时如果只给“dog”，文本塔看到的输入分布和训练时不一致。
         加上 “a photo of a {}” 能把类别名放回更常见的上下文里。论文报告，仅这一个模板就在 ImageNet 上带来约 1.3% 的提升；
         在 ImageNet 上集成 80 个模板，又额外提升约 3.5%；合起来，prompt engineering + ensembling
@@ -1573,9 +1571,9 @@ select{
       </div>
 
       <p>
-        下面是一个教学用的零样本分类玩具。它用固定的“相似度”分数模拟 CLIP 的输出，
-        重点不是数值本身，而是观察两件事：<strong>softmax 如何把相似度变成概率</strong>，
-        以及<strong>同一个图像在不同 prompt 下，类别概率如何移动</strong>。
+        下面是一个教学用的零样本分类交互，用固定余弦相似度模拟 CLIP 的输出，
+        便于观察两件事：<strong>softmax 如何把相似度变成概率</strong>，
+        以及<strong>同一张图像在不同 prompt 下，类别概率如何移动</strong>。
       </p>
 
       <div class="demo" id="zeroShotDemo">
@@ -1666,7 +1664,8 @@ select{
         论文训练了 5 个 ResNet 和 3 个 ViT，覆盖近两个数量级的计算量。所有模型都训练 32 个 epoch；
         使用 Adam + decoupled weight decay（AdamW 风格）、余弦学习率调度、混合精度。
         为了省显存，还用了梯度检查点、半精度 Adam 统计量、半精度随机舍入的文本塔权重，
-        并把相似度矩阵的计算分片到多个 GPU。
+        并把相似度矩阵的计算分片到多个 GPU。多卡实现时有一个常见工程坑：标准的 <code>torch.distributed.all_gather</code> 不回传梯度，
+        必须改用 <code>torch.distributed.nn.all_gather</code>（或手动替换本卡切片），否则只有局部 batch 的负样本对梯度有贡献。
       </p>
 
       <p>
@@ -1716,8 +1715,8 @@ select{
       <div class="callout">
         <span class="callout-title">复现的难点不在代码</span>
         <p>
-          CLIP 的模型代码不复杂，真正难的是 4 亿对数据、32k batch 的训练工程，以及数据分布。
-          这也解释了为什么 MetaCLIP 的贡献不是“又一个 CLIP 变体”，而是把<strong>数据配方</strong>变成可讨论、可复现的对象。
+          CLIP 的模型代码并不复杂，真正决定复现上限的是 4 亿对数据、32k batch 的分布式训练工程以及数据分布本身。
+          MetaCLIP 的核心贡献正是把这套<strong>数据配方</strong>变成可讨论、可审计、可复现的算法对象。
         </p>
       </div>
     </section>
@@ -1728,13 +1727,13 @@ select{
         <h2>它学到了什么：对齐、均匀性，以及一个可迁移的视觉词典</h2>
         <p class="section-intro">
           CLIP 没有显式要求“同类图像要聚在一起”，但对比目标间接塑造了几何结构：
-          正样本对靠拢（alignment），所有样本在球面上尽量铺开（uniformity）。
+          正样本对靠拢（alignment），所有样本在单位超球面上尽量铺开（uniformity）。
           这两件事共同决定了一个表征好不好用。
         </p>
       </div>
 
       <p>
-        Wang &amp; Isola 在一篇很有影响力的分析里，把对比学习的目标拆成两个可度量的量：
+        Wang &amp; Isola 在一篇很有影响力的分析里，把单位超球面 \(\mathcal{S}^{d-1}\) 上的对比表征性质拆成两个可度量的指标（跨模态场景下，Uniformity 分别在图像与文本各模态内部度量）：
       </p>
 
       <div class="formula">
@@ -1744,13 +1743,16 @@ select{
         \left\lVert f(x)-g(y)\right\rVert_2^2
         \]
         \[
-        \mathcal{L}_{\text{uniform}}
-        =\log \mathbb{E}_{x,y\sim p_{\text{data}}}
-        \exp\left(-2\left\lVert f(x)-g(y)\right\rVert_2^2\right)
+        \mathcal{L}_{\text{uniform}}^{I}
+        =\log \mathbb{E}_{x,x'\sim p_{\text{img}}}
+        \exp\!\left(-2\left\lVert f(x)-f(x')\right\rVert_2^2\right),
+        \qquad
+        \mathcal{L}_{\text{uniform}}^{T}
+        =\log \mathbb{E}_{y,y'\sim p_{\text{txt}}}
+        \exp\!\left(-2\left\lVert g(y)-g(y')\right\rVert_2^2\right)
         \]
         <p class="formula-note">
-          alignment 衡量正样本对有多近；uniformity 衡量特征在球面上铺得有多开。
-          这不是 CLIP 的原始损失，而是一个解释对比表征的透镜：太挤会丢失区分度，太散会丢失语义。
+          所有特征向量均已 L2 归一化落在单位超球面 \(\mathcal{S}^{d-1}\) 上。Alignment 衡量正样本对的欧氏距离；Uniformity 以高斯势能核 \(\exp(-2\|u-v\|_2^2)\) 刻画样本间的排斥力——越低说明特征在球面上分布越均匀。这是分析对比表征几何的诊断视角：太挤会丢失区分度，太散会丢失语义聚类。
         </p>
       </div>
 
@@ -1760,7 +1762,7 @@ select{
         在 CLIP 论文的 27 个数据集评测里，zero-shot CLIP 甚至能在其中 16 个上超过“ResNet-50 特征 + 全监督线性分类器”的基线，
         包括 ImageNet。更直观的对比是：在 ImageNet 上，CLIP 零样本 76.2%，与原始 ResNet-50 的全监督精度相当，
         却没有用过 ImageNet 的 128 万张训练图。论文的平均结果还显示，zero-shot 大约相当于 4-shot 线性探针，
-        接近最好的 16-shot 结果。这说明它学到的不是某个数据集的标签，而是更通用的视觉语义。
+        接近最好的 16-shot 结果，表明模型学到了跨数据集的通用视觉语义。
       </p>
 
       <div class="grid-2">
@@ -1779,7 +1781,7 @@ select{
       <p>
         论文还报告了一个常被引用的鲁棒性结果：在 ImageNet 的自然分布偏移数据集上，
         zero-shot CLIP 能把“ImageNet 精度”和“偏移数据精度”之间的差距缩小最多约 75%。
-        这不是说 CLIP 不会过拟合，而是说它没有把全部赌注押在 ImageNet 的特定视觉分布上。
+        这并不意味着 CLIP 免疫过拟合，只是它没有把全部表征容量押注在 ImageNet 的特定视觉分布上。
         但别把它读成“CLIP 对任何分布偏移都稳”——MNIST 就是一个反例：CLIP 在手写数字上只有约 88%，
         甚至不如“原始像素 + 逻辑回归”。原因是预训练数据里几乎没有类似 MNIST 的样本。
       </p>
@@ -1866,13 +1868,13 @@ select{
         <div class="card">
           <span class="tag pink">Calibration</span>
           <h4>模态鸿沟与分数校准</h4>
-          <p>图文向量不在同一个均匀区域，跨模态余弦的绝对值不可直接比较。不同模型、不同领域的分数分布也不同，阈值必须校准。</p>
+          <p>见前文第 03 节：受模态鸿沟影响，不同模型与领域的跨模态余弦绝对值不可直接横向比较，上线前必须基于业务黄金集做分域校准。</p>
         </div>
       </div>
 
       <p class="mt-24">
-        还有一个更隐蔽的问题：<strong>评测本身</strong>。ImageNet 零样本是一个漂亮的门面，但 CLIP 论文的 26 个任务平均准确率
-        远低于 ImageNet 上的表现；很多专业任务仍然打不过全监督基线。更不用说网页预训练数据与下游测试集可能存在重叠，
+        还有一个更隐蔽的问题：<strong>评测本身</strong>。ImageNet 零样本是一个漂亮的门面，但在 MetaCLIP 评测协议的 26 个任务（CLIP 原论文为 27 个）上，
+        平均准确率远低于 ImageNet 单项表现，很多专业任务仍然打不过全监督基线。更不用说网页预训练数据与下游测试集可能存在重叠，
         高分会部分来自“见过类似图片”。看 CLIP 类模型时，至少要看三件事：<strong>任务切片、分布偏移、数据污染</strong>。
       </p>
 
@@ -1952,10 +1954,9 @@ select{
       <h3>第二步：从 Common Crawl 到 400M 平衡子集</h3>
       <p>
         MetaCLIP 用 Common Crawl 的 15 个快照（2021-01 到 2023-01）作为原始池，
-        先做语言识别和基础去重，得到约 16 亿对图文。然后对每段文本做 query 子串匹配：
-        只要文本包含某个 query，就建立一条“文本 → 概念”的边。
+        经去重、语言识别和基本清洗后得到约 <strong>16 亿对图文</strong>（其中约一半、即约 8 亿–16 亿口径内通过子串匹配进入后续统计；论文在 1.6B 候选池上做 50 万词条子串匹配，最终经平衡采样保留约 4 亿对）。
+        工程上对 50 万条 query 做海量文本子串匹配绝不会暴力逐条 <code>in</code> 扫描，而是将每条文本切分为 1-gram / 2-gram 后做哈希表查表，或用 <strong>Aho-Corasick 自动机</strong> 一次线性扫描命中全部词条，复杂度仅与文本长度成正比。
         一条文本平均命中约 3.5 个概念，总共产生约 56 亿次匹配。
-        大约一半的英文图文对能通过这一关。
       </p>
 
       <div class="pipeline" aria-label="MetaCLIP 数据管线">
@@ -1994,7 +1995,7 @@ select{
         头部概念里有很多停用词和泛词：“of”“the”“in”“and”“photo”“image”。
         它们并不是纯粹的垃圾——停用词能让文本变成语法完整的句子，而不是关键词列表；
         但如果不加限制，模型会看到几千万条“untitled photo”之类的无信息配对。
-        MetaCLIP 的解法不是把它们删光，而是<strong>给每个概念设一个上限</strong>。
+        MetaCLIP 的做法是直接<strong>给每个概念设置保留上限</strong>，保留有效上下文同时抑制刷屏。
       </p>
 
       <div class="callout green">
@@ -2060,12 +2061,11 @@ select{
 
     <section class="section reveal" id="balance">
       <div class="section-head">
-        <div class="eyebrow"><span class="num">10</span> The magic number</div>
-        <h2>t = 20k：平衡不是平均，而是给头部设上限</h2>
+        <div class="eyebrow"><span class="num">10</span> Concept cap t</div>
+        <h2>t = 20k：通过头部上限实现概念平衡</h2>
         <p class="section-intro">
           MetaCLIP 最关键的参数只有一个：每个概念最多保留多少条样本，记为 \(t\)。
-          对 4 亿规模，论文发现 \(t=20\text{k}\) 最好；它不是“每个概念都采 2 万条”，
-          而是“超过 2 万条的头部概念，压到 2 万条；不足 2 万条的尾部概念，全部保留”。
+          对 4 亿规模，论文发现 \(t=20\text{k}\) 效果最佳：超过 2 万条的头部概念按概率压到约 2 万条，不足 2 万条的尾部概念全部保留。
         </p>
       </div>
 
@@ -2092,8 +2092,8 @@ D_star = []
       </div>
 
       <p>
-        论文强调，这种做法和“建倒排索引、对每个概念精确采样”在效果上等价，
-        但不需要为热门概念存几千万条具体样本：只需要维护每个概念的计数。
+        论文指出，这种独立采样策略能以极低内存代价得到<strong>近似平衡</strong>的概念分布（高频概念因与低频概念共现，实际保留量可能略高于 \(t\)），
+        且不需要为热门概念存几千万条具体样本：只需要维护每个概念的计数。
         这对工业级数据管线很重要——你可以在流式数据加载器里做在线平衡，而不必把倒排表完整落盘。
       </p>
 
@@ -2146,15 +2146,15 @@ D_star = []
       </p>
       <p>
         论文的消融很直接：在同样的 12.8B 已见样本预算下，只做 query 匹配不做平衡，ViT-B/32 是 60.8%；
-        加上平衡后是 65.5%。更反直觉的是，把整个 16 亿的匹配池都用来训练（4 倍数据、头部更多），
-        ImageNet 反而降到 61.9%。这说明<strong>数据多不等于分布对</strong>；头部冗余会挤占训练信号。
+        加上平衡后提升到 65.5%。更反直觉的是，把全部 1.6B 匹配池不做平衡直接投入训练（4 倍数据量、头部占比更高），
+        ImageNet 零样本准确率反而降到 61.9%。这说明<strong>数据多不等于分布对</strong>；头部冗余会挤占尾部概念的梯度信号。
       </p>
 
       <div class="grid-2">
         <div class="card">
           <span class="tag amber">Ablation</span>
           <h4>t 的选择</h4>
-          <p>在 400M 规模上，\(t=20\text{k}\) 在 ImageNet 和 26 任务平均上都最好；\(t=15\text{k}\)、\(t=35\text{k}\) 略差。这个“魔法数字”不是普适常数，而是与数据池规模、目标数据量、下游任务有关。</p>
+          <p>在 400M 规模上，\(t=20\text{k}\) 在 ImageNet 和 26 任务平均上都最优；\(t=15\text{k}\)、\(t=35\text{k}\) 略差。这一阈值并非普适常数，随数据池规模、目标训练量与下游任务分布而变。</p>
         </div>
         <div class="card">
           <span class="tag cyan">Scale</span>
@@ -2166,7 +2166,7 @@ D_star = []
       <div class="callout">
         <span class="callout-title">从数据质量角度看 t</span>
         <p>
-          \(t\) 是一个<strong>分布旋钮</strong>：调小它，尾部概念占比上升，数据更“多样”但也更稀；
+          \(t\) 控制头部与尾部的采样权重：调小它，尾部概念占比上升，覆盖更均衡但也更稀疏；
           调大它，头部覆盖更充分，但更容易被泛词主导。
           没有免费的最优值。正确做法是：先定义你的任务切片和覆盖指标，再在验证集上扫 \(t\)，
           看“平均指标”和“关键切片”是否同时可接受。
@@ -2179,7 +2179,7 @@ D_star = []
         <div class="eyebrow"><span class="num">11</span> Same family</div>
         <h2>CLIP vs MetaCLIP：同与不同</h2>
         <p class="section-intro">
-          两者不是竞争关系，而是“模型”与“数据配方”的关系。
+          两者处于上下游互补关系：CLIP 定义模型范式，MetaCLIP 补全透明可复现的数据配方。
           MetaCLIP 刻意冻结了 CLIP 的架构和训练目标，只改数据，这样才能把“数据”的贡献单独隔离出来。
         </p>
       </div>
@@ -2195,7 +2195,7 @@ D_star = []
             <tr><td><strong>模型结构</strong></td><td>图像塔 + 文本塔 + 线性投影</td><td>严格复用 CLIP 结构（ViT-B/32、B/16、L/14 等）</td></tr>
             <tr><td><strong>训练目标</strong></td><td>对称 InfoNCE + 可学习温度</td><td>相同；训练预算与超参尽量对齐</td></tr>
             <tr><td><strong>主要变量</strong></td><td>模型、数据、规模一起推进</td><td>只变数据，控制模型与训练</td></tr>
-            <tr><td><strong>代表结果</strong></td><td>ViT-L/14@336：ImageNet 零样本 76.2%</td><td>ViT-L/14 400M：76.2%；2.5B ViT-H/14：80.5%</td></tr>
+            <tr><td><strong>代表结果</strong></td><td>ViT-L/14@336：ImageNet 零样本 76.2%</td><td>ViT-L/14@224 400M：76.2%；2.5B ViT-H/14@224：80.5%</td></tr>
             <tr><td><strong>留给后人的问题</strong></td><td>数据不透明，难以复现与归因</td><td>query 表仍是英语中心、匹配仍粗糙、图像质量未显式建模</td></tr>
           </tbody>
         </table>
@@ -2275,19 +2275,18 @@ D_star = []
 
     <section class="section reveal" id="practice">
       <div class="section-head">
-        <div class="eyebrow"><span class="num">12</span> In your work</div>
-        <h2>放回你的工作：网页与多模态数据质量</h2>
+        <div class="eyebrow"><span class="num">12</span> In practice</div>
+        <h2>工程落地：网页与多模态数据质量</h2>
         <p class="section-intro">
-          你是做网页数据质量的。CLIP 对你最直接的价值，不是“拿来分类”，而是
-          <strong>把图文一致性变成一个可测量的信号</strong>；
-          MetaCLIP 对你最直接的价值，是示范了如何把“高质量”拆成<strong>概念覆盖 + 分布平衡 + 可审计流程</strong>。
+          在网页与多模态数据质量工程中，CLIP 最直接的价值在于<strong>把图文一致性变成可测量的连续信号</strong>；
+          MetaCLIP 则示范了如何把“高质量”拆成<strong>概念覆盖 + 分布平衡 + 可审计流程</strong>。
         </p>
       </div>
 
       <p>
-        但先别急着设阈值。CLIP score 是一个<strong>模型相关的相对信号</strong>，不是绝对真理。
+        但先别急着设阈值。CLIP score 是一个<strong>模型相关的相对信号</strong>，而非绝对真理。
         同一个 0.28，在不同模型、不同语言、不同页面类型上可能意味着完全不同的匹配程度。
-        正确的问题不是“阈值设多少”，而是“在我的数据上，这个信号对什么有效、对什么失效、置信区间多大”。
+        上线前应当先回答：在目标数据上，这个信号对哪些页面类型有效、在哪些切片失效、置信区间多大。
       </p>
 
       <div class="grid-2">
@@ -2360,12 +2359,12 @@ D_star = []
       </div>
 
       <div class="callout green">
-        <span class="callout-title">和你 16 周计划的衔接</span>
+        <span class="callout-title">延伸阅读与动手路线</span>
         <p>
-          CLIP 不在 P0 必读清单里，不必现在啃完 40 页。建议把它放在第 9 周“数据质量”之后作为扩展阅读：
-          先读 CLIP 第 1–3 节（方法 + 零样本），再读 MetaCLIP 第 3 节（数据策展），
-          然后回到你的网页质量任务，做一次“CLIP score 在黄金集上是否有效”的小实验。
-          这比通读附录更符合你计划里的“预测—验证”原则。
+          如果准备继续深挖原论文或落地到业务管线，推荐按三步推进：
+          先读 CLIP 原论文第 1–3 节（对比预训练方法与零样本迁移协议），再读 MetaCLIP 第 3 节（metadata 构建与平衡采样算法），
+          最后结合前文 <a href="eval-metrics-stats.html">评测统计学</a> 与 <a href="scaling-data-curation.html">Scaling / 数据提纯</a>，
+          在自有黄金集上做一次 CLIP score 有效性验证（测 PR-AUC、分切片误差与阈值校准），再决定是否接入生产过滤流水线。
         </p>
       </div>
     </section>
@@ -2373,7 +2372,7 @@ D_star = []
     <section class="section reveal" id="summary">
       <div class="section-head">
         <div class="eyebrow"><span class="num">13</span> Cheat sheet</div>
-        <h2>一张图记住，以及 8 个自测问题</h2>
+        <h2>核心回顾与 8 个自测问题</h2>
         <p class="section-intro">
           如果要把整篇文档压缩成一句话：
           <strong>CLIP 把分类变成检索，MetaCLIP 把数据变成可设计的分布。</strong>
@@ -2382,39 +2381,22 @@ D_star = []
 
       <div class="summary-grid">
         <div class="summary-card">
-          <div class="k">CLIP in one line</div>
-          <p>两个编码器把图像和文本映射到同一个 L2 归一化空间；用 batch 内负样本做对称 InfoNCE；下游用文本生成分类器。</p>
+          <div class="k">CLIP 核心</div>
+          <p>双塔编码器把图像与文本映射到同一 L2 归一化超球面；以批内负样本做对称 InfoNCE（可学习温度并设上限）；下游用文本塔生成分类器权重。</p>
         </div>
         <div class="summary-card">
-          <div class="k">Why it works</div>
-          <p>自然语言提供开放标签；对比目标只要求相对排序；大规模数据覆盖长尾语义；双塔支持缓存和检索。</p>
+          <div class="k">为什么有效</div>
+          <p>自然语言提供开放标签，对比目标只要求相对排序而非逐词生成，大规模数据覆盖长尾语义，双塔支持离线建索引与缓存。</p>
         </div>
         <div class="summary-card">
-          <div class="k">Zero-shot</div>
-          <p>类别名 → prompt → 文本塔 → 类别向量；图像向量与类别向量做余弦 + softmax。分类器可缓存，prompt 是接口。</p>
+          <div class="k">MetaCLIP 配方</div>
+          <p>重建 50 万 query 词表 → 子串匹配计数 → 按上限 \(t=20\text{k}\) 截断头部、保留尾部，将“高质量数据”变成可审计、可复现的算法。</p>
         </div>
         <div class="summary-card">
-          <div class="k">MetaCLIP</div>
-          <p>重建 CLIP 的 50 万 query；子串匹配给文本打概念；每个概念上限 t；得到平衡的 400M 子集。</p>
-        </div>
-        <div class="summary-card">
-          <div class="k">The magic number</div>
-          <p>\(t=20\text{k}\)：头部概念压到 2 万条，尾部全保留。平衡不是平均，是给头部设天花板。</p>
-        </div>
-        <div class="summary-card">
-          <div class="k">The caveat</div>
-          <p>模态鸿沟、假负样本、组合/计数/OCR 弱、prompt 敏感、数据偏见、分数需校准。CLIP 是组件，不是神谕。</p>
+          <div class="k">边界与落地</div>
+          <p>存在模态鸿沟、假负样本、细粒度计数/组合推理弱与 prompt 敏感；上线前必须用分域黄金集校准阈值，并监控切片差距。</p>
         </div>
       </div>
-
-      <h3>如果只记 5 件事</h3>
-      <ol>
-        <li><strong>CLIP 的核心是“对齐”，不是“分类”。</strong> 分类只是用文本现场生成一个分类器。</li>
-        <li><strong>InfoNCE 是 batch 内的 N 路分类。</strong> 对角线是正样本，其它全是负样本；batch 大小改变候选集合。</li>
-        <li><strong>温度控制分布的尖锐程度。</strong> CLIP 让模型自己学 logit scale，并设上限防止爆炸。</li>
-        <li><strong>MetaCLIP 的贡献是数据配方。</strong> 概念表 + 子串匹配 + 概念平衡，让“CLIP 数据”从黑箱变成算法。</li>
-        <li><strong>数据分布是产品决策。</strong> 头部/尾部的取舍取决于任务；平均指标会掩盖切片差距。</li>
-      </ol>
 
       <h3>术语小抄</h3>
       <dl class="glossary">
@@ -2821,11 +2803,11 @@ D_star = []
     var tempEntropy = $('#tempEntropy');
     var tempEff = $('#tempEff');
     var tempScores = [
-      { name: '猫', value: 2.4 },
-      { name: '狗', value: 1.9 },
-      { name: '汽车', value: 1.1 },
-      { name: '披萨', value: 0.4 },
-      { name: '键盘', value: -0.3 }
+      { name: '猫', value: 0.34 },
+      { name: '狗', value: 0.28 },
+      { name: '汽车', value: 0.19 },
+      { name: '披萨', value: 0.11 },
+      { name: '键盘', value: 0.02 }
     ];
     function renderTemperature() {
       var tau = Number(tauRange.value);

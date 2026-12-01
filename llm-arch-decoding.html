@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="从 RoPE 的旋转几何、GQA/MLA 的显存预算、MoE 的稀疏激活，到自回归解码的 KV Cache 与 Temperature / Top-K / Top-P 采样：一篇带五个交互实验的现代 LLM 架构长文。">
 <meta name="color-scheme" content="dark">
-<title>每一个 token，都有自己的轨道 · 现代 LLM 架构与解码</title>
+<title>现代 LLM 架构与解码 · 位置、显存、算力与采样</title>
 <script>document.documentElement.classList.add("js");</script>
 
 <!-- 唯一外部依赖：KaTeX 公式渲染。离线时公式保留 LaTeX 源码，页面与所有交互照常工作。 -->
@@ -23,10 +23,10 @@
   --panel-2:rgba(148,166,255,.085);
   --line:rgba(160,180,255,.14);
   --line-strong:rgba(180,200,255,.28);
-  --text:#e9edff;
-  --muted:#a9b4d4;
-  --dim:#7885ad;
-  --faint:#556083;
+  --text:#eef2ff;
+  --muted:#c4cee8;
+  --dim:#a4b1d4;
+  --faint:#94a3c4;
   --mint:#5eead4;
   --mint-2:#2dd4bf;
   --mint-deep:#0f766e;
@@ -57,7 +57,7 @@ body{
   min-height:100vh;
   color:var(--text);
   font-family:var(--sans);
-  font-size:16px;
+  font-size:17px;
   line-height:1.72;
   background:
     radial-gradient(1300px 820px at 8% -10%,rgba(94,234,212,.085),transparent 58%),
@@ -121,7 +121,7 @@ pre code{background:none;border:0;padding:0;white-space:pre;color:inherit;font-s
   position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;
   overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;
 }
-.small{font-size:.82rem;line-height:1.7;color:var(--dim)}
+.small{font-size:0.951rem;line-height:1.7;color:var(--dim)}
 .center{text-align:center}
 .mt-0{margin-top:0}
 .mt-24{margin-top:24px}
@@ -155,7 +155,7 @@ pre code{background:none;border:0;padding:0;white-space:pre;color:inherit;font-s
 .brand{
   display:inline-flex;align-items:center;gap:10px;
   color:#f2f6ff;text-decoration:none;font-family:var(--mono);
-  font-size:.68rem;letter-spacing:.17em;text-transform:uppercase;white-space:nowrap;
+  font-size:0.93rem;letter-spacing:.17em;text-transform:uppercase;white-space:nowrap;
 }
 .brand:hover{text-decoration:none}
 .brand-dot{
@@ -167,20 +167,20 @@ pre code{background:none;border:0;padding:0;white-space:pre;color:inherit;font-s
 .brand b{color:var(--mint);font-weight:500}
 .topnav{display:flex;align-items:center;gap:4px}
 .topnav a{
-  color:var(--dim);text-decoration:none;font-size:.76rem;
+  color:var(--dim);text-decoration:none;font-size:0.944rem;
   padding:7px 10px;border-radius:999px;transition:color .2s,background .2s;
 }
 .topnav a:hover{color:var(--text);background:rgba(148,166,255,.08);text-decoration:none}
 .print-btn{
   border:1px solid var(--line);background:rgba(148,166,255,.055);
-  color:var(--muted);font-size:.7rem;border-radius:999px;
+  color:var(--muted);font-size:0.933rem;border-radius:999px;
   padding:7px 12px;cursor:pointer;transition:border-color .2s,color .2s,background .2s;
   white-space:nowrap;
 }
 .print-btn:hover{border-color:var(--line-strong);color:var(--text);background:rgba(148,166,255,.1)}
 .mobile-toc-btn{
   display:none;border:1px solid var(--line);background:rgba(148,166,255,.06);
-  color:var(--muted);border-radius:999px;padding:7px 11px;font-size:.7rem;cursor:pointer;
+  color:var(--muted);border-radius:999px;padding:7px 11px;font-size:0.933rem;cursor:pointer;
 }
 .mobile-toc{
   display:none;border-top:1px solid var(--line);
@@ -189,7 +189,7 @@ pre code{background:none;border:0;padding:0;white-space:pre;color:inherit;font-s
 }
 .mobile-toc.open{display:block}
 .mobile-toc a{
-  display:block;padding:7px 2px;color:var(--muted);font-size:.78rem;
+  display:block;padding:7px 2px;color:var(--muted);font-size:0.947rem;
   border-bottom:1px solid rgba(160,180,255,.07);text-decoration:none;
 }
 .mobile-toc a:last-child{border-bottom:0}
@@ -233,7 +233,7 @@ pre code{background:none;border:0;padding:0;white-space:pre;color:inherit;font-s
 .kicker{
   display:flex;align-items:center;gap:12px;margin-bottom:20px;
   color:var(--mint);font-family:var(--mono);
-  font-size:.67rem;letter-spacing:.2em;text-transform:uppercase;
+  font-size:0.929rem;letter-spacing:.2em;text-transform:uppercase;
 }
 .kicker::before{content:"";display:block;width:38px;height:1px;background:var(--mint)}
 .hero h1{
@@ -260,7 +260,7 @@ pre code{background:none;border:0;padding:0;white-space:pre;color:inherit;font-s
   display:inline-flex;align-items:center;gap:7px;
   padding:6px 11px;border-radius:999px;
   border:1px solid var(--line);background:rgba(148,166,255,.045);
-  color:var(--dim);font-family:var(--mono);font-size:.64rem;letter-spacing:.04em;
+  color:var(--dim);font-family:var(--mono);font-size:0.925rem;letter-spacing:.04em;
 }
 .pill .dot{width:5px;height:5px;border-radius:50%;background:var(--mint);box-shadow:0 0 8px var(--mint)}
 .pill.gold .dot{background:var(--gold);box-shadow:0 0 8px var(--gold)}
@@ -285,7 +285,7 @@ pre code{background:none;border:0;padding:0;white-space:pre;color:inherit;font-s
 .orbit-card svg{display:block;width:100%;height:auto}
 .orbit-legend{
   display:flex;flex-wrap:wrap;gap:12px;padding:2px 8px 6px;
-  font-family:var(--mono);font-size:.56rem;letter-spacing:.09em;color:var(--faint);
+  font-family:var(--mono);font-size:0.907rem;letter-spacing:.09em;color:var(--faint);
   text-transform:uppercase;
 }
 .orbit-legend i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:0}
@@ -297,9 +297,9 @@ pre code{background:none;border:0;padding:0;white-space:pre;color:inherit;font-s
   border:1px solid var(--line);border-radius:16px;padding:15px 16px;
   background:rgba(148,166,255,.035);
 }
-.hero-note .hn-k{font-family:var(--mono);font-size:.55rem;letter-spacing:.15em;text-transform:uppercase;color:var(--gold)}
+.hero-note .hn-k{font-family:var(--mono);font-size:0.907rem;letter-spacing:.15em;text-transform:uppercase;color:var(--gold)}
 .hero-note .hn-v{font-family:var(--serif);font-size:1.06rem;color:#f3f7ff;margin-top:4px;line-height:1.45}
-.hero-note p{font-size:.72rem;line-height:1.6;color:var(--faint);margin:6px 0 0}
+.hero-note p{font-size:0.937rem;line-height:1.6;color:var(--faint);margin:6px 0 0}
 .hero-stats{
   position:relative;z-index:2;
   display:grid;grid-template-columns:repeat(4,1fr);
@@ -315,11 +315,11 @@ pre code{background:none;border:0;padding:0;white-space:pre;color:inherit;font-s
 }
 .hero-stat strong.mint{color:var(--mint)}
 .hero-stat strong.gold{color:var(--gold)}
-.hero-stat span{display:block;margin-top:4px;font-size:.66rem;color:var(--dim);letter-spacing:.02em}
+.hero-stat span{display:block;margin-top:4px;font-size:0.927rem;color:var(--dim);letter-spacing:.02em}
 .scroll-cue{
   position:relative;z-index:2;display:inline-flex;align-items:center;gap:10px;
   margin-top:28px;color:var(--dim);font-family:var(--mono);
-  font-size:.63rem;letter-spacing:.13em;text-transform:uppercase;text-decoration:none;
+  font-size:0.924rem;letter-spacing:.13em;text-transform:uppercase;text-decoration:none;
 }
 .scroll-cue:hover{color:var(--mint);text-decoration:none}
 .scroll-cue svg{animation:bob 1.9s ease-in-out infinite}
@@ -346,14 +346,14 @@ pre code{background:none;border:0;padding:0;white-space:pre;color:inherit;font-s
 }
 .toc-title{
   margin:0 0 14px;font-family:var(--mono);
-  font-size:.61rem;letter-spacing:.17em;text-transform:uppercase;color:var(--faint);
+  font-size:0.921rem;letter-spacing:.17em;text-transform:uppercase;color:var(--faint);
 }
 .toc ol{list-style:none;margin:0;padding:0;border-left:1px solid var(--line)}
 .toc li{margin:0}
 .toc a{
   display:block;margin-left:-1px;padding:6px 0 6px 17px;
   border-left:1px solid transparent;color:var(--dim);
-  font-size:.78rem;line-height:1.45;text-decoration:none;
+  font-size:0.947rem;line-height:1.45;text-decoration:none;
   transition:color .18s,border-color .18s,background .18s;
 }
 .toc a:hover{color:var(--text);text-decoration:none}
@@ -369,14 +369,14 @@ main{min-width:0;max-width:var(--main);padding-bottom:110px;overflow-x:clip}
 .section-head{margin-bottom:30px}
 .eyebrow{
   display:flex;align-items:center;gap:10px;margin-bottom:14px;
-  font-family:var(--mono);font-size:.63rem;letter-spacing:.18em;
+  font-family:var(--mono);font-size:0.924rem;letter-spacing:.18em;
   text-transform:uppercase;color:var(--mint);
 }
 .eyebrow .num{
   display:inline-flex;align-items:center;justify-content:center;
   min-width:25px;height:20px;padding:0 6px;border-radius:5px;
   background:rgba(94,234,212,.09);border:1px solid rgba(94,234,212,.24);
-  color:var(--mint);font-size:.59rem;letter-spacing:.05em;
+  color:var(--mint);font-size:0.917rem;letter-spacing:.05em;
 }
 .eyebrow::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
 h2{
@@ -390,7 +390,7 @@ h3{
   letter-spacing:-.015em;font-weight:600;color:#eef3ff;
 }
 h4{
-  margin:0 0 8px;font-size:.97rem;line-height:1.45;
+  margin:0 0 8px;font-size:0.97rem;line-height:1.45;
   font-weight:600;color:#eaf0ff;
 }
 .section-intro{
@@ -398,7 +398,7 @@ h4{
 }
 .section-intro strong{color:#fff}
 .lead-num{
-  font-family:var(--mono);font-size:.9rem;color:var(--gold);
+  font-family:var(--mono);font-size:0.956rem;color:var(--gold);
   border-bottom:1px solid rgba(255,209,102,.3);padding-bottom:1px;
 }
 
@@ -415,8 +415,8 @@ h4{
 .card h3{margin-bottom:8px}
 .card h4{margin-bottom:7px}
 .card p:last-child,.card ul:last-child{margin-bottom:0}
-.card p{font-size:.91rem;line-height:1.8}
-.card ul{font-size:.89rem;line-height:1.75;color:var(--muted);padding-left:1.15em;margin:10px 0 0}
+.card p{font-size:0.957rem;line-height:1.8}
+.card ul{font-size:0.956rem;line-height:1.75;color:var(--muted);padding-left:1.15em;margin:10px 0 0}
 .card li{margin:5px 0}
 .card .tag{margin-bottom:12px}
 .grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
@@ -431,17 +431,17 @@ h4{
 .callout.mint{border-left-color:var(--mint);background:linear-gradient(90deg,rgba(94,234,212,.09),rgba(94,234,212,.015) 62%,transparent)}
 .callout.violet{border-left-color:var(--violet);background:linear-gradient(90deg,rgba(167,139,250,.1),rgba(167,139,250,.015) 62%,transparent)}
 .callout.red{border-left-color:var(--red);background:linear-gradient(90deg,rgba(251,113,133,.09),rgba(251,113,133,.015) 62%,transparent)}
-.callout p{font-size:.92rem;line-height:1.82;margin:0;color:#c9d4ea}
+.callout p{font-size:0.958rem;line-height:1.82;margin:0;color:#c9d4ea}
 .callout p + p{margin-top:10px}
 .callout strong{color:#fff}
 .callout .callout-title{
   display:block;margin-bottom:5px;font-family:var(--mono);
-  font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);
+  font-size:0.92rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);
 }
 .callout.mint .callout-title{color:var(--mint)}
 .callout.violet .callout-title{color:var(--violet)}
 .callout.red .callout-title{color:var(--red)}
-.callout ul{margin:6px 0 0;padding-left:1.15em;color:#c9d4ea;font-size:.9rem;line-height:1.78}
+.callout ul{margin:6px 0 0;padding-left:1.15em;color:#c9d4ea;font-size:0.956rem;line-height:1.78}
 .callout li{margin:4px 0}
 .paper-quote{
   margin:30px 0;padding:4px 0 4px 24px;
@@ -451,26 +451,26 @@ h4{
 .paper-quote p{color:inherit;font-size:inherit;line-height:inherit;margin:0}
 .paper-quote cite{
   display:block;margin-top:10px;font-family:var(--mono);
-  font-size:.61rem;letter-spacing:.08em;color:var(--faint);font-style:normal;
+  font-size:0.921rem;letter-spacing:.08em;color:var(--faint);font-style:normal;
 }
 .formula{
   margin:24px 0;padding:18px 20px;border:1px solid var(--line);border-radius:14px;
   background:rgba(3,6,18,.42);overflow-x:auto;
-  font-size:.95rem;
+  font-size:0.96rem;
 }
 .formula .katex-display{margin:.35em 0}
 .formula-label{
-  font-family:var(--mono);font-size:.58rem;letter-spacing:.13em;
+  font-family:var(--mono);font-size:0.914rem;letter-spacing:.13em;
   text-transform:uppercase;color:var(--faint);margin-bottom:8px;
 }
-.formula-note{font-size:.75rem;line-height:1.68;color:var(--dim);margin:10px 2px 0}
+.formula-note{font-size:0.942rem;line-height:1.68;color:var(--dim);margin:10px 2px 0}
 .formula-note b{color:var(--mint);font-weight:500}
 .tag{
   display:inline-flex;align-items:center;gap:6px;
   padding:4px 9px;border-radius:999px;border:1px solid var(--line);
   background:rgba(148,166,255,.04);
   color:var(--dim);font-family:var(--mono);
-  font-size:.58rem;letter-spacing:.08em;text-transform:uppercase;
+  font-size:0.914rem;letter-spacing:.08em;text-transform:uppercase;
 }
 .tag.mint{border-color:rgba(94,234,212,.3);background:rgba(94,234,212,.08);color:#b7fff4}
 .tag.gold{border-color:rgba(255,209,102,.3);background:rgba(255,209,102,.08);color:#ffe3a5}
@@ -486,7 +486,7 @@ h4{
   display:block;font-family:var(--mono);font-size:1.3rem;
   line-height:1.15;letter-spacing:-.035em;color:#fff;
 }
-.stat-card span{display:block;margin-top:6px;font-size:.68rem;line-height:1.45;color:var(--dim)}
+.stat-card span{display:block;margin-top:6px;font-size:0.93rem;line-height:1.45;color:var(--dim)}
 .stat-card.mint strong{color:var(--mint)}
 .stat-card.gold strong{color:var(--gold)}
 .stat-card.violet strong{color:var(--violet)}
@@ -500,7 +500,7 @@ h4{
   display:flex;align-items:center;justify-content:space-between;gap:12px;
   padding:9px 13px;border-bottom:1px solid var(--line);
   background:rgba(148,166,255,.035);
-  font-family:var(--mono);font-size:.63rem;color:var(--dim);letter-spacing:.05em;
+  font-family:var(--mono);font-size:0.924rem;color:var(--dim);letter-spacing:.05em;
 }
 .code-head .dots{display:inline-flex;gap:5px;margin-right:8px;vertical-align:middle}
 .code-head .dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.16)}
@@ -509,16 +509,16 @@ h4{
 .code-head .dots i:nth-child(3){background:#5eead4}
 .copy-btn{
   border:1px solid var(--line);border-radius:7px;background:rgba(148,166,255,.05);
-  color:var(--dim);font-family:var(--mono);font-size:.59rem;
+  color:var(--dim);font-family:var(--mono);font-size:0.917rem;
   padding:4px 8px;cursor:pointer;transition:color .2s,border-color .2s;
 }
 .copy-btn:hover{color:var(--mint);border-color:rgba(94,234,212,.35)}
 .code-block pre{
   margin:0;padding:18px 18px 20px;overflow-x:auto;
-  font-family:var(--mono);font-size:.77rem;line-height:1.76;color:#d4e1f4;
+  font-family:var(--mono);font-size:0.945rem;line-height:1.76;color:#d4e1f4;
   tab-size:4;
 }
-.code-block .cm{color:#6b7ba3}
+.code-block .cm{color:#94a3c4}
 .code-block .kw{color:#f0a6c8}
 .code-block .fn{color:#8fdcff}
 .code-block .st{color:#ffd28a}
@@ -529,11 +529,11 @@ h4{
   margin:24px 0;overflow-x:auto;border:1px solid var(--line);border-radius:14px;
   -webkit-overflow-scrolling:touch;
 }
-table{width:100%;border-collapse:collapse;font-size:.83rem;min-width:540px}
+table{width:100%;border-collapse:collapse;font-size:0.952rem;min-width:540px}
 th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
 th{
   background:rgba(148,166,255,.05);color:#c3cee8;font-weight:500;
-  font-family:var(--mono);font-size:.62rem;letter-spacing:.06em;text-transform:uppercase;
+  font-family:var(--mono);font-size:0.923rem;letter-spacing:.06em;text-transform:uppercase;
 }
 td{color:var(--muted);line-height:1.62}
 td strong{color:#f2f6ff}
@@ -542,7 +542,7 @@ td.num,th.num{font-family:var(--mono);white-space:nowrap}
 .table-wrap th:first-child,.table-wrap td:first-child{white-space:nowrap;width:1%}
 td .up{color:var(--green)}
 td .down{color:var(--red)}
-.table-caption{font-size:.71rem;line-height:1.6;color:var(--faint);margin:-12px 2px 22px}
+.table-caption{font-size:0.935rem;line-height:1.6;color:var(--faint);margin:-12px 2px 22px}
 
 /* details / self-test */
 details{
@@ -550,17 +550,17 @@ details{
   background:rgba(148,166,255,.032);padding:0 16px;
 }
 details summary{
-  cursor:pointer;padding:14px 0;font-size:.9rem;font-weight:600;color:#e6edff;
+  cursor:pointer;padding:14px 0;font-size:0.956rem;font-weight:600;color:#e6edff;
   list-style:none;display:flex;align-items:flex-start;gap:10px;line-height:1.55;
 }
 details summary::-webkit-details-marker{display:none}
 details summary::before{
   content:"+";display:inline-flex;align-items:center;justify-content:center;
   width:18px;height:18px;border-radius:5px;border:1px solid var(--line);
-  color:var(--mint);font-family:var(--mono);font-size:.75rem;flex:0 0 auto;margin-top:1px;
+  color:var(--mint);font-family:var(--mono);font-size:0.942rem;flex:0 0 auto;margin-top:1px;
 }
 details[open] summary::before{content:"−"}
-details .answer{padding:0 0 16px 28px;font-size:.86rem;line-height:1.78;color:var(--muted)}
+details .answer{padding:0 0 16px 28px;font-size:0.954rem;line-height:1.78;color:var(--muted)}
 details .answer p{font-size:inherit;line-height:inherit;color:inherit;margin:0 0 10px}
 details .answer p:last-child{margin-bottom:0}
 details .answer code{font-size:.82em}
@@ -575,13 +575,13 @@ details .answer code{font-size:.82em}
 .fig-head{
   display:flex;align-items:center;justify-content:space-between;gap:12px;
   padding:10px 14px;border-bottom:1px solid var(--line);
-  font-family:var(--mono);font-size:.57rem;letter-spacing:.08em;
+  font-family:var(--mono);font-size:0.91rem;letter-spacing:.08em;
   color:var(--faint);text-transform:uppercase;
 }
 .fig-head b{color:var(--mint);font-weight:500}
 .fig-body{padding:16px}
 .fig-body svg{display:block;width:100%;height:auto}
-.fig-cap{font-size:.7rem;line-height:1.6;color:var(--faint);margin:10px 2px 0}
+.fig-cap{font-size:0.933rem;line-height:1.6;color:var(--faint);margin:10px 2px 0}
 
 .pipeline{display:flex;flex-wrap:wrap;align-items:stretch;gap:7px;margin:26px 0}
 .pipe-step{
@@ -592,11 +592,11 @@ details .answer code{font-size:.82em}
   display:inline-flex;align-items:center;justify-content:center;
   width:18px;height:18px;border-radius:5px;margin-bottom:7px;
   background:rgba(94,234,212,.1);border:1px solid rgba(94,234,212,.22);
-  color:var(--mint);font-family:var(--mono);font-size:.57rem;
+  color:var(--mint);font-family:var(--mono);font-size:0.91rem;
 }
-.pipe-step strong{display:block;font-size:.78rem;color:#e9f0ff;line-height:1.35}
-.pipe-step small{display:block;margin-top:3px;font-size:.62rem;line-height:1.5;color:var(--faint)}
-.pipe-arrow{display:flex;align-items:center;color:var(--faint);font-family:var(--mono);font-size:.8rem;padding:0 1px}
+.pipe-step strong{display:block;font-size:0.947rem;color:#e9f0ff;line-height:1.35}
+.pipe-step small{display:block;margin-top:3px;font-size:0.923rem;line-height:1.5;color:var(--faint)}
+.pipe-arrow{display:flex;align-items:center;color:var(--faint);font-family:var(--mono);font-size:0.95rem;padding:0 1px}
 @media(max-width:720px){
   .pipeline{gap:6px}
   .pipe-step{flex:1 1 42%}
@@ -611,7 +611,7 @@ details .answer code{font-size:.82em}
 .cv-panel.highlight{border-color:rgba(94,234,212,.32);background:linear-gradient(160deg,rgba(94,234,212,.075),rgba(148,166,255,.03))}
 .cv-label{
   display:flex;align-items:center;justify-content:space-between;gap:8px;
-  margin-bottom:14px;font-family:var(--mono);font-size:.61rem;
+  margin-bottom:14px;font-family:var(--mono);font-size:0.921rem;
   letter-spacing:.1em;text-transform:uppercase;color:var(--faint);
 }
 .cv-panel.highlight .cv-label{color:var(--mint)}
@@ -620,14 +620,14 @@ details .answer code{font-size:.82em}
   display:inline-flex;align-items:center;min-height:29px;padding:5px 9px;
   border:1px solid var(--line);border-radius:8px;
   background:rgba(148,166,255,.055);color:#dce6fa;
-  font-family:var(--mono);font-size:.64rem;line-height:1.35;
+  font-family:var(--mono);font-size:0.925rem;line-height:1.35;
 }
 .chip.mint{border-color:rgba(94,234,212,.3);background:rgba(94,234,212,.08);color:#bafff5}
 .chip.gold{border-color:rgba(255,209,102,.3);background:rgba(255,209,102,.08);color:#ffe3a5}
 .chip.violet{border-color:rgba(167,139,250,.28);background:rgba(167,139,250,.08);color:#d8cbff}
 .chip.muted{color:var(--faint);background:rgba(148,166,255,.025)}
-.cv-arrow{color:var(--faint);font-family:var(--mono);font-size:.8rem;padding:0 1px}
-.cv-note{margin-top:12px;font-size:.74rem;line-height:1.65;color:var(--faint)}
+.cv-arrow{color:var(--faint);font-family:var(--mono);font-size:0.95rem;padding:0 1px}
+.cv-note{margin-top:12px;font-size:0.94rem;line-height:1.65;color:var(--faint)}
 
 /* bottleneck cards */
 .bottleneck-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:26px 0}
@@ -643,14 +643,14 @@ details .answer code{font-size:.82em}
 }
 .bn-card.gold::before{background:linear-gradient(180deg,var(--gold),transparent)}
 .bn-card.violet::before{background:linear-gradient(180deg,var(--violet),transparent)}
-.bn-card .bn-tag{font-family:var(--mono);font-size:.56rem;letter-spacing:.13em;text-transform:uppercase;color:var(--mint)}
+.bn-card .bn-tag{font-family:var(--mono);font-size:0.907rem;letter-spacing:.13em;text-transform:uppercase;color:var(--mint)}
 .bn-card.gold .bn-tag{color:var(--gold)}
 .bn-card.violet .bn-tag{color:var(--violet)}
-.bn-card h4{margin:7px 0 5px;font-size:.94rem}
-.bn-card p{font-size:.76rem;line-height:1.66;color:var(--dim);margin:0}
+.bn-card h4{margin:7px 0 5px;font-size:0.959rem}
+.bn-card p{font-size:0.944rem;line-height:1.66;color:var(--dim);margin:0}
 .bn-card .bn-fix{
   display:block;margin-top:10px;padding-top:9px;border-top:1px dashed var(--line);
-  font-family:var(--mono);font-size:.62rem;color:#cfdaee;line-height:1.55;
+  font-family:var(--mono);font-size:0.923rem;color:#cfdaee;line-height:1.55;
 }
 .bn-card .bn-fix b{color:var(--mint);font-weight:500}
 .bn-card.gold .bn-fix b{color:var(--gold)}
@@ -666,22 +666,22 @@ details .answer code{font-size:.82em}
 .head-grid i.kv{background:rgba(255,209,102,.32);border-color:rgba(255,209,102,.45)}
 .head-grid i.shared{background:rgba(255,209,102,.14);border-color:rgba(255,209,102,.22)}
 .head-grid i.off{opacity:.25}
-.head-legend{display:flex;flex-wrap:wrap;gap:12px;font-family:var(--mono);font-size:.58rem;color:var(--faint)}
+.head-legend{display:flex;flex-wrap:wrap;gap:12px;font-family:var(--mono);font-size:0.914rem;color:var(--faint)}
 .head-legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:0}
 .head-legend .lq{background:rgba(94,234,212,.5)}
 .head-legend .lkv{background:rgba(255,209,102,.55)}
 .attn-compare{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:22px 0}
 @media(max-width:760px){.attn-compare{grid-template-columns:1fr}}
 .ac-card{border:1px solid var(--line);border-radius:14px;padding:14px;background:rgba(148,166,255,.03)}
-.ac-card h4{font-size:.85rem;margin-bottom:2px}
-.ac-card .ac-sub{font-family:var(--mono);font-size:.56rem;letter-spacing:.08em;color:var(--faint);text-transform:uppercase}
-.ac-card p{font-size:.7rem;line-height:1.6;color:var(--dim);margin:8px 0 0}
+.ac-card h4{font-size:0.953rem;margin-bottom:2px}
+.ac-card .ac-sub{font-family:var(--mono);font-size:0.907rem;letter-spacing:.08em;color:var(--faint);text-transform:uppercase}
+.ac-card p{font-size:0.933rem;line-height:1.6;color:var(--dim);margin:8px 0 0}
 
 /* KV stack visual */
 .kv-stack{display:flex;flex-direction:column;gap:3px;margin:10px 0}
 .kv-stack .kv-layer{
   display:flex;align-items:center;gap:7px;font-family:var(--mono);
-  font-size:.54rem;color:var(--faint);
+  font-size:0.907rem;color:var(--faint);
 }
 .kv-stack .kv-layer span{width:30px;text-align:right}
 .kv-stack .kv-layer i{flex:1;height:7px;border-radius:3px;background:linear-gradient(90deg,rgba(255,209,102,.55),rgba(255,209,102,.12))}
@@ -697,13 +697,13 @@ details .answer code{font-size:.82em}
     rgba(148,166,255,.028);
 }
 .demo-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:16px}
-.demo-head h4{margin:0;font-size:.96rem}
+.demo-head h4{margin:0;font-size:0.96rem}
 .demo-head .small{margin:0;text-align:right;max-width:280px}
 @media(max-width:620px){.demo-head{display:block}.demo-head .small{text-align:left;margin-top:6px}}
-.demo-note{font-size:.67rem;line-height:1.62;color:rgba(200,214,240,.4);margin:12px 0 0}
+.demo-note{font-size:0.929rem;line-height:1.62;color:var(--faint);margin:12px 0 0}
 .demo-readout{
   display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:15px;padding-top:13px;
-  border-top:1px solid var(--line);font-size:.7rem;color:var(--faint);
+  border-top:1px solid var(--line);font-size:0.933rem;color:var(--faint);
 }
 .demo-readout b{color:#eaf1ff;font-family:var(--mono);font-weight:500}
 .demo-readout .accent{color:var(--mint)}
@@ -711,12 +711,12 @@ details .answer code{font-size:.82em}
 .slider-row{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;margin:12px 0 4px}
 .slider-row label{
   display:flex;align-items:center;gap:7px;font-family:var(--mono);
-  font-size:.64rem;letter-spacing:.03em;color:var(--dim);white-space:nowrap;
+  font-size:0.925rem;letter-spacing:.03em;color:var(--dim);white-space:nowrap;
 }
 .slider-row output{
   min-width:56px;padding:3px 7px;border-radius:5px;
   background:rgba(94,234,212,.08);border:1px solid rgba(94,234,212,.2);
-  color:var(--mint);text-align:center;font-size:.63rem;
+  color:var(--mint);text-align:center;font-size:0.924rem;
 }
 input[type="range"]{
   -webkit-appearance:none;appearance:none;width:min(100%,300px);height:5px;
@@ -734,7 +734,7 @@ input[type="range"]::-moz-range-thumb{
 .preset-btns{display:flex;gap:6px;flex-wrap:wrap}
 .preset-btns button,.seg-btn{
   border:1px solid var(--line);border-radius:7px;background:rgba(148,166,255,.05);
-  color:var(--dim);font-family:var(--mono);font-size:.59rem;padding:5px 8px;cursor:pointer;
+  color:var(--dim);font-family:var(--mono);font-size:0.917rem;padding:5px 8px;cursor:pointer;
   transition:color .18s,border-color .18s,background .18s;
 }
 .preset-btns button:hover,.seg-btn:hover{color:var(--mint);border-color:rgba(94,234,212,.32)}
@@ -749,11 +749,11 @@ select{
     linear-gradient(45deg,transparent 50%,var(--dim) 50%) calc(100% - 14px) 52%/5px 5px no-repeat,
     linear-gradient(135deg,var(--dim) 50%,transparent 50%) calc(100% - 9px) 52%/5px 5px no-repeat,
     #0b1026;
-  color:#dbe7fa;font-size:.7rem;cursor:pointer;
+  color:#dbe7fa;font-size:0.933rem;cursor:pointer;
 }
 .toggle{
   display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);
-  font-size:.63rem;color:var(--dim);cursor:pointer;user-select:none;
+  font-size:0.924rem;color:var(--dim);cursor:pointer;user-select:none;
 }
 .toggle input{
   -webkit-appearance:none;appearance:none;width:30px;height:16px;border-radius:999px;
@@ -769,7 +769,7 @@ select{
 /* bars */
 .bars{display:grid;gap:8px;margin-top:14px}
 .bar-row{display:grid;grid-template-columns:92px 1fr 60px;gap:10px;align-items:center}
-.bar-row .name{font-size:.7rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar-row .name{font-size:0.933rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bar-track{position:relative;height:17px;border-radius:999px;background:rgba(148,166,255,.06);overflow:hidden}
 .bar-fill{
   height:100%;width:0%;border-radius:999px;
@@ -780,7 +780,7 @@ select{
 .bar-fill.gold{background:linear-gradient(90deg,rgba(255,209,102,.5),rgba(245,166,35,.98))}
 .bar-fill.violet{background:linear-gradient(90deg,rgba(167,139,250,.55),rgba(167,139,250,.98))}
 .bar-fill.dim{background:linear-gradient(90deg,rgba(120,133,173,.28),rgba(120,133,173,.5))}
-.bar-row .val{font-family:var(--mono);font-size:.64rem;color:var(--dim);text-align:right}
+.bar-row .val{font-family:var(--mono);font-size:0.925rem;color:var(--dim);text-align:right}
 .bar-row.is-off .name,.bar-row.is-off .val{color:var(--faint)}
 .bar-row.is-off .bar-track{opacity:.55}
 
@@ -802,19 +802,19 @@ select{
   border:1px solid var(--line);border-radius:10px;padding:8px 10px;
   background:rgba(3,6,18,.32);
 }
-.ro-cell .k{display:block;font-family:var(--mono);font-size:.53rem;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
-.ro-cell .v{display:block;font-family:var(--mono);font-size:.92rem;color:var(--mint);margin-top:2px}
+.ro-cell .k{display:block;font-family:var(--mono);font-size:0.907rem;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+.ro-cell .v{display:block;font-family:var(--mono);font-size:0.958rem;color:var(--mint);margin-top:2px}
 .ro-cell .v.gold{color:var(--gold)}
 .ro-cell .v.violet{color:var(--violet)}
-.ro-cell .v small{font-size:.58rem;color:var(--faint)}
+.ro-cell .v small{font-size:0.914rem;color:var(--faint)}
 .spectrum{display:grid;gap:5px;margin:6px 0 4px}
 .spec-row{display:grid;grid-template-columns:44px 1fr 54px;gap:7px;align-items:center}
-.spec-row .sk{font-family:var(--mono);font-size:.52rem;color:var(--faint);text-align:right}
+.spec-row .sk{font-family:var(--mono);font-size:0.907rem;color:var(--faint);text-align:right}
 .spec-track{position:relative;height:9px;border-radius:999px;background:rgba(148,166,255,.07);overflow:hidden}
 .spec-track .zero{position:absolute;left:50%;top:0;bottom:0;width:1px;background:rgba(200,214,240,.2)}
 .spec-fill{position:absolute;top:0;bottom:0;border-radius:999px;background:rgba(94,234,212,.7);transition:width .25s,left .25s}
 .spec-fill.neg{background:rgba(251,113,133,.7)}
-.spec-row .sv{font-family:var(--mono);font-size:.52rem;color:var(--dim);text-align:right}
+.spec-row .sv{font-family:var(--mono);font-size:0.907rem;color:var(--dim);text-align:right}
 
 /* ============================================================
    9. KV calculator
@@ -830,19 +830,19 @@ select{
     rgba(3,6,18,.4);
 }
 .kv-big{font-family:var(--mono);font-size:2rem;line-height:1.1;letter-spacing:-.04em;color:#fff}
-.kv-big small{font-size:.85rem;color:var(--dim);letter-spacing:0}
-.kv-sub{font-size:.68rem;color:var(--faint);margin:4px 0 12px;line-height:1.5}
+.kv-big small{font-size:0.953rem;color:var(--dim);letter-spacing:0}
+.kv-sub{font-size:0.93rem;color:var(--faint);margin:4px 0 12px;line-height:1.5}
 .kv-meter{height:10px;border-radius:999px;background:rgba(148,166,255,.08);overflow:hidden;margin:4px 0 6px}
 .kv-meter i{display:block;height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,var(--mint),var(--gold));transition:width .3s}
-.kv-legend{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.55rem;color:var(--faint)}
+.kv-legend{display:flex;justify-content:space-between;font-family:var(--mono);font-size:0.907rem;color:var(--faint)}
 .kv-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
 .kv-fact{border-top:1px solid var(--line);padding-top:8px}
-.kv-fact .k{font-family:var(--mono);font-size:.52rem;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
-.kv-fact .v{font-family:var(--mono);font-size:.82rem;color:#eaf1ff;margin-top:2px}
+.kv-fact .k{font-family:var(--mono);font-size:0.907rem;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.kv-fact .v{font-family:var(--mono);font-size:0.951rem;color:#eaf1ff;margin-top:2px}
 .kv-fact .v.gold{color:var(--gold)}
 .kv-formula-live{
   margin-top:12px;padding:9px 10px;border:1px dashed var(--line);border-radius:9px;
-  font-family:var(--mono);font-size:.58rem;line-height:1.6;color:var(--dim);
+  font-family:var(--mono);font-size:0.914rem;line-height:1.6;color:var(--dim);
   overflow-x:auto;
 }
 .kv-formula-live b{color:var(--mint);font-weight:500}
@@ -855,12 +855,12 @@ select{
 @media(max-width:760px){.moe-grid{grid-template-columns:1fr}}
 .moe-panel-title{
   display:flex;align-items:center;justify-content:space-between;gap:10px;
-  font-family:var(--mono);font-size:.56rem;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);
+  font-family:var(--mono);font-size:0.907rem;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);
   margin-bottom:8px;
 }
 .moe-tokens{display:flex;flex-wrap:wrap;gap:5px;min-height:96px;align-content:flex-start}
 .moe-token{
-  font-family:var(--mono);font-size:.58rem;padding:4px 6px;border-radius:6px;
+  font-family:var(--mono);font-size:0.914rem;padding:4px 6px;border-radius:6px;
   border:1px solid var(--line);background:rgba(148,166,255,.05);color:var(--muted);
   transition:background .2s,border-color .2s,color .2s,opacity .2s;
 }
@@ -874,7 +874,7 @@ select{
 .moe-token.e6{border-color:rgba(251,113,133,.45);background:rgba(251,113,133,.08);color:#ffc7cf}
 .moe-token.e7{border-color:rgba(255,180,84,.45);background:rgba(255,180,84,.08);color:#ffdfb5}
 .moe-load-row{display:grid;grid-template-columns:52px 1fr 94px;gap:8px;align-items:center;margin:6px 0}
-.moe-load-name{font-family:var(--mono);font-size:.58rem;color:var(--dim)}
+.moe-load-name{font-family:var(--mono);font-size:0.914rem;color:var(--dim)}
 .moe-load-track{position:relative;height:14px;border-radius:999px;background:rgba(148,166,255,.06);overflow:hidden}
 .moe-load-fill{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:linear-gradient(90deg,rgba(94,234,212,.55),rgba(94,234,212,.95));transition:width .3s}
 .moe-load-fill.e1{background:linear-gradient(90deg,rgba(255,209,102,.5),rgba(255,209,102,.95))}
@@ -885,8 +885,8 @@ select{
 .moe-load-fill.e6{background:linear-gradient(90deg,rgba(251,113,133,.5),rgba(251,113,133,.95))}
 .moe-load-fill.e7{background:linear-gradient(90deg,rgba(255,180,84,.5),rgba(255,180,84,.95))}
 .moe-load-cap{position:absolute;top:-2px;bottom:-2px;width:1px;background:var(--gold);opacity:.85}
-.moe-load-num{font-family:var(--mono);font-size:.57rem;color:var(--faint);text-align:right;white-space:nowrap}
-.moe-stat-row{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:.7rem;color:var(--faint)}
+.moe-load-num{font-family:var(--mono);font-size:0.91rem;color:var(--faint);text-align:right;white-space:nowrap}
+.moe-stat-row{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:0.933rem;color:var(--faint)}
 .moe-stat-row b{font-family:var(--mono);color:#fff;font-weight:500}
 .moe-stat-row .bad{color:var(--red)}
 .moe-stat-row .good{color:var(--mint)}
@@ -900,7 +900,7 @@ select{
   background:rgba(3,6,18,.4);min-height:58px;
 }
 .dt-token{
-  font-family:var(--mono);font-size:.58rem;padding:3px 5px;border-radius:4px;
+  font-family:var(--mono);font-size:0.914rem;padding:3px 5px;border-radius:4px;
   background:rgba(148,166,255,.06);color:var(--dim);position:relative;
 }
 .dt-token.prompt{background:rgba(167,139,250,.1);color:#d8cbff;border:1px solid rgba(167,139,250,.22)}
@@ -911,10 +911,10 @@ select{
 .decode-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:14px}
 @media(max-width:700px){.decode-cols{grid-template-columns:1fr}}
 .decode-box{border:1px solid var(--line);border-radius:12px;padding:12px;background:rgba(148,166,255,.028)}
-.decode-box .db-k{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.55rem;letter-spacing:.07em;text-transform:uppercase;color:var(--faint);margin-bottom:7px}
+.decode-box .db-k{display:flex;justify-content:space-between;font-family:var(--mono);font-size:0.907rem;letter-spacing:.07em;text-transform:uppercase;color:var(--faint);margin-bottom:7px}
 .decode-box .db-k b{color:var(--mint);font-weight:500}
 .decode-bars{display:grid;gap:5px}
-.decode-bar{display:grid;grid-template-columns:64px 1fr 52px;gap:7px;align-items:center;font-family:var(--mono);font-size:.53rem;color:var(--faint)}
+.decode-bar{display:grid;grid-template-columns:64px 1fr 52px;gap:7px;align-items:center;font-family:var(--mono);font-size:0.907rem;color:var(--faint)}
 .decode-bar .track{height:8px;border-radius:999px;background:rgba(148,166,255,.07);overflow:hidden}
 .decode-bar .fill{display:block;height:100%;border-radius:999px;background:var(--mint);transition:width .3s}
 .decode-bar .fill.gold{background:var(--gold)}
@@ -923,7 +923,7 @@ select{
 .decode-btns{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
 .btn{
   border:1px solid var(--line);border-radius:8px;background:rgba(148,166,255,.055);
-  color:var(--muted);font-family:var(--mono);font-size:.62rem;padding:7px 11px;cursor:pointer;
+  color:var(--muted);font-family:var(--mono);font-size:0.923rem;padding:7px 11px;cursor:pointer;
   transition:background .2s,border-color .2s,color .2s;
 }
 .btn:hover{border-color:rgba(94,234,212,.4);color:var(--mint);background:rgba(94,234,212,.07)}
@@ -951,11 +951,11 @@ select{
   padding:2px 10px;border-radius:8px;background:rgba(255,209,102,.14);
   border:1px solid rgba(255,209,102,.4);color:#ffe6ad;
 }
-.sample-pick .none{font-family:var(--mono);font-size:.7rem;color:var(--faint)}
+.sample-pick .none{font-family:var(--mono);font-size:0.933rem;color:var(--faint)}
 .sample-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
 .ss-cell{border-top:1px solid var(--line);padding-top:7px}
-.ss-cell .k{font-family:var(--mono);font-size:.51rem;letter-spacing:.07em;text-transform:uppercase;color:var(--faint)}
-.ss-cell .v{font-family:var(--mono);font-size:.88rem;color:#eef3ff;margin-top:2px}
+.ss-cell .k{font-family:var(--mono);font-size:0.907rem;letter-spacing:.07em;text-transform:uppercase;color:var(--faint)}
+.ss-cell .v{font-family:var(--mono);font-size:0.955rem;color:#eef3ff;margin-top:2px}
 .ss-cell .v.mint{color:var(--mint)}
 .ss-cell .v.gold{color:var(--gold)}
 .ss-cell .v.red{color:var(--red)}
@@ -963,7 +963,7 @@ select{
 .sample-bars .bar-row.cut .name{color:var(--faint);text-decoration:line-through;text-decoration-color:rgba(251,113,133,.5)}
 .sample-bars .bar-row.cut .bar-fill{background:linear-gradient(90deg,rgba(120,133,173,.2),rgba(120,133,173,.42))}
 .sample-bars .bar-row.cut .val{color:var(--faint)}
-.sample-legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;font-family:var(--mono);font-size:.55rem;color:var(--faint)}
+.sample-legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;font-family:var(--mono);font-size:0.907rem;color:var(--faint)}
 .sample-legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:0}
 .sample-legend .k-keep{background:rgba(255,209,102,.6)}
 .sample-legend .k-cut{background:rgba(120,133,173,.35)}
@@ -977,24 +977,24 @@ select{
   border:1px solid var(--line);border-radius:13px;padding:16px;
   background:linear-gradient(150deg,rgba(148,166,255,.06),rgba(148,166,255,.02));
 }
-.summary-card .k{font-family:var(--mono);font-size:.56rem;letter-spacing:.1em;color:var(--mint);text-transform:uppercase}
+.summary-card .k{font-family:var(--mono);font-size:0.907rem;letter-spacing:.1em;color:var(--mint);text-transform:uppercase}
 .summary-card.gold .k{color:var(--gold)}
 .summary-card.violet .k{color:var(--violet)}
-.summary-card p{margin:6px 0 0;font-size:.78rem;line-height:1.7;color:var(--muted)}
+.summary-card p{margin:6px 0 0;font-size:0.947rem;line-height:1.7;color:var(--muted)}
 .glossary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 20px;margin:20px 0}
 @media(max-width:700px){.glossary{grid-template-columns:1fr}}
 .glossary div{border-bottom:1px solid rgba(160,180,255,.08);padding-bottom:9px}
-.glossary dt{font-family:var(--mono);font-size:.67rem;color:#dce7fb;margin-bottom:2px}
-.glossary dd{margin:0;font-size:.72rem;line-height:1.6;color:var(--faint)}
+.glossary dt{font-family:var(--mono);font-size:0.929rem;color:#dce7fb;margin-bottom:2px}
+.glossary dd{margin:0;font-size:0.937rem;line-height:1.6;color:var(--faint)}
 
 .refs{list-style:none;margin:18px 0 0;padding:0;counter-reset:ref}
 .refs li{
   position:relative;padding:0 0 14px 30px;margin:0 0 2px;
-  font-size:.78rem;line-height:1.72;color:var(--dim);
+  font-size:0.947rem;line-height:1.72;color:var(--dim);
 }
 .refs li::before{
   counter-increment:ref;content:"["counter(ref)"]";
-  position:absolute;left:0;top:0;font-family:var(--mono);font-size:.61rem;color:rgba(94,234,212,.6);
+  position:absolute;left:0;top:0;font-family:var(--mono);font-size:0.921rem;color:rgba(94,234,212,.6);
 }
 .refs a{color:#b9e8f5;text-decoration:none;border-bottom:1px solid rgba(94,234,212,.2)}
 .refs a:hover{color:var(--mint);border-bottom-color:var(--mint);text-decoration:none}
@@ -1006,7 +1006,7 @@ select{
 .footer-inner{
   max-width:var(--max);margin:0 auto;display:flex;align-items:flex-start;
   justify-content:space-between;gap:24px;flex-wrap:wrap;
-  font-size:.71rem;line-height:1.7;color:var(--faint);
+  font-size:0.935rem;line-height:1.7;color:var(--faint);
 }
 .footer-inner p{margin:0;font-size:inherit;color:inherit;max-width:620px}
 .footer-inner .mark{font-family:var(--serif);font-size:1rem;color:#dfe8f9}
@@ -1037,7 +1037,7 @@ select{
   .topnav a{display:none}
   .hero{padding:112px 20px 50px}
   .hero h1{font-size:clamp(2.35rem,10.4vw,4.1rem)}
-  .hero-lede{font-size:.97rem}
+  .hero-lede{font-size:0.97rem}
   .hero-stats{grid-template-columns:repeat(2,1fr)}
   .hero-stat:nth-child(2){border-right:0}
   .hero-stat:nth-child(-n+2){border-bottom:1px solid var(--line)}
@@ -1093,7 +1093,7 @@ select{
 
 <header class="topbar">
   <div class="topbar-inner">
-    <a class="brand" href="#top"><span class="brand-dot"></span>orbit<b>/</b>notes</a>
+    <a class="brand" href="#top"><span class="brand-dot"></span>llm<b>/</b>arch</a>
     <nav class="topnav" aria-label="页面导航">
       <a href="#evolution">演化</a>
       <a href="#rope">RoPE</a>
@@ -1126,9 +1126,8 @@ select{
   <div class="hero-inner">
     <div class="kicker">Modern LLM architecture · field notes</div>
     <h1 id="hero-title">
-      <span class="line">每一个 token，</span>
-      <span class="line">都有自己的</span>
-      <span class="line"><em>轨道与预算</em></span>
+      <span class="line">现代 LLM 的</span>
+      <span class="line"><em>架构与解码预算</em></span>
     </h1>
     <p class="hero-lede">
       原始 Transformer 是一张漂亮的设计图，但真正把它推到数十亿参数、上百万上下文的，
@@ -1143,9 +1142,9 @@ select{
       <span class="pill"><span class="dot"></span>5 个交互实验</span>
     </div>
 
-    <div class="hero-visual" aria-label="轨道示意：位置旋转、显存预算与专家路由围绕同一个 token">
+    <div class="hero-visual" aria-label="架构概览：位置旋转、显存预算与专家路由围绕同一个 token">
       <div class="orbit-card">
-        <svg viewBox="0 0 520 420" role="img" aria-label="深靛色星图：中心 token 被三条椭圆轨道环绕，薄荷色 q 向量与金色 k 向量之间标出旋转夹角">
+        <svg viewBox="0 0 520 420" role="img" aria-label="深靛色示意图：中心 token 周围标出 RoPE 旋转夹角、KV 显存预算与 MoE 专家节点">
           <defs>
             <radialGradient id="heroGlow" cx=".5" cy=".5" r=".5">
               <stop offset="0" stop-color="#5eead4" stop-opacity=".55"/>
@@ -1189,7 +1188,7 @@ select{
             <line x1="260" y1="24" x2="260" y2="34"/><line x1="260" y1="382" x2="260" y2="392"/>
             <line x1="76" y1="208" x2="86" y2="208"/><line x1="434" y1="208" x2="444" y2="208"/>
           </g>
-          <g fill="#7885ad" font-family="SFMono-Regular,Consolas,monospace" font-size="8" text-anchor="middle">
+          <g fill="#a4b1d4" font-family="SFMono-Regular,Consolas,monospace" font-size="12.4" text-anchor="middle">
             <text x="260" y="18">m = 0</text>
             <text x="260" y="406">m = L</text>
             <text x="62" y="211">−θ</text>
@@ -1205,18 +1204,18 @@ select{
             <line x1="260" y1="208" x2="374" y2="126" stroke="url(#heroQ)" stroke-width="2.4" stroke-linecap="round"/>
             <circle cx="374" cy="126" r="4.2" fill="#bafff5"/>
           </g>
-          <text x="384" y="120" fill="#8ff5e6" font-family="SFMono-Regular,Consolas,monospace" font-size="10">q·R(mθ)</text>
+          <text x="384" y="120" fill="#8ff5e6" font-family="SFMono-Regular,Consolas,monospace" font-size="13">q·R(mθ)</text>
 
           <!-- k vector, gold -->
           <g filter="url(#softGlow)">
             <line x1="260" y1="208" x2="384" y2="252" stroke="url(#heroK)" stroke-width="2.4" stroke-linecap="round"/>
             <circle cx="384" cy="252" r="4.2" fill="#ffe6ad"/>
           </g>
-          <text x="396" y="266" fill="#ffe3a0" font-family="SFMono-Regular,Consolas,monospace" font-size="10">k·R(nθ)</text>
+          <text x="396" y="266" fill="#ffe3a0" font-family="SFMono-Regular,Consolas,monospace" font-size="13">k·R(nθ)</text>
 
           <!-- angle arc -->
           <path d="M 316 168 A 72 72 0 0 1 328 236" fill="none" stroke="#ffd166" stroke-opacity=".75" stroke-width="1.4" stroke-dasharray="3 3"/>
-          <text x="338" y="200" fill="#ffd166" font-family="SFMono-Regular,Consolas,monospace" font-size="9">Δ=(n−m)θ</text>
+          <text x="338" y="200" fill="#ffd166" font-family="SFMono-Regular,Consolas,monospace" font-size="12.7">Δ=(n−m)θ</text>
 
           <!-- orbit nodes -->
           <g filter="url(#softGlow)">
@@ -1226,7 +1225,7 @@ select{
           </g>
 
           <!-- moe satellites -->
-          <g font-family="SFMono-Regular,Consolas,monospace" font-size="7" fill="#7885ad">
+          <g font-family="SFMono-Regular,Consolas,monospace" font-size="12.2" fill="#a4b1d4">
             <circle cx="424" cy="118" r="2.4" fill="#f472b6"/>
             <circle cx="442" cy="140" r="2.4" fill="#7aa2ff"/>
             <circle cx="412" cy="152" r="2.4" fill="#86efac"/>
@@ -1235,10 +1234,10 @@ select{
 
           <!-- memory gauge -->
           <g transform="translate(52,320)">
-            <text x="0" y="-8" fill="#7885ad" font-family="SFMono-Regular,Consolas,monospace" font-size="8">KV BUDGET</text>
+            <text x="0" y="-8" fill="#a4b1d4" font-family="SFMono-Regular,Consolas,monospace" font-size="12.4">KV BUDGET</text>
             <rect x="0" y="0" width="112" height="7" rx="3.5" fill="#93a4d4" fill-opacity=".12"/>
             <rect x="0" y="0" width="74" height="7" rx="3.5" fill="#ffd166" fill-opacity=".75"/>
-            <text x="0" y="22" fill="#ffe3a0" font-family="SFMono-Regular,Consolas,monospace" font-size="8">O(n) · 线性增长</text>
+            <text x="0" y="22" fill="#ffe3a0" font-family="SFMono-Regular,Consolas,monospace" font-size="12.4">O(n) · 线性增长</text>
           </g>
         </svg>
         <div class="orbit-legend">
@@ -1275,7 +1274,7 @@ select{
     </div>
 
     <a class="scroll-cue" href="#evolution" aria-label="向下阅读">
-      进入轨道
+      开始阅读
       <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
         <path d="M7 2v9M3.5 8l3.5 3 3.5-3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
@@ -1285,7 +1284,7 @@ select{
 
 <div class="layout">
   <aside class="toc" aria-label="目录">
-    <p class="toc-title">Orbits / Contents</p>
+    <p class="toc-title">Contents</p>
     <ol>
       <li><a href="#evolution">01 · 三大瓶颈</a></li>
       <li><a href="#rope">02 · RoPE 旋转位置</a></li>
@@ -1314,46 +1313,7 @@ select{
       </div>
 
       <p>
-        想象你正在运营一个网页质量打分服务：用户把一篇网页正文贴进来，模型输出“正文是否完整、是否有
-        采集/拼接痕迹、是否低质软文”的判断和理由。这个请求会经过四个阶段：分词、Prefill（把整段输入
-        并行编码）、Decode（逐 token 生成回答）、采样。真正烧钱的不是“参数量”这一个数字，而是
-        <strong>位置、显存、算力</strong>三条彼此纠缠的约束。
-      </p>
-
-      <div class="bottleneck-grid">
-        <div class="bn-card">
-          <span class="bn-tag">Budget 01 · Position</span>
-          <h4>位置表达的天花板</h4>
-          <p>
-            原始正弦 PE 把绝对位置加到 embedding 上；学习式 PE 只认识训练时见过的长度。
-            模型很难从“第 512 个位置”自然外推到“第 8192 个位置”，更难表达“离我 3 个 token”这种相对关系。
-          </p>
-          <span class="bn-fix"><b>RoPE</b> 把位置变成 q/k 的旋转，内积只依赖 m−n；再配 PI / NTK / YaRN 做长度外推。</span>
-        </div>
-        <div class="bn-card gold">
-          <span class="bn-tag">Budget 02 · Memory</span>
-          <h4>KV Cache 的线性膨胀</h4>
-          <p>
-            Decode 每一步都要读取历史所有 token 的 K、V。MHA 为每个 query 头存一份 KV，
-            层数、头数、上下文、batch 任一翻倍，显存都跟着翻倍。
-          </p>
-          <span class="bn-fix"><b>MQA / GQA / MLA</b> 减少 KV 头数或把 KV 压成低秩 latent，把每 token 的缓存从 KB 级降到几百字节。</span>
-        </div>
-        <div class="bn-card violet">
-          <span class="bn-tag">Budget 03 · Compute</span>
-          <h4>稠密 FFN 的“全量激活”</h4>
-          <p>
-            标准 Transformer 每个 token 都要经过同一套 FFN，参数量涨十倍，单 token FLOPs 也涨十倍。
-            但很多 token 并不需要调用全部知识。
-          </p>
-          <span class="bn-fix"><b>MoE</b> 把 FFN 拆成 N 个专家，router 只激活 top-k 个；总参数暴涨，每 token 计算近似不变。</span>
-        </div>
-      </div>
-
-      <p>
-        这三件事并不是孤立的技术点，而是同一条推理链路上的三个旋钮。把它们放进一次请求的生命周期里，
-        关系会清楚很多。下面这张流程图不是“Transformer 结构图”，而是<strong>成本发生图</strong>：
-        每个方框都标出了它主要消耗哪一种资源。
+        以网页质量打分服务为例：输入一篇网页正文，模型输出“正文是否完整、是否有采集/拼接痕迹、是否低质软文”的判断与理由。请求依次经过分词、Prefill（整段输入并行编码）、Decode（逐 token 生成回答）和采样。真正决定延迟与账单的，是<strong>位置、显存、算力</strong>三条彼此耦合的约束。
       </p>
 
       <div class="pipeline" aria-label="一次自回归请求的成本发生流程">
@@ -1369,24 +1329,21 @@ select{
       </div>
 
       <p>
-        Prefill 是一次大矩阵乘法，GPU 的算力能被喂饱；Decode 每步只处理一个新 token，
-        却要读取全部模型权重和 KV Cache，是典型的<strong>访存瓶颈</strong>。这解释了一个反直觉的事实：
-        长上下文推理变慢，往往不是因为“算不过来”，而是因为“搬不过来”。
+        Prefill 是一次大矩阵乘法，GPU 算力能被充分占用；Decode 每步只处理一个新 token，却要读取全部激活权重与历史 KV Cache，属于典型的<strong>访存瓶颈</strong>——长上下文推理变慢，多数时候卡在显存带宽搬运，而非浮点计算本身。三条主导成本可以写成三项预算：
       </p>
 
       <div class="formula">
         <div class="formula-label">THE THREE BUDGETS / 三条主导成本</div>
         \[
-        \underbrace{2\,L\,H_{\mathrm{kv}}\,d_{\mathrm{head}}\,S\,B\,b}_{\text{KV Cache 显存}}
+        \underbrace{2\,L\,H_{\mathrm{kv}}\,d_{\mathrm{head}}\,S\,B\,b}_{\text{KV Cache 显存（字节）}}
         \qquad
-        \underbrace{N_{\mathrm{active}}\cdot 2}_{\text{每 token 权重读取}}
+        \underbrace{N_{\mathrm{active}}\cdot b_{\mathrm{w}}}_{\text{每步权重读取（字节）}}
         \qquad
-        \underbrace{S^2 d}_{\text{注意力计算}}
+        \underbrace{2\,L\,B\,S^2\,d}_{\text{因果注意力计算（FLOPs，全矩阵为 }4LBS^2d\text{）}}
         \]
         <p class="formula-note">
-          第一项随上下文 \(S\) 和 batch \(B\) 线性增长，是长上下文服务的硬墙；第二项是 Decode 每步读取的
-          权重字节数（FP16 下约 \(2N\) 字节），与 \(S\) 无关；第三项只在 Prefill 或极长上下文时显著。
-          三个预算分别对应本章的 RoPE/GQA、MoE、解码与采样。
+          第一项随上下文 \(S\) 和 batch \(B\) 线性增长，是长上下文服务的显存硬墙；第二项是 Decode 每步读取的
+          <strong>权重字节数</strong>（\(b_{\mathrm{w}}\) 为每参数字节数，FP16 下 \(b_{\mathrm{w}}=2\)），与 \(S\) 无关，注意区别于每 token 矩阵乘计算量 \(2N_{\mathrm{active}}\) FLOPs；第三项中，单层单头 \(QK^\top\) 与 \(PV\) 共约 \(4S^2 d_{\mathrm{head}}\) FLOPs，乘层数 \(L\)、头数（\(H d_{\mathrm{head}}=d\)）和 \(B\) 得 \(4LBS^2 d\)，考虑因果掩码下三角后约为 \(2LBS^2 d\)，在长 Prefill 时开始显著。
         </p>
       </div>
 
@@ -1400,21 +1357,21 @@ select{
               <td><strong>位置</strong></td>
               <td>序列几十到几百，绝对位置足够</td>
               <td>训练 4k、推理 128k，位置分布直接越界</td>
-              <td>RoPE + 位置插值 / NTK / YaRN</td>
+              <td>RoPE（q/k 旋转，内积只依赖 \(m-n\)）+ PI / NTK / YaRN</td>
               <td class="num">§02</td>
             </tr>
             <tr>
               <td><strong>显存</strong></td>
               <td>KV 与 Q 同头数，缓存不是主要开销</td>
               <td>32k 上下文、batch 32 时 KV 可达数十 GiB</td>
-              <td>MQA → GQA → MLA；PagedAttention</td>
+              <td>MQA → GQA → MLA（减 KV 头或低秩压缩）；PagedAttention</td>
               <td class="num">§03 §05</td>
             </tr>
             <tr>
               <td><strong>算力</strong></td>
-              <td>每个 token 走同一套 FFN</td>
+              <td>每个 token 走同一套稠密 FFN</td>
               <td>参数涨 10×，单 token FLOPs 也涨 10×</td>
-              <td>MoE top-k 稀疏激活</td>
+              <td>MoE top-k 稀疏激活（总参数扩大，单步激活基本不变）</td>
               <td class="num">§04</td>
             </tr>
             <tr>
@@ -1427,23 +1384,14 @@ select{
           </tbody>
         </table>
       </div>
-      <p class="table-caption">本章的叙事线：位置 → 显存 → 算力 → 解码 → 采样，最后回到网页数据质量的具体工程。</p>
+      <p class="table-caption">本章按“位置 → 显存 → 算力 → 解码 → 采样”展开，最后回到网页数据质量的具体工程。</p>
 
       <div class="callout mint">
-        <span class="callout-title">一句话建立全局观</span>
+        <span class="callout-title">贯穿全章的暗线：训练与推理的分布缝隙</span>
         <p>
-          LLM 的“大”不只是参数多，而是<strong>三种资源被重新分配</strong>：RoPE 用旋转换外推，
-          GQA/MLA 用共享或压缩换显存，MoE 用稀疏换参数容量，采样用随机性换多样性。
-          理解每一次交换的代价，比记住某个模型的配置更重要。
+          LLM 架构的每一次改动都是资源置换：RoPE 用旋转换外推，GQA/MLA 用共享或压缩换显存，MoE 用稀疏换容量，采样用随机性换多样性。此外，<strong>训练可以把整段序列并行摊开且长度集中，推理却必须逐 token 串行并面对五万字长尾网页</strong>——很多“效果突然变差”的根因就在这条缝隙里。
         </p>
       </div>
-
-      <p>
-        还有一条贯穿全章的暗线：<strong>训练时看到的世界，和推理时面对的世界不一样</strong>。
-        训练可以把整段序列并行摊开，推理却必须一个 token 一个 token 地走；训练时序列长度分布集中，
-        推理时用户可能贴进来一整篇 5 万字的网页。很多“模型效果突然变差”的问题，根因不在权重，
-        而在这条分布缝隙里。后面每讲一个机制，我们都会回到这条缝隙。
-      </p>
     </section>
 
     <section class="section reveal" id="rope">
@@ -1573,7 +1521,7 @@ select{
                 <path d="M0 0 L10 5 L0 10 z" fill="#ffd166"></path>
               </marker>
             </defs>
-            <g font-family="SFMono-Regular,Consolas,monospace" font-size="9" fill="#7885ad">
+            <g font-family="SFMono-Regular,Consolas,monospace" font-size="12.7" fill="#a4b1d4">
               <text x="24" y="20">ORIGINAL / 原始 q,k</text>
               <text x="288" y="20">ROTATE / 按位置旋转</text>
               <text x="552" y="20">INNER PRODUCT / 只剩相位差</text>
@@ -1587,11 +1535,11 @@ select{
               <text x="58" y="-30" fill="#8ff5e6">q</text>
               <text x="48" y="50" fill="#ffe3a0">k</text>
               <path d="M 25 -12 A 30 30 0 0 1 26 20" fill="none" stroke="#93a4d4" stroke-dasharray="2 2"/>
-              <text x="34" y="9" fill="#93a4d4" font-size="8">φ</text>
+              <text x="34" y="9" fill="#b4c0df" font-size="12.4">φ</text>
             </g>
 
-            <line x1="220" y1="110" x2="262" y2="110" stroke="#93a4d4" stroke-opacity=".4" marker-end="url(#ropeArrow)"/>
-            <text x="230" y="128" fill="#556083" font-size="8">R(mθ), R(nθ)</text>
+            <line x1="220" y1="110" x2="262" y2="110" stroke="#93a4d4" stroke-opacity=".45" marker-end="url(#ropeArrow)"/>
+            <text x="206" y="132" fill="#94a3c4" font-size="12.4">R(mθ), R(nθ)</text>
 
             <g transform="translate(380,120)">
               <line x1="-68" y1="0" x2="78" y2="0" stroke="#93a4d4" stroke-opacity=".2"/>
@@ -1601,25 +1549,25 @@ select{
               <text x="46" y="-58" fill="#8ff5e6">q·R(mθ)</text>
               <text x="60" y="26" fill="#ffe3a0">k·R(nθ)</text>
               <path d="M 20 -26 A 34 34 0 0 1 30 10" fill="none" stroke="#ffd166" stroke-dasharray="3 2"/>
-              <text x="34" y="-10" fill="#ffd166" font-size="8">Δ</text>
+              <text x="34" y="-10" fill="#ffd166" font-size="12.4">Δθ</text>
             </g>
 
-            <line x1="500" y1="110" x2="542" y2="110" stroke="#93a4d4" stroke-opacity=".4" marker-end="url(#ropeArrow)"/>
+            <line x1="500" y1="110" x2="542" y2="110" stroke="#93a4d4" stroke-opacity=".45" marker-end="url(#ropeArrow)"/>
 
-            <g transform="translate(600,120)">
+            <g transform="translate(620,120)">
               <circle r="54" fill="none" stroke="#93a4d4" stroke-opacity=".18"/>
               <path d="M 54 0 A 54 54 0 0 0 -20 50" fill="none" stroke="#5eead4" stroke-width="5" stroke-opacity=".5"/>
               <path d="M 54 0 A 54 54 0 0 0 40 -36" fill="none" stroke="#ffd166" stroke-width="5" stroke-opacity=".8"/>
-              <text x="-16" y="-12" fill="#e9edff" font-size="11">qᵀk · cos(Δ)</text>
-              <text x="-16" y="8" fill="#7885ad" font-size="8">+ cross · sin(Δ)</text>
-              <text x="-26" y="52" fill="#556083" font-size="8">只依赖 n−m</text>
+              <text x="-58" y="-12" fill="#eef2ff" font-size="13">qᵀk · cos(Δθ)</text>
+              <text x="-64" y="10" fill="#c4cee8" font-size="12.4">− (q×k) · sin(Δθ)</text>
+              <text x="-34" y="76" fill="#94a3c4" font-size="12.4">只依赖 Δ = n−m</text>
             </g>
           </svg>
         </div>
-        <p class="fig-cap">在二维情形下，旋转后的点积是 \(\|q\|\|k\|\cos(\varphi+\Delta\theta)\)，只通过 \(\Delta=n-m\) 受位置影响。真实模型把 \(d\) 维拆成 \(d/2\) 个二维子空间，每个子空间有自己的频率。</p>
+        <p class="fig-cap">在二维情形下，令 \(q=(q_0,q_1),\,k=(k_0,k_1)\)，\(q\times k=q_0k_1-q_1k_0\)，则旋转后点积为 \(q^\top R(\Delta\theta)k = (q^\top k)\cos(\Delta\theta) - (q\times k)\sin(\Delta\theta) = \|q\|\|k\|\cos(\varphi+\Delta\theta)\)，只通过 \(\Delta=n-m\) 受位置影响。真实模型把 \(d\) 维拆成 \(d/2\) 个二维子空间，各自拥有独立频率。</p>
       </div>
 
-      <h3><span class="lead-num">2.3</span> 多频带：一支由时钟组成的乐队</h3>
+      <h3><span class="lead-num">2.3</span> 多频带：从局部到长程的几何级数刻度</h3>
       <p>
         一个二维子空间只能表达一个频率，显然不够。RoPE 把头维度两两分组，第 \(i\) 对使用频率
         \(\theta_i\)，构成一个几何级数的“频带”：
@@ -1696,9 +1644,9 @@ select{
             </tr>
             <tr>
               <td><strong>NTK-aware</strong></td>
-              <td>按频率调整 base，低频少缩、高频多缩</td>
-              <td>不同频带用不同的缩放，保护局部细节</td>
-              <td>base 变大后高频相位变化更快，需要调参</td>
+              <td>增大 \(\theta_i = b^{-2i/d}\) 的 base \(b\)：<strong>高频（小 \(i\)）几乎不缩，低频（大 \(i\)）大幅缩小（多缩）</strong></td>
+              <td>保护高频的局部相对位置分辨力，同时拉长低频最大波长、减慢角速度</td>
+              <td>仅靠增大 base 会拉平长程注意力熵；外推倍数大时仍需微调或温度补偿</td>
             </tr>
             <tr>
               <td><strong>YaRN</strong></td>
@@ -1773,10 +1721,20 @@ shift_score = apply_rope(q2, cos2, sin2, <span class="num">10</span>) @ apply_ro
       </div>
 
       <p>
-        真实实现里，<code>rotate_half</code> 对应“前后半维”排布（GPT-NeoX 风格），和二维子空间逐对旋转是等价的，
-        只是维度顺序不同。另一种实现用 <code>view_as_complex</code> 把相邻两维当复数乘 \(e^{im\theta}\)，
-        数学上完全一样。混用两种排布是加载 RoPE 权重时最常见的形状对得上但结果不对的坑。
+        上面代码中，<code>rotate_half</code> 对应“前后半维”排布（GPT-NeoX / HuggingFace Llama 风格），与论文里“相邻两维成对”（interleaved）排布只在通道置换顺序上不同，数学上完全等价。以 \(d=4\)、向量 \(x=(x_0,x_1,x_2,x_3)\) 为例对比两种配对：
       </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>排布风格</th><th>配对方式（\(d=4\)）</th><th>\(\theta_0\) 作用的维度</th><th>\(\theta_1\) 作用的维度</th><th>典型实现</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Interleaved（相邻成对）</strong></td><td>\((x_0,x_1),\;(x_2,x_3)\)</td><td>\((x_0,x_1)\)</td><td>\((x_2,x_3)\)</td><td>RoFormer 原论文、<code>view_as_complex</code></td></tr>
+            <tr><td><strong>Half-split（前后半维）</strong></td><td>\((x_0,x_2),\;(x_1,x_3)\)</td><td>\((x_0,x_2)\)</td><td>\((x_1,x_3)\)</td><td>GPT-NeoX、HF Transformers <code>rotate_half</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-caption">对 <code>rotate_half([x0, x1, x2, x3]) = [-x2, -x3, x0, x1]</code>，配合 <code>[cos θ₀, cos θ₁, cos θ₀, cos θ₁]</code>，恰好把 \((x_0,x_2)\) 按 \(\theta_0\) 旋转、把 \((x_1,x_3)\) 按 \(\theta_1\) 旋转。两者差一个固定置换矩阵 \(P\)（\(W_Q,W_K\) 随训练自动吸收）；混用两种排布加载权重时张量形状完全一致，但数值错位。</p>
 
       <h3><span class="lead-num">2.6</span> 动手：转动位置盘</h3>
       <p>
@@ -1985,32 +1943,41 @@ shift_score = apply_rope(q2, cos2, sin2, <span class="num">10</span>) @ apply_ro
       </p>
 
       <div class="formula">
-        <div class="formula-label">MLA CACHE / 每层每 token 的 latent 缓存</div>
+        <div class="formula-label">MLA CACHE &amp; MATRIX ABSORPTION / 潜向量缓存与矩阵吸收</div>
         \[
         M_{\mathrm{MLA}} = L \times \big(d_c + d_R\big) \times S \times B \times b,
         \qquad d_c=512,\; d_R=64
         \]
+        \[
+        q_t^\top k_s
+        = \big(h_t W_Q\big)\big(c_s^{\mathrm{KV}} W_{UK}\big)^\top
+        = \big(h_t\,\underbrace{W_Q W_{UK}^\top}_{\text{吸收进 }W_Q}\big)\,\big(c_s^{\mathrm{KV}}\big)^\top
+        \]
+        \[
+        \sum_s \alpha_{ts}\,v_s W_O
+        = \sum_s \alpha_{ts}\big(c_s^{\mathrm{KV}} W_{UV}\big) W_O
+        = \Big(\sum_s \alpha_{ts}\,c_s^{\mathrm{KV}}\Big)\underbrace{\big(W_{UV} W_O\big)}_{\text{吸收进 }W_O}
+        \]
         <p class="formula-note">
-          与 MHA 的 \(2LHd_{\mathrm{head}}\) 相比，MLA 把“按头存”换成了“按 latent 存”。
-          以 DeepSeek-V2 的 128 头、128 维为例，MHA 每层要 \(2\times128\times128=32768\) 个数，
-          MLA 只要 576 个，约 <b>1/57</b>。代价是每次注意力都要多做上投影，算力换显存。
+          与 MHA 的 \(2LHd_{\mathrm{head}}\) 相比，MLA 把“按头存”换成了“按 latent 存”。以 DeepSeek-V2 的 128 头、128 维为例，MHA 每层要 \(2\times128\times128=32768\) 个数，MLA 只要 576 个，约 <b>1/57</b>。借助矩阵乘法结合律，推理时 <b>\(W_{UK}\) 吸收进 \(W_Q\)、\(W_{UV}\) 吸收进 \(W_O\)</b>，直接在压缩潜向量 \(c_s^{\mathrm{KV}}\) 空间算注意力与聚合，无需把历史每个 token 还原成完整的 K、V 张量。
         </p>
       </div>
 
       <div class="callout violet">
         <span class="callout-title">MLA 的边界：不是“免费压缩”</span>
         <p>
-          latent 压缩会损失信息，能否恢复取决于训练；上投影增加了每步计算；实现上还要处理
-          “吸收”上投影到 Q/K 的矩阵乘法优化，否则推理并不一定更快。它适合“显存极度紧张、
-          上下文极长”的场景，不代表所有模型都该换成 MLA。GQA 仍然是更简单、更通用的默认选项。
+          低秩压缩会改变表达容量，能否无损取决于从头训练；矩阵吸收（\(W_{UK}\) 吸收进 \(W_Q\)、\(W_{UV}\) 吸收进 \(W_O\)）虽然省掉了 KV 还原，但推理时每头在 \(d_c=512\) 维潜空间内做点积的计算量反而高于普通 128 维头，Prefill 与 Decode 往往需要两套 kernel（Prefill 展开算、Decode 吸收算）。它适合“显存极度紧张、上下文极长”的场景，GQA 仍然是更简单、更通用的默认选项。
         </p>
       </div>
 
-      <h3><span class="lead-num">3.4</span> 为什么 Decode 是 memory-bound</h3>
+      <h3><span class="lead-num">3.4</span> 为什么 Decode 是 memory-bound（Roofline 心算）</h3>
       <p>
-        算一笔账。生成一个 token 时，GPU 要把几乎全部模型权重读一遍，还要读全部 KV Cache，
-        但只做一次“向量 × 矩阵”的乘法。算术强度（每读一字节做多少次浮点运算）非常低。
-        现代 GPU 的算力远高于显存带宽，于是时间主要花在<strong>搬数据</strong>上，而不是算数上。
+        用 Roofline 模型做一笔算术强度（Arithmetic Intensity，每搬运 1 字节显存做多少次浮点运算）心算。NVIDIA H100 SXM 的 FP16 Tensor Core 峰值算力约 <strong>989 TFLOP/s</strong>，HBM3 带宽约 <strong>3.35 TB/s</strong>，两者的比值即硬件<strong>脊点（ridge point）</strong>：
+        \(989\,\text{TFLOP/s} \div 3.35\,\text{TB/s} \approx \mathbf{295\ \text{FLOPs/Byte}}\)。算术强度高于 295 时受算力限制（compute-bound），低于 295 时受显存带宽限制（memory-bound）。
+      </p>
+      <p>
+        对稠密线性层（参数量 \(N_{\mathrm{active}}\)，FP16 下权重 \(2N_{\mathrm{active}}\) 字节）：批大小 \(B\) 步 Decode 只需读一遍权重，每个 token 做 \(2N_{\mathrm{active}}\) FLOPs，于是权重部分的算术强度约等于
+        \(\frac{2 B N_{\mathrm{active}}}{2 N_{\mathrm{active}}} = B\ \text{FLOPs/Byte}\)。当 \(B=1\) 时，算术强度只有 <strong>~1 FLOP/Byte</strong>，距 295 的脊点差两个数量级，GPU 绝大多数周期都在等数据从 HBM 搬到片上；只有当有效 token 批大小（Prefill 序列总长或 Decode 并发 batch）接近数百时，算力单元才真正开始吃满。
       </p>
 
       <div class="formula">
@@ -2022,7 +1989,7 @@ shift_score = apply_rope(q2, cos2, sin2, <span class="num">10</span>) @ apply_ro
         }{BW_{\mathrm{HBM}}}
         \]
         <p class="formula-note">
-          以 7B FP16、H100（约 3.35 TB/s）为例，光权重就要 \(14\ \mathrm{GiB}/3.35\ \mathrm{TB/s}\approx4.5\ \mathrm{ms}\)。
+          以 7B FP16、H100（3.35 TB/s）为例，权重按二进制约 \(14\ \mathrm{GiB}\)（\(15.03\ \mathrm{GB}\)），读取耗时 \(14\times 1024^3 / 3.35\times 10^{12} \approx 4.49\ \mathrm{ms}\)（若按十进制 \(7\times 10^9\times 2 = 14\ \mathrm{GB}\) 算则约 \(4.18\ \mathrm{ms}\)）。
           短上下文时 KV 只有几 MiB，可以忽略；上下文到 128k、batch 较大时，KV 会变成 GiB 级，
           开始与权重分庭抗礼。这也解释了 GQA/MLA 为什么在长上下文服务里价值巨大。
         </p>
@@ -2192,10 +2159,9 @@ shift_score = apply_rope(q2, cos2, sin2, <span class="num">10</span>) @ apply_ro
       </div>
 
       <p>
-        这里的“专家”不是八个不同领域的符号系统，而是八套可学习的 FFN 参数。训练之后，它们会自发分化：
-        有的专家更常处理代码块，有的更常处理自然语言，有的对数字敏感。但 router 没有任何语义标签，
-        这种分工是<strong>优化过程的副产物</strong>，不是人工指定的。也正因如此，路由会漂移、会坍缩，
-        需要辅助手段维持负载。
+        这里的“专家”本质上是八套可学习的 FFN 参数，并无预设的领域边界。训练之后，它们会自发分化：
+        有的专家更常处理代码块，有的更常处理自然语言，有的对数字敏感。因为 router 没有任何语义标签，
+        这种分工是<strong>优化过程的副产物</strong>，所以路由会漂移、会坍缩，需要辅助手段维持负载。
       </p>
 
       <div class="compare-visual">
@@ -2293,13 +2259,13 @@ shift_score = apply_rope(q2, cos2, sin2, <span class="num">10</span>) @ apply_ro
         \mathcal{L}_{\mathrm{aux}}
         = \alpha\, N \sum_{i=1}^{N} f_i\, p_i,
         \qquad
-        f_i=\frac{1}{T}\sum_{t=1}^{T}\mathbb{1}\!\left[i\in\operatorname{TopK}(s_t)\right],
+        f_i=\frac{1}{k\,T}\sum_{t=1}^{T}\mathbb{1}\!\left[i\in\operatorname{TopK}(s_t)\right],
         \quad
         p_i=\frac{1}{T}\sum_{t=1}^{T}s_{t,i}
         \]
         <p class="formula-note">
-          \(f_i\) 是分给专家 \(i\) 的 token 比例，\(p_i\) 是 router 给专家 \(i\) 的平均概率。
-          当某个专家既被分到很多 token、router 又持续给它高概率时，乘积变大，损失上升，梯度把负载推回均匀。
+          \(f_i\) 是分给专家 \(i\) 的路由比例（分母含 \(k\)，保证 \(\sum_i f_i = 1\)，且按 drop 前的路由意图统计），\(p_i\) 是 router 给专家 \(i\) 的平均概率（\(\sum_i p_i = 1\)）。
+          均匀路由时 \(f_i = p_i = 1/N\)，求和项 \(N\sum_i f_i p_i\) 严格取最小值 <b>1</b>；负载越集中，该项越大，梯度把路由推回均匀。
           \(\alpha\) 通常很小（如 0.01），避免均衡目标压过语言建模目标。
         </p>
       </div>
@@ -2314,7 +2280,7 @@ shift_score = apply_rope(q2, cos2, sin2, <span class="num">10</span>) @ apply_ro
       <p>
         DeepSeekMoE 做了两个重要改动。第一，保留少量<strong>共享专家（shared experts）</strong>，
         所有 token 都必须经过它们；路由专家只负责“差异化知识”。这避免了每个专家都重复学习通用特征。
-        第二，把专家切得更<strong>细粒度</strong>：不是 8 个大专家选 2 个，而是 64 个小专家选 6 个。
+        第二，把专家切得更<strong>细粒度</strong>：把“8 个大专家选 2 个”拆成“64 个小专家选 6 个”。
         同样激活参数下，组合数从 \(C(8,2)=28\) 变成 \(C(64,6)\approx7.5\times10^7\)，路由表达力大幅提升。
       </p>
 
@@ -2405,8 +2371,8 @@ shift_score = apply_rope(q2, cos2, sin2, <span class="num">10</span>) @ apply_ro
           </div>
         </div>
         <p class="demo-note">
-          路由偏好为固定手写值；容量按 \(\lceil \text{cap}\times T\times k/N\rceil\) 计算，按 router 置信度从高到低分配。
-          均衡开关通过给高负载专家加负 bias 再路由一次来模拟。真实 MoE 还会受 batch 组成、专家并行和实现细节影响。
+          默认在 E0/E1 上注入明显的热点偏置以模拟路由坍缩；容量按 \(\lceil \text{cap}\times T\times k/N\rceil\) 计算，按 router 置信度从高到低分配；均衡损失项 \(N\sum f_i p_i\) 基于 drop 前的路由意图计算（均匀时严格为 1.000）。
+          打开“负载均衡”后，通过迭代调整各专家 bias 模拟无辅助损失负载均衡（如 DeepSeek-V3 思路）。
         </p>
       </div>
 
@@ -2480,7 +2446,7 @@ shift_score = apply_rope(q2, cos2, sin2, <span class="num">10</span>) @ apply_ro
 
       <p>
         还有一个经常被忽略的细节：Decode 每步都要读取<strong>全部模型权重</strong>。
-        7B FP16 约 14 GB，哪怕上下文只有 100 token，这一步也要把这 14 GB 从 HBM 搬到计算单元。
+        7B FP16 约 14 GiB（二进制，约 15.03 GB），哪怕上下文只有 100 token，这一步也要把这份权重从 HBM 搬到计算单元。
         所以在短上下文、小 batch 时，KV Cache 的读取量远小于权重；只有到很长上下文，
         KV 才会成为主要访存项。这就是为什么“长上下文优化”和“短请求吞吐优化”经常是两套不同的手段。
       </p>
@@ -2489,17 +2455,14 @@ shift_score = apply_rope(q2, cos2, sin2, <span class="num">10</span>) @ apply_ro
         <span class="callout-title">一个有用的心算</span>
         <p>
           单请求 Decode 的每步时间，大约等于<strong>（权重字节 + KV 字节）/ HBM 带宽</strong>。
-          以 7B FP16、3.35 TB/s 为例，权重项约 4.5 ms。若每秒只能生成约 200 个 token，
-          单请求吞吐上限就摆在那里。提高吞吐最有效的办法通常不是换算法，而是<strong>增大 batch</strong>，
-          让同一份权重服务更多请求。
+          以 7B FP16（按 14 GiB = 15.03 GB 计）、H100 3.35 TB/s 为例，权重项约 4.49 ms。单请求每秒吞吐上限就在 ~200 tok/s 左右。要拉高系统总吞吐，最有效的办法通常是<strong>增大 batch</strong>，让同一份权重读取摊薄到更多并发请求。
         </p>
       </div>
 
       <h3><span class="lead-num">5.2</span> 缓存的生命周期与显存峰值</h3>
       <p>
         一个请求的 KV Cache 从 Prefill 开始分配，随着每个新 token 增长，直到请求结束才释放。
-        服务系统的显存峰值，不是“单个请求的缓存”，而是<strong>所有活跃请求的缓存之和</strong>，
-        再加上权重、激活和碎片。请求长度分布越不均匀，峰值越难预测。
+        服务系统的显存峰值等于<strong>所有活跃请求的缓存之和</strong>，再加上权重、激活和碎片。请求长度分布越不均匀，峰值越难预测。
       </p>
       <p>
         传统做法是按“最大可能长度”给每个请求预分配一块连续显存。问题是：大部分请求远短于最大长度，
@@ -2511,52 +2474,54 @@ shift_score = apply_rope(q2, cos2, sin2, <span class="num">10</span>) @ apply_ro
       <div class="figure">
         <div class="fig-head"><span><b>FIG 5.1</b> / 连续 batching 与分页</span><span>ITERATION-LEVEL SCHEDULING + PAGED KV</span></div>
         <div class="fig-body">
-          <svg viewBox="0 0 760 250" role="img" aria-label="上方是请求 A、B、C 在时间轴上的到达与结束，下方是分页 KV 块被不同请求交错占用">
-            <g font-family="SFMono-Regular,Consolas,monospace" font-size="9" fill="#7885ad">
-              <text x="16" y="22">请求 A</text>
-              <text x="16" y="58">请求 B</text>
-              <text x="16" y="94">请求 C</text>
-              <text x="16" y="140">GPU step</text>
+          <svg viewBox="0 0 760 256" role="img" aria-label="上方是请求 A、B、C 在时间轴上并发重叠的生命周期，下方是分页 KV 块被三个活跃请求交错占用">
+            <g font-family="SFMono-Regular,Consolas,monospace" font-size="12.7" fill="#a4b1d4">
+              <text x="16" y="24">请求 A</text>
+              <text x="16" y="60">请求 B</text>
+              <text x="16" y="96">请求 C</text>
+              <text x="16" y="142">GPU step</text>
             </g>
             <g>
-              <rect x="86" y="8" width="190" height="22" rx="5" fill="#5eead4" fill-opacity=".2" stroke="#5eead4" stroke-opacity=".5"/>
-              <text x="96" y="23" fill="#bafff5" font-family="SFMono-Regular,Consolas,monospace" font-size="8">prefill + decode</text>
-              <rect x="330" y="44" width="220" height="22" rx="5" fill="#ffd166" fill-opacity=".18" stroke="#ffd166" stroke-opacity=".5"/>
-              <text x="340" y="59" fill="#ffe3a0" font-family="SFMono-Regular,Consolas,monospace" font-size="8">prefill + decode</text>
-              <rect x="430" y="80" width="160" height="22" rx="5" fill="#a78bfa" fill-opacity=".18" stroke="#a78bfa" stroke-opacity=".5"/>
-              <text x="440" y="95" fill="#ddd0ff" font-family="SFMono-Regular,Consolas,monospace" font-size="8">prefill + decode</text>
-              <line x1="86" y1="112" x2="700" y2="112" stroke="#93a4d4" stroke-opacity=".25"/>
+              <!-- A: 86..396 (x=86, w=310), B: 170..526 (x=170, w=356), C: 260..590 (x=260, w=330) -->
+              <!-- All three overlap during t1..t2 (260..396) matching interleaved KV blocks below -->
+              <rect x="86" y="10" width="310" height="22" rx="5" fill="#5eead4" fill-opacity=".2" stroke="#5eead4" stroke-opacity=".55"/>
+              <text x="96" y="25" fill="#bafff5" font-family="SFMono-Regular,Consolas,monospace" font-size="12.4">prefill + decode（先到先结束）</text>
+              <rect x="170" y="46" width="356" height="22" rx="5" fill="#ffd166" fill-opacity=".18" stroke="#ffd166" stroke-opacity=".55"/>
+              <text x="180" y="61" fill="#ffe3a0" font-family="SFMono-Regular,Consolas,monospace" font-size="12.4">prefill + decode（中途插入，并发跑）</text>
+              <rect x="260" y="82" width="330" height="22" rx="5" fill="#a78bfa" fill-opacity=".18" stroke="#a78bfa" stroke-opacity=".55"/>
+              <text x="270" y="97" fill="#ddd0ff" font-family="SFMono-Regular,Consolas,monospace" font-size="12.4">prefill + decode（A 结束后复用块）</text>
+              <line x1="86" y1="114" x2="620" y2="114" stroke="#93a4d4" stroke-opacity=".28"/>
             </g>
-            <g font-family="SFMono-Regular,Consolas,monospace" font-size="8" fill="#556083">
-              <text x="86" y="132">t0</text><text x="270" y="132">t1</text><text x="430" y="132">t2</text><text x="600" y="132">t3</text>
+            <g font-family="SFMono-Regular,Consolas,monospace" font-size="12.4" fill="#94a3c4">
+              <text x="86" y="134">t0</text><text x="260" y="134">t1（A/B/C 并发）</text><text x="410" y="134">t2（A 释放）</text><text x="580" y="134">t3</text>
+            </g>
+            <g font-family="SFMono-Regular,Consolas,monospace" font-size="12" text-anchor="middle">
+              <rect x="86" y="154" width="54" height="26" rx="4" fill="#5eead4" fill-opacity=".22" stroke="#5eead4" stroke-opacity=".5"/><text x="113" y="171" fill="#bafff5">A0</text>
+              <rect x="144" y="154" width="54" height="26" rx="4" fill="#ffd166" fill-opacity=".22" stroke="#ffd166" stroke-opacity=".5"/><text x="171" y="171" fill="#ffe3a0">B0</text>
+              <rect x="202" y="154" width="54" height="26" rx="4" fill="#a78bfa" fill-opacity=".22" stroke="#a78bfa" stroke-opacity=".5"/><text x="229" y="171" fill="#ddd0ff">C0</text>
+              <rect x="260" y="154" width="54" height="26" rx="4" fill="#5eead4" fill-opacity=".22" stroke="#5eead4" stroke-opacity=".5"/><text x="287" y="171" fill="#bafff5">A1</text>
+              <rect x="318" y="154" width="54" height="26" rx="4" fill="#ffd166" fill-opacity=".22" stroke="#ffd166" stroke-opacity=".5"/><text x="345" y="171" fill="#ffe3a0">B1</text>
+              <rect x="376" y="154" width="54" height="26" rx="4" fill="#5eead4" fill-opacity=".22" stroke="#5eead4" stroke-opacity=".5"/><text x="403" y="171" fill="#bafff5">A2</text>
+              <rect x="434" y="154" width="54" height="26" rx="4" fill="#a78bfa" fill-opacity=".22" stroke="#a78bfa" stroke-opacity=".5"/><text x="461" y="171" fill="#ddd0ff">C1</text>
+              <rect x="492" y="154" width="54" height="26" rx="4" fill="#ffd166" fill-opacity=".22" stroke="#ffd166" stroke-opacity=".5"/><text x="519" y="171" fill="#ffe3a0">B2</text>
+              <rect x="550" y="154" width="54" height="26" rx="4" fill="#5eead4" fill-opacity=".06" stroke="#93a4d4" stroke-opacity=".35"/><text x="577" y="171" fill="#94a3c4">free</text>
+              <rect x="608" y="154" width="54" height="26" rx="4" fill="#5eead4" fill-opacity=".06" stroke="#93a4d4" stroke-opacity=".35"/><text x="635" y="171" fill="#94a3c4">free</text>
+            </g>
+            <g font-family="SFMono-Regular,Consolas,monospace" font-size="12.4" fill="#a4b1d4">
+              <text x="86" y="204">t1 时刻物理 KV 块快照（固定大小，离散分配，A/B/C 交错共驻）</text>
+              <text x="86" y="228">t2 时刻 A 结束 → 立即释放 A0/A1/A2，供 B/C 后续 step 或新请求复用</text>
             </g>
             <g>
-              <rect x="86" y="152" width="54" height="26" rx="4" fill="#5eead4" fill-opacity=".22" stroke="#5eead4" stroke-opacity=".45"/>
-              <rect x="144" y="152" width="54" height="26" rx="4" fill="#ffd166" fill-opacity=".22" stroke="#ffd166" stroke-opacity=".45"/>
-              <rect x="202" y="152" width="54" height="26" rx="4" fill="#a78bfa" fill-opacity=".22" stroke="#a78bfa" stroke-opacity=".45"/>
-              <rect x="260" y="152" width="54" height="26" rx="4" fill="#5eead4" fill-opacity=".22" stroke="#5eead4" stroke-opacity=".45"/>
-              <rect x="318" y="152" width="54" height="26" rx="4" fill="#ffd166" fill-opacity=".22" stroke="#ffd166" stroke-opacity=".45"/>
-              <rect x="376" y="152" width="54" height="26" rx="4" fill="#5eead4" fill-opacity=".22" stroke="#5eead4" stroke-opacity=".45"/>
-              <rect x="434" y="152" width="54" height="26" rx="4" fill="#a78bfa" fill-opacity=".22" stroke="#a78bfa" stroke-opacity=".45"/>
-              <rect x="492" y="152" width="54" height="26" rx="4" fill="#ffd166" fill-opacity=".22" stroke="#ffd166" stroke-opacity=".45"/>
-              <rect x="550" y="152" width="54" height="26" rx="4" fill="#5eead4" fill-opacity=".05" stroke="#93a4d4" stroke-opacity=".25"/>
-              <rect x="608" y="152" width="54" height="26" rx="4" fill="#5eead4" fill-opacity=".05" stroke="#93a4d4" stroke-opacity=".25"/>
-            </g>
-            <g font-family="SFMono-Regular,Consolas,monospace" font-size="8" fill="#556083">
-              <text x="86" y="200">物理 KV 块（固定大小，离散分配）</text>
-              <text x="86" y="224">请求结束 → 释放块；新请求可复用，无需等待连续大块</text>
-            </g>
-            <g>
-              <rect x="560" y="18" width="128" height="18" rx="4" fill="#5eead4" fill-opacity=".15"/>
-              <text x="570" y="31" fill="#bafff5" font-family="SFMono-Regular,Consolas,monospace" font-size="8">A 占用</text>
-              <rect x="560" y="42" width="128" height="18" rx="4" fill="#ffd166" fill-opacity=".15"/>
-              <text x="570" y="55" fill="#ffe3a0" font-family="SFMono-Regular,Consolas,monospace" font-size="8">B 占用</text>
-              <rect x="560" y="66" width="128" height="18" rx="4" fill="#a78bfa" fill-opacity=".15"/>
-              <text x="570" y="79" fill="#ddd0ff" font-family="SFMono-Regular,Consolas,monospace" font-size="8">C 占用</text>
+              <rect x="634" y="12" width="110" height="20" rx="4" fill="#5eead4" fill-opacity=".16" stroke="#5eead4" stroke-opacity=".35"/>
+              <text x="644" y="26" fill="#bafff5" font-family="SFMono-Regular,Consolas,monospace" font-size="12.2">A 占用</text>
+              <rect x="634" y="42" width="110" height="20" rx="4" fill="#ffd166" fill-opacity=".16" stroke="#ffd166" stroke-opacity=".35"/>
+              <text x="644" y="56" fill="#ffe3a0" font-family="SFMono-Regular,Consolas,monospace" font-size="12.2">B 占用</text>
+              <rect x="634" y="72" width="110" height="20" rx="4" fill="#a78bfa" fill-opacity=".16" stroke="#a78bfa" stroke-opacity=".35"/>
+              <text x="644" y="86" fill="#ddd0ff" font-family="SFMono-Regular,Consolas,monospace" font-size="12.2">C 占用</text>
             </g>
           </svg>
         </div>
-        <p class="fig-cap">连续 batching 把调度粒度从“整个请求”降到“每个 decode step”：一个请求结束后，新请求可以在下一个 step 立即插入，而不是等整个 batch 结束。分页 KV 则把显存碎片变成可管理的块。</p>
+        <p class="fig-cap">连续 batching 把调度粒度从“整个请求”降到“每个 decode step”：A、B、C 在 t1 并发共享 GPU，A 在 t2 结束后立即释放其物理块，供其余请求或新请求在下一步复用。分页 KV 把显存碎片变成可管理的固定块。</p>
       </div>
 
       <h3><span class="lead-num">5.3</span> 连续 batching 与 PagedAttention</h3>
@@ -2624,11 +2589,10 @@ shift_score = apply_rope(q2, cos2, sin2, <span class="num">10</span>) @ apply_ro
           <span>TTFT 估算 <b id="decodeTtft">—</b></span>
           <span>TPOT <b id="decodeTpot">—</b></span>
           <span>单请求 ≈ <b id="decodeTps">—</b></span>
-          <span>128k KV 读取 <b id="decodeKv128">4.9 ms</b></span>
+          <span>128k KV 读取 <b id="decodeKv128">5.13 ms</b></span>
         </div>
         <p class="demo-note">
-          数值为示意：权重按 7B FP16 约 14 GiB、HBM 3.35 TB/s 估算；计算项取固定 0.55 ms；
-          TTFT 假设短 prompt 由固定启动开销主导。真实延迟受 kernel、batch、并行策略和硬件影响。
+          数值为示意：权重按 14 GiB（15.03 GB）、HBM 3.35 TB/s（十进制字节/秒）估算，单步权重读取 ≈ 4.49 ms；128k（131,072 token）KV = 16 GiB = 17.18 GB，读取 ≈ 5.13 ms；计算项取固定 0.55 ms。
         </p>
       </div>
 
@@ -2806,9 +2770,9 @@ shift_score = apply_rope(q2, cos2, sin2, <span class="num">10</span>) @ apply_ro
             </div>
             <div class="sample-bars bars" id="sampleBars" aria-live="polite"></div>
             <div class="sample-legend">
-              <span><i class="k-keep"></i>保留并重归一化</span>
-              <span><i class="k-cut"></i>被截断</span>
-              <span>条宽 = 概率</span>
+              <span><i class="k-keep"></i>保留并重归一化（实心金条，按统一基准）</span>
+              <span><i class="k-cut"></i>被截断（灰条，原始温度后概率）</span>
+              <span>条宽 = 相对当前最大柱的比例</span>
             </div>
           </div>
           <div class="sample-result">
@@ -2843,21 +2807,26 @@ shift_score = apply_rope(q2, cos2, sin2, <span class="num">10</span>) @ apply_ro
 <span class="kw">import</span> torch
 
 <span class="kw">def</span> <span class="fn">sample_next</span>(logits, temperature=<span class="num">1.0</span>, top_k=<span class="num">0</span>, top_p=<span class="num">1.0</span>):
-    <span class="cm"># logits: [V]；temperature 很小但不要严格为 0，避免除零</span>
-    z = logits / max(temperature, <span class="num">1e-5</span>)
+    <span class="cm"># logits: [V]；temperature &lt;= 0 时直接贪心 argmax，避免除零或溢出</span>
+    <span class="kw">if</span> temperature &lt;= <span class="num">0</span>:
+        <span class="kw">return</span> torch.argmax(logits, dim=-<span class="num">1</span>).item()
+
+    z = logits / temperature
     probs = torch.softmax(z, dim=-<span class="num">1</span>)
 
     <span class="kw">if</span> top_k &gt; <span class="num">0</span>:
-        kth = torch.topk(probs, top_k).values[-<span class="num">1</span>]
+        k = min(top_k, logits.size(-<span class="num">1</span>))        <span class="cm"># 防止 top_k 超过词表大小越界</span>
+        kth = torch.topk(probs, k).values[-<span class="num">1</span>]
         probs = torch.where(probs &lt; kth, torch.zeros_like(probs), probs)
         probs = probs / probs.sum()          <span class="cm"># 在 top-k 上重归一化</span>
 
     <span class="kw">if</span> top_p &lt; <span class="num">1.0</span>:
         sp, idx = torch.sort(probs, descending=<span class="kw">True</span>)
         cum = torch.cumsum(sp, dim=-<span class="num">1</span>)
-        <span class="cm"># 保留“前缀和首次达到 top_p”之前的 token</span>
-        cut = cum - sp &gt;= top_p
-        sp = torch.where(cut, torch.zeros_like(sp), sp)
+        <span class="cm"># 保留“前缀和首次达到 top_p”之前的 token，并始终保底 top-1 防全零 NaN</span>
+        mask = (cum - sp) &gt;= top_p
+        mask[..., <span class="num">0</span>] = <span class="kw">False</span>
+        sp = torch.where(mask, torch.zeros_like(sp), sp)
         probs = torch.zeros_like(probs).scatter(-<span class="num">1</span>, idx, sp)
         probs = probs / probs.sum()
 
@@ -2876,6 +2845,22 @@ vocab = [<span class="st">"完整"</span>, <span class="st">"导航"</span>, <sp
 logits = torch.tensor([<span class="num">3.2</span>, <span class="num">2.9</span>, <span class="num">2.4</span>, <span class="num">2.2</span>, <span class="num">1.9</span>, <span class="num">1.6</span>])
 <span class="fn">print</span>(vocab[<span class="fn">sample_next</span>(logits, temperature=<span class="num">0.7</span>, top_k=<span class="num">4</span>, top_p=<span class="num">0.9</span>)])
 </code></pre>
+      </div>
+
+      <h3><span class="lead-num">6.6</span> logprobs 与 Perplexity：把概率直接用于语料过滤与打分</h3>
+      <p>
+        对数据质量工程师而言，推理 API 里除了生成的文本，更有用的是原始的 <strong>token 级对数概率（logprobs）</strong>。给定一段文本 \(x_1,\dots,x_T\)，把每个位置真实 token 的条件对数概率取平均负值再求指数，就是<strong>困惑度（Perplexity, PPL）</strong>：
+      </p>
+      <div class="formula">
+        <div class="formula-label">LOGPROBS &amp; PERPLEXITY / 困惑度与概率打分</div>
+        \[
+        \mathrm{PPL}(x) = \exp\!\left(-\frac{1}{T}\sum_{t=1}^{T}\log p_\theta(x_t \mid x_{&lt;t})\right),
+        \qquad
+        \text{score}_{\text{judge}} = \sum_{k \in \{1..5\}} k \cdot \frac{p(k)}{\sum_j p(j)}
+        \]
+        <p class="formula-note">
+          PPL 可以直觉理解为“模型每一步平均要在多少个等概率候选里猜下一个词”。在<strong>网页语料过滤</strong>中（如 CCNet 用 KenLM 或小 LLM 算 PPL），乱码、机器翻译腔、HTML 残片往往表现为异常高 PPL，而纯模板重复页面会表现为异常低 PPL——因此工程上常切掉两端极值，保留中间区间。在 <strong>LLM-as-Judge</strong> 里，直接读取打分 token（如 <code>"1"</code>–<code>"5"</code> 或 <code>"Yes"</code>/<code>"No"</code>）的 logprobs 计算概率加权期望分，既比硬取 argmax 连续、抗平局翻转，也能顺手拿到置信度用于路由人工复核。
+        </p>
       </div>
 
       <div class="callout violet">
@@ -2932,7 +2917,7 @@ logits = torch.tensor([<span class="num">3.2</span>, <span class="num">2.9</span
           </thead>
           <tbody>
             <tr><td><strong>TTFT</strong></td><td>prompt 长度、prefill 算力、排队</td><td>chunked prefill、prefix cache、缩短 prompt</td><td>长网页整篇送入时，首字延迟明显变长</td></tr>
-            <tr><td><strong>TPOT</strong></td><td>权重读取、KV 读取、batch</td><td>GQA/MLA、量化、增大 batch、投机解码</td><td>长文摘要逐字输出是否跟得上阅读</td></tr>
+            <tr><td><strong>TPOT</strong></td><td>权重读取、KV 读取、batch</td><td>权重量化、投机解码、降低 KV 带宽（GQA/MLA）、增大显存带宽（注：增大 batch 提升系统吞吐，但会拉高单请求 TPOT）</td><td>长文摘要逐字输出是否跟得上阅读</td></tr>
             <tr><td><strong>吞吐</strong></td><td>batch、显存容量、调度</td><td>连续 batching、PagedAttention、多卡并行</td><td>批量跑 10 万网页质量打分时的总成本</td></tr>
           </tbody>
         </table>
@@ -2989,24 +2974,19 @@ logits = torch.tensor([<span class="num">3.2</span>, <span class="num">2.9</span
       </div>
       <p class="table-caption">温度建议是起点，不是定律。真正该做的是在固定评测集上比较不同采样配置的多样性、准确率和成本。</p>
 
-      <h3><span class="lead-num">7.4</span> LLM-as-judge：稳定性和正确性是两件事</h3>
+      <h3><span class="lead-num">7.4</span> LLM-as-judge：稳定性、置信度与校准</h3>
       <p>
-        用大模型给网页质量打分时，常见做法是温度 0、固定 prompt、固定模型版本。这能减少采样随机性，
-        但不能消除非确定性：batch 组成、GPU 归约顺序、MoE 路由、量化 kernel 都可能让同一输入得到
-        略微不同的 logits。更麻烦的是，<strong>稳定不等于正确</strong>：一个总是给出相同错误答案的 judge，
-        比一个偶尔波动的 judge 更危险，因为它看起来“很可靠”。
+        用大模型给网页质量打分时，常见做法是低温（或 greedy）、固定 prompt、固定模型版本，以把采样方差压到最低（具体底层的浮点归约与 batch 非确定性见 §6.4）。更需要注意的一点是<strong>稳定不等于正确</strong>：一个系统性偏向长文本或特定格式的 judge，就算每次输出一字不差，依然会把偏差写进训练集。
       </p>
       <p>
-        实践上建议：对边界样本做多次采样，观察判定一致性；用人工标注的黄金集估计准确率和偏差；
-        把 judge 的模型版本、温度、prompt 哈希、请求时间写进日志；对高风险判定保留人工复核。
-        这些做法比“把温度调成 0 就以为可复现”可靠得多。
+        实践上建议：优先用 §6.6 的 logprobs 加权分代替硬分类，对低置信边界样本做多次采样或路由人工复核；用人工标注的黄金集定期估计准确率与偏差；把 judge 的模型版本、温度、prompt 哈希、请求时间写进日志，确保数据血缘可追溯。
       </p>
 
       <div class="callout violet">
         <span class="callout-title">MoE 服务时的路由倾斜</span>
         <p>
           如果一个 batch 里同类网页特别多，router 可能把大量 token 送到同一批专家，导致这些专家所在 GPU
-          成为瓶颈，其它 GPU 空转。这不是模型效果问题，而是<strong>服务负载问题</strong>。
+          成为瓶颈，其它 GPU 空转。这属于<strong>服务负载问题</strong>，而非模型本身失效。
           缓解手段包括：打散 batch、限制单请求长度、监控专家负载、在推理侧使用更均衡的路由策略。
           做容量规划时，要按“最坏路由分布”而不是平均值预留显存。
         </p>
@@ -3055,17 +3035,16 @@ logits = torch.tensor([<span class="num">3.2</span>, <span class="num">2.9</span
     <section class="section reveal" id="summary">
       <div class="section-head">
         <div class="eyebrow"><span class="num">08</span> Wrap up</div>
-        <h2>如果只记五件事</h2>
+        <h2>如果只记六件事</h2>
         <p class="section-intro">
-          这一章从位置讲到采样，线索很多。收束成五句话，再用 8 个问题检查自己是不是真的理解了机制，
-          而不是记住了名词。
+          这一章从位置讲到采样，收束成六张核心卡片，再用 8 个问题检查自己是否真正吃透了机制。
         </p>
       </div>
 
       <div class="summary-grid">
         <div class="summary-card">
           <div class="k">01 · RoPE</div>
-          <p>位置不是加在 embedding 上的坐标，而是 q/k 的旋转。内积只依赖 \(m-n\)，多频带负责从局部词序到长程距离。</p>
+          <p>位置通过旋转 q/k 注入，而非加在 embedding 上。内积只依赖 \(m-n\)，多频带从局部词序覆盖到长程距离。</p>
         </div>
         <div class="summary-card gold">
           <div class="k">02 · KV Cache</div>
@@ -3073,19 +3052,19 @@ logits = torch.tensor([<span class="num">3.2</span>, <span class="num">2.9</span
         </div>
         <div class="summary-card">
           <div class="k">03 · GQA / MLA</div>
-          <p>GQA 让多个 Q 头共享一组 KV；MLA 把 KV 压成 latent + 解耦 RoPE key。两者都是“用少量表达力换大量显存”。</p>
+          <p>GQA 让多个 Q 头共享一组 KV；MLA 把 KV 压成潜向量 + 解耦 RoPE key，并把 \(W_{UK},W_{UV}\) 吸收到 \(W_Q,W_O\)。</p>
         </div>
         <div class="summary-card violet">
           <div class="k">04 · MoE</div>
           <p>总参数决定显存和容量，激活参数决定单 token FLOPs。路由、capacity、负载均衡和 all-to-all 是它的真实成本。</p>
         </div>
         <div class="summary-card">
-          <div class="k">05 · 采样</div>
-          <p>模型输出分布，采样把分布变成 token。温度调形状，top-k/top-p 调候选集，惩罚项调重复；温度 0 也不保证完全确定。</p>
+          <div class="k">05 · 采样与 logprobs</div>
+          <p>模型输出分布，采样决定落点：温度调形状，top-k/top-p 调候选集，惩罚项压重复；原始 logprobs 可直接用于 PPL 过滤与连续打分。</p>
         </div>
         <div class="summary-card gold">
-          <div class="k">+1 · 工程</div>
-          <p>TTFT、TPOT、吞吐互相拉扯；长上下文、量化、batch、路由都会改变你看到的质量与成本。记录参数，分开评测。</p>
+          <div class="k">06 · 工程</div>
+          <p>TTFT、TPOT、吞吐互相拉扯；长上下文、量化、batch、路由都会改变质量与成本。记录参数，分开评测。</p>
         </div>
       </div>
 
@@ -3298,12 +3277,12 @@ logits = torch.tensor([<span class="num">3.2</span>, <span class="num">2.9</span
 <footer class="footer">
   <div class="footer-inner">
     <div>
-      <div class="mark">每一个 token，都有自己的轨道与预算。</div>
+      <div class="mark">现代 LLM 架构与解码 · 位置、显存、算力与采样</div>
       <p>写于 2026-11 · 基于 RoFormer、GQA、DeepSeek-V2、Switch Transformer、PagedAttention 等公开论文。页面中的互动实验均为手写教学示意，数值用于解释机制，不代表任何真实 checkpoint 的输出。</p>
     </div>
     <div>
       <a href="#top">回到顶部 ↑</a><br>
-      <span>orbit / notes · modern llm architecture</span>
+      <span>llm / arch · modern llm architecture</span>
     </div>
   </div>
 </footer>
@@ -3559,10 +3538,10 @@ logits = torch.tensor([<span class="num">3.2</span>, <span class="num">2.9</span
         '<line x1="170" y1="170" x2="' + qp[0].toFixed(1) + '" y2="' + qp[1].toFixed(1) + '" stroke="#5eead4" stroke-width="2.6" stroke-linecap="round" marker-end="url(#rpQ)"/>' +
         '<line x1="170" y1="170" x2="' + kp[0].toFixed(1) + '" y2="' + kp[1].toFixed(1) + '" stroke="#ffd166" stroke-width="2.6" stroke-linecap="round" marker-end="url(#rpK)"/>' +
         '<circle cx="170" cy="170" r="4" fill="#eafffb"/>' +
-        '<text x="' + (qp[0] + 8).toFixed(1) + '" y="' + (qp[1] - 6).toFixed(1) + '" fill="#8ff5e6" font-family="SFMono-Regular,Consolas,monospace" font-size="10">q·R(mθ)</text>' +
-        '<text x="' + (kp[0] + 8).toFixed(1) + '" y="' + (kp[1] + 14).toFixed(1) + '" fill="#ffe3a0" font-family="SFMono-Regular,Consolas,monospace" font-size="10">k·R(nθ)</text>' +
-        '<text x="' + (label[0] - 16).toFixed(1) + '" y="' + label[1].toFixed(1) + '" fill="#ffd166" font-family="SFMono-Regular,Consolas,monospace" font-size="9">Δ·θ₀</text>' +
-        '<text x="18" y="330" fill="#93a4d4" font-family="SFMono-Regular,Consolas,monospace" font-size="9">m=' + m + ' · n=' + n + ' · Δ=' + delta + '</text>';
+        '<text x="' + (qp[0] + 8).toFixed(1) + '" y="' + (qp[1] - 6).toFixed(1) + '" fill="#8ff5e6" font-family="SFMono-Regular,Consolas,monospace" font-size="13">q·R(mθ)</text>' +
+        '<text x="' + (kp[0] + 8).toFixed(1) + '" y="' + (kp[1] + 14).toFixed(1) + '" fill="#ffe3a0" font-family="SFMono-Regular,Consolas,monospace" font-size="13">k·R(nθ)</text>' +
+        '<text x="' + (label[0] - 16).toFixed(1) + '" y="' + label[1].toFixed(1) + '" fill="#ffd166" font-family="SFMono-Regular,Consolas,monospace" font-size="13">Δ·θ₀</text>' +
+        '<text x="18" y="330" fill="#93a4d4" font-family="SFMono-Regular,Consolas,monospace" font-size="13">m=' + m + ' · n=' + n + ' · Δ=' + delta + '</text>';
 
       var total = 0;
       var normBase = 0;

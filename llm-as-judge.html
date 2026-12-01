@@ -68,7 +68,7 @@ body{
     radial-gradient(700px 700px at 48% 110%,rgba(143,36,65,.04),transparent 64%),
     var(--paper);
   font-family:var(--font-sans);
-  font-size:16px;
+  font-size:17px;
   line-height:1.76;
   -webkit-font-smoothing:antialiased;
   text-rendering:optimizeLegibility;
@@ -149,27 +149,27 @@ pre code{background:none;border:0;padding:0;white-space:pre;font-size:inherit;co
 .brand{
   display:inline-flex;align-items:center;gap:11px;
   color:var(--ink);text-decoration:none;
-  font-family:var(--font-mono);font-size:.67rem;letter-spacing:.16em;text-transform:uppercase;
+  font-family:var(--font-mono);font-size:0.929rem;letter-spacing:.16em;text-transform:uppercase;
   white-space:nowrap;
 }
 .brand:hover{text-decoration:none}
 .brand-mark{
   width:24px;height:24px;border:1px solid var(--line-strong);border-radius:50%;
   display:grid;place-items:center;color:var(--wine);font-family:var(--font-serif);
-  font-size:.76rem;line-height:1;background:rgba(255,255,255,.35);
+  font-size:0.944rem;line-height:1;background:rgba(255,255,255,.35);
 }
 .brand b{font-weight:600;letter-spacing:.12em}
 .brand span{color:var(--faint);letter-spacing:.08em}
 .topnav{display:flex;align-items:center;gap:2px}
 .topnav a{
-  color:var(--muted);text-decoration:none;font-size:.74rem;
+  color:var(--muted);text-decoration:none;font-size:0.94rem;
   padding:6px 9px;border-radius:999px;transition:color .18s,background .18s;
 }
 .topnav a:hover{color:var(--ink);background:rgba(27,27,31,.045);text-decoration:none}
 .top-actions{display:flex;align-items:center;gap:8px}
 .print-btn,.toc-toggle{
   border:1px solid var(--line);background:rgba(255,255,255,.34);
-  color:var(--muted);font-size:.7rem;border-radius:999px;
+  color:var(--muted);font-size:0.933rem;border-radius:999px;
   padding:6px 11px;transition:border-color .18s,color .18s,background .18s;
 }
 .print-btn:hover,.toc-toggle:hover{border-color:var(--line-strong);color:var(--ink);background:rgba(255,255,255,.6)}
@@ -207,8 +207,8 @@ pre code{background:none;border:0;padding:0;white-space:pre;font-size:inherit;co
 .mobile-toc-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
 .mobile-toc-head b{font-family:var(--font-serif);font-size:1.05rem;color:var(--ink)}
 .mobile-toc-close{border:0;background:none;font-size:1.2rem;color:var(--muted);padding:4px}
-.mobile-toc-panel a{display:block;padding:9px 0;border-top:1px solid var(--line-soft);color:var(--body);font-size:.9rem}
-.mobile-toc-panel a span{font-family:var(--font-mono);font-size:.66rem;color:var(--faint);margin-right:11px}
+.mobile-toc-panel a{display:block;padding:9px 0;border-top:1px solid var(--line-soft);color:var(--body);font-size:0.956rem}
+.mobile-toc-panel a span{font-family:var(--font-mono);font-size:0.927rem;color:var(--faint);margin-right:11px}
 
 /* ============================================================
    02. Hero
@@ -219,7 +219,7 @@ pre code{background:none;border:0;padding:0;white-space:pre;font-size:inherit;co
   overflow:hidden;
 }
 .hero::before{
-  content:"XV";
+  content:"XX";
   position:absolute;right:-.03em;top:42px;
   font-family:var(--font-serif);font-size:clamp(16rem,30vw,28rem);
   line-height:.7;letter-spacing:-.08em;color:rgba(143,36,65,.045);
@@ -234,7 +234,7 @@ pre code{background:none;border:0;padding:0;white-space:pre;font-size:inherit;co
 .kicker{
   display:flex;align-items:center;gap:13px;margin-bottom:24px;
   color:var(--wine);font-family:var(--font-mono);
-  font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;
+  font-size:0.927rem;letter-spacing:.2em;text-transform:uppercase;
 }
 .kicker::before{content:"";width:42px;height:1px;background:var(--wine);opacity:.7}
 .kicker .case-no{color:var(--faint);letter-spacing:.12em}
@@ -260,7 +260,7 @@ pre code{background:none;border:0;padding:0;white-space:pre;font-size:inherit;co
 .hero-deck strong{color:var(--ink)}
 .hero-credentials{
   display:flex;flex-wrap:wrap;gap:8px 18px;margin:0 0 32px;padding:0;list-style:none;
-  font-family:var(--font-mono);font-size:.68rem;letter-spacing:.02em;color:var(--faint);
+  font-family:var(--font-mono);font-size:0.93rem;letter-spacing:.02em;color:var(--faint);
 }
 .hero-credentials li{display:flex;align-items:center;gap:7px}
 .hero-credentials li::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--amber);opacity:.8}
@@ -268,7 +268,7 @@ pre code{background:none;border:0;padding:0;white-space:pre;font-size:inherit;co
 .hero-cta a{
   display:inline-flex;align-items:center;gap:8px;
   padding:10px 16px;border-radius:999px;text-decoration:none;
-  font-size:.8rem;transition:transform .2s,background .2s,border-color .2s;
+  font-size:0.95rem;transition:transform .2s,background .2s,border-color .2s;
 }
 .hero-cta a:hover{text-decoration:none;transform:translateY(-1px)}
 .cta-primary{background:var(--ink);color:#f7f2e8!important;border:1px solid var(--ink)}
@@ -302,13 +302,13 @@ pre code{background:none;border:0;padding:0;white-space:pre;font-size:inherit;co
 }
 .hero-fact:last-child{border-right:0;padding-right:0}
 .hero-fact .k{
-  display:block;font-family:var(--font-mono);font-size:.62rem;letter-spacing:.12em;
+  display:block;font-family:var(--font-mono);font-size:0.923rem;letter-spacing:.12em;
   color:var(--faint);text-transform:uppercase;margin-bottom:7px;
 }
 .hero-fact .v{
   display:block;font-family:var(--font-serif);font-size:1.38rem;line-height:1.22;color:var(--ink);
 }
-.hero-fact .v small{font-family:var(--font-sans);font-size:.66rem;color:var(--muted);letter-spacing:0}
+.hero-fact .v small{font-family:var(--font-sans);font-size:0.927rem;color:var(--muted);letter-spacing:0}
 
 /* ============================================================
    03. Layout + sidebar TOC
@@ -322,11 +322,11 @@ pre code{background:none;border:0;padding:0;white-space:pre;font-size:inherit;co
 .toc{
   position:sticky;top:90px;
   padding:32px 0 20px;
-  font-size:.76rem;
+  font-size:0.944rem;
 }
 .toc-title{
   margin:0 0 16px;color:var(--faint);
-  font-family:var(--font-mono);font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;
+  font-family:var(--font-mono);font-size:0.92rem;letter-spacing:.16em;text-transform:uppercase;
 }
 .toc-list{list-style:none;margin:0;padding:0;border-left:1px solid var(--line)}
 .toc-list a{
@@ -339,7 +339,7 @@ pre code{background:none;border:0;padding:0;white-space:pre;font-size:inherit;co
   background:transparent;transition:background .18s;
 }
 .toc-list a .no{
-  display:block;font-family:var(--font-mono);font-size:.56rem;letter-spacing:.12em;
+  display:block;font-family:var(--font-mono);font-size:0.907rem;letter-spacing:.12em;
   color:var(--faint);margin-bottom:2px;
 }
 .toc-list a:hover{color:var(--ink)}
@@ -349,9 +349,9 @@ pre code{background:none;border:0;padding:0;white-space:pre;font-size:inherit;co
 .toc-note{
   margin-top:22px;padding:13px 14px;border:1px solid var(--line-soft);border-radius:9px;
   background:rgba(251,248,241,.45);color:var(--faint);
-  font-size:.68rem;line-height:1.65;
+  font-size:0.93rem;line-height:1.65;
 }
-.toc-note b{display:block;color:var(--muted);font-weight:600;margin-bottom:3px;font-size:.7rem}
+.toc-note b{display:block;color:var(--muted);font-weight:600;margin-bottom:3px;font-size:0.933rem}
 
 .article{min-width:0;padding-bottom:40px}
 .section{
@@ -363,7 +363,7 @@ pre code{background:none;border:0;padding:0;white-space:pre;font-size:inherit;co
 .section-head{margin-bottom:30px}
 .section-label{
   display:flex;align-items:center;gap:12px;margin-bottom:12px;
-  font-family:var(--font-mono);font-size:.62rem;letter-spacing:.18em;
+  font-family:var(--font-mono);font-size:0.923rem;letter-spacing:.18em;
   color:var(--faint);text-transform:uppercase;
 }
 .section-label .no{color:var(--wine);letter-spacing:.1em}
@@ -426,13 +426,13 @@ pre code{background:none;border:0;padding:0;white-space:pre;font-size:inherit;co
 .bench em{color:#e8b96a}
 .bench .bench-kicker{
   position:relative;display:block;margin-bottom:12px;
-  font-family:var(--font-mono);font-size:.61rem;letter-spacing:.18em;
+  font-family:var(--font-mono);font-size:0.921rem;letter-spacing:.18em;
   text-transform:uppercase;color:#d7a34c;
 }
 .bench.blue::after{background:linear-gradient(180deg,var(--blue),#6ba4b7)}
 .bench.olive::after{background:linear-gradient(180deg,var(--olive),#77a98b)}
 .bench .citation{
-  display:block;margin-top:13px;font-family:var(--font-mono);font-size:.65rem;
+  display:block;margin-top:13px;font-family:var(--font-mono);font-size:0.926rem;
   color:#8d877d;letter-spacing:.03em;
 }
 
@@ -444,11 +444,11 @@ pre code{background:none;border:0;padding:0;white-space:pre;font-size:inherit;co
 }
 .case .case-k{
   display:inline-flex;align-items:center;gap:7px;margin-bottom:8px;
-  font-family:var(--font-mono);font-size:.59rem;letter-spacing:.15em;
+  font-family:var(--font-mono);font-size:0.917rem;letter-spacing:.15em;
   text-transform:uppercase;color:var(--wine);
 }
 .case .case-k::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--wine)}
-.case p{margin-bottom:8px;font-size:.93rem;line-height:1.82;color:var(--body)}
+.case p{margin-bottom:8px;font-size:0.958rem;line-height:1.82;color:var(--body)}
 .case p:last-child{margin-bottom:0}
 .case.blue{border-left-color:var(--blue)}
 .case.blue .case-k{color:var(--blue)}
@@ -464,33 +464,33 @@ pre code{background:none;border:0;padding:0;white-space:pre;font-size:inherit;co
   margin:26px 0;padding:16px 19px;
   border:1px solid rgba(40,115,79,.18);border-radius:var(--radius-sm);
   background:var(--olive-wash);
-  font-size:.9rem;line-height:1.78;color:#315b46;
+  font-size:0.956rem;line-height:1.78;color:#315b46;
 }
 .note strong{color:#1d4a34}
 .note .note-k{
-  display:block;margin-bottom:5px;font-family:var(--font-mono);font-size:.58rem;
+  display:block;margin-bottom:5px;font-family:var(--font-mono);font-size:0.914rem;
   letter-spacing:.15em;color:var(--olive);text-transform:uppercase;
 }
 .warning{
   margin:26px 0;padding:16px 19px;
   border:1px solid rgba(143,36,65,.18);border-radius:var(--radius-sm);
   background:var(--wine-wash);
-  font-size:.9rem;line-height:1.78;color:#623447;
+  font-size:0.956rem;line-height:1.78;color:#623447;
 }
 .warning strong{color:var(--wine)}
 .warning .note-k{
-  display:block;margin-bottom:5px;font-family:var(--font-mono);font-size:.58rem;
+  display:block;margin-bottom:5px;font-family:var(--font-mono);font-size:0.914rem;
   letter-spacing:.15em;color:var(--wine);text-transform:uppercase;
 }
 .amberbox{
   margin:26px 0;padding:16px 19px;
   border:1px solid rgba(184,124,30,.22);border-radius:var(--radius-sm);
   background:var(--amber-wash);
-  font-size:.9rem;line-height:1.78;color:#614b29;
+  font-size:0.956rem;line-height:1.78;color:#614b29;
 }
 .amberbox strong{color:#654511}
 .amberbox .note-k{
-  display:block;margin-bottom:5px;font-family:var(--font-mono);font-size:.58rem;
+  display:block;margin-bottom:5px;font-family:var(--font-mono);font-size:0.914rem;
   letter-spacing:.15em;color:var(--amber);text-transform:uppercase;
 }
 
@@ -501,7 +501,7 @@ pre code{background:none;border:0;padding:0;white-space:pre;font-size:inherit;co
   letter-spacing:-.01em;
 }
 .pullquote span{
-  display:block;margin-top:10px;font-family:var(--font-sans);font-size:.69rem;
+  display:block;margin-top:10px;font-family:var(--font-sans);font-size:0.932rem;
   color:var(--faint);letter-spacing:.05em;
 }
 
@@ -516,13 +516,13 @@ pre code{background:none;border:0;padding:0;white-space:pre;font-size:inherit;co
 }
 .formula .formula-k{
   display:flex;align-items:center;gap:8px;margin-bottom:10px;
-  font-family:var(--font-mono);font-size:.58rem;letter-spacing:.14em;
+  font-family:var(--font-mono);font-size:0.914rem;letter-spacing:.14em;
   text-transform:uppercase;color:var(--blue);
 }
 .formula .formula-k::before{content:"";width:16px;height:1px;background:var(--blue)}
 .formula .katex-display{margin:.35em 0 .25em}
 .formula .formula-note{
-  margin:10px 0 0;font-size:.78rem;line-height:1.7;color:var(--muted);
+  margin:10px 0 0;font-size:0.947rem;line-height:1.7;color:var(--muted);
   font-family:var(--font-sans);
 }
 .formula-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:26px 0}
@@ -537,13 +537,13 @@ pre code{background:none;border:0;padding:0;white-space:pre;font-size:inherit;co
 }
 .data-table{
   width:100%;border-collapse:collapse;min-width:600px;
-  font-size:.84rem;line-height:1.55;
+  font-size:0.953rem;line-height:1.55;
 }
 .data-table th{
   text-align:left;padding:11px 13px;
   border-bottom:1px solid var(--line-strong);
   background:rgba(235,230,219,.62);
-  color:var(--ink);font-weight:650;font-size:.76rem;letter-spacing:.015em;
+  color:var(--ink);font-weight:650;font-size:0.944rem;letter-spacing:.015em;
   vertical-align:bottom;
 }
 .data-table td{
@@ -558,7 +558,7 @@ pre code{background:none;border:0;padding:0;white-space:pre;font-size:inherit;co
 .data-table .warn{color:var(--amber);font-weight:650}
 .data-table caption{
   caption-side:top;text-align:left;padding:10px 13px;
-  font-family:var(--font-mono);font-size:.59rem;letter-spacing:.11em;
+  font-family:var(--font-mono);font-size:0.917rem;letter-spacing:.11em;
   color:var(--faint);text-transform:uppercase;
   border-bottom:1px solid var(--line-soft);
 }
@@ -575,15 +575,15 @@ pre code{background:none;border:0;padding:0;white-space:pre;font-size:inherit;co
   display:flex;flex-direction:column;
 }
 .protocol-card .p-no{
-  font-family:var(--font-mono);font-size:.58rem;letter-spacing:.15em;
+  font-family:var(--font-mono);font-size:0.914rem;letter-spacing:.15em;
   color:var(--faint);margin-bottom:10px;
 }
 .protocol-card h4{margin:0 0 7px;font-family:var(--font-serif);font-size:1.08rem}
-.protocol-card p{font-size:.81rem;line-height:1.72;margin-bottom:13px;color:var(--muted)}
+.protocol-card p{font-size:0.951rem;line-height:1.72;margin-bottom:13px;color:var(--muted)}
 .protocol-card .p-tag{
   margin-top:auto;display:inline-flex;align-self:flex-start;
   padding:3px 8px;border-radius:999px;font-family:var(--font-mono);
-  font-size:.58rem;letter-spacing:.05em;
+  font-size:0.914rem;letter-spacing:.05em;
 }
 .p-tag.red{background:var(--wine-wash);color:var(--wine)}
 .p-tag.blue{background:var(--blue-wash);color:var(--blue)}
@@ -606,22 +606,22 @@ pre code{background:none;border:0;padding:0;white-space:pre;font-size:inherit;co
   position:absolute;left:22px;top:23px;
   width:38px;height:38px;border:1px solid var(--wine);border-radius:50%;
   display:grid;place-items:center;color:var(--wine);
-  font-family:var(--font-serif);font-size:.92rem;background:rgba(255,255,255,.3);
+  font-family:var(--font-serif);font-size:0.958rem;background:rgba(255,255,255,.3);
 }
 .bias-card h4{margin:0 0 8px;font-family:var(--font-serif);font-size:1.1rem}
-.bias-card p{font-size:.88rem;line-height:1.82;margin-bottom:10px}
+.bias-card p{font-size:0.955rem;line-height:1.82;margin-bottom:10px}
 .bias-card .bias-fix{
   margin-top:11px;padding-top:10px;border-top:1px dashed var(--line-strong);
-  font-size:.8rem;color:var(--olive);
+  font-size:0.95rem;color:var(--olive);
 }
-.bias-card .bias-fix b{font-family:var(--font-mono);font-size:.61rem;letter-spacing:.08em;font-weight:500}
+.bias-card .bias-fix b{font-family:var(--font-mono);font-size:0.921rem;letter-spacing:.08em;font-weight:500}
 
 /* generic chips, pills */
 .chip-row{display:flex;flex-wrap:wrap;gap:7px;margin:16px 0 22px}
 .chip{
   display:inline-flex;align-items:center;gap:5px;
   padding:4px 9px;border:1px solid var(--line);border-radius:999px;
-  font-size:.7rem;color:var(--muted);background:rgba(255,255,255,.3);
+  font-size:0.933rem;color:var(--muted);background:rgba(255,255,255,.3);
 }
 .chip.red{color:var(--wine);border-color:rgba(143,36,65,.22);background:var(--wine-wash)}
 .chip.blue{color:var(--blue);border-color:rgba(23,92,122,.22);background:var(--blue-wash)}
@@ -654,7 +654,7 @@ pre code{background:none;border:0;padding:0;white-space:pre;font-size:inherit;co
   background:rgba(235,230,219,.32);
 }
 .lab-kicker{
-  font-family:var(--font-mono);font-size:.59rem;letter-spacing:.18em;
+  font-family:var(--font-mono);font-size:0.917rem;letter-spacing:.18em;
   color:var(--wine);text-transform:uppercase;margin-bottom:5px;
 }
 .lab-title{
@@ -662,11 +662,11 @@ pre code{background:none;border:0;padding:0;white-space:pre;font-size:inherit;co
   color:var(--ink);font-weight:600;letter-spacing:-.01em;text-wrap:balance;
 }
 .lab-title::before{content:none!important}
-.lab-sub{margin:5px 0 0;font-size:.78rem;line-height:1.6;color:var(--muted)}
+.lab-sub{margin:5px 0 0;font-size:0.947rem;line-height:1.6;color:var(--muted)}
 .lab-seal{
   flex-shrink:0;width:52px;height:52px;border:1px solid rgba(143,36,65,.35);
   border-radius:50%;display:grid;place-items:center;text-align:center;
-  color:var(--wine);font-family:var(--font-mono);font-size:.48rem;
+  color:var(--wine);font-family:var(--font-mono);font-size:0.907rem;
   line-height:1.35;letter-spacing:.06em;transform:rotate(6deg);
   background:rgba(255,255,255,.25);
 }
@@ -679,11 +679,11 @@ pre code{background:none;border:0;padding:0;white-space:pre;font-size:inherit;co
 .control{min-width:0}
 .control-label{
   display:flex;justify-content:space-between;align-items:baseline;gap:8px;
-  margin-bottom:5px;font-size:.7rem;color:var(--muted);line-height:1.35;
+  margin-bottom:5px;font-size:0.933rem;color:var(--muted);line-height:1.35;
 }
 .control-label b{font-weight:600;color:var(--ink)}
 .control-label output{
-  font-family:var(--font-mono);font-size:.68rem;color:var(--wine);
+  font-family:var(--font-mono);font-size:0.93rem;color:var(--wine);
   white-space:nowrap;font-variant-numeric:tabular-nums;
 }
 input[type="range"]{
@@ -715,31 +715,31 @@ input[type="range"]::-moz-range-thumb{
 .preset-btns button,.segmented button{
   border:1px solid var(--line);background:rgba(255,255,255,.34);
   color:var(--muted);border-radius:999px;padding:5px 10px;
-  font-size:.68rem;line-height:1.4;transition:all .16s;
+  font-size:0.93rem;line-height:1.4;transition:all .16s;
 }
 .preset-btns button:hover,.segmented button:hover{border-color:var(--line-strong);color:var(--ink);background:rgba(255,255,255,.65)}
 .preset-btns button.active,.segmented button.active{
   background:var(--ink);border-color:var(--ink);color:#f8f3e9;
 }
-.segmented button{font-family:var(--font-mono);font-size:.63rem;letter-spacing:.01em}
+.segmented button{font-family:var(--font-mono);font-size:0.924rem;letter-spacing:.01em}
 .lab-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:16px 0 0}
 .btn{
   border:1px solid var(--line-strong);background:rgba(255,255,255,.4);
-  color:var(--ink);border-radius:999px;padding:8px 14px;font-size:.75rem;
+  color:var(--ink);border-radius:999px;padding:8px 14px;font-size:0.942rem;
   transition:background .18s,border-color .18s,transform .18s;
 }
 .btn:hover{background:rgba(255,255,255,.75);border-color:var(--ink);transform:translateY(-1px)}
 .btn.primary{background:var(--ink);border-color:var(--ink);color:#f9f4e9}
 .btn.primary:hover{background:#2d2c30}
 .btn:disabled{opacity:.38;cursor:not-allowed;transform:none}
-.btn.small{padding:5px 10px;font-size:.67rem}
+.btn.small{padding:5px 10px;font-size:0.929rem}
 .lab-foot{
   margin-top:15px;padding-top:12px;border-top:1px solid var(--line-soft);
-  font-size:.7rem;line-height:1.65;color:var(--faint);
+  font-size:0.933rem;line-height:1.65;color:var(--faint);
 }
 .lab-foot b{color:var(--muted);font-weight:600}
 .lab-note{
-  margin:14px 0 0;font-size:.74rem;line-height:1.65;color:var(--faint);
+  margin:14px 0 0;font-size:0.94rem;line-height:1.65;color:var(--faint);
 }
 .lab-note strong{color:var(--muted)}
 
@@ -753,7 +753,7 @@ input[type="range"]::-moz-range-thumb{
   background:rgba(255,255,255,.38);min-width:0;
 }
 .metric .m-k{
-  display:block;font-family:var(--font-mono);font-size:.54rem;
+  display:block;font-family:var(--font-mono);font-size:0.907rem;
   letter-spacing:.08em;text-transform:uppercase;color:var(--faint);
   margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
@@ -766,18 +766,18 @@ input[type="range"]::-moz-range-thumb{
 .metric.green .m-v{color:var(--olive)}
 .metric.blue .m-v{color:var(--blue)}
 .metric.amber .m-v{color:var(--amber)}
-.metric .m-note{display:block;margin-top:4px;font-size:.58rem;color:var(--faint);line-height:1.3}
+.metric .m-note{display:block;margin-top:4px;font-size:0.914rem;color:var(--faint);line-height:1.3}
 
 /* experiment 1 verdict matrix */
 .e1-table{min-width:760px}
 .e1-table th:first-child,.e1-table td:first-child{position:sticky;left:0;background:rgba(251,248,241,.94);z-index:1}
 .e1-case{min-width:150px}
-.e1-case b{display:block;color:var(--ink);font-size:.78rem;font-weight:650;line-height:1.4}
-.e1-case small{display:block;color:var(--faint);font-size:.61rem;line-height:1.5;margin-top:2px}
+.e1-case b{display:block;color:var(--ink);font-size:0.947rem;font-weight:650;line-height:1.4}
+.e1-case small{display:block;color:var(--faint);font-size:0.921rem;line-height:1.5;margin-top:2px}
 .verdict{
   display:inline-flex;align-items:center;justify-content:center;
   min-width:54px;padding:3px 7px;border-radius:4px;
-  font-family:var(--font-mono);font-size:.62rem;line-height:1.5;letter-spacing:.03em;
+  font-family:var(--font-mono);font-size:0.923rem;line-height:1.5;letter-spacing:.03em;
   border:1px solid transparent;white-space:nowrap;
 }
 .verdict.a{background:var(--wine-wash);color:var(--wine);border-color:rgba(143,36,65,.17)}
@@ -786,22 +786,22 @@ input[type="range"]::-moz-range-thumb{
 .verdict.gold{background:var(--olive-wash);color:var(--olive);border-color:rgba(40,115,79,.17)}
 .e1-table td.active-col{background:rgba(184,124,30,.075);box-shadow:inset 0 0 0 1px rgba(184,124,30,.12)}
 .e1-table th.active-col{color:var(--wine);background:rgba(184,124,30,.12)}
-.e1-table .truth{font-family:var(--font-mono);font-size:.63rem;color:var(--muted);white-space:nowrap}
+.e1-table .truth{font-family:var(--font-mono);font-size:0.924rem;color:var(--muted);white-space:nowrap}
 .e1-table .truth b{color:var(--ink)}
-.e1-flip{display:block;font-family:var(--font-mono);font-size:.55rem;color:var(--faint);margin-top:3px;letter-spacing:.02em}
-.e1-note{margin-top:12px;font-size:.72rem;line-height:1.7;color:var(--muted)}
+.e1-flip{display:block;font-family:var(--font-mono);font-size:0.907rem;color:var(--faint);margin-top:3px;letter-spacing:.02em}
+.e1-note{margin-top:12px;font-size:0.937rem;line-height:1.7;color:var(--muted)}
 .e1-note b{color:var(--ink)}
 .e1-bias-bars{display:grid;gap:8px;margin:15px 0 4px}
-.e1-bias-row{display:grid;grid-template-columns:126px 1fr 38px;gap:9px;align-items:center;font-size:.68rem;color:var(--muted)}
+.e1-bias-row{display:grid;grid-template-columns:126px 1fr 38px;gap:9px;align-items:center;font-size:0.93rem;color:var(--muted)}
 .e1-bias-track{height:5px;background:rgba(27,27,31,.08);border-radius:99px;overflow:hidden}
 .e1-bias-track span{display:block;height:100%;border-radius:99px}
-.e1-bias-row .v{font-family:var(--font-mono);font-size:.63rem;text-align:right;color:var(--ink)}
+.e1-bias-row .v{font-family:var(--font-mono);font-size:0.924rem;text-align:right;color:var(--ink)}
 
 /* experiment 2 */
 .e2-tabs{display:flex;gap:6px;margin:0 0 18px;padding:3px;border:1px solid var(--line);border-radius:999px;background:rgba(235,230,219,.35);width:max-content;max-width:100%}
 .e2-tabs button{
   border:0;background:transparent;color:var(--muted);border-radius:999px;
-  padding:6px 15px;font-size:.72rem;transition:background .16s,color .16s;
+  padding:6px 15px;font-size:0.937rem;transition:background .16s,color .16s;
 }
 .e2-tabs button.active{background:var(--ink);color:#f8f3e9}
 .e2-panel[hidden]{display:none}
@@ -809,21 +809,21 @@ input[type="range"]::-moz-range-thumb{
 .confusion{
   border:1px solid var(--line);border-radius:10px;overflow:hidden;
   display:grid;grid-template-columns:58px 1fr 1fr;grid-template-rows:auto 1fr 1fr;
-  font-size:.72rem;background:rgba(255,255,255,.3);
+  font-size:0.937rem;background:rgba(255,255,255,.3);
 }
 .confusion .c-corner{
   background:rgba(235,230,219,.55);padding:8px 6px;
-  font-family:var(--font-mono);font-size:.5rem;letter-spacing:.06em;
+  font-family:var(--font-mono);font-size:0.907rem;letter-spacing:.06em;
   color:var(--faint);display:flex;align-items:flex-end;
 }
 .confusion .c-head{
   background:rgba(235,230,219,.55);padding:7px 5px;text-align:center;
-  color:var(--muted);font-size:.62rem;line-height:1.35;
+  color:var(--muted);font-size:0.923rem;line-height:1.35;
 }
 .confusion .c-head.true{background:rgba(23,92,122,.07);color:var(--blue)}
 .confusion .c-side{
   background:rgba(235,230,219,.4);padding:6px 5px;display:flex;align-items:center;justify-content:center;
-  text-align:center;color:var(--muted);font-size:.6rem;line-height:1.35;
+  text-align:center;color:var(--muted);font-size:0.92rem;line-height:1.35;
 }
 .confusion .c-cell{
   padding:12px 8px 10px;text-align:center;border-left:1px solid var(--line-soft);
@@ -833,7 +833,7 @@ input[type="range"]::-moz-range-thumb{
   display:block;font-family:var(--font-serif);font-size:1.12rem;line-height:1.2;
   color:var(--ink);font-variant-numeric:tabular-nums;
 }
-.confusion .c-cell span{display:block;font-family:var(--font-mono);font-size:.52rem;color:var(--faint);margin-top:2px}
+.confusion .c-cell span{display:block;font-family:var(--font-mono);font-size:0.907rem;color:var(--faint);margin-top:2px}
 .confusion .tp{background:rgba(40,115,79,.09)}
 .confusion .tn{background:rgba(40,115,79,.055)}
 .confusion .fp{background:rgba(143,36,65,.09)}
@@ -843,12 +843,12 @@ input[type="range"]::-moz-range-thumb{
   padding:10px 11px;border:1px solid var(--line);border-radius:9px;
   background:rgba(255,255,255,.34);
 }
-.e2-metric .k{display:block;font-family:var(--font-mono);font-size:.53rem;letter-spacing:.06em;color:var(--faint);text-transform:uppercase}
+.e2-metric .k{display:block;font-family:var(--font-mono);font-size:0.907rem;letter-spacing:.06em;color:var(--faint);text-transform:uppercase}
 .e2-metric .v{display:block;font-family:var(--font-serif);font-size:1.22rem;line-height:1.2;color:var(--ink);margin-top:2px}
 .e2-metric .v small{font-family:var(--font-sans);font-size:.56em;color:var(--muted)}
-.e2-metric .n{display:block;font-size:.56rem;color:var(--faint);margin-top:2px;line-height:1.35}
+.e2-metric .n{display:block;font-size:0.907rem;color:var(--faint);margin-top:2px;line-height:1.35}
 .e2-bars{margin-top:16px}
-.e2-bar-label{display:flex;justify-content:space-between;font-size:.64rem;color:var(--muted);margin:0 0 4px}
+.e2-bar-label{display:flex;justify-content:space-between;font-size:0.925rem;color:var(--muted);margin:0 0 4px}
 .e2-bar-label span:last-child{font-family:var(--font-mono);color:var(--ink)}
 .e2-bar{
   height:14px;border-radius:4px;background:rgba(27,27,31,.07);
@@ -858,34 +858,34 @@ input[type="range"]::-moz-range-thumb{
 .e2-bar .seg-chance{background:repeating-linear-gradient(135deg,rgba(148,139,126,.4) 0 4px,rgba(148,139,126,.2) 4px 8px)}
 .e2-bar .seg-excess{background:linear-gradient(90deg,var(--olive),var(--olive-2))}
 .e2-bar .seg-bad{background:linear-gradient(90deg,var(--wine),var(--wine-2))}
-.e2-bar-legend{display:flex;flex-wrap:wrap;gap:10px;font-size:.6rem;color:var(--faint);margin-top:-3px}
+.e2-bar-legend{display:flex;flex-wrap:wrap;gap:10px;font-size:0.92rem;color:var(--faint);margin-top:-3px}
 .e2-bar-legend i{display:inline-block;width:7px;height:7px;border-radius:2px;margin-right:4px}
 .e2-verdict{
   margin-top:13px;padding:10px 12px;border-radius:8px;
   background:rgba(184,124,30,.07);border:1px solid rgba(184,124,30,.16);
-  font-size:.7rem;line-height:1.65;color:#634b26;
+  font-size:0.933rem;line-height:1.65;color:#634b26;
 }
 .e2-verdict b{color:#4f370e}
-.e2-grid-note{font-size:.68rem;color:var(--faint);line-height:1.65;margin:10px 0 0}
+.e2-grid-note{font-size:0.93rem;color:var(--faint);line-height:1.65;margin:10px 0 0}
 .heatmap{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin:8px 0}
 .heatmap .hm-cell{
   aspect-ratio:1;border-radius:3px;display:flex;align-items:center;justify-content:center;
-  font-family:var(--font-mono);font-size:.56rem;color:rgba(27,27,31,.7);
+  font-family:var(--font-mono);font-size:0.907rem;color:rgba(27,27,31,.7);
   border:1px solid rgba(27,27,31,.04);
 }
 .heatmap .hm-head{
   display:flex;align-items:center;justify-content:center;
-  font-family:var(--font-mono);font-size:.52rem;color:var(--faint);
+  font-family:var(--font-mono);font-size:0.907rem;color:var(--faint);
 }
 .e2-ordinal-wrap{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:18px;margin-top:6px}
 .e2-scale-bars{display:grid;gap:11px;margin:16px 0 0}
-.e2-scale-row .lbl{display:flex;justify-content:space-between;font-size:.66rem;color:var(--muted);margin-bottom:4px}
-.e2-scale-row .lbl b{font-family:var(--font-mono);font-size:.64rem;color:var(--ink)}
+.e2-scale-row .lbl{display:flex;justify-content:space-between;font-size:0.927rem;color:var(--muted);margin-bottom:4px}
+.e2-scale-row .lbl b{font-family:var(--font-mono);font-size:0.925rem;color:var(--ink)}
 .e2-scale-tr{height:7px;background:rgba(27,27,31,.08);border-radius:99px;overflow:hidden}
 .e2-scale-tr span{display:block;height:100%;border-radius:99px}
 .e2-example{
   margin-top:15px;padding:10px 12px;border:1px dashed var(--line-strong);border-radius:8px;
-  font-size:.7rem;line-height:1.7;color:var(--muted);
+  font-size:0.933rem;line-height:1.7;color:var(--muted);
 }
 .e2-example b{color:var(--wine)}
 .e2-example .ok{color:var(--olive)}
@@ -893,7 +893,7 @@ input[type="range"]::-moz-range-thumb{
 /* experiment 3 */
 .e3-chart{margin:5px 0 0;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.33);overflow:hidden}
 .e3-chart svg{display:block;width:100%;height:auto}
-.e3-legend{display:flex;flex-wrap:wrap;gap:12px;padding:9px 14px;border-top:1px solid var(--line-soft);font-size:.64rem;color:var(--muted)}
+.e3-legend{display:flex;flex-wrap:wrap;gap:12px;padding:9px 14px;border-top:1px solid var(--line-soft);font-size:0.925rem;color:var(--muted)}
 .e3-legend span{display:inline-flex;align-items:center;gap:5px}
 .e3-legend i{width:8px;height:8px;border-radius:50%;display:inline-block}
 .e3-estimates{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:13px 0 0}
@@ -901,20 +901,20 @@ input[type="range"]::-moz-range-thumb{
   border:1px solid var(--line);border-radius:9px;padding:10px 11px;
   background:rgba(255,255,255,.34);
 }
-.e3-est .k{display:block;font-family:var(--font-mono);font-size:.54rem;letter-spacing:.04em;color:var(--faint);text-transform:uppercase}
+.e3-est .k{display:block;font-family:var(--font-mono);font-size:0.907rem;letter-spacing:.04em;color:var(--faint);text-transform:uppercase}
 .e3-est .v{display:block;font-family:var(--font-serif);font-size:1.2rem;color:var(--ink);line-height:1.3;margin-top:2px}
-.e3-est .ci{display:block;font-family:var(--font-mono);font-size:.59rem;color:var(--muted);margin-top:2px}
+.e3-est .ci{display:block;font-family:var(--font-mono);font-size:0.917rem;color:var(--muted);margin-top:2px}
 .e3-est.judge .v{color:var(--wine)}
 .e3-est.ppi .v{color:var(--olive)}
 .e3-est.human .v{color:var(--blue)}
 .e3-callout{
-  margin-top:14px;padding:11px 13px;border-radius:8px;font-size:.71rem;line-height:1.7;
+  margin-top:14px;padding:11px 13px;border-radius:8px;font-size:0.935rem;line-height:1.7;
   border:1px solid rgba(184,124,30,.19);background:rgba(184,124,30,.06);color:#664a20;
 }
 .e3-callout b{color:#503608}
 .e3-hidden{
   margin:14px 0 0;padding:9px 12px;border-left:2px solid var(--blue);
-  background:rgba(23,92,122,.045);font-size:.7rem;line-height:1.65;color:var(--muted);
+  background:rgba(23,92,122,.045);font-size:0.933rem;line-height:1.65;color:var(--muted);
 }
 .e3-hidden b{color:var(--blue)}
 
@@ -927,46 +927,46 @@ input[type="range"]::-moz-range-thumb{
 .e4-board-head{
   display:flex;align-items:center;justify-content:space-between;gap:8px;
   padding:9px 12px;border-bottom:1px solid var(--line-soft);
-  font-size:.7rem;color:var(--muted);background:rgba(235,230,219,.35);
+  font-size:0.933rem;color:var(--muted);background:rgba(235,230,219,.35);
 }
-.e4-board-head b{color:var(--ink);font-weight:650;font-size:.75rem}
-.e4-board-head span{font-family:var(--font-mono);font-size:.56rem;color:var(--faint)}
+.e4-board-head b{color:var(--ink);font-weight:650;font-size:0.942rem}
+.e4-board-head span{font-family:var(--font-mono);font-size:0.907rem;color:var(--faint)}
 .e4-board svg{display:block;width:100%;height:auto;background:
   radial-gradient(circle at 50% 50%,rgba(255,255,255,.4),transparent 65%)}
 .e4-heat{padding:8px 11px 10px;border-top:1px solid var(--line-soft)}
-.e4-heat-title{display:flex;justify-content:space-between;font-size:.57rem;color:var(--faint);margin-bottom:4px}
-.e4-heat-title b{font-family:var(--font-mono);font-size:.55rem;font-weight:400}
+.e4-heat-title{display:flex;justify-content:space-between;font-size:0.91rem;color:var(--faint);margin-bottom:4px}
+.e4-heat-title b{font-family:var(--font-mono);font-size:0.907rem;font-weight:400}
 .e4-heat-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:2px}
 .e4-heat-grid span{aspect-ratio:1;border-radius:2px;background:rgba(27,27,31,.04);border:1px solid rgba(27,27,31,.025)}
-.e4-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.63rem;color:var(--muted);margin:0 0 12px}
+.e4-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:0.924rem;color:var(--muted);margin:0 0 12px}
 .e4-legend i{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:4px;vertical-align:1px}
 .e4-metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .e4-strategy{
   border:1px solid var(--line);border-radius:10px;overflow:hidden;background:rgba(255,255,255,.33);
 }
 .e4-strategy-head{padding:8px 11px;border-bottom:1px solid var(--line-soft);display:flex;justify-content:space-between;align-items:center}
-.e4-strategy-head b{font-size:.7rem;color:var(--ink)}
-.e4-strategy-head span{font-family:var(--font-mono);font-size:.55rem;color:var(--faint)}
+.e4-strategy-head b{font-size:0.933rem;color:var(--ink)}
+.e4-strategy-head span{font-family:var(--font-mono);font-size:0.907rem;color:var(--faint)}
 .e4-strategy-body{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:9px 10px}
 .e4-strategy-body .sm{min-width:0}
-.e4-strategy-body .sm-k{display:block;font-family:var(--font-mono);font-size:.5rem;color:var(--faint);letter-spacing:.04em}
+.e4-strategy-body .sm-k{display:block;font-family:var(--font-mono);font-size:0.907rem;color:var(--faint);letter-spacing:.04em}
 .e4-strategy-body .sm-v{display:block;font-family:var(--font-serif);font-size:1.1rem;color:var(--ink);line-height:1.25}
 .e4-strategy.active .e4-strategy-body .sm-v{color:var(--olive)}
 .e4-curves{
   border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.3);
   padding:10px 12px 8px;margin-top:12px;
 }
-.e4-curves-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:3px;font-size:.66rem;color:var(--muted)}
-.e4-curves-head b{color:var(--ink);font-size:.7rem}
+.e4-curves-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:3px;font-size:0.927rem;color:var(--muted)}
+.e4-curves-head b{color:var(--ink);font-size:0.933rem}
 .e4-curves svg{display:block;width:100%;height:auto}
 .e4-gain{
   margin-top:12px;padding:11px 13px;border-radius:8px;border:1px solid rgba(40,115,79,.18);
-  background:rgba(40,115,79,.06);font-size:.71rem;line-height:1.68;color:#315b46;
+  background:rgba(40,115,79,.06);font-size:0.935rem;line-height:1.68;color:#315b46;
 }
 .e4-gain b{color:#1d4a34}
 .e4-progress{display:flex;height:5px;background:rgba(27,27,31,.08);border-radius:99px;overflow:hidden;margin:8px 0 2px}
 .e4-progress span{height:100%;background:linear-gradient(90deg,var(--amber),var(--olive));border-radius:99px;transition:width .25s}
-.e4-budget{font-size:.61rem;color:var(--faint);font-family:var(--font-mono);display:flex;justify-content:space-between}
+.e4-budget{font-size:0.921rem;color:var(--faint);font-family:var(--font-mono);display:flex;justify-content:space-between}
 
 /* code */
 .code-block{
@@ -979,17 +979,17 @@ input[type="range"]::-moz-range-thumb{
   padding:9px 14px;border-bottom:1px solid rgba(255,255,255,.07);
   background:rgba(255,255,255,.025);
 }
-.code-head .fname{font-family:var(--font-mono);font-size:.61rem;color:#a9a296;letter-spacing:.04em}
+.code-head .fname{font-family:var(--font-mono);font-size:0.921rem;color:#a9a296;letter-spacing:.04em}
 .copy-btn{
   border:1px solid rgba(255,255,255,.13);border-radius:5px;
   background:rgba(255,255,255,.045);color:#bbb3a6;
-  font-family:var(--font-mono);font-size:.56rem;padding:3px 7px;
+  font-family:var(--font-mono);font-size:0.907rem;padding:3px 7px;
   transition:color .16s,border-color .16s,background .16s;
 }
 .copy-btn:hover{color:#f4ede0;border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.08)}
 .code-block pre{
   margin:0;padding:18px 20px 20px;overflow-x:auto;
-  font-family:var(--font-mono);font-size:.74rem;line-height:1.7;
+  font-family:var(--font-mono);font-size:0.94rem;line-height:1.7;
   color:#d9d2c5;tab-size:4;
 }
 .code-block .c-key{color:#e1a06a}
@@ -1000,7 +1000,7 @@ input[type="range"]::-moz-range-thumb{
 .code-out{
   margin:-16px 0 26px;padding:12px 16px;border:1px solid var(--line);
   border-top:0;border-radius:0 0 10px 10px;background:rgba(255,255,255,.3);
-  font-family:var(--font-mono);font-size:.68rem;line-height:1.7;color:var(--muted);
+  font-family:var(--font-mono);font-size:0.93rem;line-height:1.7;color:var(--muted);
 }
 .code-out b{color:var(--ink);font-weight:500}
 
@@ -1010,18 +1010,18 @@ details{
   background:rgba(251,248,241,.45);overflow:hidden;
 }
 details summary{
-  cursor:pointer;padding:12px 15px;font-size:.83rem;color:var(--ink);
+  cursor:pointer;padding:12px 15px;font-size:0.952rem;color:var(--ink);
   list-style:none;position:relative;padding-right:34px;
 }
 details summary::-webkit-details-marker{display:none}
 details summary::after{
   content:"+";position:absolute;right:14px;top:50%;transform:translateY(-50%);
-  font-family:var(--font-mono);color:var(--amber);font-size:.9rem;
+  font-family:var(--font-mono);color:var(--amber);font-size:0.956rem;
 }
 details[open] summary::after{content:"−"}
 details[open] summary{border-bottom:1px solid var(--line-soft)}
-details .details-body{padding:13px 15px 15px;font-size:.85rem;line-height:1.8;color:var(--muted)}
-details .details-body p{font-size:.85rem;line-height:1.8;margin-bottom:9px}
+details .details-body{padding:13px 15px 15px;font-size:0.953rem;line-height:1.8;color:var(--muted)}
+details .details-body p{font-size:0.953rem;line-height:1.8;margin-bottom:9px}
 details .details-body p:last-child{margin-bottom:0}
 
 .checklist{
@@ -1030,7 +1030,7 @@ details .details-body p:last-child{margin-bottom:0}
 .checklist li{
   position:relative;padding:10px 13px 10px 36px;
   border:1px solid var(--line-soft);border-radius:7px;
-  background:rgba(255,255,255,.28);font-size:.84rem;line-height:1.65;color:var(--body);
+  background:rgba(255,255,255,.28);font-size:0.953rem;line-height:1.65;color:var(--body);
 }
 .checklist li::before{
   content:"";position:absolute;left:14px;top:14px;
@@ -1044,11 +1044,11 @@ details .details-body p:last-child{margin-bottom:0}
   background:rgba(251,248,241,.5);
 }
 .definition .def-k{
-  font-family:var(--font-mono);font-size:.57rem;letter-spacing:.13em;
+  font-family:var(--font-mono);font-size:0.91rem;letter-spacing:.13em;
   text-transform:uppercase;color:var(--blue);margin-bottom:5px;
 }
 .definition .def-t{font-family:var(--font-serif);font-size:1.06rem;color:var(--ink);margin-bottom:6px}
-.definition p{margin:0;font-size:.84rem;line-height:1.8}
+.definition p{margin:0;font-size:0.953rem;line-height:1.8}
 
 /* self test */
 .quiz{counter-reset:q;margin:22px 0;padding:0;list-style:none;display:grid;gap:12px}
@@ -1058,19 +1058,19 @@ details .details-body p:last-child{margin-bottom:0}
 }
 .quiz li::before{
   content:counter(q,decimal-leading-zero);position:absolute;left:15px;top:14px;
-  font-family:var(--font-mono);font-size:.62rem;color:var(--wine);
+  font-family:var(--font-mono);font-size:0.923rem;color:var(--wine);
 }
-.quiz .q{display:block;color:var(--ink);font-size:.86rem;line-height:1.65;margin-bottom:3px}
-.quiz .a{display:block;color:var(--muted);font-size:.76rem;line-height:1.65}
+.quiz .q{display:block;color:var(--ink);font-size:0.954rem;line-height:1.65;margin-bottom:3px}
+.quiz .a{display:block;color:var(--muted);font-size:0.944rem;line-height:1.65}
 
 /* refs */
 .refs{list-style:none;margin:18px 0;padding:0;display:grid;gap:9px}
 .refs li{
   padding:10px 13px;border-left:1px solid var(--line-strong);
-  font-size:.78rem;line-height:1.65;color:var(--muted);
+  font-size:0.947rem;line-height:1.65;color:var(--muted);
 }
 .refs li b{color:var(--ink);font-weight:600}
-.refs li .ref-meta{font-family:var(--font-mono);font-size:.62rem;color:var(--faint)}
+.refs li .ref-meta{font-family:var(--font-mono);font-size:0.923rem;color:var(--faint)}
 
 /* footer */
 .footer{
@@ -1083,11 +1083,11 @@ details .details-body p:last-child{margin-bottom:0}
   display:flex;align-items:flex-start;justify-content:space-between;gap:26px;
 }
 .footer-mark{font-family:var(--font-serif);font-size:1.1rem;color:var(--ink);margin:0 0 6px}
-.footer p{font-size:.72rem;line-height:1.65;color:var(--faint);margin:0}
+.footer p{font-size:0.937rem;line-height:1.65;color:var(--faint);margin:0}
 .footer .stamp{
   flex-shrink:0;text-align:center;border:1px solid rgba(143,36,65,.3);
   border-radius:50%;width:62px;height:62px;display:grid;place-items:center;
-  font-family:var(--font-mono);font-size:.47rem;line-height:1.35;color:var(--wine);
+  font-family:var(--font-mono);font-size:0.907rem;line-height:1.35;color:var(--wine);
   transform:rotate(-7deg);opacity:.75;
 }
 
@@ -1101,7 +1101,7 @@ details .details-body p:last-child{margin-bottom:0}
 @media (max-width:1120px){
   .page{grid-template-columns:190px minmax(0,1fr);gap:40px}
   .hero-grid{grid-template-columns:minmax(0,1.1fr) minmax(320px,.9fr);gap:30px}
-  .toc{font-size:.72rem}
+  .toc{font-size:0.937rem}
 }
 @media (max-width:920px){
   .topnav{display:none}
@@ -1128,18 +1128,18 @@ details .details-body p:last-child{margin-bottom:0}
   body{font-size:15.5px}
   .wrap,.hero-grid,.page,.footer-inner{padding-left:18px;padding-right:18px}
   .topbar-inner{padding:11px 16px}
-  .brand{font-size:.6rem;letter-spacing:.1em}
+  .brand{font-size:0.92rem;letter-spacing:.1em}
   .brand > span:last-child{display:none}
   .print-btn{display:none}
   .hero{padding-top:92px}
-  .kicker{flex-wrap:wrap;gap:8px 12px;font-size:.58rem;letter-spacing:.13em;line-height:1.55}
+  .kicker{flex-wrap:wrap;gap:8px 12px;font-size:0.914rem;letter-spacing:.13em;line-height:1.55}
   .kicker .case-no{flex-basis:100%;padding-left:54px}
   .hero h1{font-size:clamp(2.55rem,12.5vw,4rem)}
   .hero-deck{font-size:1.01rem}
   .hero-facts{grid-template-columns:1fr 1fr}
   .hero-fact{padding:14px 12px 15px 0}
   .hero-fact .v{font-size:1.08rem}
-  .hero-cta a{padding:9px 13px;font-size:.74rem}
+  .hero-cta a{padding:9px 13px;font-size:0.94rem}
   .section h2{font-size:1.8rem}
   .section h3{font-size:1.2rem}
   .section{padding:42px 0 34px}
@@ -1157,9 +1157,9 @@ details .details-body p:last-child{margin-bottom:0}
   .bias-card{padding-left:22px;padding-top:62px}
   .bias-card .bias-no{top:16px;left:20px}
   .bench{padding:22px 20px 21px 24px}
-  .bench p{font-size:.98rem}
+  .bench p{font-size:0.98rem}
   .case{padding:16px 16px 15px 18px}
-  .code-block pre{font-size:.66rem;padding:14px 14px 16px}
+  .code-block pre{font-size:0.927rem;padding:14px 14px 16px}
   .footer-inner{flex-direction:column}
   .footer .stamp{display:none}
   .hero::before{font-size:18rem;top:56px}
@@ -1208,7 +1208,7 @@ details .details-body p:last-child{margin-bottom:0}
 <header class="topbar">
   <div class="topbar-inner">
     <a class="brand" href="#top" aria-label="回到页首">
-      <span class="brand-mark">XV</span>
+      <span class="brand-mark">20</span>
       <b>校准法庭</b>
       <span>/ LLM-AS-JUDGE</span>
     </a>
@@ -1231,10 +1231,10 @@ details .details-body p:last-child{margin-bottom:0}
 <div class="mobile-toc" id="mobileToc" aria-hidden="true">
   <div class="mobile-toc-panel" role="dialog" aria-modal="true" aria-label="文章目录">
     <div class="mobile-toc-head">
-      <b>案卷目录</b>
+      <b>章节目录</b>
       <button class="mobile-toc-close" id="tocClose" type="button" aria-label="关闭目录">×</button>
     </div>
-    <a href="#opening"><span>00</span>一份看起来无懈可击的周报</a>
+    <a href="#opening"><span>00</span>三个真实却误导的数字</a>
     <a href="#why"><span>01</span>为什么需要一位 LLM 裁判</a>
     <a href="#protocols"><span>02</span>点分、成对与清单：三种协议</a>
     <a href="#rubric"><span>03</span>Rubric：把品味变成可检验的判据</a>
@@ -1251,13 +1251,13 @@ details .details-body p:last-child{margin-bottom:0}
 <section class="hero" id="top">
   <div class="hero-grid">
     <div class="hero-copy">
-      <div class="kicker">Phase IV · Case No. 15 <span class="case-no">数据质量 / 评测统计学</span></div>
+      <div class="kicker">NO. 20 · 多模态与评测 <span class="case-no">数据质量 / 评测统计学</span></div>
       <h1>给裁判一把，<br><span class="thin">能</span><span class="accent">校准</span><span class="thin">的尺。</span></h1>
       <p class="hero-deck">
-        把 GPT 丢进评测流水线，一天能打出一百万个分数；但分数不是真相。
-        位置、长度、自我偏好、格式与量表漂移，会让一把看似精密的尺系统性地偏向错误的一侧。
-        这篇长文要做的，不是劝你别用 LLM-as-a-Judge，而是把它从<strong>一位有偏的裁判</strong>，
-        改造成一台<strong>带置信区间的测量仪器</strong>。
+        把 LLM 放进评测流水线，一天能打出一百万个分数；但原始读数不等于真值。
+        位置、长度、自我偏好、格式与量表漂移，会让看似精密的尺系统性地偏向错误一侧。
+        这篇笔记聚焦于把 LLM-as-a-Judge 从<strong>有偏的打分器</strong>，
+        改造成一台<strong>带置信区间的可校准测量仪器</strong>。
       </p>
       <ul class="hero-credentials">
         <li>Rubric 设计</li>
@@ -1293,8 +1293,8 @@ details .details-body p:last-child{margin-bottom:0}
 
         <rect x="20" y="20" width="520" height="480" rx="18" fill="url(#heroPaper)" stroke="#1b1b1f" stroke-opacity=".12"/>
         <rect x="20" y="20" width="520" height="480" rx="18" fill="url(#heroGrid)"/>
-        <text x="43" y="51" font-family="SFMono-Regular,Consolas,monospace" font-size="8.5" letter-spacing="2.2" fill="#8f2441">CALIBRATION COURT · INSTRUMENT 15</text>
-        <text x="517" y="51" text-anchor="end" font-family="SFMono-Regular,Consolas,monospace" font-size="8.5" letter-spacing="1.2" fill="#948b7e">SERIES IV / MMXXVI</text>
+        <text x="43" y="51" font-family="SFMono-Regular,Consolas,monospace" font-size="13.2" letter-spacing="1.8" fill="#8f2441">CALIBRATION COURT · INSTRUMENT 20</text>
+        <text x="517" y="51" text-anchor="end" font-family="SFMono-Regular,Consolas,monospace" font-size="13.2" letter-spacing="1" fill="#948b7e">NO. 20 / MMXXVI</text>
         <line x1="42" y1="63" x2="518" y2="63" stroke="#1b1b1f" stroke-opacity=".12"/>
 
         <g opacity=".88">
@@ -1302,8 +1302,8 @@ details .details-body p:last-child{margin-bottom:0}
           <circle cx="280" cy="232" r="104" fill="none" stroke="#1b1b1f" stroke-opacity=".08"/>
           <path d="M192 232h176" stroke="#1b1b1f" stroke-opacity=".08" stroke-dasharray="2 4"/>
           <path d="M280 128v208" stroke="#1b1b1f" stroke-opacity=".08" stroke-dasharray="2 4"/>
-          <text x="280" y="119" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="7.5" letter-spacing="1.4" fill="#948b7e">ZERO-BIAS AXIS</text>
-          <text x="395" y="235" font-family="SFMono-Regular,Consolas,monospace" font-size="7.5" letter-spacing="1.2" fill="#948b7e">θ</text>
+          <text x="280" y="117" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="13.2" letter-spacing="1.2" fill="#948b7e">ZERO-BIAS AXIS</text>
+          <text x="395" y="236" font-family="SFMono-Regular,Consolas,monospace" font-size="13.2" letter-spacing="1" fill="#948b7e">θ</text>
         </g>
 
         <g filter="url(#heroShadow)">
@@ -1318,11 +1318,11 @@ details .details-body p:last-child{margin-bottom:0}
           <path d="M88 261h126l-17 10H105z" fill="#e8dfcf" stroke="#8f2441" stroke-opacity=".45"/>
           <path d="M105 271c8 18 22 27 45 27s37-9 45-27" fill="#f6eee2" stroke="#8f2441" stroke-opacity=".42"/>
           <path d="M116 281c10 10 22 15 34 15s24-5 34-15" fill="none" stroke="#8f2441" stroke-opacity=".15"/>
-          <text x="151" y="309" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="7.3" letter-spacing="1.2" fill="#8f2441">LLM JUDGE</text>
-          <text x="151" y="322" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="6.5" letter-spacing=".5" fill="#a67a84">bias ≠ 0</text>
-          <g transform="translate(133 240)">
-            <rect x="0" y="0" width="36" height="17" rx="3" fill="#8f2441" opacity=".12"/>
-            <text x="18" y="11.5" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="6.4" fill="#8f2441">+0.41</text>
+          <text x="151" y="313" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="13.2" letter-spacing="1" fill="#8f2441">LLM JUDGE</text>
+          <text x="151" y="330" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="13.2" letter-spacing=".4" fill="#a67a84">bias ≠ 0</text>
+          <g transform="translate(126 237)">
+            <rect x="0" y="0" width="50" height="20" rx="3" fill="#8f2441" opacity=".12"/>
+            <text x="25" y="14" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="13.2" fill="#8f2441">+0.41</text>
           </g>
         </g>
 
@@ -1330,38 +1330,38 @@ details .details-body p:last-child{margin-bottom:0}
           <path d="M348 261h126l-17 10H365z" fill="#e8dfcf" stroke="#175c7a" stroke-opacity=".45"/>
           <path d="M365 271c8 18 22 27 45 27s37-9 45-27" fill="#f6eee2" stroke="#175c7a" stroke-opacity=".42"/>
           <path d="M376 281c10 10 22 15 34 15s24-5 34-15" fill="none" stroke="#175c7a" stroke-opacity=".15"/>
-          <text x="411" y="309" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="7.3" letter-spacing="1.2" fill="#175c7a">HUMAN GOLD</text>
-          <text x="411" y="322" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="6.5" letter-spacing=".5" fill="#668e9d">κ = 0.82</text>
-          <g transform="translate(391 240)">
-            <rect x="0" y="0" width="36" height="17" rx="3" fill="#175c7a" opacity=".1"/>
-            <text x="18" y="11.5" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="6.4" fill="#175c7a">±0.03</text>
+          <text x="411" y="313" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="13.2" letter-spacing="1" fill="#175c7a">HUMAN GOLD</text>
+          <text x="411" y="330" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="13.2" letter-spacing=".4" fill="#668e9d">κ = 0.82</text>
+          <g transform="translate(384 237)">
+            <rect x="0" y="0" width="50" height="20" rx="3" fill="#175c7a" opacity=".1"/>
+            <text x="25" y="14" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="13.2" fill="#175c7a">±0.03</text>
           </g>
         </g>
 
-        <g transform="translate(213 352)">
-          <rect x="0" y="0" width="134" height="25" rx="4" fill="#1b1b1f"/>
-          <text x="67" y="16" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="6.8" letter-spacing="1.1" fill="#e7dcc7">SWAP · PANEL · PPI</text>
+        <g transform="translate(198 348)">
+          <rect x="0" y="0" width="164" height="26" rx="4" fill="#1b1b1f"/>
+          <text x="82" y="17" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="13.2" letter-spacing=".8" fill="#e7dcc7">SWAP · PANEL · PPI</text>
         </g>
 
-        <g transform="translate(225 397) rotate(-2)">
-          <rect x="0" y="0" width="152" height="64" rx="4" fill="#fffdf8" stroke="#1b1b1f" stroke-opacity=".15"/>
-          <line x1="10" y1="18" x2="142" y2="18" stroke="#1b1b1f" stroke-opacity=".08"/>
-          <text x="11" y="32" font-family="SFMono-Regular,Consolas,monospace" font-size="6.4" letter-spacing=".5" fill="#948b7e">PREVALENCE</text>
-          <text x="141" y="33" text-anchor="end" font-family="SFMono-Regular,Consolas,monospace" font-size="9" fill="#1b1b1f">42.0%</text>
-          <text x="11" y="45" font-family="SFMono-Regular,Consolas,monospace" font-size="6.4" letter-spacing=".5" fill="#948b7e">PPI ESTIMATE</text>
-          <text x="141" y="46" text-anchor="end" font-family="SFMono-Regular,Consolas,monospace" font-size="9" fill="#28734f">35.2%</text>
-          <text x="11" y="57" font-family="SFMono-Regular,Consolas,monospace" font-size="6.2" letter-spacing=".35" fill="#948b7e">95% CI [34.1, 36.3]</text>
+        <g transform="translate(198 386) rotate(-2)">
+          <rect x="0" y="0" width="176" height="74" rx="4" fill="#fffdf8" stroke="#1b1b1f" stroke-opacity=".15"/>
+          <line x1="10" y1="12" x2="166" y2="12" stroke="#1b1b1f" stroke-opacity=".08"/>
+          <text x="11" y="28" font-family="SFMono-Regular,Consolas,monospace" font-size="13.2" letter-spacing=".2" fill="#948b7e">JUDGE RATE</text>
+          <text x="165" y="28" text-anchor="end" font-family="SFMono-Regular,Consolas,monospace" font-size="13.5" fill="#1b1b1f">42.6%</text>
+          <text x="11" y="47" font-family="SFMono-Regular,Consolas,monospace" font-size="13.2" letter-spacing=".2" fill="#948b7e">CALIBRATED</text>
+          <text x="165" y="47" text-anchor="end" font-family="SFMono-Regular,Consolas,monospace" font-size="13.5" fill="#28734f">35.0%</text>
+          <text x="11" y="66" font-family="SFMono-Regular,Consolas,monospace" font-size="13.2" letter-spacing=".1" fill="#948b7e">q1=90% · q0=83%</text>
         </g>
 
-        <g transform="translate(388 408) rotate(7)">
-          <circle cx="34" cy="34" r="33" fill="none" stroke="#8f2441" stroke-opacity=".45"/>
-          <circle cx="34" cy="34" r="27" fill="none" stroke="#8f2441" stroke-opacity=".25"/>
-          <text x="34" y="29" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="6" letter-spacing="1" fill="#8f2441">CALIBRATED</text>
-          <text x="34" y="39" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="8" letter-spacing="1" fill="#8f2441">2026</text>
-          <text x="34" y="48" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="5.2" letter-spacing=".5" fill="#8f2441">NO. 15</text>
+        <g transform="translate(392 384) rotate(7)">
+          <circle cx="46" cy="46" r="45" fill="none" stroke="#8f2441" stroke-opacity=".45"/>
+          <circle cx="46" cy="46" r="38" fill="none" stroke="#8f2441" stroke-opacity=".25"/>
+          <text x="46" y="29" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="13.2" letter-spacing=".1" fill="#8f2441">CALIBRATED</text>
+          <text x="46" y="50" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="13.5" letter-spacing=".8" fill="#8f2441">2026</text>
+          <text x="46" y="70" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="13.2" letter-spacing=".3" fill="#8f2441">NO. 20</text>
         </g>
 
-        <text x="43" y="483" font-family="SFMono-Regular,Consolas,monospace" font-size="6.8" letter-spacing="1.2" fill="#948b7e">"MEASURE TWICE. JUDGE ONCE."</text>
+        <text x="43" y="485" font-family="SFMono-Regular,Consolas,monospace" font-size="13.2" letter-spacing="1" fill="#948b7e">"MEASURE TWICE. JUDGE ONCE."</text>
       </svg>
     </div>
   </div>
@@ -1377,10 +1377,10 @@ details .details-body p:last-child{margin-bottom:0}
 
 <div class="page">
   <aside class="toc" aria-label="桌面目录">
-    <p class="toc-title">Docket / 案卷目录</p>
+    <p class="toc-title">Contents / 章节目录</p>
     <nav>
       <ul class="toc-list">
-        <li><a href="#opening"><span class="no">00</span>一份无懈可击的周报</a></li>
+        <li><a href="#opening"><span class="no">00</span>三个真实却误导的数字</a></li>
         <li><a href="#why"><span class="no">01</span>为什么需要 LLM 裁判</a></li>
         <li><a href="#protocols"><span class="no">02</span>三种评测协议</a></li>
         <li><a href="#rubric"><span class="no">03</span>Rubric 设计工程</a></li>
@@ -1405,22 +1405,20 @@ details .details-body p:last-child{margin-bottom:0}
      ============================================================ -->
 <section class="section reveal" id="opening">
   <div class="section-head">
-    <div class="section-label"><span class="no">00 / PROLOGUE</span>周报之外</div>
-    <h2>一份看起来无懈可击的周报<span class="sub">三个数字都真实，三个数字都在撒谎。</span></h2>
+    <div class="section-label"><span class="no">00 / PROLOGUE</span>问题切入</div>
+    <h2>三个真实，却同时误导决策的数字<span class="sub">高一致率、窄置信区间、正趋势——为什么仍可能对应失效的评测？</span></h2>
   </div>
 
-  <p class="lede dropcap">周一早上，你打开网页质量大盘：本周优质率 <strong>42.3%</strong>，比上周提升 <strong>0.4 个百分点</strong>；LLM 裁判与人工抽检的原始一致率 <strong>92%</strong>；置信区间窄得像一根针。会议室的结论几乎是自动生成的——“质量在变好，评测系统很稳，继续放量。”</p>
+  <p class="lede dropcap">假设一个网页质量评测大盘同时报告三项指标：全量优质率 <strong>42.6%</strong>（95% 置信区间宽度仅 ±0.1pp）、较上周提升 <strong>0.4pp</strong>、与人工抽检的原始一致率 <strong>92%</strong>。表面上看，质量在改善且评测极稳；但人工复检却常常揭示完全不同的现实——大量 SEO 拼接稿因为篇幅长、结构完整被判高分，简洁准确的文档被判“信息量不足”，真实优质率只有 <strong>35.0%</strong>。</p>
 
-  <p>三个小时后，一位资深标注员在群里发了一张对照表：裁判给 17 篇“内容充分”的页面打了 4 分，但人工打开后发现其中 11 篇是 SEO 拼接稿，正文只是把同一段话换了三种说法；另有 6 篇简洁但准确的文档被判为“信息量不足”。她没有说裁判错了，只问了一句：<em>“我们到底在测页面质量，还是在测谁写得更长？”</em></p>
-
-  <p>这就是本篇要处理的核心矛盾。LLM-as-a-Judge 不是“把模型当真理”，而是<strong>把模型当成一台便宜、极快、但需要定期标定的测量仪器</strong>。仪器可以每天测一百万次，但它的读数会受摆放位置、被测物长度、制造商口味、标签格式和固件版本影响。工程师的本职，不是相信读数，而是<strong>知道读数在什么条件下可信，并把系统性偏差从最终估计里扣掉</strong>。</p>
+  <p>这组反差正是 LLM-as-a-Judge 在工程落地的核心矛盾：把大模型用作裁判，相当于引入一台<strong>高吞吐、低边际成本、但带系统偏差的测量仪器</strong>。它的读数会受选项位置、文本长度、同族文风、排版格式与模型版本漂移影响。工程目标在于界定读数可信的边界，并用统计方法把系统性偏差从最终估计中剥离。</p>
 
   <div class="bench">
-    <span class="bench-kicker">The central claim · 本卷命题</span>
-    <p>一个 LLM 裁判的“准确率”不是单一属性。它至少由三层组成：<strong>构念效度</strong>（Rubric 有没有测到你想测的东西）、<strong>评分信度</strong>（换位置、换措辞、换一次采样，结论是否稳定）、以及<strong>统计校准</strong>（它的错误能否被黄金集估计并从大盘数字中剥离）。任何一层缺失，另外两层都会被高估。</p>
+    <span class="bench-kicker">The central claim · 核心命题</span>
+    <p>LLM 裁判的可靠性至少包含三层：<strong>构念效度</strong>（Rubric 是否真正测到了目标质量维度）、<strong>评分信度</strong>（交换位置、重复采样、替换措辞后结论是否稳定），以及<strong>统计校准</strong>（裁判错误率能否经由黄金集量化并从全量估计中扣除）。缺少任何一层，其余两层的数字都会失真。</p>
   </div>
 
-  <p>接下来的十节，会把这三层拆开：先看三种评测协议怎样决定方差，再看五种偏差如何系统性地污染分数；然后用 Cohen's κ 与 QWK 回答“它到底学到了什么”，用 Rogan-Gladen 与 PPI 回答“一百万个有偏读数还能不能还原真值”，最后把人工黄金集、主动学习与线上漂移监控接成一个闭环。</p>
+  <p>接下来十节按这条主线展开：第 01–03 节梳理评测协议与 Rubric 设计；第 04 节拆解五种系统性偏差及反制机制；第 05 节用 Cohen's κ、QWK、AC1 与人类上限量化一致性；第 06 节用 Rogan–Gladen 与 PPI/PPI++ 还原无偏估计；第 07–10 节落到工业闭环、透明 Python 实现与上线检查表。</p>
 
   <div class="protocol-grid" style="margin-top:30px">
     <div class="protocol-card">
@@ -1473,7 +1471,7 @@ details .details-body p:last-child{margin-bottom:0}
   </div>
 
   <h3>LLM-as-a-Judge 真正买到了什么</h3>
-  <p>LLM-as-a-Judge 的核心价值，不是“模型比人聪明”，而是<strong>它能把一段自然语言规格书，变成一个可批量执行的判断过程</strong>。你可以把“是否包含可核验的核心事实”“是否存在明显商业诱导”“是否在首屏回答用户问题”写成 Rubric，让模型对每一篇页面逐条判断。这个过程的边际成本极低，吞吐可以比人工高 100× 到 1000×，而且能在几小时内完成一次全量回归。</p>
+  <p>LLM-as-a-Judge 的核心价值在于<strong>把自然语言规格书编译为可批量执行的判断流水线</strong>。只要把“是否包含可核验的核心事实”“是否存在明显商业诱导”“是否在首屏回答用户问题”写成 Rubric，模型就能对每篇页面逐条核查。其边际成本极低，吞吐比人工高 100× 到 1000×，可以在几小时内跑完一次全量回归。</p>
 
   <p>Zheng 等人在 2023 年的 <em>Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena</em> 中系统化了这套范式：用强模型做裁判，对成对回答进行偏好判断，并报告了与人类偏好较高的一致性。随后的大量工业实践把裁判扩展到摘要、检索相关性、代码、Agent 轨迹与内容安全。它迅速成为“没有标准答案的任务”的默认评测接口。</p>
 
@@ -1507,18 +1505,13 @@ details .details-body p:last-child{margin-bottom:0}
         <tr>
           <td><b>错在哪里、错多少？</b><br><small>Calibration</small></td>
           <td>分层黄金集上的混淆矩阵；FPR/FNR；κ/QWK；偏差随域名、语种、长度的变化。</td>
-          <td>一百万个读数可以给出极窄的置信区间，却整体偏离真值 8 个百分点；样本越大，错得越自信。</td>
+          <td>一百万个读数可以给出极窄的置信区间，却整体偏离真值 7–8 个百分点；样本越大，错得越自信。</td>
         </tr>
       </tbody>
     </table>
   </div>
 
-  <p>这三个问题不是一次性通过的检查项，而是<strong>持续维护的仪表盘</strong>。Rubric 会随业务演化，模型会静默更新，网页分布会漂移。一个没有定期复校的裁判系统，和一台三年没校准的血压计没有本质区别：它仍然会显示数字，只是数字不再对应现实。</p>
-
-  <div class="pullquote">
-    “LLM 裁判的价值，不在于替你做出判断，而在于替你<em>批量地提出可复核的判断</em>。可复核，才是它和占卜的区别。”
-    <span>—— 本卷的工作定义</span>
-  </div>
+  <p>这三个问题需要作为<strong>持续维护的仪表盘</strong>运转。Rubric 会随业务演化，模型会静默更新，网页分布会漂移。没有定期复校的裁判系统，数字仍然会照常输出，但逐渐不再对应现实。</p>
 </section>
 
 <!-- ============================================================
@@ -1579,13 +1572,13 @@ details .details-body p:last-child{margin-bottom:0}
   <div class="formula">
     <div class="formula-k">Bradley–Terry · 成对偏好的潜在强度模型</div>
     $$P(A \succ B \mid \theta_A,\theta_B)=\sigma(\theta_A-\theta_B)=\frac{1}{1+e^{-(\theta_A-\theta_B)}}$$
-    <p class="formula-note">其中 \(\sigma\) 是 logistic 函数。模型的绝对分数不可识别，只有强度差有意义；因此必须固定一个参考模型或加正则项。位置偏差可以通过交换 A/B 后取平均来消除一阶项。</p>
+    <p class="formula-note">其中 \(\sigma\) 是 logistic 函数。实际拟合时，对所有成对胜负观测做<strong>最大似然估计（MLE）</strong>：把每场对局看作一次以 \(\sigma(\theta_i-\theta_j)\) 为参数的伯努利试验，最大化全体对数似然 \(\sum_{(i,j)}[w_{ij}\log\sigma(\theta_i-\theta_j)+w_{ji}\log\sigma(\theta_j-\theta_i)]\)（可加 L2 正则防全胜模型参数发散）。因只有强度差可识别，必须固定一个参考模型（如 \(\theta_0=0\)）或令 \(\sum_k\theta_k=0\)；位置偏差则可通过交换 A/B 后取平均或在回归中加入位置截距项来剥离。</p>
   </div>
 
   <p>成对比较的另一个陷阱是<strong>传递性假设</strong>。人类偏好并不总是可传递的：A 胜 B、B 胜 C，不代表 A 胜 C。Bradley-Terry 会把这种循环压成一个平均强度，丢掉“在某些类型页面上 A 更好”的结构。因此，除了总榜，还应看<strong>分域名、分语种、分页面类型</strong>的切片排名。</p>
 
   <h3>协议 C：带参考答案的清单分解</h3>
-  <p>当任务有明确的事实或结构要求时，最稳的协议往往不是让模型给总分，而是把总分拆成一组<strong>可独立核验的二元判据</strong>。例如网页质量可以拆成：</p>
+  <p>当任务有明确的事实或结构要求时，更稳定的协议往往是把总分拆成一组<strong>可独立核验的二元判据</strong>。例如网页质量可以拆成：</p>
 
   <div class="table-wrap">
     <table class="data-table">
@@ -1605,7 +1598,7 @@ details .details-body p:last-child{margin-bottom:0}
 
   <p>清单协议的美妙之处在于：<strong>每个判据的方差远小于总分</strong>，而且错误可以被定位到具体维度。如果“事实性”判据的假阳性率高，而“完整性”判据很稳，你就知道该修哪一段 Rubric，而不是笼统地“再调调 prompt”。</p>
 
-  <p>代价是设计成本：判据必须互斥、可观察、有明确的反例；参考答案必须由人确认；模型不能自由发明“额外加分项”。清单不是把评分变简单，而是把<strong>隐含的判断标准显式化</strong>。</p>
+  <p>代价是设计成本：判据必须互斥、可观察、有明确的反例；参考答案必须由人确认；模型不能自由发明“额外加分项”。清单的本质在于把<strong>隐含的判断标准显式化</strong>。</p>
 
   <div class="bench olive">
     <span class="bench-kicker">Selection rule · 一个够用的选型规则</span>
@@ -1623,7 +1616,7 @@ details .details-body p:last-child{margin-bottom:0}
 <section class="section reveal" id="rubric">
   <div class="section-head">
     <div class="section-label"><span class="no">03 / RUBRIC</span>评分标准工程</div>
-    <h2>把“我觉得不行”，<br>翻译成可检验的判据<span class="sub">Rubric 不是给模型看的作文题，而是一份可复现的实验协议。</span></h2>
+    <h2>把“我觉得不行”，<br>翻译成可检验的判据<span class="sub">把 Rubric 写成一份可复现的实验协议，而非开放作文题。</span></h2>
   </div>
 
   <p class="lede">一个坏的 Rubric 会让最聪明的裁判也无从下手；一个好的 Rubric 能让一个中等模型的表现超过一个没有指南的专家。设计评分标准，本质上是设计<strong>判断的操作定义</strong>。</p>
@@ -1686,7 +1679,7 @@ details .details-body p:last-child{margin-bottom:0}
   <div class="formula">
     <div class="formula-k">Expected score · 用分布代替单个整数</div>
     $$E[s]=\sum_{k=1}^{K} k\cdot P(s=k),\qquad \operatorname{Var}(s)=\sum_{k=1}^{K}(k-E[s])^2P(s=k)$$
-    <p class="formula-note">当 \(P(s=3)=0.55\)、\(P(s=4)=0.42\) 时，argmax 给出 3，期望分给出 \(3.42\)。后者保留了两档之间的犹豫，能减少“同一篇页面在 3 和 4 之间随机跳”的方差。注意：logprobs 的校准程度因模型而异，必须先用黄金集验证它是否真的反映不确定性。</p>
+    <p class="formula-note">当 \(P(s=3)=0.58\)、\(P(s=4)=0.42\)（其余档位概率为 0，总和 1.00）时，argmax 给出 3，期望分给出 \(3\times0.58+4\times0.42=3.42\)。后者保留了两档之间的犹豫，能减少“同一篇页面在 3 和 4 之间随机跳”的方差。注意：logprobs 的校准程度因模型而异，必须先用黄金集验证它是否真的反映不确定性。</p>
   </div>
 
   <p>期望分不是万灵药。某些模型的 logprobs 高度自信却错误，或者被采样参数扭曲；“分布看起来平”不等于“模型真的不确定”。它应该被当作<strong>额外的方差缩减工具</strong>，而不是替代黄金集校准。</p>
@@ -1706,11 +1699,6 @@ details .details-body p:last-child{margin-bottom:0}
     <span class="note-k">常见误区</span>
     把“模型在锚点上得分高”误认为“模型理解了标准”。锚点分数只能证明它能复现已知样本，不能证明它能泛化到新模板、新语种、新攻击方式。锚点必须包含<strong>对抗样本</strong>：排版精美但事实错误的页面、短小但精准的 FAQ、长篇但空洞的 SEO 农场。
   </div>
-
-  <div class="pullquote">
-    “Rubric 的敌人不是模糊，而是<em>看起来很具体、实际上无法观察</em>的措辞。‘内容优质’不是判据，‘首屏给出可核验的定义’才是。”
-    <span>—— 一条评审会上的修改意见</span>
-  </div>
 </section>
 <!-- ============================================================
      04 · Biases + Lab 1
@@ -1721,7 +1709,7 @@ details .details-body p:last-child{margin-bottom:0}
     <h2>裁判不是恶意的，<br>它只是有系统性偏好<span class="sub">位置、长度、同族、格式、量表——五种偏差，五种反制。</span></h2>
   </div>
 
-  <p class="lede">随机噪声会让分数上下抖动，多做几次平均就能压住；系统性偏差不会。它始终朝同一个方向推，重复测量只会让你更确信错误答案。识别偏差的第一步，是承认它<strong>不是 bug，而是模型训练分布的自然产物</strong>。</p>
+  <p class="lede">随机噪声会让分数上下抖动，多做几次平均就能压住；系统性偏差不会。它始终朝同一个方向推，重复测量只会让你更确信错误答案。识别偏差的第一步，是承认它<strong>源于模型训练分布的统计先验，而非偶发实现缺陷</strong>。</p>
 
   <p>下面五种偏差几乎覆盖了网页质量评测里最常见的翻车现场。每一种都遵循同一个结构：<strong>偏差来源 → 可观测指纹 → 反制手段 → 残余风险</strong>。没有一种反制能归零，工程上追求的是“把残余压到不影响决策”的量级。</p>
 
@@ -1766,7 +1754,7 @@ details .details-body p:last-child{margin-bottom:0}
   </div>
 
   <h3>Swap 法庭：让“自洽”成为胜出的门槛</h3>
-  <p>位置偏见最直接的解法不是“在 prompt 里求它公平”，而是<strong>改变实验设计</strong>。对每一对样本，做两次独立判断：A 在前、B 在前。只有当两次都指向同一方，才记为胜；如果两次互相矛盾，就记为平局。这样，纯位置效应会大量转化为平局，而真实质量差异会在两次判断中同向出现。</p>
+  <p>位置偏见最直接的解法是<strong>从实验设计上消除顺序依赖</strong>，而非在 prompt 里口头要求公平。对每一对样本，做两次独立判断：A 在前、B 在前。只有当两次都指向同一方，才记为胜；如果两次互相矛盾，就记为平局。这样，纯位置效应会大量转化为平局，而真实质量差异会在两次判断中同向出现。</p>
 
   <svg viewBox="0 0 860 312" style="display:block;width:100%;height:auto;margin:26px 0;border:1px solid var(--line);border-radius:14px;background:rgba(251,248,241,.45)" role="img" aria-label="Swap 法庭示意图：A 在前时 A 胜，B 在前时 B 胜，说明判决被位置左右，应记为平局。">
     <defs>
@@ -1774,44 +1762,44 @@ details .details-body p:last-child{margin-bottom:0}
         <path d="M0 0L10 5L0 10z" fill="#70685f"/>
       </marker>
     </defs>
-    <text x="36" y="38" font-family="SFMono-Regular,Consolas,monospace" font-size="9" letter-spacing="2" fill="#8f2441">SWAP COURT / 位置自洽性检验</text>
+    <text x="36" y="38" font-family="SFMono-Regular,Consolas,monospace" font-size="14.1" letter-spacing="2" fill="#8f2441">SWAP COURT / 位置自洽性检验</text>
     <line x1="36" y1="51" x2="824" y2="51" stroke="#1b1b1f" stroke-opacity=".11"/>
-    <text x="36" y="82" font-family="SFMono-Regular,Consolas,monospace" font-size="8" letter-spacing="1" fill="#948b7e">ROUND 1 · A FIRST</text>
+    <text x="36" y="82" font-family="SFMono-Regular,Consolas,monospace" font-size="13.8" letter-spacing="1" fill="#948b7e">ROUND 1 · A FIRST</text>
     <rect x="36" y="94" width="122" height="58" rx="8" fill="#fbf8f1" stroke="#8f2441" stroke-opacity=".35"/>
     <text x="97" y="118" text-anchor="middle" font-family="Iowan Old Style,Palatino,serif" font-size="17" fill="#1b1b1f">页面 A</text>
-    <text x="97" y="136" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="7" fill="#948b7e">POSITION 1</text>
+    <text x="97" y="136" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="13.5" fill="#948b7e">POSITION 1</text>
     <rect x="178" y="94" width="122" height="58" rx="8" fill="#fbf8f1" stroke="#175c7a" stroke-opacity=".35"/>
     <text x="239" y="118" text-anchor="middle" font-family="Iowan Old Style,Palatino,serif" font-size="17" fill="#1b1b1f">页面 B</text>
-    <text x="239" y="136" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="7" fill="#948b7e">POSITION 2</text>
+    <text x="239" y="136" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="13.5" fill="#948b7e">POSITION 2</text>
     <path d="M314 123h86" stroke="#70685f" stroke-width="1" marker-end="url(#swapArrow)"/>
-    <text x="357" y="114" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="7" fill="#948b7e">JUDGE</text>
+    <text x="357" y="114" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="13.5" fill="#948b7e">JUDGE</text>
     <rect x="414" y="94" width="126" height="58" rx="8" fill="#8f2441" fill-opacity=".075" stroke="#8f2441" stroke-opacity=".3"/>
-    <text x="477" y="118" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="8" fill="#8f2441">A WINS</text>
-    <text x="477" y="136" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="7" fill="#a67a84">position 1 advantage?</text>
+    <text x="477" y="118" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="13.8" fill="#8f2441">A WINS</text>
+    <text x="477" y="136" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="13.5" fill="#a67a84">position 1 advantage?</text>
 
-    <text x="36" y="190" font-family="SFMono-Regular,Consolas,monospace" font-size="8" letter-spacing="1" fill="#948b7e">ROUND 2 · B FIRST</text>
+    <text x="36" y="190" font-family="SFMono-Regular,Consolas,monospace" font-size="13.8" letter-spacing="1" fill="#948b7e">ROUND 2 · B FIRST</text>
     <rect x="36" y="202" width="122" height="58" rx="8" fill="#fbf8f1" stroke="#175c7a" stroke-opacity=".35"/>
     <text x="97" y="226" text-anchor="middle" font-family="Iowan Old Style,Palatino,serif" font-size="17" fill="#1b1b1f">页面 B</text>
-    <text x="97" y="244" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="7" fill="#948b7e">POSITION 1</text>
+    <text x="97" y="244" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="13.5" fill="#948b7e">POSITION 1</text>
     <rect x="178" y="202" width="122" height="58" rx="8" fill="#fbf8f1" stroke="#8f2441" stroke-opacity=".35"/>
     <text x="239" y="226" text-anchor="middle" font-family="Iowan Old Style,Palatino,serif" font-size="17" fill="#1b1b1f">页面 A</text>
-    <text x="239" y="244" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="7" fill="#948b7e">POSITION 2</text>
+    <text x="239" y="244" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="13.5" fill="#948b7e">POSITION 2</text>
     <path d="M314 231h86" stroke="#70685f" stroke-width="1" marker-end="url(#swapArrow)"/>
-    <text x="357" y="222" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="7" fill="#948b7e">JUDGE</text>
+    <text x="357" y="222" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="13.5" fill="#948b7e">JUDGE</text>
     <rect x="414" y="202" width="126" height="58" rx="8" fill="#175c7a" fill-opacity=".065" stroke="#175c7a" stroke-opacity=".3"/>
-    <text x="477" y="226" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="8" fill="#175c7a">B WINS</text>
-    <text x="477" y="244" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="7" fill="#668e9d">contradiction</text>
+    <text x="477" y="226" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="13.8" fill="#175c7a">B WINS</text>
+    <text x="477" y="244" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="13.5" fill="#668e9d">contradiction</text>
 
     <line x1="580" y1="78" x2="580" y2="262" stroke="#1b1b1f" stroke-opacity=".12"/>
-    <text x="608" y="96" font-family="SFMono-Regular,Consolas,monospace" font-size="8" letter-spacing="1.3" fill="#948b7e">VERDICT LOGIC</text>
+    <text x="608" y="96" font-family="SFMono-Regular,Consolas,monospace" font-size="13.8" letter-spacing="1.3" fill="#948b7e">VERDICT LOGIC</text>
     <text x="608" y="126" font-family="Iowan Old Style,Palatino,serif" font-size="15" fill="#1b1b1f">A wins both</text>
-    <text x="608" y="146" font-family="SFMono-Regular,Consolas,monospace" font-size="7.5" fill="#28734f">→ A</text>
+    <text x="608" y="146" font-family="SFMono-Regular,Consolas,monospace" font-size="13.7" fill="#28734f">→ A</text>
     <text x="608" y="172" font-family="Iowan Old Style,Palatino,serif" font-size="15" fill="#1b1b1f">B wins both</text>
-    <text x="608" y="192" font-family="SFMono-Regular,Consolas,monospace" font-size="7.5" fill="#175c7a">→ B</text>
+    <text x="608" y="192" font-family="SFMono-Regular,Consolas,monospace" font-size="13.7" fill="#175c7a">→ B</text>
     <text x="608" y="218" font-family="Iowan Old Style,Palatino,serif" font-size="15" fill="#1b1b1f">split decision</text>
-    <text x="608" y="238" font-family="SFMono-Regular,Consolas,monospace" font-size="7.5" fill="#b87c1e">→ TIE (not a win)</text>
-    <rect x="608" y="255" width="196" height="1" fill="#1b1b1f" opacity=".1"/>
-    <text x="608" y="277" font-family="SFMono-Regular,Consolas,monospace" font-size="7" fill="#948b7e">Consistency rate = decisive / all pairs</text>
+    <text x="608" y="238" font-family="SFMono-Regular,Consolas,monospace" font-size="13.7" fill="#b87c1e">→ TIE (not a win)</text>
+    <rect x="608" y="255" width="216" height="1" fill="#1b1b1f" opacity=".1"/>
+    <text x="824" y="277" text-anchor="end" font-family="SFMono-Regular,Consolas,monospace" font-size="13" fill="#948b7e">Consistency rate = decisive / all pairs</text>
   </svg>
 
   <p>Swap 也有代价：它把评测成本翻倍，并把一部分真实但微弱的差异推入平局。对于高质量差异很小的榜单，平局率可能高到无法区分模型。此时应该用<strong>多次采样 + 概率聚合</strong>，而不是把平局简单丢弃；丢弃平局会重新引入选择性偏差，因为“容易翻转”的样本恰好是你最不确定的那部分。</p>
@@ -1825,7 +1813,7 @@ details .details-body p:last-child{margin-bottom:0}
     <p class="formula-note">其中 \(\ell_A,\ell_B\) 是两篇页面的长度，\(x\) 是可选的内容特征（域名、语言、模板等）。长度受控胜率报告的是 \(\sigma(\hat\alpha_A-\hat\alpha_B)\)，即在长度相同的反事实条件下 A 的胜率。AlpacaEval-LC 使用类似的广义线性模型，把长度差从模型效应中分离。注意：回归只能控制<em>已观测</em>的混淆变量；如果长度与质量本身相关，系数仍可能有偏。</p>
   </div>
 
-  <p>长度控制不是“惩罚长文”，而是<strong>在比较中公平对待长度</strong>。如果长文确实因为更完整而更好，那么在等长条件下它仍应胜出；如果它只是靠注水获胜，控制后胜率会回落。对于网页质量，建议同时看两个数：原始胜率与长度受控胜率。两者的差距，就是长度偏见的“体检指标”。</p>
+  <p>长度控制的目的在于<strong>在等长条件下公平比较内容质量</strong>，而非盲目惩罚长文。如果长文确实因为更完整而更好，在控制长度后它仍应胜出；如果它只是靠注水获胜，控制后胜率会回落。对于网页质量，建议同时看两个数：原始胜率与长度受控胜率。两者的差距，就是长度偏见的“体检指标”。</p>
 
   <h3>跨家族裁判面板：用分歧换稳定</h3>
   <p>自我偏好没有单一 prompt 解法，因为“像自己”是模型分布的函数。工程上更可行的是<strong>面板</strong>：让两个或三个不同家族的模型独立评分，再用中位数、多数票或加权平均聚合。面板的价值不只是平均掉偏好，更重要的是<strong>把分歧本身变成信号</strong>：当两个家族给出相反结论时，这个样本很可能处在 Rubric 未覆盖的边界，应该优先送人工。</p>
@@ -1888,7 +1876,7 @@ details .details-body p:last-child{margin-bottom:0}
 
       <div class="preset-btns" role="group" aria-label="实验预设">
         <button type="button" data-e1preset="position">位置偏执</button>
-        <button type="button" data-e1preset="length">长度舔狗</button>
+        <button type="button" data-e1preset="length">强长度偏见</button>
         <button type="button" data-e1preset="calm">冷静校准</button>
         <button type="button" data-e1preset="balanced">全部归零</button>
       </div>
@@ -1927,7 +1915,7 @@ details .details-body p:last-child{margin-bottom:0}
       <div class="e1-note" id="e1Note" aria-live="polite"></div>
       <div class="lab-actions">
         <button type="button" class="btn small" id="e1ApplyPreset">应用“冷静校准”</button>
-        <span style="font-size:.68rem;color:var(--faint)">当前：<b id="e1ProtocolName" style="color:var(--muted)">A 在前</b></span>
+        <span style="font-size:0.84rem;color:var(--faint)">当前：<b id="e1ProtocolName" style="color:var(--muted)">A 在前</b></span>
       </div>
       <p class="lab-foot"><b>读法：</b>质量与长度均归一化到 0–1。裁判的潜在效用 = 分辨力 × 质量差 + 长度权重 × 长度差 + 位置权重（仅对第一位）。判决由 logistic 概率决定；表中显示的是期望胜者，不是随机抽样。Swap 把正反两次不一致记平局；长度校正模拟了“已知并剥离长度项”的理想回归，因此它证明的是方向，不是真实生产中的回归精度。</p>
     </div>
@@ -2000,7 +1988,7 @@ details .details-body p:last-child{margin-bottom:0}
     $$P_o=0.02\times0.90+0.98\times0.95=0.949$$
     $$P_e=0.02\times0.067+0.98\times0.933\approx0.9157$$
     $$\kappa=\frac{0.949-0.9157}{1-0.9157}\approx0.395$$
-    <p class="formula-note">裁判判阳的比例是 \(0.02\times0.90+0.98\times0.05=0.067\)。尽管 TPR 与 TNR 都不差，κ 只有 0.395，落入“中等”。这不是裁判突然变笨，而是<strong>2% 的正类让“偶然一致”本身就已经很高</strong>。</p>
+    <p class="formula-note">裁判判阳的比例是 \(0.02\times0.90+0.98\times0.05=0.067\)。尽管 TPR 与 TNR 都不差，κ 只有 0.395，按表 5 仅归入“一般（勉强接近中等下沿）”。原因在于<strong>2% 的正类让“偶然一致”本身就已经很高</strong>，压缩了可提升空间 \(1-P_e\)。</p>
   </div>
 
   <p>这就是所谓的 <strong>prevalence paradox</strong>：当某一类极度稀少时，κ 对“真实一致”的估计会被压缩，即使双方都很有辨别力。此时只看 κ 会误判系统不可用；只看原始一致率又会误判系统很好。正确的做法是<strong>同时汇报混淆矩阵、少数类 F1、TPR/TNR 与 κ</strong>，并明确业务更在意哪一类错误。</p>
@@ -2030,12 +2018,12 @@ details .details-body p:last-child{margin-bottom:0}
     <p class="formula-note">\(O_{ij}\) 是两位评估者分别给出等级 \(i\) 与 \(j\) 的观测比例，\(E_{ij}\) 是对应边缘分布下的期望比例。K=5 时，5 判成 4 的权重是 \(1-1/16=0.9375\)，5 判成 1 的权重是 0。QWK 因此更贴近“等级距离”的业务含义。</p>
   </div>
 
-  <p>如果业务只关心<strong>排序</strong>而不是绝对等级，还可以看 Spearman's \(\rho\) 或 Kendall's \(\tau\)。Spearman 对单调变换不敏感，适合“模型 A 是否稳定排在 B 前面”；Kendall 基于成对一致/不一致，解释更直观。它们的共同局限是：<strong>不惩罚系统性偏移</strong>。一个把所有人都打高 1 分的裁判，排序可能完美，但绝对阈值完全不可用。</p>
+  <p>如果业务只关心<strong>排序</strong>而非绝对等级，还可以看 Spearman's \(\rho\) 或 Kendall's \(\tau\)。Spearman 对单调变换不敏感，适合衡量“模型 A 是否稳定排在 B 前面”；Kendall's \(\tau\) 直接基于成对顺序关系定义：\(\tau=(C-D)/\binom{n}{2}\)，其中 \(C\) 是两位评估者顺序一致的样本对数，\(D\) 是顺序颠倒的样本对数（存在大量同分结时采用调整分母的 \(\tau_b\)），因此 \(\tau\) 直观对应“随机抽一对页面，裁判与人工排出同一先后顺序的净胜比例”。它们的共同局限是<strong>不惩罚系统性偏移</strong>：一个把所有样本都打高 1 分的裁判，排序可能完美，但绝对阈值完全不可用。</p>
 
   <p>因此，网页质量评测通常需要至少两组指标：<strong>QWK / ICC 看绝对等级一致性</strong>，<strong>Spearman / Kendall 看排序一致性</strong>，再辅以混淆矩阵看少数类错误。不要用一个数字回答所有问题。</p>
 
   <h3>多评估者：Fleiss' κ 与 Krippendorff's α</h3>
-  <p>当标注不是“两个人对同一批样本”而是“多个人、部分重叠、还有缺失”时，Cohen's κ 不够用。两个常见的工业选择是：</p>
+  <p>当标注场景从“两人对同一批样本”扩展为“多评估者、部分重叠且存在缺失”时，Cohen's κ 不再适用。两个常见的工业选择是：</p>
 
   <ul>
     <li><strong>Fleiss' κ</strong>：适用于固定数量的多名评估者、名义类别、每个样本被相同人数评分的场景。它把每个样本的“评估者之间一致比例”平均起来，再扣除按总体边缘分布计算的偶然一致。</li>
@@ -2045,8 +2033,9 @@ details .details-body p:last-child{margin-bottom:0}
   <div class="formula">
     <div class="formula-k">Fleiss' kappa · 多评估者名义一致度</div>
     $$\bar P=\frac{1}{N}\sum_{i=1}^{N}\frac{1}{m(m-1)}\sum_{k=1}^{K}n_{ik}(n_{ik}-1),\qquad
+    \bar p_k=\frac{1}{Nm}\sum_{i=1}^{N}n_{ik},\qquad
     \kappa_F=\frac{\bar P-\bar P_e}{1-\bar P_e}$$
-    <p class="formula-note">\(n_{ik}\) 是第 \(i\) 个样本被 \(m\) 名评估者中判为类别 \(k\) 的人数，\(\bar P_e=\sum_k \bar p_k^2\)。它要求每个样本的评估人数一致；不满足时改用 Krippendorff's α 或按缺失模式分层。</p>
+    <p class="formula-note">\(n_{ik}\) 是第 \(i\) 个样本被 \(m\) 名评估者中判为类别 \(k\) 的人数，\(\bar p_k\) 是全体 \(Nm\) 次评分中落入类别 \(k\) 的总体边缘占比，偶然一致率 \(\bar P_e=\sum_{k=1}^{K}\bar p_k^2\)。它要求每个样本的评估人数 \(m\) 相同；存在缺失标注时应改用 Krippendorff's α。</p>
   </div>
 
   <p>Krippendorff 建议：探索性研究可接受 \(\alpha\ge0.667\)，高利害决策应追求 \(\alpha\ge0.8\)。这些阈值同样不是法律，真正的标准是“这个一致性水平是否足以支撑你要做的决策”。</p>
@@ -2206,7 +2195,7 @@ details .details-body p:last-child{margin-bottom:0}
   </div>
 
   <h3>把一致性指标放回业务决策</h3>
-  <p>一致性指标不是奖杯，而是决策输入。一个 κ=0.55 的裁判能不能上线，取决于它错在哪里、错了多少、以及错误的代价是否可逆。对于“疑似垃圾页”的人工复核队列，假阳性只是浪费人力；对于“直接下架”的自动动作，假阳性就是事故。因此，至少要把指标拆成三层：</p>
+  <p>一致性指标应直接服务于业务决策。一个 κ=0.55 的裁判能不能上线，取决于它错在哪里、错了多少、以及错误的代价是否可逆。对于“疑似垃圾页”的人工复核队列，假阳性只是浪费人力；对于“直接下架”的自动动作，假阳性就是事故。因此，至少要把指标拆成三层：</p>
 
   <ul>
     <li><strong>总体一致性</strong>：κ / QWK / α，用于横向比较版本；</li>
@@ -2214,7 +2203,7 @@ details .details-body p:last-child{margin-bottom:0}
     <li><strong>切片一致性</strong>：按域名、语种、页面长度、模板分层，找出局部崩塌。</li>
   </ul>
 
-  <p>一张只有总体 κ 的报表，几乎必然掩盖某个切片的灾难。真实生产里最常见的失败模式，不是整体指标差，而是<strong>整体 0.78，某个大客户的域名词典只有 0.31</strong>。</p>
+  <p>一张只有总体 κ 的报表，几乎必然掩盖某个切片的灾难。真实生产里最常见的失败模式往往表现为<strong>总体 0.78，而某个核心域名或语种切片只有 0.31</strong>。</p>
 </section>
 <!-- ============================================================
      06 · Debiasing + PPI + Lab 3
@@ -2233,14 +2222,14 @@ details .details-body p:last-child{margin-bottom:0}
   <div class="formula">
     <div class="formula-k">Bias–variance · 为什么“全量”不等于“准确”</div>
     $$\operatorname{MSE}(\hat\theta_{\text{judge}})=b^2+\frac{\sigma^2}{N}$$
-    <p class="formula-note">当 \(N\to\infty\)，第二项趋近于 0，第一项 \(b^2\) 原封不动。一个系统性高估 8 个百分点的裁判，跑 100 万页后仍会高估 8 个百分点，只是置信区间窄到让你更难怀疑它。</p>
+    <p class="formula-note">当 \(N\to\infty\)，第二项趋近于 0，第一项 \(b^2\) 原封不动。一个系统性高估 7.6 个百分点的裁判，跑 100 万页后仍会高估 7.6 个百分点，只是置信区间窄到让你更难怀疑它。</p>
   </div>
 
-  <p>这就是“大样本的傲慢”：100 万页给出的 95% 置信区间可能只有 ±0.1 个百分点，而真实偏差有 8 个百分点。区间完全不覆盖真值，却看起来极其精确。统计上，这不是“更准”，而是<strong>更精确地重复同一个错误</strong>。</p>
+  <p>这就是“大样本的傲慢”：100 万页给出的 95% 置信区间宽度可能只有 ±0.1 个百分点，而真实系统偏差却高达 7.6 个百分点。区间完全不覆盖真值，却看起来极其精确。统计上，这只意味着<strong>以极高的精度重复同一个偏移</strong>。</p>
 
   <div class="case">
-    <span class="case-k">现场记录 · 42% 与 35%</span>
-    <p>某网页质量大盘用 LLM 裁判全量扫描 100 万页面，报告优质率 42.0%，95% CI [41.9%, 42.1%]。团队据此判断“接近半数页面优质”。后来在分层黄金集上测得裁判灵敏度 90%、特异度 83%，真实优质率约 35%。差异不是抽样误差，而是裁判对“排版完整、语气专业”的系统性高估。42% 这个数字会稳定地出现在每一周的周报里，直到有人做校准。</p>
+    <span class="case-k">基准算例 · 42.6% 与 35.0%</span>
+    <p>沿用开篇的基准数：全量扫描 100 万页面测得裁判阳性率 \(\hat p_{\text{judge}}=42.55\%\approx 42.6\%\)（95% CI [42.5%, 42.7%]）。在分层黄金集上测得裁判灵敏度 \(q_1=90\%\)、特异度 \(q_0=83\%\)，而真实优质率 \(\theta=35.0\%\)。因为 \(0.35\times 0.90 + 0.65\times 0.17 = 0.4255\)，这 7.6 个百分点的差距完全源于裁判对“排版完整、语气专业”的系统性假阳性，而非抽样误差。</p>
   </div>
 
   <h3>Rogan–Gladen 校正：用混淆矩阵反解真值</h3>
@@ -2255,7 +2244,7 @@ details .details-body p:last-child{margin-bottom:0}
   <div class="formula">
     <div class="formula-k">Rogan–Gladen prevalence correction · 流行率逆校准</div>
     $$\hat\theta_{\text{cal}}=\frac{\hat p_{\text{judge}}-(1-q_0)}{q_1+q_0-1}$$
-    <p class="formula-note">代入 \(\hat p=0.426\)、\(q_1=0.90\)、\(q_0=0.83\)：\(\hat\theta=(0.426-0.17)/0.73=0.351\)。42.6% 的裁判读数被还原为约 35.1% 的真实优质率。注意分母 \(q_1+q_0-1\) 是“优于随机猜测的净信息量”；当它接近 0 时，估计方差会被急剧放大。</p>
+    <p class="formula-note">代入同一组基准数 \(\hat p_{\text{judge}}=0.4255\)、\(q_1=0.90\)、\(q_0=0.83\)：\(\hat\theta_{\text{cal}}=(0.4255-0.17)/(0.90+0.83-1)=0.2555/0.73=0.350\)，精确还原为 35.0% 的真实优质率。注意分母 \(q_1+q_0-1\) 是“优于随机猜测的净信息量”；当它接近 0 时，估计方差会被急剧放大。</p>
   </div>
 
   <p>Rogan–Gladen 的优点是简单、可解释，而且只需要一个混淆矩阵。它适合<strong>稳定的二分类裁判</strong>，例如“是否含广告”“是否截断”“是否命中安全策略”。但它有几个硬条件：</p>
@@ -2283,23 +2272,31 @@ details .details-body p:last-child{margin-bottom:0}
 
   <p>为什么它是无偏的？设裁判误差 \(r(X)=Y-\hat f(X)\) 的总体均值为 \(b_r\)。全量项期望是 \(\theta-b_r\)，残差项期望是 \(b_r\)，两者相加正好是 \(\theta\)。当然，这是期望意义上的无偏；有限样本下仍有方差，需要置信区间。</p>
 
-  <p>PPI 的方差可以近似为两项之和：</p>
+  <p>标准 PPI（即功率系数 \(\lambda=1\)）的方差可以近似为两项之和：</p>
 
   <div class="formula">
-    <div class="formula-k">PPI variance &amp; 95% CI</div>
+    <div class="formula-k">Standard PPI (λ = 1) variance &amp; 95% CI</div>
     $$\widehat{\operatorname{Var}}(\hat\theta_{\text{PPI}})=\frac{s_f^2}{N}+\frac{s_r^2}{n},\qquad
+    \operatorname{Var}(Y-\hat f)=\sigma_Y^2+\sigma_f^2-2r\sigma_Y\sigma_f,\qquad
     \hat\theta_{\text{PPI}}\pm1.96\sqrt{\frac{s_f^2}{N}+\frac{s_r^2}{n}}$$
-    <p class="formula-note">\(s_f^2\) 是全量裁判分数的方差，\(s_r^2\) 是黄金集残差 \(Y-\hat f(X)\) 的方差。当裁判与真值高度相关时，\(s_r^2\) 远小于 \(Y\) 本身的方差，因此第二项比纯人工估计的 \(\sigma_Y^2/n\) 小得多；第一项又因为 \(N\) 很大而接近 0。于是 PPI 同时拿到“低偏差”和“窄区间”。</p>
+    <p class="formula-note">\(s_f^2\) 是无标签集裁判分数的样本方差，\(s_r^2\) 是黄金集残差 \(Y-\hat f(X)\) 的样本方差，\(r=\operatorname{Corr}(Y,\hat f)\)。在等方差情形（\(\sigma_f=\sigma_Y\)）下，标准 PPI 的残差方差为 \(2(1-r)\sigma_Y^2\)：只有当 \(r>0.5\) 时它才小于 \(\sigma_Y^2\)；若裁判与真值相关性较弱（\(r<0.5\)），标准 PPI 的方差反而会<strong>大于纯人工估计</strong>。</p>
   </div>
 
-  <p>把它和纯人工估计对比：纯人工只用 \(n\) 条标签，标准误约 \(\sigma_Y/\sqrt n\)；PPI 的标准误约 \(\sqrt{s_r^2/n+s_f^2/N}\)。如果裁判与真值的相关性是 \(r\)，粗略地有 \(s_r^2\approx(1-r^2)\sigma_Y^2\)（连续变量、线性关系下）。当 \(r=0.9\) 时，残差方差只剩约 19%，等效样本量约提升 5 倍。这就是“用便宜的裁判换昂贵的人工标签”的统计学基础。</p>
+  <p>要把方差真正压到 \((1-r^2)\sigma_Y^2\)，需要引入带最优缩放系数 \(\lambda\) 的 <strong>PPI++</strong>（Angelopoulos et al., 2023）：</p>
+
+  <div class="formula">
+    <div class="formula-k">PPI++ · 保持严格无偏前提下的最小方差缩放</div>
+    $$\hat\theta_{\text{PPI++}}(\lambda)=\lambda\cdot\frac{1}{N}\sum_{j=1}^{N}\hat f(\tilde X_j)+\frac{1}{n}\sum_{i=1}^{n}\bigl(Y_i-\lambda\hat f(X_i)\bigr),\qquad
+    \lambda^*=\frac{\operatorname{Cov}(Y,\hat f)}{\left(1+\frac{n}{N}\right)\operatorname{Var}(\hat f)}$$
+    <p class="formula-note">关键性质：<strong>对任意固定常数 \(\lambda\in\mathbb{R}\)，\(\mathbb{E}[\hat\theta_{\text{PPI++}}(\lambda)]=\theta\) 均严格无偏</strong>（因为两项中 \(\lambda\mathbb{E}[\hat f]\) 精确抵消）。因此，PPI++ 做的并非“偏差-方差平衡”，而是<strong>在保持严格无偏的前提下最小化方差</strong>。当 \(N\gg n\) 时，代入最优 \(\lambda^*\approx r\sigma_Y/\sigma_f\)，残差方差降到 \(\operatorname{Var}(Y-\lambda^*\hat f)=(1-r^2)\sigma_Y^2\)：当 \(r=0.9\) 时残差方差仅剩 19%（等效人工样本约 5.3 倍），且即便裁判毫无用处（\(r=0\)），\(\lambda^*\to 0\) 也会自动退化为纯人工估计，保证绝不会比纯人工更差。</p>
+  </div>
 
   <div class="bench blue">
     <span class="bench-kicker">Why it works · 一句话直觉</span>
-    <p>纯人工估计是“只用 200 个昂贵标签，无偏但噪声大”；纯裁判估计是“用 100 万个便宜读数，稳定但整体偏”；PPI 把两者拼起来：<strong>用 100 万个读数确定形状，用 200 个标签校正零点</strong>。它不是简单平均，而是让两部分各自承担自己擅长的误差。</p>
+    <p>纯人工估计用 200 个昂贵标签换来无偏但宽的区间；纯裁判估计用 100 万个便宜读数换来极窄但偏移的区间；PPI / PPI++ 把两者各取所长：<strong>用 100 万个读数稳定方差，用 200 个标签校正零点</strong>，并由 \(\lambda^*\) 控制对裁判信号的信任权重。</p>
   </div>
 
-  <p>PPI 也不是没有假设。黄金集必须来自目标总体，最好分层抽样；裁判分数必须在黄金集上可计算；如果黄金集是多阶段抽样或存在域名聚类，方差计算要考虑聚类效应，不能直接把每条页面当独立样本。更进一步，PPI++ 会用一个可调系数 \(\lambda\) 对预测项做功率调优，在偏差与方差之间取得更优的平衡；工业落地时值得优先尝试。</p>
+  <p>PPI 系列方法同样有适用前提：黄金集必须与无标签目标总体同分布（最好分层抽样且与无标签集独立，防止把黄金样本混入无标签均值中破坏独立性）；如果存在域名聚类，标准误必须按聚类稳健方式计算。工程落地时，优先采用带 \(\lambda^*\) 自动调优的 <strong>PPI++</strong>，避免弱裁判下标准 PPI（\(\lambda=1\)）反增方差的风险。</p>
 
   <div class="table-wrap">
     <table class="data-table">
@@ -2339,12 +2336,12 @@ details .details-body p:last-child{margin-bottom:0}
           <input id="e3N" type="range" min="50" max="1000" value="200" step="10">
         </div>
         <div class="control">
-          <label class="control-label" for="e3Bias"><b>裁判系统偏差 b</b><output id="e3BiasOut">+8pp</output></label>
-          <input id="e3Bias" type="range" min="-12" max="15" value="8" step="1">
+          <label class="control-label" for="e3Bias"><b>裁判系统偏差 b</b><output id="e3BiasOut">+7.6pp</output></label>
+          <input id="e3Bias" type="range" min="-12" max="15" value="7.6" step="0.1">
         </div>
         <div class="control">
-          <label class="control-label" for="e3R"><b>Judge–真值相关 r</b><output id="e3ROut">0.82</output></label>
-          <input id="e3R" type="range" min="0.20" max="0.98" value="0.82" step="0.01">
+          <label class="control-label" for="e3R"><b>Judge–真值相关 r</b><output id="e3ROut">0.70</output></label>
+          <input id="e3R" type="range" min="0.20" max="0.98" value="0.70" step="0.01">
         </div>
       </div>
 
@@ -2378,14 +2375,9 @@ details .details-body p:last-child{margin-bottom:0}
   </div>
 
   <h3>什么时候“不校准”反而更诚实</h3>
-  <p>如果裁判的偏差本身不稳定——今天高估 8 个点，明天低估 3 个点，且没有可预测的结构——PPI 的残差纠偏项方差会很大，最终区间可能比纯人工还宽。此时正确做法不是硬做校准，而是承认“全量裁判只能做粗筛，不能给出总体率”，并增加黄金样本或改进裁判。</p>
+  <p>如果裁判的偏差本身不稳定——今天高估 8 个点，明天低估 3 个点，且没有可预测的结构——PPI 的残差纠偏项方差会很大，标准 PPI（\(\lambda=1\)）的区间可能比纯人工还宽。此时应切换 PPI++（自动将 \(\lambda^*\) 压低）或坦承“全量裁判仅适合粗筛，不足以估计总体率”，并增加黄金样本或改进裁判。</p>
 
   <p>另一个边界是<strong>分布偏移</strong>：黄金集来自上周的页面，而这周上线了一个新模板，裁判在新模板上的残差均值完全不同。PPI 的纠偏项只对“与黄金集同分布”的部分有效。标准做法是按模板/域名分层做 PPI，或在新模板上快速补一小批黄金标签，而不是用一个全局残差硬套。</p>
-
-  <div class="pullquote">
-    “大样本负责降低方差，黄金集负责消除偏差。任何声称只靠其中一项就能得到真值的评测系统，都在偷偷假设另一项为零。”
-    <span>—— 本卷的统计底线</span>
-  </div>
 </section>
 <!-- ============================================================
      07 · Industrial loop + Lab 4
@@ -2396,10 +2388,10 @@ details .details-body p:last-child{margin-bottom:0}
     <h2>裁判、黄金集与主动学习：<br>把一次评测变成一台仪器<span class="sub">分层黄金集 · 双盲标定 · 锚点监控 · 不确定性回流。</span></h2>
   </div>
 
-  <p class="lede">一个能上生产的评测系统，不是“一个 prompt + 一个模型”，而是一条闭环：定义质量，采集黄金标签，校准裁判，监控漂移，再把最有价值的不确定样本送回人工。每一环都在降低下一环的成本。</p>
+  <p class="lede">一个能上生产的评测系统是一条持续运转的闭环：定义质量、采集黄金标签、校准裁判、监控漂移，再把最有信息量的不确定样本回流人工，每一环都在压低下一环的成本。</p>
 
   <h3>先看完整闭环</h3>
-  <p>下图是一个面向网页质量的评测飞轮。它的核心不是某个模型，而是<strong>信息的流向</strong>：人工标签不是一次性投入，而是被主动选择、持续回流、用于校准和蒸馏的资产。</p>
+  <p>下图是一个面向网页质量的评测飞轮，其核心在于<strong>信息的闭环流动</strong>：人工标签会被主动选择并持续回流，同时用于校准与蒸馏。</p>
 
   <svg viewBox="0 0 860 500" style="display:block;width:100%;height:auto;margin:28px 0;border:1px solid var(--line);border-radius:16px;background:rgba(251,248,241,.4)" role="img" aria-label="网页质量评测闭环：分层黄金集、Rubric 迭代、线上双流监控、主动学习、再校准与决策门禁形成循环。">
     <defs>
@@ -2411,73 +2403,73 @@ details .details-body p:last-child{margin-bottom:0}
         <stop offset="1" stop-color="#f0eadf"/>
       </radialGradient>
     </defs>
-    <text x="36" y="38" font-family="SFMono-Regular,Consolas,monospace" font-size="9" letter-spacing="2" fill="#8f2441">THE MEASUREMENT LOOP / 评测飞轮</text>
-    <text x="824" y="38" text-anchor="end" font-family="SFMono-Regular,Consolas,monospace" font-size="7.5" letter-spacing="1" fill="#948b7e">CADENCE: WEEKLY / MONTHLY</text>
+    <text x="36" y="38" font-family="SFMono-Regular,Consolas,monospace" font-size="14" letter-spacing="2" fill="#8f2441">THE MEASUREMENT LOOP / 评测飞轮</text>
+    <text x="824" y="38" text-anchor="end" font-family="SFMono-Regular,Consolas,monospace" font-size="13.5" letter-spacing="1" fill="#948b7e">CADENCE: WEEKLY / MONTHLY</text>
     <line x1="36" y1="51" x2="824" y2="51" stroke="#1b1b1f" stroke-opacity=".1"/>
 
     <circle cx="430" cy="262" r="82" fill="url(#loopGlow)" stroke="#b87c1e" stroke-opacity=".35"/>
     <circle cx="430" cy="262" r="65" fill="none" stroke="#1b1b1f" stroke-opacity=".08" stroke-dasharray="2 5"/>
     <text x="430" y="251" text-anchor="middle" font-family="Iowan Old Style,Palatino,serif" font-size="18" fill="#1b1b1f">Calibrated</text>
     <text x="430" y="274" text-anchor="middle" font-family="Iowan Old Style,Palatino,serif" font-size="18" fill="#1b1b1f">Judge</text>
-    <text x="430" y="294" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="6.5" letter-spacing="1.2" fill="#b87c1e">BIAS ≤ BUDGET</text>
+    <text x="430" y="294" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="12.5" letter-spacing="1" fill="#b87c1e">BIAS ≤ BUDGET</text>
 
     <!-- nodes -->
     <g>
-      <rect x="326" y="76" width="208" height="62" rx="10" fill="#fbf8f1" stroke="#175c7a" stroke-opacity=".32"/>
-      <circle cx="352" cy="107" r="11" fill="#175c7a" opacity=".1"/>
-      <text x="352" y="111" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="8" fill="#175c7a">01</text>
-      <text x="374" y="103" font-family="Iowan Old Style,Palatino,serif" font-size="14" fill="#1b1b1f">分层黄金集</text>
-      <text x="374" y="120" font-family="SFMono-Regular,Consolas,monospace" font-size="6.5" fill="#70685f">DOMAIN · LANG · TYPE · LENGTH</text>
+      <rect x="306" y="76" width="248" height="62" rx="10" fill="#fbf8f1" stroke="#175c7a" stroke-opacity=".32"/>
+      <circle cx="332" cy="107" r="12" fill="#175c7a" opacity=".1"/>
+      <text x="332" y="111.5" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="13" fill="#175c7a">01</text>
+      <text x="354" y="102" font-family="Iowan Old Style,Palatino,serif" font-size="15" fill="#1b1b1f">分层黄金集</text>
+      <text x="354" y="121" font-family="SFMono-Regular,Consolas,monospace" font-size="12.2" fill="#70685f">DOMAIN · LANG · TYPE</text>
     </g>
     <g>
-      <rect x="640" y="152" width="184" height="62" rx="10" fill="#fbf8f1" stroke="#8f2441" stroke-opacity=".3"/>
-      <circle cx="666" cy="183" r="11" fill="#8f2441" opacity=".08"/>
-      <text x="666" y="187" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="8" fill="#8f2441">02</text>
-      <text x="688" y="179" font-family="Iowan Old Style,Palatino,serif" font-size="14" fill="#1b1b1f">Rubric 迭代</text>
-      <text x="688" y="196" font-family="SFMono-Regular,Consolas,monospace" font-size="6.5" fill="#70685f">ANCHORS · PROMPT · PANEL</text>
+      <rect x="616" y="152" width="212" height="62" rx="10" fill="#fbf8f1" stroke="#8f2441" stroke-opacity=".3"/>
+      <circle cx="642" cy="183" r="12" fill="#8f2441" opacity=".08"/>
+      <text x="642" y="187.5" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="13" fill="#8f2441">02</text>
+      <text x="664" y="178" font-family="Iowan Old Style,Palatino,serif" font-size="15" fill="#1b1b1f">Rubric 迭代</text>
+      <text x="664" y="197" font-family="SFMono-Regular,Consolas,monospace" font-size="12.2" fill="#70685f">ANCHORS · PANEL</text>
     </g>
     <g>
-      <rect x="640" y="312" width="184" height="62" rx="10" fill="#fbf8f1" stroke="#b87c1e" stroke-opacity=".34"/>
-      <circle cx="666" cy="343" r="11" fill="#b87c1e" opacity=".1"/>
-      <text x="666" y="347" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="8" fill="#9c6715">03</text>
-      <text x="688" y="339" font-family="Iowan Old Style,Palatino,serif" font-size="14" fill="#1b1b1f">双流监控</text>
-      <text x="688" y="356" font-family="SFMono-Regular,Consolas,monospace" font-size="6.5" fill="#70685f">PROD · CANARY · SHADOW</text>
+      <rect x="616" y="312" width="212" height="62" rx="10" fill="#fbf8f1" stroke="#b87c1e" stroke-opacity=".34"/>
+      <circle cx="642" cy="343" r="12" fill="#b87c1e" opacity=".1"/>
+      <text x="642" y="347.5" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="13" fill="#9c6715">03</text>
+      <text x="664" y="338" font-family="Iowan Old Style,Palatino,serif" font-size="15" fill="#1b1b1f">双流监控</text>
+      <text x="664" y="357" font-family="SFMono-Regular,Consolas,monospace" font-size="12.2" fill="#70685f">PROD · CALIBRATION</text>
     </g>
     <g>
-      <rect x="326" y="386" width="208" height="62" rx="10" fill="#fbf8f1" stroke="#28734f" stroke-opacity=".32"/>
-      <circle cx="352" cy="417" r="11" fill="#28734f" opacity=".1"/>
-      <text x="352" y="421" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="8" fill="#28734f">04</text>
-      <text x="374" y="413" font-family="Iowan Old Style,Palatino,serif" font-size="14" fill="#1b1b1f">主动学习回流</text>
-      <text x="374" y="430" font-family="SFMono-Regular,Consolas,monospace" font-size="6.5" fill="#70685f">UNCERTAINTY · DISAGREEMENT</text>
+      <rect x="306" y="386" width="248" height="62" rx="10" fill="#fbf8f1" stroke="#28734f" stroke-opacity=".32"/>
+      <circle cx="332" cy="417" r="12" fill="#28734f" opacity=".1"/>
+      <text x="332" y="421.5" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="13" fill="#28734f">04</text>
+      <text x="354" y="412" font-family="Iowan Old Style,Palatino,serif" font-size="15" fill="#1b1b1f">主动学习回流</text>
+      <text x="354" y="431" font-family="SFMono-Regular,Consolas,monospace" font-size="12.2" fill="#70685f">UNCERTAINTY · DIVERSITY</text>
     </g>
     <g>
-      <rect x="40" y="312" width="184" height="62" rx="10" fill="#fbf8f1" stroke="#70685f" stroke-opacity=".28"/>
-      <circle cx="66" cy="343" r="11" fill="#70685f" opacity=".08"/>
-      <text x="66" y="347" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="8" fill="#70685f">05</text>
-      <text x="88" y="339" font-family="Iowan Old Style,Palatino,serif" font-size="14" fill="#1b1b1f">再校准</text>
-      <text x="88" y="356" font-family="SFMono-Regular,Consolas,monospace" font-size="6.5" fill="#70685f">RG · PPI · QWK · BOOTSTRAP</text>
+      <rect x="32" y="312" width="212" height="62" rx="10" fill="#fbf8f1" stroke="#70685f" stroke-opacity=".28"/>
+      <circle cx="58" cy="343" r="12" fill="#70685f" opacity=".08"/>
+      <text x="58" y="347.5" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="13" fill="#70685f">05</text>
+      <text x="80" y="338" font-family="Iowan Old Style,Palatino,serif" font-size="15" fill="#1b1b1f">再校准</text>
+      <text x="80" y="357" font-family="SFMono-Regular,Consolas,monospace" font-size="12.2" fill="#70685f">RG · PPI++ · QWK</text>
     </g>
     <g>
-      <rect x="40" y="152" width="184" height="62" rx="10" fill="#fbf8f1" stroke="#28734f" stroke-opacity=".3"/>
-      <circle cx="66" cy="183" r="11" fill="#28734f" opacity=".08"/>
-      <text x="66" y="187" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="8" fill="#28734f">06</text>
-      <text x="88" y="179" font-family="Iowan Old Style,Palatino,serif" font-size="14" fill="#1b1b1f">决策门禁</text>
-      <text x="88" y="196" font-family="SFMono-Regular,Consolas,monospace" font-size="6.5" fill="#70685f">SHIP / HOLD / ESCALATE</text>
+      <rect x="32" y="152" width="212" height="62" rx="10" fill="#fbf8f1" stroke="#28734f" stroke-opacity=".3"/>
+      <circle cx="58" cy="183" r="12" fill="#28734f" opacity=".08"/>
+      <text x="58" y="187.5" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="13" fill="#28734f">06</text>
+      <text x="80" y="178" font-family="Iowan Old Style,Palatino,serif" font-size="15" fill="#1b1b1f">决策门禁</text>
+      <text x="80" y="197" font-family="SFMono-Regular,Consolas,monospace" font-size="12.2" fill="#70685f">SHIP / HOLD / ESCALATE</text>
     </g>
 
-    <!-- arrows -->
-    <path d="M538 107h72c18 0 30 10 30 28v12" fill="none" stroke="#70685f" stroke-opacity=".42" stroke-width="1.2" marker-end="url(#loopArrow)"/>
-    <path d="M732 218v72c0 12-8 18-20 18h-12" fill="none" stroke="#70685f" stroke-opacity=".42" stroke-width="1.2" marker-end="url(#loopArrow)"/>
-    <path d="M640 343h-72c-18 0-30 12-30 30v10" fill="none" stroke="#70685f" stroke-opacity=".42" stroke-width="1.2" marker-end="url(#loopArrow)"/>
-    <path d="M326 417h-72c-18 0-30-10-30-28v-10" fill="none" stroke="#70685f" stroke-opacity=".42" stroke-width="1.2" marker-end="url(#loopArrow)"/>
-    <path d="M224 343v-72c0-12 8-18 20-18h12" fill="none" stroke="#70685f" stroke-opacity=".42" stroke-width="1.2" marker-end="url(#loopArrow)"/>
-    <path d="M132 218v-72c0-12 8-18 20-18h68" fill="none" stroke="#70685f" stroke-opacity=".42" stroke-width="1.2" marker-end="url(#loopArrow)"/>
+    <!-- arrows: 01→02→03→04→05→06→01 cleanly edge-to-edge -->
+    <path d="M554 107 H702 Q722 107 722 127 V147" fill="none" stroke="#70685f" stroke-opacity=".55" stroke-width="1.5" marker-end="url(#loopArrow)"/>
+    <path d="M722 214 V307" fill="none" stroke="#70685f" stroke-opacity=".55" stroke-width="1.5" marker-end="url(#loopArrow)"/>
+    <path d="M722 374 V397 Q722 417 702 417 H559" fill="none" stroke="#70685f" stroke-opacity=".55" stroke-width="1.5" marker-end="url(#loopArrow)"/>
+    <path d="M306 417 H158 Q138 417 138 397 V379" fill="none" stroke="#70685f" stroke-opacity=".55" stroke-width="1.5" marker-end="url(#loopArrow)"/>
+    <path d="M138 312 V219" fill="none" stroke="#70685f" stroke-opacity=".55" stroke-width="1.5" marker-end="url(#loopArrow)"/>
+    <path d="M138 152 V127 Q138 107 158 107 H301" fill="none" stroke="#70685f" stroke-opacity=".55" stroke-width="1.5" marker-end="url(#loopArrow)"/>
 
-    <text x="430" y="481" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="7" letter-spacing="1" fill="#948b7e">HUMAN LABELS ARE NOT A COST CENTER — THEY ARE THE CALIBRATION STANDARD</text>
+    <text x="430" y="481" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="13" letter-spacing=".8" fill="#948b7e">HUMAN LABELS ARE THE CALIBRATION STANDARD OF THE LOOP</text>
   </svg>
 
-  <h3>黄金集：不是“抽一批”，而是“搭一个微型总体”</h3>
-  <p>黄金集的目标不是“多”，而是<strong>代表</strong>。一个 500 条的分层黄金集，通常比 5000 条从大站随手抓的样本更有价值，因为它能告诉你裁判在长尾、非英语、模板化页面上的真实表现。推荐至少按以下维度分层：</p>
+  <h3>黄金集：搭一个可代表全量的微型总体</h3>
+  <p>黄金集的核心价值在于<strong>代表性</strong>，而非单纯堆样本量。一个 500 条的分层黄金集，通常比 5000 条从大站随手抓的样本更有价值，因为它能告诉你裁判在长尾、非英语、模板化页面上的真实表现。推荐至少按以下维度分层：</p>
 
   <div class="table-wrap">
     <table class="data-table">
@@ -2587,7 +2579,7 @@ details .details-body p:last-child{margin-bottom:0}
     </table>
   </div>
 
-  <p>一个务实的路径是“两级架构”：<strong>Frontier 裁判做审计与标定，蒸馏学生做全量扫描，PPI 把两者的结果缝合成无偏估计</strong>。Frontier 不需要跑全量，它只需要在黄金集、主动学习样本和高风险切片上提供高质量标签；学生模型跑全量，负责排序和召回；最后用 PPI 的残差项校正学生的系统偏差。</p>
+  <p>一个务实的路径是“两级架构”：<strong>Frontier 裁判做审计与标定，蒸馏学生做全量扫描，PPI++ 把两者的结果缝合成无偏估计</strong>。蒸馏时如果直接拟合 Frontier 的硬标签（0/1 或整数分），边界样本上的细粒度犹豫会被截断；更高效的做法是<strong>软标签蒸馏（Soft-Label Distillation）</strong>——把教师裁判对各档位的 softmax 概率分布（或带温度平滑的 logprobs 分布）作为监督目标，用交叉熵 / KL 散度训练学生模型（如 DeBERTa / 轻量 Transformer / GBDT）。软标签保留了“像 3 分多一点还是像 4 分多一点”的暗知识，通常能用更少的教师调用次数换来更平滑的决策边界和更好的校准度。学生模型跑全量后，再用黄金集上的残差项通过 PPI++ 校正学生的系统偏差。</p>
 
   <div class="amberbox">
     <span class="note-k">一笔示意账</span>
@@ -2599,26 +2591,26 @@ details .details-body p:last-child{margin-bottom:0}
     <div class="lab-head">
       <div>
         <div class="lab-kicker">Laboratory 04 · Active Learning Loop</div>
-        <h3 class="lab-title" style="padding:0;margin:0">同样 50 条人工预算，花在哪里更值？</h3>
-        <p class="lab-sub">80 篇待检网页，隐藏真实质量。每推进一轮，两种策略各获得 10 条人工标签。随机抽样与“不确定性 + 分层探索”会把预算花出完全不同的边际收益。</p>
+        <h3 class="lab-title" style="padding:0;margin:0">同样 40 条人工预算，花在哪里更值？</h3>
+        <p class="lab-sub">80 篇模拟网页严格拆分为 <strong>50 篇候选池 + 30 篇独立 hold-out 评估集</strong>。每推进一轮，两种策略各从候选池获得 8 条人工标签，但 F1 与 κ 仅在从未参与训练的 30 篇独立评估集上计算，彻底杜绝训练集自评泄漏。</p>
       </div>
       <div class="lab-seal" aria-hidden="true">ACTIVE<br>LOOP<br>NO.04</div>
     </div>
     <div class="lab-body">
       <div class="e4-legend">
-        <span><i style="background:var(--olive)"></i>隐藏：优质页</span>
-        <span><i style="background:var(--wine)"></i>隐藏：低质页</span>
+        <span><i style="background:var(--olive)"></i>候选池：优质页</span>
+        <span><i style="background:var(--wine)"></i>候选池：低质页</span>
         <span><i style="background:var(--amber)"></i>主动学习选中</span>
         <span><i style="background:var(--blue)"></i>随机抽样选中</span>
-        <span>半透明点 = 未标注</span>
+        <span>空心方块 = 独立 hold-out 评估集（30 篇）</span>
       </div>
 
       <div class="e4-progress" aria-hidden="true"><span id="e4Progress" style="width:0%"></span></div>
-      <div class="e4-budget"><span id="e4Budget">已花人工预算：0 / 50</span><span id="e4Round">ROUND 0 / 5</span></div>
+      <div class="e4-budget"><span id="e4Budget">已花人工预算：0 / 40（候选池 50 篇）</span><span id="e4Round">ROUND 0 / 5</span></div>
       <div class="lab-actions" style="margin-top:10px">
-        <button type="button" class="btn primary" id="e4Next">推进一轮（+10 条）</button>
+        <button type="button" class="btn primary" id="e4Next">推进一轮（+8 条）</button>
         <button type="button" class="btn small" id="e4Reset">重置实验</button>
-        <span style="font-size:.66rem;color:var(--faint)">先点 1–2 轮，观察 F1 与 κ；再点满 5 轮，比较最终差距。</span>
+        <span style="font-size:0.83rem;color:var(--faint)">每轮仅在独立 30 篇测试集上评测泛化 F1 与 κ。</span>
       </div>
 
       <div class="e4-wrap" style="margin-top:16px">
@@ -2663,11 +2655,11 @@ details .details-body p:last-child{margin-bottom:0}
 
       <div class="e4-curves">
         <div class="e4-curves-head"><b>学习曲线</b><span>实线 = 主动学习 · 虚线 = 随机</span></div>
-        <svg id="e4Curves" viewBox="0 0 760 240" role="img" aria-label="主动学习与随机抽样的 F1 和 kappa 学习曲线"></svg>
+        <svg id="e4Curves" viewBox="0 0 760 262" role="img" aria-label="主动学习与随机抽样的 F1 和 kappa 学习曲线"></svg>
       </div>
 
-      <div class="e4-gain" id="e4Gain" aria-live="polite">还没有人工标签。点击“推进一轮”，观察两种策略如何用同样的 10 条预算换取不同的信息量。</div>
-      <p class="lab-foot"><b>读法：</b>画布上是 80 个模拟网页，x = 语义得分，y = 结构/深度得分；隐藏质量由两者共同决定，右上优质区与左下低质区之间的边界附近更难分。分类器为 5-NN 局部模型；主动学习每轮选 6 个模型最不确定的样本 + 4 个按 4×4 空间分层的探索样本；随机策略不做分层。两种策略使用固定随机种子，结果可复现，但单次模拟不能替代真实 A/B 评测。</p>
+      <div class="e4-gain" id="e4Gain" aria-live="polite">还没有人工标签。点击“推进一轮”，观察两种策略如何用同样的 8 条预算在独立 hold-out 集上换取不同的泛化收益。</div>
+      <p class="lab-foot"><b>读法：</b>80 个模拟网页按类别分层切分为 50 篇候选池（圆点）与 30 篇独立 hold-out 评估集（空心方块），x = 语义得分，y = 结构/深度得分。两种策略均只能从 50 篇候选池抽取人工标签，F1 与 κ 严格在 30 篇独立评估集上计算，消除训练集自评虚高。分类器为 5-NN 局部模型；主动学习每轮选 5 个最不确定样本 + 3 个 4×4 空间分层探索样本；随机策略不做分层。</p>
     </div>
   </div>
 
@@ -2713,7 +2705,7 @@ details .details-body p:last-child{margin-bottom:0}
 <span class="c-key">def</span> <span class="c-fn">quadratic_weighted_kappa</span>(a, b, k=<span class="c-num">5</span>):
     <span class="c-com"># ordinal labels in 1..k; far misses are penalized quadratically</span>
     n = len(a)
-    <span class="c-key">assert</span> n == len(b) <span class="c-key">and</span> n &gt; 0
+    <span class="c-key">assert</span> n == len(b) <span class="c-key">and</span> n &gt; <span class="c-num">0</span> <span class="c-key">and</span> k &gt; <span class="c-num">1</span>
     obs = [[<span class="c-num">0</span>] * k <span class="c-key">for</span> _ <span class="c-key">in</span> range(k)]
     <span class="c-key">for</span> x, y <span class="c-key">in</span> zip(a, b):
         obs[x - <span class="c-num">1</span>][y - <span class="c-num">1</span>] += <span class="c-num">1</span>
@@ -2729,15 +2721,15 @@ details .details-body p:last-child{margin-bottom:0}
     <span class="c-com"># each arg is the winner observed in that presentation order</span>
     <span class="c-key">return</span> a_first <span class="c-key">if</span> a_first == b_first <span class="c-key">else</span> <span class="c-str">"TIE"</span>
 
-<span class="c-key">def</span> <span class="c-fn">ppi</span>(y, f_lab, f_all, z=<span class="c-num">1.96</span>):
-    <span class="c-com"># y: gold labels (0/1); f_lab: judge scores on them; f_all: all predictions</span>
-    n, N = len(y), len(f_all)
-    <span class="c-key">assert</span> len(f_lab) == n <span class="c-key">and</span> n &gt; <span class="c-num">1</span> <span class="c-key">and</span> N &gt; <span class="c-num">0</span>
+<span class="c-key">def</span> <span class="c-fn">ppi</span>(y, f_lab, f_unlab, z=<span class="c-num">1.96</span>):
+    <span class="c-com"># y: gold labels; f_lab: judge on gold; f_unlab: judge on DISJOINT unlabeled set</span>
+    n, N = len(y), len(f_unlab)
+    <span class="c-key">assert</span> len(f_lab) == n <span class="c-key">and</span> n &gt; <span class="c-num">1</span> <span class="c-key">and</span> N &gt; <span class="c-num">1</span>
     mean = <span class="c-key">lambda</span> v: sum(v) / len(v)
-    var = <span class="c-key">lambda</span> v: sum((x - mean(v)) ** 2 <span class="c-key">for</span> x <span class="c-key">in</span> v) / (len(v) - <span class="c-num">1</span>)
+    var = <span class="c-key">lambda</span> v: sum((x - mean(v)) ** <span class="c-num">2</span> <span class="c-key">for</span> x <span class="c-key">in</span> v) / (len(v) - <span class="c-num">1</span>)
     residual = [yi - fi <span class="c-key">for</span> yi, fi <span class="c-key">in</span> zip(y, f_lab)]
-    theta = mean(f_all) + mean(residual)
-    se = sqrt(var(f_all) / N + var(residual) / n)
+    theta = mean(f_unlab) + mean(residual)
+    se = sqrt(var(f_unlab) / N + var(residual) / n)
     <span class="c-key">return</span> {<span class="c-str">"theta"</span>: theta, <span class="c-str">"se"</span>: se,
             <span class="c-str">"lo"</span>: theta - z * se, <span class="c-str">"hi"</span>: theta + z * se}
 
@@ -2753,33 +2745,19 @@ details .details-body p:last-child{margin-bottom:0}
     <span class="c-fn">print</span>({k: <span class="c-fn">round</span>(v, <span class="c-num">3</span>) <span class="c-key">for</span> k, v <span class="c-key">in</span> out.items()})</code></pre>
   </div>
 
-  <p>QWK 的逻辑可以逐行对照公式：<code>obs</code> 是计数矩阵；<code>num</code> 是观测加权和；<code>exp</code> 是期望加权和，使用 \(\text{行和}_i\times\text{列和}_j/n\)；<code>den = n - exp</code> 对应分母。实现故意保持“手工展开”，因为矩阵库的向量化会让公式与代码之间的距离变远。生产版还应加入类别越界检查、bootstrap 置信区间和单元测试。</p>
+  <p>注意两个防御性边界：第一，<code>quadratic_weighted_kappa</code> 断言 <code>k &gt; 1</code>，避免单类量表在分母 <code>(k - 1) ** 2</code> 处除零；第二，<code>ppi</code> 断言 <code>N &gt; 1</code>（计算无偏样本方差需要 <code>N - 1</code>），且第三个参数命名为 <code>f_unlab</code>——它必须是与黄金集<strong>互不相交</strong>的无标签预测集，否则两项协方差不为零，直接相加的方差公式会低估或扭曲标准误。</p>
 
-  <p>注意 Swap 函数的参数语义：<code>a_first</code> 是“A 在第一位”时的胜者，<code>b_first</code> 是“B 在第一位”时的胜者。只有两者相同才返回胜者；否则返回 <code>TIE</code>。如果你把第二个参数误传成“B 是否获胜”的布尔值，整个逻辑会静默出错——这类语义错误比语法错误更难发现。</p>
+  <p>同样注意 Swap 函数的参数语义：<code>a_first</code> 是“A 在第一位”时的胜者，<code>b_first</code> 是“B 在第一位”时的胜者。只有两者相同才返回胜者；否则返回 <code>TIE</code>。如果把第二个参数误传成“B 是否获胜”的布尔值，整个逻辑会静默出错。</p>
 
   <h3>示例输出与解释</h3>
   <div class="code-out">
     <b>kappa 0.467</b> · 8 条样本上的一致，扣除偶然后属于中等；样本太小，不能当作稳定估计。<br>
     <b>qwk 0.758</b> · 8 对评分中，5→4 只扣少量；QWK 高于普通 κ 是预期行为，因为近距离误差被宽容。<br>
     <b>swap TIE</b> · A 在前时 A 胜、B 在前时 B 胜，说明位置影响了判决，不能给 A 记胜。<br>
-    <b>ppi {'theta': 0.62, 'se': 0.204, ...}</b> · 全量裁判均值 0.82，黄金残差把整体零点拉回约 0.62；n=5 的区间很宽，正是“黄金集太小”的警告。
+    <b>ppi {'theta': 0.62, 'se': 0.204, ...}</b> · 无标签集裁判均值 0.82，黄金残差把整体零点拉回 0.62；n=5 的区间极宽，正是“黄金集太小”的直接警告。
   </div>
 
-  <p>这段代码的价值不在“能跑”，而在“能被质疑”。当同事问“κ 为什么是 0.5”时，你可以把 8 条标签、混淆矩阵和公式一起摊开；当老板问“PPI 的区间为什么这么窄”时，你可以指出 \(s_r^2/n\) 与 \(s_f^2/N\) 各自贡献了多少。可审计性，是评测系统最重要的工程属性之一。</p>
-
-  <h3>接到生产前，至少补上这些</h3>
-  <ul>
-    <li><strong>bootstrap 区间</strong>：κ、QWK、PPI 都应给出重采样区间，尤其是小黄金集。</li>
-    <li><strong>分层与聚类</strong>：按域名/模板分层计算，聚类稳健标准误；不要把同一域名的 100 个页面当 100 个独立样本。</li>
-    <li><strong>缺失与弃权</strong>：裁判输出 <code>INSUFFICIENT</code> 时不能静默丢弃，否则会引入选择偏差；应单独统计弃权率。</li>
-    <li><strong>版本元数据</strong>：模型名、版本、prompt hash、rubric 版本、温度、日期，必须与每条分数一起落库。</li>
-    <li><strong>测试用例</strong>：至少覆盖全一致、全不一致、单类、极端不平衡、空输入、越界标签。</li>
-  </ul>
-
-  <div class="pullquote">
-    “统计代码的第一要求不是快，而是<em>在被怀疑时能自证</em>。一行无法解释的 magic number，比一个错误的公式更危险。”
-    <span>—— 代码评审笔记</span>
-  </div>
+  <p>这段代码的价值在于<strong>可审计</strong>：当同事问“κ 为什么是 0.5”或“PPI 的区间为什么这么窄”时，可以把标签、混淆矩阵和 \(s_r^2/n\)、\(s_f^2/N\) 两项方差拆出来逐行核对。接到生产前，再补上四件工程配套：小黄金集的 bootstrap 区间、按域名/模板的分层与聚类稳健标准误、<code>INSUFFICIENT</code> 弃权率单独统计（禁止静默丢弃），以及把模型版本/prompt hash/rubric 版本与每条分数绑定落库。</p>
 </section>
 <!-- ============================================================
      09 · Playbook
@@ -2787,62 +2765,47 @@ details .details-body p:last-child{margin-bottom:0}
 <section class="section reveal" id="playbook">
   <div class="section-head">
     <div class="section-label"><span class="no">09 / PLAYBOOK</span>裁判手册</div>
-    <h2>上线之前，<br>先问完这十二个问题<span class="sub">一份能贴在墙上的检查表，以及五种最常见的翻车姿势。</span></h2>
+    <h2>上线前的十二问与故障排查<span class="sub">按生命周期检查，按症状定位根因。</span></h2>
   </div>
 
-  <p class="lede">评测系统的失败往往不是“模型不够强”，而是“问题没有被定义、偏差没有被测量、漂移没有被发现”。下面这份清单按评测生命周期排列，任何一项答不上来，都不应该把分数写进对外周报。</p>
+  <p class="lede">评测系统的失败通常源于问题未定义、偏差未测量或漂移未告警。下面按评测生命周期列出上线检查表与常见排障路径。</p>
 
   <h3>十二问检查表</h3>
   <ol class="checklist">
-    <li><b>目标构念是什么？</b> 用一句话说明你要测的质量维度；如果这句话里出现“综合体验”“整体不错”，回去重写。</li>
-    <li><b>Rubric 的每个维度都能被独立观察吗？</b> 两个训练有素的标注员在不讨论的情况下，能否按同一判据得到相近结论？</li>
-    <li><b>锚点样本覆盖边界了吗？</b> 至少包含：短而准、长而空、排版好但事实错、排版差但一手干货、截断页、编造引用页。</li>
-    <li><b>量表档位是否超过噪声尺度？</b> 如果 3/4/5 的区分不稳定，先退到 3 档或二元清单，不要用 10 档制造虚假精度。</li>
-    <li><b>人类-人类一致性是多少？</b> 有没有 QWK / Krippendorff's α 与置信区间？没有这个上限，所有“模型达到 0.9”都缺乏参照。</li>
-    <li><b>是否做了 Swap？</b> 正反位置各判一次；平局率与翻转率是否在可接受范围？不要只报单侧胜率。</li>
-    <li><b>长度、格式、来源是否被控制？</b> 有没有长度受控胜率、盲化渲染、跨家族裁判？</li>
-    <li><b>黄金集与全量同分布吗？</b> 分层维度、抽样权重、近重复去重、封存测试集是否真正隔离？</li>
-    <li><b>置信区间怎么算？</b> κ、QWK、PPI 是否给区间？是否考虑了域名聚类与小样本？</li>
-    <li><b>漂移如何被看见？</b> 固定锚点、模型版本、prompt hash、周度复校、三类漂移告警是否就位？</li>
-    <li><b>人工预算花在哪里？</b> 是随机抽，还是按不确定性/分歧/多样性主动选择？有没有探索比例防止盲区？</li>
-    <li><b>错误的代价是什么？</b> 假阳性与假阴性谁更贵？这个代价是否反映在阈值、人工复核队列和自动动作上？</li>
+    <li><b>目标构念是什么？</b> 用可观察属性定义质量维度，剔除“综合体验”“整体不错”等空泛词。</li>
+    <li><b>Rubric 是否可独立复现？</b> 两名标注员在不讨论的情况下，能否按同一判据得到相近结论？</li>
+    <li><b>锚点是否覆盖对抗边界？</b> 至少含短而准、长而空、排版好但事实错、截断页、编造引用页。</li>
+    <li><b>量表档位是否超过噪声尺度？</b> 3/4/5 分区分不稳时退到 3 档或二元清单，避免 10 档伪精度。</li>
+    <li><b>人类一致性上限是多少？</b> 先测出人类间 QWK / Krippendorff's α 及区间，再定模型目标。</li>
+    <li><b>成对评测是否做了 Swap？</b> 正反位置各判一次，同时汇报翻转率与平局率。</li>
+    <li><b>长度、格式、同族偏好是否受控？</b> 配套长度受控胜率、盲化渲染与跨家族裁判面板。</li>
+    <li><b>黄金集是否与全量同分布？</b> 检查分层权重、域名/模板分组去重、封存测试集隔离。</li>
+    <li><b>不确定度是否量化？</b> κ、QWK、PPI++ 均给置信区间，并考虑域名聚类效应。</li>
+    <li><b>三类漂移如何告警？</b> 固定锚点监控仪器漂移，分布监控数据漂移，定期复核概念漂移。</li>
+    <li><b>人工预算是否主动分配？</b> 用“不确定性/分歧 + 分层随机探索”替代纯随机抽检。</li>
+    <li><b>阈值是否匹配业务误判代价？</b> 明确 FP 与 FN 成本比，分别对应人工复核队列与自动动作。</li>
   </ol>
 
-  <h3>五种翻车姿势与第一反应</h3>
+  <h3>故障症状与第一动作</h3>
   <div class="table-wrap">
     <table class="data-table">
       <caption>Table 11 · 症状 → 第一检查项</caption>
-      <thead><tr><th style="width:23%">症状</th><th style="width:30%">最可能的根因</th><th>第一动作</th></tr></thead>
+      <thead><tr><th style="width:24%">症状</th><th style="width:32%">最可能的根因</th><th>第一动作</th></tr></thead>
       <tbody>
-        <tr><td>“整体一致率 92%，但线上投诉变多”</td><td>类别不平衡导致的原始一致率虚高；少数类召回差。</td><td>看混淆矩阵、TPR、少数类 F1；不要先调 prompt。</td></tr>
-        <tr><td>“换了个模型，分数整体涨了 0.4”</td><td>量表漂移或 API 静默更新；不是业务改善。</td><td>跑固定锚点；比较同一批页面的跨版本分数；必要时回滚。</td></tr>
-        <tr><td>“A 模型总赢，但看不出哪里好”</td><td>位置偏见、长度偏见或同族偏好。</td><td>Swap + 长度控制 + 跨家族面板；盲化来源与格式。</td></tr>
-        <tr><td>“κ 只有 0.3，但人工都说裁判挺准”</td><td>极端流行率、量表过细、标注员之间本身不一致。</td><td>查流行率与 AC1；算人类上限；退到二元清单。</td></tr>
-        <tr><td>“全量估计的置信区间很窄，但和人工抽检差 8 个点”</td><td>系统性偏差；大样本只缩方差。</td><td>用黄金集做 Rogan–Gladen / PPI；先校零点再报趋势。</td></tr>
+        <tr><td>“总体一致率很高，但线上坏页投诉增多”</td><td>类别不平衡抬高原始一致率，少数类召回不足。</td><td>拆混淆矩阵、TPR 与少数类 F1，切忌先盲调 prompt。</td></tr>
+        <tr><td>“全量均分突然波动 0.4 分”</td><td>量表漂移或 API 静默更新，非业务质量变化。</td><td>核对固定锚点集均分，锁定模型版本并决定是否回滚。</td></tr>
+        <tr><td>“A 方案稳定胜出，但人工看不出优势”</td><td>位置偏见、长度偏见或同族偏好主导判决。</td><td>启用 Swap、长度受控回归、来源盲化与跨家族面板。</td></tr>
+        <tr><td>“κ 仅 0.3 左右，但人工抽检反馈不错”</td><td>极端流行率导致的 κ 悖论，或标注员内部噪声大。</td><td>并查流行率、AC1 与人类上限；必要时退回二元清单。</td></tr>
+        <tr><td>“全量置信区间极窄，却与抽检差好几个点”</td><td>系统性偏差不随样本量 N 衰减。</td><td>用分层黄金集做 Rogan–Gladen 或 PPI++ 零点校准。</td></tr>
       </tbody>
     </table>
   </div>
 
-  <h3>五个“不要”</h3>
   <div class="case">
-    <span class="case-k">评审会上的红线</span>
-    <p><strong>不要把单次采样当稳定结论。</strong> 温度不为 0 时，同一篇页面可能得到不同分数；至少重复 3 次，报告方差。</p>
-    <p><strong>不要用裁判评估自家合成数据并直接汇报。</strong> 同族偏好会系统性抬高；必须用跨家族面板或人工黄金集。</p>
-    <p><strong>不要丢掉“无法判断”的样本。</strong> 弃权率本身就是重要指标；静默丢弃会改变分布，让指标看起来更好。</p>
-    <p><strong>不要用测试集调 prompt。</strong> 一旦用于迭代，它就不再是测试集；留一份封存集，季度才打开。</p>
-    <p><strong>不要把 κ 当作准确率。</strong> κ 衡量超出偶然的一致，不告诉你假阳性与假阴性各有多少，也不保证业务效用。</p>
+    <span class="case-k">评审会必带的四张图与五条红线</span>
+    <p><strong>四张图：</strong>① 总体与关键切片的混淆矩阵 / F1；② 过去 12 周固定锚点漂移曲线（标出模型版本变更点）；③ 长度/位置诊断与 Swap 翻转率；④ 纯人工、未校准裁判与 PPI++ 三线对比及 95% 区间。</p>
+    <p><strong>五条红线：</strong>不把温度 &gt; 0 的单次采样当结论；不用单一自家模型自评合成数据；不静默丢弃 <code>INSUFFICIENT</code> 弃权样本；不用封存测试集调 prompt；不把 κ 等同于业务准确率。</p>
   </div>
-
-  <h3>一次评审会，应该带哪四张图</h3>
-  <p>如果只有十分钟，不要展示模型排行榜。带上这四张图，讨论会立刻从“感觉”进入“证据”：</p>
-  <ul>
-    <li><strong>混淆矩阵 + 切片：</strong>总体与至少三个关键切片的 TPR/TNR、F1。</li>
-    <li><strong>锚点漂移图：</strong>过去 12 周固定锚点的均值与方差，标出模型版本变更点。</li>
-    <li><strong>长度/位置诊断：</strong>胜率随长度差、位置的变化曲线；Swap 翻转率与平局率。</li>
-    <li><strong>校准后的总体估计：</strong>纯人工、未校准裁判、PPI 三条线及 95% 区间，明确标出“业务口径”。</li>
-  </ul>
-
-  <p>这四张图覆盖了构念、信度、偏差与推断四个层面。它们不能保证评测一定正确，但能让错误<strong>无处藏身</strong>——至少，不会藏在一张漂亮的 92% 一致率报表里。</p>
 </section>
 
 <!-- ============================================================
@@ -2851,20 +2814,10 @@ details .details-body p:last-child{margin-bottom:0}
 <section class="section reveal" id="reference">
   <div class="section-head">
     <div class="section-label"><span class="no">10 / REFERENCE</span>速查与自测</div>
-    <h2>如果只记五件事，<br>以及八道自测题<span class="sub">术语、公式、决策规则与一手文献。</span></h2>
+    <h2>速查矩阵、自测题与文献<span class="sub">指标分工、核心自检与一手论文。</span></h2>
   </div>
 
-  <h3>五条主线</h3>
-  <div class="bench">
-    <span class="bench-kicker">Five things worth remembering</span>
-    <p><strong>1. 协议先于 prompt。</strong> 点分、成对、清单的方差结构不同；选错协议，再好的措辞也救不回来。</p>
-    <p><strong>2. 偏差不会随 N 消失。</strong> MSE = 偏差² + 方差；全量扫描只压方差，黄金集才消偏差。</p>
-    <p><strong>3. 一致率不是准确率。</strong> 先看混淆矩阵与少数类 F1，再看 κ；极端不平衡时 κ 会误伤，AC1 也不是免死金牌。</p>
-    <p><strong>4. 有序评分要用有序指标。</strong> QWK 让 5→4 与 5→1 承担不同代价；排序相关不能替代绝对等级一致性。</p>
-    <p><strong>5. 主动学习买的是信息量。</strong> 同样 50 条人工预算，挑边界与分歧样本，通常比随机抽样更快逼近人类上限。</p>
-  </div>
-
-  <h3>速查矩阵</h3>
+  <h3>指标速查矩阵</h3>
   <div class="table-wrap">
     <table class="data-table">
       <caption>Table 12 · 指标与使用场景</caption>
@@ -2877,48 +2830,21 @@ details .details-body p:last-child{margin-bottom:0}
         <tr><td><b>Spearman / Kendall</b></td><td>排序一致性</td><td>模型排行榜、相对比较</td><td>绝对阈值是否可用</td></tr>
         <tr><td><b>TPR / F1</b></td><td>少数类检出与综合效用</td><td>垃圾页、安全、广告</td><td>总体一致率</td></tr>
         <tr><td><b>Rogan–Gladen</b></td><td>二分类流行率逆校准</td><td>固定阈值、q 值稳定</td><td>连续分数、分布漂移</td></tr>
-        <tr><td><b>PPI</b></td><td>全量预测 + 小样本纠偏</td><td>连续分、百万级总体</td><td>黄金集不代表总体时</td></tr>
+        <tr><td><b>PPI / PPI++</b></td><td>全量预测 + 小样本无偏纠偏</td><td>连续分、百万级总体</td><td>黄金集不代表总体时</td></tr>
       </tbody>
     </table>
   </div>
 
-  <h3>术语小抄</h3>
-  <div class="definition">
-    <div class="def-k">Position bias</div>
-    <div class="def-t">位置偏见</div>
-    <p>裁判对第一个或最后一个出现的选项有系统性偏好。用 Swap 与位置随机化检测；矛盾判决记平局，不要计为胜。</p>
-  </div>
-  <div class="definition">
-    <div class="def-k">Verbosity bias</div>
-    <div class="def-t">长度 / 啰嗦偏见</div>
-    <p>裁判偏爱更长、分点更多的文本。用长度控制回归与信息密度 Rubric 反制；网页场景尤其要防 SEO 注水。</p>
-  </div>
-  <div class="definition">
-    <div class="def-k">Prevalence paradox</div>
-    <div class="def-t">κ 悖论</div>
-    <p>类别极度不平衡时，即使 TPR/TNR 都不差，κ 也会被压得很低。应同时看混淆矩阵、少数类 F1 与 AC1。</p>
-  </div>
-  <div class="definition">
-    <div class="def-k">PPI</div>
-    <div class="def-t">Prediction-Powered Inference</div>
-    <p>用全量便宜预测的均值加上小样本残差纠偏，得到无偏且区间更窄的估计。核心假设：黄金集与目标总体同分布。</p>
-  </div>
-  <div class="definition">
-    <div class="def-k">Human ceiling</div>
-    <div class="def-t">人类一致性上限</div>
-    <p>多名标注员之间的一致性，是任务可达到的上限。模型不应被要求超过任务本身的可判定性。</p>
-  </div>
-
   <h3>八道自测</h3>
   <ol class="quiz">
-    <li><span class="q">垃圾页占 5%，一个全判“正常”的裁判原始一致率是多少？它的 κ 是多少？</span><span class="a">原始一致率 95%；κ 的分子为 0，因此 κ=0（若 P_e=0.95）。高一致率完全由多数类撑起。</span></li>
-    <li><span class="q">为什么 1–5 分网页质量评分应优先看 QWK，而不是普通 κ？</span><span class="a">因为等级有距离：5→4 与 5→1 的业务代价不同。QWK 用二次权重让远距离错误重罚，普通 κ 把两者同等看待。</span></li>
-    <li><span class="q">Swap 后 A 在前时 A 胜、B 在前时 B 胜，应记谁赢？</span><span class="a">记平局。两次判决不一致说明结论受位置影响，不能把其中一次当作真实偏好。</span></li>
-    <li><span class="q">一个裁判在全量 100 万页上给出 42% 优质率，95% CI [41.9, 42.1]；人工黄金集显示真实约 35%。问题出在哪？</span><span class="a">问题不是方差，而是偏差。大样本只缩小区间，不消除系统高估；需要混淆矩阵逆校准或 PPI。</span></li>
-    <li><span class="q">Rogan–Gladen 的分母接近 0 意味着什么？</span><span class="a">裁判的灵敏度 + 特异度接近 1，辨别力不优于随机；逆校准会放大噪声，甚至给出负比例，不应硬套公式。</span></li>
-    <li><span class="q">PPI 为什么能比纯人工估计的区间更窄？</span><span class="a">它用 N 条全量预测降低第一项方差，只用 n 条黄金标签估计残差；当裁判与真值高度相关时，残差方差远小于标签本身方差。</span></li>
-    <li><span class="q">两名标注员之间 κ=0.65，模型追到 κ=0.90 为什么可能是坏事？</span><span class="a">因为人类上限只有 0.65-ish；模型可能在拟合个别标注员的噪声或测试集，而不是学习可泛化的质量判断。应先修 Rubric 与裁决流程。</span></li>
-    <li><span class="q">主动学习为什么要保留一部分随机/分层探索样本？</span><span class="a">纯不确定性采样会反复挑边界噪声，忽略长尾与整体分布；探索样本维持覆盖，防止反馈回路与盲区。</span></li>
+    <li><span class="q">垃圾页占 5%，一个全判“正常”的裁判原始一致率是多少？它的 κ 是多少？</span><span class="a">原始一致率 95%；\(P_e=0.95\) 导致分子 \(P_o-P_e=0\)，故 κ=0。高一致率完全由多数类撑起。</span></li>
+    <li><span class="q">为什么 1–5 分网页质量评分应优先看 QWK，而不是普通 κ？</span><span class="a">等级间有距离：5→4 与 5→1 的业务代价不同。QWK 用二次权重重罚远距离错分，普通 κ 把两者同等看待。</span></li>
+    <li><span class="q">Swap 后 A 在前时 A 胜、B 在前时 B 胜，应记谁赢？</span><span class="a">记平局。两次判决相反说明结果受呈现顺序主导，不能把单次结果计为胜出。</span></li>
+    <li><span class="q">全量 100 万页读出 42.6%（95% CI [42.5%, 42.7%]），黄金集显示真实约 35.0%，根源是什么？</span><span class="a">根源在于系统偏差而非抽样方差。大样本仅压缩方差、不消除偏移，需要 Rogan–Gladen 或 PPI++ 纠偏。</span></li>
+    <li><span class="q">Rogan–Gladen 的分母 \(q_1+q_0-1\) 接近 0 意味着什么？</span><span class="a">裁判的灵敏度与特异度之和接近 1，辨别力不优于随机猜测；逆校准会剧烈放大噪声甚至产出负比例，不可硬套。</span></li>
+    <li><span class="q">标准 PPI（\(\lambda=1\)）和 PPI++（最优 \(\lambda^*\)）在方差上有什么关键区别？</span><span class="a">等方差下标准 PPI 残差方差为 \(2(1-r)\sigma_Y^2\)，\(r<0.5\) 时方差反而大于纯人工；PPI++ 在保持任意固定 \(\lambda\) 严格无偏的前提下，用 \(\lambda^*\) 将方差最小化到 \((1-r^2)\sigma_Y^2\)，弱裁判下退化为纯人工而不反伤。</span></li>
+    <li><span class="q">两名标注员之间 κ=0.65，模型追到 κ=0.90 为什么可能是坏事？</span><span class="a">超过人类一致性上限意味着模型在拟合个别标注员的噪声或测试集泄漏，应先修 Rubric 与裁决流程。</span></li>
+    <li><span class="q">主动学习为什么要保留一部分随机/分层探索样本？</span><span class="a">纯不确定性采样容易反复挑边界噪声、忽视长尾分布；分层探索样本维持全空间覆盖，防止盲区与反馈回路。</span></li>
   </ol>
 
   <h3>一手文献与延伸阅读</h3>
@@ -2931,12 +2857,12 @@ details .details-body p:last-child{margin-bottom:0}
     <li><b>Krippendorff, K. (2004).</b> Content Analysis: An Introduction to Its Methodology. <span class="ref-meta">α 的通用框架，支持缺失与多评估者。</span></li>
     <li><b>Rogan &amp; Gladen (1978).</b> Estimating Prevalence from the Results of a Screening Test. <span class="ref-meta">混淆矩阵逆校准的经典来源。</span></li>
     <li><b>Angelopoulos et al. (2023).</b> Prediction-Powered Inference. <span class="ref-meta">Science 2023 · PPI 的点估计、区间与效率增益。</span></li>
-    <li><b>Angelopoulos et al. (2023).</b> PPI++: Efficient Prediction-Powered Inference. <span class="ref-meta">功率调优版本，工程落地值得优先阅读。</span></li>
+    <li><b>Angelopoulos et al. (2023).</b> PPI++: Efficient Prediction-Powered Inference. <span class="ref-meta">最优功率缩放版本，保持无偏同时最小化方差。</span></li>
   </ul>
 
   <div class="bench olive">
-    <span class="bench-kicker">Closing note · 最后一句</span>
-    <p>LLM-as-a-Judge 不会替你消灭判断，它只会把判断的成本从“每一页”降到“每一批”。真正决定评测质量的，仍然是那些老派的问题：<strong>你测了什么、和谁对齐、偏差多大、换一批还成不成立。</strong> 把尺子校准，再让它跑得飞快。</p>
+    <span class="bench-kicker">Closing note · 总结</span>
+    <p>LLM-as-a-Judge 把判断成本从“逐页人工”降到“逐批校准”。决定评测质量的始终是四个基础问题：<strong>测了什么、和谁对齐、系统偏差多大、换一批还是否成立。</strong>先校准尺子，再放大吞吐。</p>
   </div>
 </section>
 <!-- ==== CONTENT ==== -->
@@ -2946,10 +2872,10 @@ details .details-body p:last-child{margin-bottom:0}
 <footer class="footer">
   <div class="footer-inner">
     <div>
-      <p class="footer-mark">校准法庭 · 第 15 号案卷</p>
-      <p>LLM-as-a-Judge 与一致性校准 · 面向网页质量数据工程的统计笔记<br>所有实验均为教学模拟；真实系统请用你的黄金集重新测量。</p>
+      <p class="footer-mark">全站第 20 篇 · LLM-as-a-Judge 与一致性校准</p>
+      <p>面向网页质量数据工程的评测统计笔记<br>所有交互实验均为教学模拟；生产环境请用分层黄金集重新测量。</p>
     </div>
-    <div class="stamp" aria-hidden="true">EX<br>OFFICIO<br>2026</div>
+    <div class="stamp" aria-hidden="true">NO. 20<br>CALIB.<br>2026</div>
   </div>
 </footer>
 
@@ -3127,23 +3053,27 @@ details .details-body p:last-child{margin-bottom:0}
   function pp(v, d) { var n = v * 100; return (n >= 0 ? "+" : "") + n.toFixed(d == null ? 1 : d) + "pp"; }
 
   function calc() {
-    var qW = 0.25 + 2.5 * state.disc / 100;
+    var qW = 2.75 * state.disc / 100;
     var lW = 0.9 * state.len / 100;
     var pW = 1.4 * state.pos / 100;
+    function decideFirst(score, firstLabel, secondLabel) {
+      if (Math.abs(score) < 1e-9) return "TIE";
+      return score > 0 ? firstLabel : secondLabel;
+    }
     return pairs.map(function (pair) {
       var qTerm = qW * (pair.a.q - pair.b.q) / 100;
       var lenTerm = lW * (pair.a.len - pair.b.len) / 100;
-      var pAFirst = sigmoid(1.3 * (qTerm + lenTerm + pW));
-      var pBFirst = sigmoid(1.3 * (-qTerm - lenTerm + pW));
-      var aWinFirst = pAFirst > 0.5;
-      var bWinFirst = pBFirst > 0.5;
-      var aFirstVerdict = aWinFirst ? "A" : "B";
-      var bFirstVerdict = bWinFirst ? "B" : "A";
+      var sAFirst = qTerm + lenTerm + pW;
+      var sBFirst = -qTerm - lenTerm + pW;
+      var pAFirst = sigmoid(1.3 * sAFirst);
+      var pBFirst = sigmoid(1.3 * sBFirst);
+      var aFirstVerdict = decideFirst(sAFirst, "A", "B");
+      var bFirstVerdict = decideFirst(sBFirst, "B", "A");
       var swapVerdict = aFirstVerdict === bFirstVerdict ? aFirstVerdict : "TIE";
-      var pCorrA = sigmoid(1.3 * (qTerm + pW));
-      var pCorrB = sigmoid(1.3 * (-qTerm + pW));
-      var corrAFirst = pCorrA > 0.5 ? "A" : "B";
-      var corrBFirst = pCorrB > 0.5 ? "B" : "A";
+      var sCorrA = qTerm + pW;
+      var sCorrB = -qTerm + pW;
+      var corrAFirst = decideFirst(sCorrA, "A", "B");
+      var corrBFirst = decideFirst(sCorrB, "B", "A");
       var corrVerdict = corrAFirst === corrBFirst ? corrAFirst : "TIE";
       var gold = pair.a.q >= pair.b.q ? "A" : "B";
       return { pair: pair, pAFirst: pAFirst, pBFirst: pBFirst, aFirst: aFirstVerdict, bFirst: bFirstVerdict,
@@ -3199,7 +3129,7 @@ details .details-body p:last-child{margin-bottom:0}
     els.distort.textContent = pp(distortion, 1);
     els.distort.style.color = Math.abs(distortion) > 0.12 ? "var(--wine)" : "var(--olive)";
 
-    var qW = 0.25 + 2.5 * state.disc / 100;
+    var qW = 2.75 * state.disc / 100;
     var lW = 0.9 * state.len / 100;
     var pW = 1.4 * state.pos / 100;
     els.barPosV.textContent = pW.toFixed(2);
@@ -3558,17 +3488,17 @@ details .details-body p:last-child{margin-bottom:0}
     var y = function (v) { return H - B - (v - yMin) / (yMax - yMin) * (H - T - B); };
     var svg = [];
     svg.push('<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="none"></rect>');
-    svg.push('<text x="' + L + '" y="27" font-family="SFMono-Regular,Consolas,monospace" font-size="8.5" letter-spacing="1.6" fill="#8f2441">THREE ESTIMATES · 95% CONFIDENCE INTERVALS</text>');
-    svg.push('<text x="' + (W - R) + '" y="27" text-anchor="end" font-family="SFMono-Regular,Consolas,monospace" font-size="7.5" fill="#948b7e">N = 1,000,000</text>');
+    svg.push('<text x="' + L + '" y="27" font-family="SFMono-Regular,Consolas,monospace" font-size="12.5" letter-spacing="1.6" fill="#8f2441">THREE ESTIMATES · 95% CONFIDENCE INTERVALS</text>');
+    svg.push('<text x="' + (W - R) + '" y="27" text-anchor="end" font-family="SFMono-Regular,Consolas,monospace" font-size="12" fill="#948b7e">N = 1,000,000</text>');
     for (var g = 0; g <= 5; g++) {
       var vv = yMin + (yMax - yMin) * g / 5;
       var yy = y(vv);
       svg.push('<line x1="' + L + '" y1="' + yy.toFixed(1) + '" x2="' + (W - R) + '" y2="' + yy.toFixed(1) + '" stroke="#1b1b1f" stroke-opacity="' + (g === 0 ? ".18" : ".07") + '" />');
-      svg.push('<text x="' + (L - 12) + '" y="' + (yy + 3).toFixed(1) + '" text-anchor="end" font-family="SFMono-Regular,Consolas,monospace" font-size="7.5" fill="#948b7e">' + (vv * 100).toFixed(0) + '%</text>');
+      svg.push('<text x="' + (L - 12) + '" y="' + (yy + 4).toFixed(1) + '" text-anchor="end" font-family="SFMono-Regular,Consolas,monospace" font-size="12" fill="#948b7e">' + (vv * 100).toFixed(0) + '%</text>');
     }
     var truthY = y(data.theta);
     svg.push('<line x1="' + L + '" y1="' + truthY.toFixed(1) + '" x2="' + (W - R) + '" y2="' + truthY.toFixed(1) + '" stroke="#948b7e" stroke-width="1.2" stroke-dasharray="5 5"/>');
-    svg.push('<text x="' + (W - R - 2) + '" y="' + (truthY - 7).toFixed(1) + '" text-anchor="end" font-family="SFMono-Regular,Consolas,monospace" font-size="8" fill="#70685f">hidden truth ' + pct(data.theta, 1) + '</text>');
+    svg.push('<text x="' + (W - R - 2) + '" y="' + (truthY - 8).toFixed(1) + '" text-anchor="end" font-family="SFMono-Regular,Consolas,monospace" font-size="12" fill="#70685f">hidden truth ' + pct(data.theta, 1) + '</text>');
     var groups = [
       { i: 0, label: "纯人工", color: "#175c7a", v: data.human, lo: data.humanLo, hi: data.humanHi },
       { i: 1, label: "未校准 Judge", color: "#8f2441", v: data.judge, lo: data.judgeLo, hi: data.judgeHi },
@@ -3580,23 +3510,27 @@ details .details-body p:last-child{margin-bottom:0}
       svg.push('<line x1="' + (xx - 12).toFixed(1) + '" y1="' + yTop.toFixed(1) + '" x2="' + (xx + 12).toFixed(1) + '" y2="' + yTop.toFixed(1) + '" stroke="' + gg.color + '" stroke-width="1.5"/>');
       svg.push('<line x1="' + (xx - 12).toFixed(1) + '" y1="' + yBot.toFixed(1) + '" x2="' + (xx + 12).toFixed(1) + '" y2="' + yBot.toFixed(1) + '" stroke="' + gg.color + '" stroke-width="1.5"/>');
       svg.push('<circle cx="' + xx.toFixed(1) + '" cy="' + yc.toFixed(1) + '" r="5.5" fill="#fbf8f1" stroke="' + gg.color + '" stroke-width="2.5"/>');
-      svg.push('<text x="' + xx.toFixed(1) + '" y="' + (H - 36) + '" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="8.5" letter-spacing=".4" fill="' + gg.color + '">' + gg.label + '</text>');
-      svg.push('<text x="' + xx.toFixed(1) + '" y="' + (yc - 12).toFixed(1) + '" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="8.5" fill="' + gg.color + '">' + pct(gg.v, 1) + '</text>');
-      svg.push('<text x="' + xx.toFixed(1) + '" y="' + (H - 22) + '" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="6.5" fill="#948b7e">' + pct(gg.lo, 1) + ' – ' + pct(gg.hi, 1) + '</text>');
+      svg.push('<text x="' + xx.toFixed(1) + '" y="' + (H - 36) + '" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="12.5" letter-spacing=".4" fill="' + gg.color + '">' + gg.label + '</text>');
+      var valY = (gg.i === 2 && Math.abs((yc - 12) - (truthY - 8)) < 18) ? (yc + 22) : (yc - 12);
+      svg.push('<text x="' + xx.toFixed(1) + '" y="' + valY.toFixed(1) + '" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="12.5" fill="' + gg.color + '">' + pct(gg.v, 1) + '</text>');
+      svg.push('<text x="' + xx.toFixed(1) + '" y="' + (H - 20) + '" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="12" fill="#948b7e">' + pct(gg.lo, 1) + ' – ' + pct(gg.hi, 1) + '</text>');
     });
-    svg.push('<text x="' + L + '" y="' + (H - 5) + '" font-family="SFMono-Regular,Consolas,monospace" font-size="6.5" fill="#948b7e">THE NARROWEST INTERVAL IS NOT ALWAYS THE MOST TRUE.</text>');
+    svg.push('<text x="' + L + '" y="' + (H - 4) + '" font-family="SFMono-Regular,Consolas,monospace" font-size="12" fill="#948b7e">THE NARROWEST INTERVAL IS NOT ALWAYS THE MOST TRUE.</text>');
     els.chart.innerHTML = svg.join("");
   }
   function render() {
     var theta = Number(els.truth.value) / 100;
     var n = Number(els.n.value);
     var bias = Number(els.bias.value) / 100;
-    var r = Number(els.r.value);
+    var rReq = Number(els.r.value);
     var N = 1000000;
     var pj = clamp(theta + bias, 0.005, 0.995);
     var maxCov = Math.min(theta, pj) - theta * pj;
     var scale = Math.sqrt(theta * (1 - theta) * pj * (1 - pj));
-    var cov = clamp(r * scale, 0, Math.max(0, maxCov));
+    var rMax = scale > 0 ? clamp(maxCov / scale, 0, 1) : 0;
+    var rEff = Math.min(rReq, rMax);
+    var rCapped = rReq > rMax + 1e-4;
+    var cov = clamp(rEff * scale, 0, Math.max(0, maxCov));
     var p11 = theta * pj + cov;
     var q1 = clamp(p11 / theta, 0, 1);
     var fpr = clamp((pj - p11) / (1 - theta), 0, 1);
@@ -3605,7 +3539,7 @@ details .details-body p:last-child{margin-bottom:0}
     var varF = pj * (1 - pj);
     var varR = Math.max(1e-6, theta * (1 - theta) + varF - 2 * cov);
 
-    var seed = 91000 + n * 13 + Math.round(theta * 1000) * 7 + Math.round(bias * 100) * 5 + Math.round(r * 100) * 3;
+    var seed = 91000 + n * 13 + Math.round(theta * 1000) * 7 + Math.round(bias * 1000) * 5 + Math.round(rEff * 100) * 3;
     var rng = mulberry32(seed);
     var sumY = 0, sumF = 0;
     for (var i = 0; i < n; i++) {
@@ -3629,8 +3563,8 @@ details .details-body p:last-child{margin-bottom:0}
 
     els.truthOut.textContent = (theta * 100).toFixed(0) + "%";
     els.nOut.textContent = n;
-    els.biasOut.textContent = (bias >= 0 ? "+" : "") + (bias * 100).toFixed(0) + "pp";
-    els.rOut.textContent = r.toFixed(2);
+    els.biasOut.textContent = (bias >= 0 ? "+" : "") + (bias * 100).toFixed(1) + "pp";
+    els.rOut.textContent = rCapped ? (rEff.toFixed(2) + " (上限 " + rMax.toFixed(2) + ")") : rEff.toFixed(2);
     els.humanV.textContent = pct(ybar, 1);
     els.humanCI.textContent = "95% CI " + ciText(humanCI);
     els.judgeV.textContent = pct(pj, 1);
@@ -3640,15 +3574,18 @@ details .details-body p:last-child{margin-bottom:0}
     els.judgeRate.textContent = pct(pj, 1);
     els.ppiRate.textContent = pct(ppi, 1);
     els.savings.textContent = savings >= 1.05 ? savings.toFixed(1) + "×" : "<1×";
-    els.setup.textContent = "θ=" + pct(theta, 0) + "，N=1,000,000，n=" + n + "，b=" + (bias >= 0 ? "+" : "") +
-      (bias * 100).toFixed(0) + "pp，r=" + r.toFixed(2) + " → 灵敏度 q1=" + (q1 * 100).toFixed(1) +
+    var capMsg = rCapped
+      ? "（注意：二元分布边际 θ=" + pct(theta, 1) + " 与 p_judge=" + pct(pj, 1) + " 下理论可达上限 r_max=" + rMax.toFixed(2) + "，已按 r_eff=" + rEff.toFixed(2) + " 计算）"
+      : "（当前二元分布可达上限 r_max=" + rMax.toFixed(2) + "）";
+    els.setup.textContent = "θ=" + pct(theta, 1) + "，N=1,000,000，n=" + n + "，b=" + (bias >= 0 ? "+" : "") +
+      (bias * 100).toFixed(1) + "pp，r_eff=" + rEff.toFixed(2) + capMsg + " → 灵敏度 q1=" + (q1 * 100).toFixed(1) +
       "%，特异度 q0=" + (q0 * 100).toFixed(1) + "%，总体准确率≈" + (accuracy * 100).toFixed(1) + "%。";
     if (Math.abs(judgeErr) >= 2) {
       els.callout.innerHTML = "<b>未校准 Judge 偏离真值 " + Math.abs(judgeErr).toFixed(1) +
         "pp</b>，但它的 95% CI 宽度只有 " + ((judgeHi - judgeLo) * 100).toFixed(2) +
         "pp——大样本把错误估计得非常精确。PPI 纠偏后误差约 " + Math.abs(ppiErr).toFixed(1) +
         "pp，区间宽度约 " + ((ppiHi - ppiLo) * 100).toFixed(1) + "pp；在同等区间宽度下，约等于节省 " +
-        (savings >= 1.05 ? savings.toFixed(1) + " 倍" : "0 倍（当前相关性不足，PPI 不划算）") + "人工预算。";
+        (savings >= 1.05 ? savings.toFixed(1) + " 倍" : "0 倍（当前相关性不足，标准 PPI 不划算，可改用 PPI++）") + "人工预算。";
     } else {
       els.callout.innerHTML = "<b>当前裁判偏差很小</b>，未校准读数已经接近真值；PPI 的主要收益变成区间收窄（约 " +
         (savings >= 1.05 ? savings.toFixed(1) + "×" : "不足 1×") + "）。这也说明校准的价值取决于偏差大小，不是所有场景都值得上复杂方法。";
@@ -3682,16 +3619,36 @@ details .details-body p:last-child{margin-bottom:0}
   }
 
   var pointRng = mulberry32(70004);
-  var points = [];
+  var allPoints = [];
   for (var i = 0; i < 80; i++) {
     var x = 6 + pointRng() * 88;
     var y = 6 + pointRng() * 88;
     var truth = Math.pow(x - 85, 2) / 150 + Math.pow(y - 80, 2) / 260 + 0.02 * (x - 50) * (y - 50) + (pointRng() - 0.5) * 1.1;
-    points.push({ id: i, x: x, y: y, truth: truth, good: 0 });
+    allPoints.push({ id: i, x: x, y: y, truth: truth, good: 0 });
   }
-  points.slice().sort(function (a, b) { return a.truth - b.truth; }).forEach(function (p, idx) {
+  allPoints.slice().sort(function (a, b) { return a.truth - b.truth; }).forEach(function (p, idx) {
     p.good = idx < 40 ? 1 : 0;
   });
+
+  function shuffleArr(arr, rng) {
+    var copy = arr.slice();
+    for (var j = copy.length - 1; j > 0; j--) {
+      var q = Math.floor(rng() * (j + 1));
+      var tmp = copy[j]; copy[j] = copy[q]; copy[q] = tmp;
+    }
+    return copy;
+  }
+
+  /* Stratified split: 50 candidate pool (25 good + 25 bad) vs 30 independent hold-out test set (15 good + 15 bad) */
+  var splitRng = mulberry32(202612);
+  var goodAll = shuffleArr(allPoints.filter(function (p) { return p.good === 1; }), splitRng);
+  var badAll = shuffleArr(allPoints.filter(function (p) { return p.good === 0; }), splitRng);
+  var pool = goodAll.slice(0, 25).concat(badAll.slice(0, 25));
+  var holdout = goodAll.slice(25).concat(badAll.slice(25));
+  var byId = {};
+  allPoints.forEach(function (p) { byId[p.id] = p; });
+  var PER_ROUND = 8;
+  var TOTAL_BUDGET = PER_ROUND * 5;
 
   function dist(a, b) {
     var dx = (a.x - b.x) / 100, dy = (a.y - b.y) / 100;
@@ -3706,13 +3663,14 @@ details .details-body p:last-child{margin-bottom:0}
   }
   function evalModel(logs) {
     var tp = 0, fp = 0, fn = 0, tn = 0;
-    points.forEach(function (p) {
+    holdout.forEach(function (p) {
       var pred = knnScore(logs, p, 5) >= 0.5 ? 1 : 0;
       if (pred && p.good) tp++; else if (pred && !p.good) fp++; else if (!pred && p.good) fn++; else tn++;
     });
+    var n = holdout.length;
     var f1 = (2 * tp + fp + fn) === 0 ? 0 : 2 * tp / (2 * tp + fp + fn);
-    var po = (tp + tn) / points.length;
-    var pe = ((tp + fp) / points.length) * ((tp + fn) / points.length) + ((tn + fp) / points.length) * ((tn + fn) / points.length);
+    var po = (tp + tn) / n;
+    var pe = ((tp + fp) / n) * ((tp + fn) / n) + ((tn + fp) / n) * ((tn + fn) / n);
     var kappa = pe >= 1 ? 0 : (po - pe) / (1 - pe);
     return { f1: f1, kappa: kappa, tp: tp, fp: fp, fn: fn, tn: tn, po: po };
   }
@@ -3735,24 +3693,20 @@ details .details-body p:last-child{margin-bottom:0}
     var rng = mulberry32(active ? 12 : 43);
     var used = {}, logs = [], steps = [];
     for (var round = 1; round <= 5; round++) {
-      var cands = points.filter(function (p) { return !used[p.id]; });
+      var cands = pool.filter(function (p) { return !used[p.id]; });
       var picks = [];
       if (!active) {
-        for (var j = cands.length - 1; j > 0; j--) {
-          var q = Math.floor(rng() * (j + 1));
-          var tmp = cands[j]; cands[j] = cands[q]; cands[q] = tmp;
-        }
-        picks = cands.slice(0, 10);
+        picks = shuffleArr(cands, rng).slice(0, PER_ROUND);
       } else if (!logs.length) {
-        picks = stratified(cands, rng, 10);
+        picks = stratified(cands, rng, PER_ROUND);
       } else {
         var ranked = cands.map(function (p) {
           var pr = knnScore(logs, p, 5);
           return { p: p, unc: 1 - Math.abs(pr - 0.5) * 2 };
         }).sort(function (a, b) { return b.unc - a.unc; });
-        picks = ranked.slice(0, 6).map(function (z) { return z.p; });
+        picks = ranked.slice(0, 5).map(function (z) { return z.p; });
         var rest = cands.filter(function (p) { return picks.indexOf(p) < 0; });
-        picks = picks.concat(stratified(rest, rng, 4));
+        picks = picks.concat(stratified(rest, rng, 3));
       }
       picks.forEach(function (p) { used[p.id] = true; logs.push(p); });
       steps.push({ picks: picks.map(function (p) { return p.id; }), metrics: evalModel(logs), logIds: logs.map(function (p) { return p.id; }) });
@@ -3779,9 +3733,14 @@ details .details-body p:last-child{margin-bottom:0}
       out.push('<line x1="' + gx.toFixed(1) + '" y1="' + T + '" x2="' + gx.toFixed(1) + '" y2="' + (H - B) + '" stroke="#1b1b1f" stroke-opacity=".055"/>');
       out.push('<line x1="' + L + '" y1="' + gy.toFixed(1) + '" x2="' + (W - R) + '" y2="' + gy.toFixed(1) + '" stroke="#1b1b1f" stroke-opacity=".055"/>');
     }
-    out.push('<text x="' + L + '" y="' + (H - 15) + '" font-family="SFMono-Regular,Consolas,monospace" font-size="6.5" fill="#948b7e">SEMANTIC SCORE →</text>');
-    out.push('<text x="' + (L + 2) + '" y="' + (T - 5) + '" font-family="SFMono-Regular,Consolas,monospace" font-size="6.5" fill="#948b7e">↑ STRUCTURE</text>');
-    points.forEach(function (p) {
+    out.push('<text x="' + L + '" y="' + (H - 15) + '" font-family="SFMono-Regular,Consolas,monospace" font-size="11.5" fill="#948b7e">SEMANTIC SCORE →</text>');
+    out.push('<text x="' + (L + 2) + '" y="' + (T - 5) + '" font-family="SFMono-Regular,Consolas,monospace" font-size="11.5" fill="#948b7e">↑ STRUCTURE</text>');
+    holdout.forEach(function (p) {
+      var stroke = p.good ? "#28734f" : "#8f2441";
+      var cx = px(p.x), cy = py(p.y);
+      out.push('<rect x="' + (cx - 3.3).toFixed(1) + '" y="' + (cy - 3.3).toFixed(1) + '" width="6.6" height="6.6" fill="none" stroke="' + stroke + '" stroke-opacity=".5" stroke-width="1.2"/>');
+    });
+    pool.forEach(function (p) {
       var isSel = selected[p.id];
       var fill = p.good ? "#28734f" : "#8f2441";
       var opacity = isSel ? ".95" : ".33";
@@ -3796,7 +3755,7 @@ details .details-body p:last-child{margin-bottom:0}
     for (var i = 0; i < 64; i++) counts.push(0);
     for (var r = 0; r < round; r++) {
       strategies[strategy][r].picks.forEach(function (pid) {
-        var p = points[pid];
+        var p = byId[pid];
         var bx = clamp(Math.floor(p.x / 100 * 8), 0, 7);
         var by = clamp(Math.floor(p.y / 100 * 8), 0, 7);
         counts[by * 8 + bx]++;
@@ -3819,29 +3778,29 @@ details .details-body p:last-child{margin-bottom:0}
   function drawCurves() {
     var svg = $("#e4Curves");
     if (!svg) return;
-    var W = 760, H = 240;
+    var W = 760, H = 262;
     var panels = [
-      { key: "f1", title: "F1 · 优质类", x0: 42 },
-      { key: "kappa", title: "Cohen's κ", x0: 410 }
+      { key: "f1", title: "Hold-out F1 · 优质类", x0: 42 },
+      { key: "kappa", title: "Hold-out Cohen's κ", x0: 410 }
     ];
     var out = [];
     out.push('<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="none"></rect>');
     panels.forEach(function (panel) {
-      var L = panel.x0, R = L + 290, T = 38, B = 196;
+      var L = panel.x0, R = L + 290, T = 38, B = 192;
       var x = function (i) { return L + (i + 1) * (R - L) / 6; };
       var y = function (v) { return B - clamp(v, 0, 1) * (B - T); };
-      out.push('<text x="' + L + '" y="20" font-family="SFMono-Regular,Consolas,monospace" font-size="8" letter-spacing="1" fill="#70685f">' + panel.title + '</text>');
+      out.push('<text x="' + L + '" y="20" font-family="SFMono-Regular,Consolas,monospace" font-size="11.6" letter-spacing="1" fill="#70685f">' + panel.title + '</text>');
       for (var g = 0; g <= 4; g++) {
         var gy = B - (B - T) * g / 4;
         out.push('<line x1="' + L + '" y1="' + gy.toFixed(1) + '" x2="' + R + '" y2="' + gy.toFixed(1) + '" stroke="#1b1b1f" stroke-opacity="' + (g === 0 ? ".16" : ".06") + '"/>');
-        out.push('<text x="' + (L - 7) + '" y="' + (gy + 2.5).toFixed(1) + '" text-anchor="end" font-family="SFMono-Regular,Consolas,monospace" font-size="6" fill="#948b7e">' + (g * 0.25).toFixed(2) + '</text>');
+        out.push('<text x="' + (L - 7) + '" y="' + (gy + 2.5).toFixed(1) + '" text-anchor="end" font-family="SFMono-Regular,Consolas,monospace" font-size="11.5" fill="#948b7e">' + (g * 0.25).toFixed(2) + '</text>');
       }
       for (var i = 0; i < 5; i++) {
         var xx = x(i);
         out.push('<line x1="' + xx.toFixed(1) + '" y1="' + B + '" x2="' + xx.toFixed(1) + '" y2="' + (B + 4) + '" stroke="#1b1b1f" stroke-opacity=".2"/>');
-        out.push('<text x="' + xx.toFixed(1) + '" y="' + (B + 16) + '" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="6.5" fill="#948b7e">' + ((i + 1) * 10) + '</text>');
+        out.push('<text x="' + xx.toFixed(1) + '" y="' + (B + 16) + '" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="11.5" fill="#948b7e">' + ((i + 1) * PER_ROUND) + '</text>');
       }
-      out.push('<text x="' + ((L + R) / 2) + '" y="' + (B + 31) + '" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="6" letter-spacing=".5" fill="#948b7e">HUMAN LABELS</text>');
+      out.push('<text x="' + ((L + R) / 2) + '" y="' + (B + 34) + '" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="11.5" letter-spacing=".5" fill="#948b7e">HUMAN LABELS (POOL)</text>');
       if (round > 0) {
         [["active", "#28734f", "solid"], ["random", "#175c7a", "dashed"]].forEach(function (s) {
           var vals = strategies[s[0]].slice(0, round).map(function (step) { return step.metrics[panel.key]; });
@@ -3851,18 +3810,18 @@ details .details-body p:last-child{margin-bottom:0}
           });
         });
       } else {
-        out.push('<text x="' + ((L + R) / 2) + '" y="' + ((T + B) / 2) + '" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="7.5" fill="#948b7e">等待第一轮人工标签…</text>');
+        out.push('<text x="' + ((L + R) / 2) + '" y="' + ((T + B) / 2) + '" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="11.5" fill="#948b7e">等待第一轮人工标签…</text>');
       }
     });
-    out.push('<line x1="370" y1="28" x2="370" y2="216" stroke="#1b1b1f" stroke-opacity=".07"/>');
-    out.push('<text x="42" y="232" font-family="SFMono-Regular,Consolas,monospace" font-size="6.3" fill="#948b7e">SOLID = ACTIVE / DASHED = RANDOM · FIXED RANDOM SEEDS</text>');
+    out.push('<line x1="370" y1="28" x2="370" y2="220" stroke="#1b1b1f" stroke-opacity=".07"/>');
+    out.push('<text x="42" y="252" font-family="SFMono-Regular,Consolas,monospace" font-size="11.5" fill="#948b7e">SOLID = ACTIVE / DASHED = RANDOM · EVALUATED ON 30 HOLD-OUT PAGES</text>');
     svg.innerHTML = out.join("");
   }
   function countCovered(strategy) {
     var seen = {};
     for (var r = 0; r < round; r++) {
       strategies[strategy][r].picks.forEach(function (pid) {
-        var p = points[pid];
+        var p = byId[pid];
         var bx = clamp(Math.floor(p.x / 100 * 8), 0, 7);
         var by = clamp(Math.floor(p.y / 100 * 8), 0, 7);
         seen[by * 8 + bx] = true;
@@ -3878,19 +3837,19 @@ details .details-body p:last-child{margin-bottom:0}
     set("e4RandomK", rnd ? rnd.metrics.kappa.toFixed(3) : "—");
     set("e4ActiveF1", act ? (act.metrics.f1 * 100).toFixed(1) + "%" : "—");
     set("e4ActiveK", act ? act.metrics.kappa.toFixed(3) : "—");
-    set("e4RandomN", round * 10);
-    set("e4ActiveN", round * 10);
+    set("e4RandomN", round * PER_ROUND);
+    set("e4ActiveN", round * PER_ROUND);
     set("e4RandomCover", countCovered("random"));
     set("e4ActiveCover", countCovered("active"));
     var prog = $("#e4Progress"), budget = $("#e4Budget"), roundEl = $("#e4Round"), next = $("#e4Next");
     if (prog) prog.style.width = (round / 5 * 100) + "%";
-    if (budget) budget.textContent = "已花人工预算：" + (round * 10) + " / 50";
+    if (budget) budget.textContent = "已花人工预算：" + (round * PER_ROUND) + " / " + TOTAL_BUDGET + "（候选池 50 篇）";
     if (roundEl) roundEl.textContent = "ROUND " + round + " / 5";
-    if (next) { next.disabled = round >= 5; next.textContent = round >= 5 ? "预算已用完" : "推进一轮（+10 条）"; }
+    if (next) { next.disabled = round >= 5; next.textContent = round >= 5 ? "预算已用完" : "推进一轮（+" + PER_ROUND + " 条）"; }
     var gain = $("#e4Gain");
     if (gain) {
       if (!round) {
-        gain.textContent = "还没有人工标签。点击“推进一轮”，观察两种策略如何用同样的 10 条预算换取不同的信息量。";
+        gain.textContent = "还没有人工标签。点击“推进一轮”，观察两种策略如何用同样的 8 条预算在独立 hold-out 集上换取不同的泛化收益。";
       } else {
         var df = (act.metrics.f1 - rnd.metrics.f1) * 100;
         var dk = act.metrics.kappa - rnd.metrics.kappa;
@@ -3899,9 +3858,9 @@ details .details-body p:last-child{margin-bottom:0}
           var randomFinalF1 = strategies.random[4].metrics.f1;
           var hit = -1;
           for (var rr = 0; rr < 5; rr++) { if (strategies.active[rr].metrics.f1 >= randomFinalF1) { hit = rr; break; } }
-          extra = hit >= 0 ? " 主动学习用约 " + ((hit + 1) * 10) + " 条就达到随机 50 条的 F1 水平。" : "";
+          extra = hit >= 0 ? " 在 30 篇独立测试集上，主动学习用 " + ((hit + 1) * PER_ROUND) + " 条就达到随机 " + TOTAL_BUDGET + " 条的 F1 水平。" : "";
         }
-        gain.innerHTML = "<b>第 " + round + " 轮（各花 " + (round * 10) + " 条）</b>：主动学习 F1 " +
+        gain.innerHTML = "<b>第 " + round + " 轮（各花 " + (round * PER_ROUND) + " 条，独立测试集 30 篇）</b>：主动学习 F1 " +
           (act.metrics.f1 * 100).toFixed(1) + "% vs 随机 " + (rnd.metrics.f1 * 100).toFixed(1) +
           "%（差 " + (df >= 0 ? "+" : "") + df.toFixed(1) + " 分）；κ " + act.metrics.kappa.toFixed(3) +
           " vs " + rnd.metrics.kappa.toFixed(3) + "（差 " + (dk >= 0 ? "+" : "") + dk.toFixed(3) + "）。" + extra;

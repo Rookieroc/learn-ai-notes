@@ -53,7 +53,7 @@ body{
     radial-gradient(950px 720px at 92% 2%,rgba(168,240,199,.06),transparent 58%),
     radial-gradient(1000px 800px at 50% 108%,rgba(157,185,255,.055),transparent 62%),
     var(--bg);
-  color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.75;
+  color:var(--text);font-family:var(--sans);font-size:17px;line-height:1.75;
 }
 body::before{
   content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.42;
@@ -111,21 +111,21 @@ pre code{background:none;border:0;padding:0;white-space:pre;font-size:inherit;co
 .topbar-inner{max-width:var(--max);margin:0 auto;padding:15px 28px;display:flex;align-items:center;justify-content:space-between;gap:18px}
 .brand{
   display:inline-flex;align-items:center;gap:10px;color:#f3f7f3;text-decoration:none;
-  font-family:var(--mono);font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;
+  font-family:var(--mono);font-size:0.933rem;letter-spacing:.18em;text-transform:uppercase;
 }
 .brand:hover{text-decoration:none;color:var(--halide)}
 .brand-mark{
   display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;
   border:1px solid rgba(168,240,199,.4);border-radius:50%;color:var(--halide);
-  font-size:.66rem;box-shadow:0 0 16px rgba(168,240,199,.15);
+  font-size:0.927rem;box-shadow:0 0 16px rgba(168,240,199,.15);
 }
 .brand b{font-weight:500;color:var(--dim)}
 .topnav{display:flex;align-items:center;gap:4px}
-.topnav a{color:var(--dim);text-decoration:none;font-size:.76rem;padding:7px 10px;border-radius:999px;transition:color .2s,background .2s}
+.topnav a{color:var(--dim);text-decoration:none;font-size:0.944rem;padding:7px 10px;border-radius:999px;transition:color .2s,background .2s}
 .topnav a:hover{color:var(--text);background:rgba(255,255,255,.05);text-decoration:none}
 .print-btn{
   border:1px solid var(--line);background:rgba(255,255,255,.035);color:var(--muted);
-  font-family:var(--mono);font-size:.62rem;letter-spacing:.04em;border-radius:999px;
+  font-family:var(--mono);font-size:0.923rem;letter-spacing:.04em;border-radius:999px;
   padding:7px 11px;cursor:pointer;transition:border-color .2s,color .2s,background .2s;
 }
 .print-btn:hover{border-color:var(--line-strong);color:var(--text);background:rgba(255,255,255,.065)}
@@ -150,7 +150,7 @@ pre code{background:none;border:0;padding:0;white-space:pre;font-size:inherit;co
 .hero-inner{position:relative;z-index:2;max-width:1140px;margin:0 auto;width:100%}
 .kicker{
   display:flex;align-items:center;gap:12px;margin-bottom:22px;color:var(--safelight);
-  font-family:var(--mono);font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;
+  font-family:var(--mono);font-size:0.927rem;letter-spacing:.2em;text-transform:uppercase;
 }
 .kicker::before{content:"";display:block;width:38px;height:1px;background:var(--safelight);box-shadow:0 0 10px rgba(255,109,90,.5)}
 .hero h1{
@@ -168,7 +168,7 @@ pre code{background:none;border:0;padding:0;white-space:pre;font-size:inherit;co
 .pill{
   display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:999px;
   border:1px solid var(--line);background:rgba(255,255,255,.032);color:var(--dim);
-  font-family:var(--mono);font-size:.62rem;letter-spacing:.05em;
+  font-family:var(--mono);font-size:0.923rem;letter-spacing:.05em;
 }
 .pill .dot{width:5px;height:5px;border-radius:50%;background:var(--halide);box-shadow:0 0 8px var(--halide)}
 .pill.red .dot{background:var(--safelight);box-shadow:0 0 8px var(--safelight)}
@@ -179,8 +179,8 @@ pre code{background:none;border:0;padding:0;white-space:pre;font-size:inherit;co
 .hero-stat{padding:15px 18px;border-right:1px solid var(--line)}
 .hero-stat:last-child{border-right:0}
 .hero-stat strong{display:block;font-family:var(--mono);font-size:1.22rem;letter-spacing:-.03em;color:#fff;line-height:1.2}
-.hero-stat span{display:block;margin-top:4px;font-size:.67rem;line-height:1.45;color:var(--dim)}
-.scroll-cue{display:inline-flex;align-items:center;gap:10px;margin-top:30px;color:var(--dim);font-family:var(--mono);font-size:.62rem;letter-spacing:.13em;text-transform:uppercase;text-decoration:none}
+.hero-stat span{display:block;margin-top:4px;font-size:0.929rem;line-height:1.45;color:var(--dim)}
+.scroll-cue{display:inline-flex;align-items:center;gap:10px;margin-top:30px;color:var(--dim);font-family:var(--mono);font-size:0.923rem;letter-spacing:.13em;text-transform:uppercase;text-decoration:none}
 .scroll-cue:hover{color:var(--safelight);text-decoration:none}
 .scroll-cue svg{animation:bob 1.8s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(4px)}}
@@ -190,18 +190,18 @@ pre code{background:none;border:0;padding:0;white-space:pre;font-size:inherit;co
    ============================================================ */
 .layout{position:relative;z-index:1;max-width:var(--max);margin:0 auto;padding:0 28px;display:grid;grid-template-columns:218px minmax(0,1fr);gap:66px;align-items:start}
 .toc{position:sticky;top:92px;padding:30px 0 42px;max-height:calc(100vh - 118px);overflow:auto;scrollbar-width:thin}
-.toc-title{margin:0 0 14px;font-family:var(--mono);font-size:.6rem;letter-spacing:.17em;text-transform:uppercase;color:var(--dim)}
+.toc-title{margin:0 0 14px;font-family:var(--mono);font-size:0.92rem;letter-spacing:.17em;text-transform:uppercase;color:var(--dim)}
 .toc ol{list-style:none;margin:0;padding:0;border-left:1px solid var(--line)}
 .toc li{margin:0}
 .toc a{
   display:block;margin-left:-1px;padding:6px 0 6px 17px;border-left:1px solid transparent;
-  color:var(--dim);font-size:.78rem;line-height:1.45;text-decoration:none;
+  color:var(--dim);font-size:0.947rem;line-height:1.45;text-decoration:none;
   transition:color .18s,border-color .18s,background .18s;
 }
 .toc a:hover{color:var(--text);text-decoration:none}
 .toc a.active{color:var(--halide);border-left-color:var(--halide);background:linear-gradient(90deg,rgba(168,240,199,.06),transparent)}
 .toc .toc-sep{height:12px}
-.toc .toc-note{margin-top:16px;padding:12px 0 0 17px;border-top:1px solid rgba(207,230,214,.06);font-family:var(--mono);font-size:.56rem;line-height:1.7;color:rgba(255,255,255,.25)}
+.toc .toc-note{margin-top:16px;padding:12px 0 0 17px;border-top:1px solid rgba(207,230,214,.06);font-family:var(--mono);font-size:0.907rem;line-height:1.7;color:rgba(255,255,255,.25)}
 main{min-width:0;max-width:var(--main);padding-bottom:112px;overflow-x:hidden}
 
 /* ============================================================
@@ -210,15 +210,15 @@ main{min-width:0;max-width:var(--main);padding-bottom:112px;overflow-x:hidden}
 .section{padding:94px 0;border-top:1px solid rgba(207,230,214,.075)}
 .section:first-child{border-top:0;padding-top:28px}
 .section-head{margin-bottom:30px}
-.eyebrow{display:flex;align-items:center;gap:10px;margin-bottom:14px;font-family:var(--mono);font-size:.61rem;letter-spacing:.18em;text-transform:uppercase;color:var(--safelight)}
-.eyebrow .num{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:20px;padding:0 6px;border-radius:5px;background:rgba(255,109,90,.09);border:1px solid rgba(255,109,90,.23);color:var(--safelight);font-size:.59rem;letter-spacing:.05em}
+.eyebrow{display:flex;align-items:center;gap:10px;margin-bottom:14px;font-family:var(--mono);font-size:0.921rem;letter-spacing:.18em;text-transform:uppercase;color:var(--safelight)}
+.eyebrow .num{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:20px;padding:0 6px;border-radius:5px;background:rgba(255,109,90,.09);border:1px solid rgba(255,109,90,.23);color:var(--safelight);font-size:0.917rem;letter-spacing:.05em}
 .eyebrow::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
 h2{margin:0 0 18px;font-family:var(--serif);font-size:clamp(1.92rem,3.8vw,3.18rem);line-height:1.13;letter-spacing:-.032em;font-weight:600;color:#f5f8f5}
 h3{margin:38px 0 13px;font-family:var(--serif);font-size:clamp(1.28rem,2vw,1.58rem);line-height:1.36;letter-spacing:-.014em;font-weight:600;color:#eef4ef}
-h4{margin:0 0 8px;font-size:.98rem;line-height:1.45;font-weight:600;color:#eaf1eb}
+h4{margin:0 0 8px;font-size:0.98rem;line-height:1.45;font-weight:600;color:#eaf1eb}
 .section-intro{max-width:720px;font-size:1.035rem;line-height:1.9;color:#b9c7bd}
 .section-intro strong{color:#fff}
-.small{font-size:.82rem;line-height:1.7;color:var(--dim)}
+.small{font-size:0.951rem;line-height:1.7;color:var(--dim)}
 .mono{font-family:var(--mono)}
 .center{text-align:center}
 .mt-0{margin-top:0}.mt-16{margin-top:16px}.mt-24{margin-top:24px}.mt-32{margin-top:32px}.mb-0{margin-bottom:0}
@@ -236,8 +236,8 @@ h4{margin:0 0 8px;font-size:.98rem;line-height:1.45;font-weight:600;color:#eaf1e
 .card h3{margin-top:0;font-size:1.18rem}
 .card h4{margin-bottom:7px}
 .card p:last-child,.card ul:last-child{margin-bottom:0}
-.card p{font-size:.9rem;line-height:1.78}
-.card ul{font-size:.89rem;line-height:1.78;color:var(--muted);padding-left:1.15em;margin:10px 0 0}
+.card p{font-size:0.956rem;line-height:1.78}
+.card ul{font-size:0.956rem;line-height:1.78;color:var(--muted);padding-left:1.15em;margin:10px 0 0}
 .card li{margin:6px 0}
 .grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
 .grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
@@ -246,63 +246,63 @@ h4{margin:0 0 8px;font-size:.98rem;line-height:1.45;font-weight:600;color:#eaf1e
 .callout.halide{border-left-color:var(--halide);background:linear-gradient(90deg,rgba(168,240,199,.075),rgba(168,240,199,.012) 62%,transparent)}
 .callout.film{border-left-color:var(--film);background:linear-gradient(90deg,rgba(237,220,180,.08),rgba(237,220,180,.012) 62%,transparent)}
 .callout.blue{border-left-color:var(--blue);background:linear-gradient(90deg,rgba(157,185,255,.075),rgba(157,185,255,.012) 62%,transparent)}
-.callout p{font-size:.92rem;line-height:1.82;margin:0;color:#cbd7ce}
+.callout p{font-size:0.958rem;line-height:1.82;margin:0;color:#cbd7ce}
 .callout p + p{margin-top:10px}
 .callout strong{color:#fff}
-.callout-title{display:block;margin-bottom:5px;font-family:var(--mono);font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:var(--safelight)}
+.callout-title{display:block;margin-bottom:5px;font-family:var(--mono);font-size:0.92rem;letter-spacing:.14em;text-transform:uppercase;color:var(--safelight)}
 .callout.halide .callout-title{color:var(--halide)}
 .callout.film .callout-title{color:var(--film)}
 .callout.blue .callout-title{color:var(--blue)}
 .paper-quote{margin:31px 0;padding:4px 0 4px 24px;border-left:1px solid var(--line-strong);font-family:var(--serif);font-size:1.16rem;line-height:1.72;color:#dce6de}
 .paper-quote p{color:inherit;font-size:inherit;line-height:inherit;margin:0}
-.paper-quote cite{display:block;margin-top:10px;font-family:var(--mono);font-size:.6rem;letter-spacing:.08em;color:var(--dim);font-style:normal}
-.tag{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.032);color:var(--dim);font-family:var(--mono);font-size:.57rem;letter-spacing:.08em;text-transform:uppercase}
+.paper-quote cite{display:block;margin-top:10px;font-family:var(--mono);font-size:0.92rem;letter-spacing:.08em;color:var(--dim);font-style:normal}
+.tag{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.032);color:var(--dim);font-family:var(--mono);font-size:0.91rem;letter-spacing:.08em;text-transform:uppercase}
 .tag.red{border-color:rgba(255,109,90,.28);background:rgba(255,109,90,.075);color:#ffc4ba}
 .tag.halide{border-color:rgba(168,240,199,.25);background:rgba(168,240,199,.06);color:#c9f8db}
 .tag.film{border-color:rgba(237,220,180,.23);background:rgba(237,220,180,.055);color:#f4e4c2}
 .tag.blue{border-color:rgba(157,185,255,.24);background:rgba(157,185,255,.06);color:#d0dcff}
-.formula{margin:24px 0;padding:18px 20px;border:1px solid var(--line);border-radius:14px;background:rgba(0,0,0,.25);overflow-x:auto;font-size:.94rem}
+.formula{margin:24px 0;padding:18px 20px;border:1px solid var(--line);border-radius:14px;background:rgba(0,0,0,.25);overflow-x:auto;font-size:0.959rem}
 .formula .katex-display{margin:.35em 0}
-.formula-note{font-size:.74rem;line-height:1.68;color:var(--dim);margin:10px 2px 0}
+.formula-note{font-size:0.94rem;line-height:1.68;color:var(--dim);margin:10px 2px 0}
 .derive{margin:26px 0;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:rgba(0,0,0,.18)}
-.derive-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);background:rgba(237,220,180,.035);font-family:var(--mono);font-size:.61rem;letter-spacing:.1em;text-transform:uppercase;color:var(--film)}
+.derive-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);background:rgba(237,220,180,.035);font-family:var(--mono);font-size:0.921rem;letter-spacing:.1em;text-transform:uppercase;color:var(--film)}
 .derive-body{padding:16px 20px 18px}
 .derive-step{display:grid;grid-template-columns:25px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px dashed rgba(207,230,214,.08)}
 .derive-step:last-child{border-bottom:0}
-.derive-step .dn{font-family:var(--mono);font-size:.58rem;color:var(--safelight);padding-top:.25em}
-.derive-step p{margin:0;font-size:.88rem;line-height:1.75;color:var(--muted)}
+.derive-step .dn{font-family:var(--mono);font-size:0.914rem;color:var(--safelight);padding-top:.25em}
+.derive-step p{margin:0;font-size:0.955rem;line-height:1.75;color:var(--muted)}
 .derive-step .katex-display{margin:.2em 0 .1em}
 
 /* ============================================================
    06 · Code & tables
    ============================================================ */
 .code-block{position:relative;margin:24px 0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#060a08}
-.code-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 13px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.022);font-family:var(--mono);font-size:.62rem;color:var(--dim);letter-spacing:.04em}
+.code-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 13px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.022);font-family:var(--mono);font-size:0.923rem;color:var(--dim);letter-spacing:.04em}
 .code-head .dots{display:inline-flex;gap:5px;margin-right:8px;vertical-align:middle}
 .code-head .dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.16)}
 .code-head .dots i:nth-child(1){background:var(--safelight)}
 .code-head .dots i:nth-child(2){background:var(--film)}
 .code-head .dots i:nth-child(3){background:var(--halide)}
-.copy-btn{border:1px solid var(--line);border-radius:7px;background:rgba(255,255,255,.035);color:var(--dim);font-family:var(--mono);font-size:.59rem;padding:4px 8px;cursor:pointer;transition:color .2s,border-color .2s}
+.copy-btn{border:1px solid var(--line);border-radius:7px;background:rgba(255,255,255,.035);color:var(--dim);font-family:var(--mono);font-size:0.917rem;padding:4px 8px;cursor:pointer;transition:color .2s,border-color .2s}
 .copy-btn:hover{color:var(--halide);border-color:rgba(168,240,199,.35)}
-.code-block pre{margin:0;padding:18px 18px 20px;overflow-x:auto;font-family:var(--mono);font-size:.77rem;line-height:1.72;color:#d5e2d8;tab-size:4}
+.code-block pre{margin:0;padding:18px 18px 20px;overflow-x:auto;font-family:var(--mono);font-size:0.945rem;line-height:1.72;color:#d5e2d8;tab-size:4}
 .cm{color:#6e8174}.kw{color:#f0aab8}.fn{color:#92dff1}.st{color:#e9d49e}.num{color:#b9e7bd}.op{color:#c5d1c7}
 .table-wrap{margin:24px 0;overflow-x:auto;border:1px solid var(--line);border-radius:14px}
-table{width:100%;border-collapse:collapse;font-size:.83rem;min-width:540px}
+table{width:100%;border-collapse:collapse;font-size:0.952rem;min-width:540px}
 th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
-th{background:rgba(237,220,180,.03);color:#cbd7ce;font-weight:500;font-family:var(--mono);font-size:.61rem;letter-spacing:.06em;text-transform:uppercase}
+th{background:rgba(237,220,180,.03);color:#cbd7ce;font-weight:500;font-family:var(--mono);font-size:0.921rem;letter-spacing:.06em;text-transform:uppercase}
 td{color:var(--muted);line-height:1.64}
 td strong{color:#f1f6f2}
 tr:last-child td{border-bottom:0}
 td.num,th.num{font-family:var(--mono);white-space:nowrap}
 .table-wrap th:first-child,.table-wrap td:first-child{white-space:nowrap;width:1%}
-.table-caption{font-size:.71rem;line-height:1.62;color:var(--dim);margin:-12px 2px 22px}
+.table-caption{font-size:0.935rem;line-height:1.62;color:var(--dim);margin:-12px 2px 22px}
 details{margin:10px 0;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.023);padding:0 16px}
-details summary{cursor:pointer;padding:14px 0;font-size:.91rem;font-weight:600;color:#e4ece5;list-style:none;display:flex;align-items:flex-start;gap:10px}
+details summary{cursor:pointer;padding:14px 0;font-size:0.957rem;font-weight:600;color:#e4ece5;list-style:none;display:flex;align-items:flex-start;gap:10px}
 details summary::-webkit-details-marker{display:none}
-details summary::before{content:"+";display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;margin-top:.18em;border-radius:5px;border:1px solid var(--line);color:var(--safelight);font-family:var(--mono);font-size:.72rem;flex:0 0 auto}
+details summary::before{content:"+";display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;margin-top:.18em;border-radius:5px;border:1px solid var(--line);color:var(--safelight);font-family:var(--mono);font-size:0.937rem;flex:0 0 auto}
 details[open] summary::before{content:"−"}
-details .answer{padding:0 0 16px 28px;font-size:.87rem;line-height:1.8;color:var(--muted)}
+details .answer{padding:0 0 16px 28px;font-size:0.955rem;line-height:1.8;color:var(--muted)}
 details .answer p{font-size:inherit;line-height:inherit;color:inherit;margin:0 0 10px}
 details .answer p:last-child{margin-bottom:0}
 
@@ -312,41 +312,41 @@ details .answer p:last-child{margin-bottom:0}
 .compare-visual{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:26px 0}
 .cv-panel{border:1px solid var(--line);border-radius:16px;padding:18px;background:rgba(255,255,255,.025)}
 .cv-panel.highlight{border-color:rgba(168,240,199,.24);background:linear-gradient(155deg,rgba(168,240,199,.07),rgba(255,255,255,.018))}
-.cv-label{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px;font-family:var(--mono);font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.cv-label{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px;font-family:var(--mono);font-size:0.92rem;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
 .cv-panel.highlight .cv-label{color:var(--halide)}
 .cv-row{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:8px 0}
-.chip{display:inline-flex;align-items:center;min-height:29px;padding:5px 9px;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.04);color:#dce6de;font-family:var(--mono);font-size:.63rem;line-height:1.35}
+.chip{display:inline-flex;align-items:center;min-height:29px;padding:5px 9px;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.04);color:#dce6de;font-family:var(--mono);font-size:0.924rem;line-height:1.35}
 .chip.red{border-color:rgba(255,109,90,.26);background:rgba(255,109,90,.07);color:#ffc5bb}
 .chip.halide{border-color:rgba(168,240,199,.24);background:rgba(168,240,199,.055);color:#c9f8db}
 .chip.film{border-color:rgba(237,220,180,.22);background:rgba(237,220,180,.05);color:#f4e4c2}
 .chip.muted{color:var(--dim);background:rgba(255,255,255,.018)}
-.cv-arrow{color:var(--dim);font-family:var(--mono);font-size:.78rem;padding:0 1px}
-.cv-note{margin-top:12px;font-size:.73rem;line-height:1.66;color:var(--dim)}
+.cv-arrow{color:var(--dim);font-family:var(--mono);font-size:0.947rem;padding:0 1px}
+.cv-note{margin-top:12px;font-size:0.938rem;line-height:1.66;color:var(--dim)}
 .arch-flow{display:grid;grid-template-columns:1fr 34px 1.15fr 34px 1fr;gap:6px;align-items:center;margin:26px 0;padding:22px 18px;border:1px solid var(--line);border-radius:18px;background:radial-gradient(circle at 50% 50%,rgba(168,240,199,.045),transparent 58%),rgba(255,255,255,.022)}
 .arch-box{min-width:0;border:1px solid var(--line);border-radius:13px;padding:15px 13px;background:rgba(255,255,255,.03);text-align:center}
-.arch-box .icon{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;margin-bottom:9px;border-radius:10px;background:rgba(255,109,90,.07);border:1px solid rgba(255,109,90,.2);color:var(--safelight);font-family:var(--mono);font-size:.76rem}
+.arch-box .icon{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;margin-bottom:9px;border-radius:10px;background:rgba(255,109,90,.07);border:1px solid rgba(255,109,90,.2);color:var(--safelight);font-family:var(--mono);font-size:0.944rem}
 .arch-box.halide .icon{background:rgba(168,240,199,.07);border-color:rgba(168,240,199,.22);color:var(--halide)}
 .arch-box.film .icon{background:rgba(237,220,180,.06);border-color:rgba(237,220,180,.2);color:var(--film)}
-.arch-box h4{margin-bottom:3px;font-size:.88rem}
-.arch-box p{margin:0;font-size:.68rem;line-height:1.55;color:var(--dim)}
-.arch-box .shape{display:inline-block;margin-top:9px;padding:3px 7px;border-radius:5px;background:rgba(255,255,255,.045);color:var(--muted);font-family:var(--mono);font-size:.56rem}
-.arch-arrow{color:var(--dim);text-align:center;font-family:var(--mono);font-size:.8rem}
+.arch-box h4{margin-bottom:3px;font-size:0.955rem}
+.arch-box p{margin:0;font-size:0.93rem;line-height:1.55;color:var(--dim)}
+.arch-box .shape{display:inline-block;margin-top:9px;padding:3px 7px;border-radius:5px;background:rgba(255,255,255,.045);color:var(--muted);font-family:var(--mono);font-size:0.907rem}
+.arch-arrow{color:var(--dim);text-align:center;font-family:var(--mono);font-size:0.95rem}
 .pipeline{display:flex;flex-wrap:wrap;align-items:stretch;gap:7px;margin:25px 0}
 .pipe-step{flex:1 1 118px;min-width:0;border:1px solid var(--line);border-radius:12px;padding:12px 11px 11px;background:rgba(255,255,255,.03)}
-.pipe-step .n{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:5px;margin-bottom:7px;background:rgba(255,109,90,.09);border:1px solid rgba(255,109,90,.2);color:var(--safelight);font-family:var(--mono);font-size:.57rem}
-.pipe-step strong{display:block;font-size:.77rem;color:#e9f0ea;line-height:1.4}
-.pipe-step small{display:block;margin-top:3px;font-size:.62rem;line-height:1.5;color:var(--dim)}
-.pipe-arrow{display:flex;align-items:center;color:var(--dim);font-family:var(--mono);font-size:.8rem;padding:0 1px}
+.pipe-step .n{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:5px;margin-bottom:7px;background:rgba(255,109,90,.09);border:1px solid rgba(255,109,90,.2);color:var(--safelight);font-family:var(--mono);font-size:0.91rem}
+.pipe-step strong{display:block;font-size:0.945rem;color:#e9f0ea;line-height:1.4}
+.pipe-step small{display:block;margin-top:3px;font-size:0.923rem;line-height:1.5;color:var(--dim)}
+.pipe-arrow{display:flex;align-items:center;color:var(--dim);font-family:var(--mono);font-size:0.95rem;padding:0 1px}
 .lineage{display:flex;gap:10px;overflow-x:auto;padding-bottom:10px;margin:24px 0}
 .lineage-card{flex:1 0 184px;border:1px solid var(--line);border-radius:13px;padding:14px;background:rgba(255,255,255,.026)}
-.lineage-card .year{font-family:var(--mono);font-size:.57rem;letter-spacing:.1em;color:var(--safelight)}
-.lineage-card h4{margin:5px 0 5px;font-size:.84rem}
-.lineage-card p{margin:0;font-size:.69rem;line-height:1.62;color:var(--dim)}
+.lineage-card .year{font-family:var(--mono);font-size:0.91rem;letter-spacing:.1em;color:var(--safelight)}
+.lineage-card h4{margin:5px 0 5px;font-size:0.953rem}
+.lineage-card p{margin:0;font-size:0.932rem;line-height:1.62;color:var(--dim)}
 .lineage-card.now{border-color:rgba(168,240,199,.28);background:rgba(168,240,199,.045)}
 .lineage-card.now .year{color:var(--halide)}
 .flow-figure{margin:26px 0;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:rgba(0,0,0,.18)}
 .flow-figure svg{display:block;width:100%;height:auto}
-.flow-figure .figcap{padding:10px 15px;border-top:1px solid rgba(207,230,214,.07);font-size:.68rem;line-height:1.55;color:var(--dim)}
+.flow-figure .figcap{padding:10px 15px;border-top:1px solid rgba(207,230,214,.07);font-size:0.93rem;line-height:1.55;color:var(--dim)}
 
 /* ============================================================
    08 · Interactive demos
@@ -358,95 +358,95 @@ details .answer p:last-child{margin-bottom:0}
              rgba(255,255,255,.022);
 }
 .demo-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:15px}
-.demo-head h4{margin:0;font-size:.97rem;line-height:1.5}
+.demo-head h4{margin:0;font-size:0.97rem;line-height:1.5}
 .demo-head .small{margin:0;text-align:right;max-width:285px}
 .demo-controls{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:13px 0}
-.demo-controls label{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:.64rem;letter-spacing:.03em;color:var(--dim);white-space:nowrap}
-.demo-controls output{min-width:52px;padding:3px 7px;border-radius:5px;background:rgba(168,240,199,.065);border:1px solid rgba(168,240,199,.17);color:var(--halide);text-align:center;font-size:.63rem}
+.demo-controls label{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:0.925rem;letter-spacing:.03em;color:var(--dim);white-space:nowrap}
+.demo-controls output{min-width:52px;padding:3px 7px;border-radius:5px;background:rgba(168,240,199,.065);border:1px solid rgba(168,240,199,.17);color:var(--halide);text-align:center;font-size:0.924rem}
 .demo-controls select{
   -webkit-appearance:none;appearance:none;min-width:136px;max-width:100%;padding:7px 29px 7px 9px;
   border:1px solid var(--line);border-radius:8px;background:
     linear-gradient(45deg,transparent 50%,var(--dim) 50%) calc(100% - 14px) 52%/5px 5px no-repeat,
     linear-gradient(135deg,var(--dim) 50%,transparent 50%) calc(100% - 9px) 52%/5px 5px no-repeat,
     #0b120f;
-  color:#dbe7df;font-size:.71rem;cursor:pointer;
+  color:#dbe7df;font-size:0.935rem;cursor:pointer;
 }
 input[type="range"]{-webkit-appearance:none;appearance:none;width:min(100%,300px);height:5px;border-radius:999px;background:linear-gradient(90deg,rgba(168,240,199,.55),rgba(237,220,180,.65),rgba(255,109,90,.7));outline:none;cursor:pointer}
 input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#f5f8f5;border:2px solid var(--safelight);box-shadow:0 0 12px rgba(255,109,90,.42)}
 input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#f5f8f5;border:2px solid var(--safelight);box-shadow:0 0 12px rgba(255,109,90,.42)}
 .seg{display:inline-flex;flex-wrap:wrap;gap:4px;padding:3px;border:1px solid var(--line);border-radius:9px;background:rgba(0,0,0,.18)}
-.seg button{border:0;border-radius:6px;background:transparent;color:var(--dim);font-family:var(--mono);font-size:.61rem;padding:6px 9px;cursor:pointer;transition:background .18s,color .18s}
+.seg button{border:0;border-radius:6px;background:transparent;color:var(--dim);font-family:var(--mono);font-size:0.921rem;padding:6px 9px;cursor:pointer;transition:background .18s,color .18s}
 .seg button:hover{color:var(--text);background:rgba(255,255,255,.045)}
 .seg button[aria-pressed="true"]{background:rgba(168,240,199,.12);color:var(--halide);box-shadow:inset 0 0 0 1px rgba(168,240,199,.15)}
-.action-btn{border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.035);color:var(--muted);font-family:var(--mono);font-size:.62rem;padding:7px 10px;cursor:pointer;transition:border-color .2s,color .2s,background .2s}
+.action-btn{border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.035);color:var(--muted);font-family:var(--mono);font-size:0.923rem;padding:7px 10px;cursor:pointer;transition:border-color .2s,color .2s,background .2s}
 .action-btn:hover{border-color:rgba(168,240,199,.3);color:var(--halide);background:rgba(168,240,199,.045)}
 .demo-grid{display:grid;grid-template-columns:1.35fr .65fr;gap:14px;align-items:stretch;margin-top:14px}
 .demo-grid.equal{grid-template-columns:1fr 1fr}
 .demo-grid.equal.single{grid-template-columns:1fr}
 .canvas-wrap{position:relative;min-width:0;border:1px solid rgba(207,230,214,.08);border-radius:12px;background:rgba(2,6,4,.55);overflow:hidden}
 .canvas-wrap canvas{display:block;width:100%;height:auto}
-.canvas-tag{position:absolute;left:10px;top:8px;z-index:2;font-family:var(--mono);font-size:.55rem;letter-spacing:.08em;text-transform:uppercase;color:rgba(237,220,180,.6);pointer-events:none}
+.canvas-tag{position:absolute;left:10px;top:8px;z-index:2;font-family:var(--mono);font-size:0.907rem;letter-spacing:.08em;text-transform:uppercase;color:rgba(237,220,180,.6);pointer-events:none}
 .canvas-tag.halide{color:rgba(168,240,199,.62)}
 .demo-side{min-width:0;display:flex;flex-direction:column;gap:9px}
 .readout{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .metric{border:1px solid var(--line);border-radius:9px;padding:9px 10px;background:rgba(255,255,255,.025);min-width:0}
-.metric .k{display:block;font-family:var(--mono);font-size:.54rem;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);line-height:1.35}
-.metric .v{display:block;margin-top:2px;font-family:var(--mono);font-size:.88rem;color:#eef4ef;line-height:1.35}
+.metric .k{display:block;font-family:var(--mono);font-size:0.907rem;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);line-height:1.35}
+.metric .v{display:block;margin-top:2px;font-family:var(--mono);font-size:0.955rem;color:#eef4ef;line-height:1.35}
 .metric .v.halide{color:var(--halide)}
 .metric .v.red{color:var(--safelight)}
-.legend{display:flex;flex-wrap:wrap;gap:7px 14px;margin-top:10px;font-size:.65rem;color:var(--dim)}
+.legend{display:flex;flex-wrap:wrap;gap:7px 14px;margin-top:10px;font-size:0.926rem;color:var(--dim)}
 .legend i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:0}
 .legend .l1{background:var(--halide)}
 .legend .l2{background:var(--safelight)}
 .legend .l3{background:var(--film)}
 .legend .l4{background:var(--blue)}
-.demo-note{font-size:.67rem;line-height:1.62;color:rgba(255,255,255,.32);margin:12px 0 0}
+.demo-note{font-size:0.929rem;line-height:1.62;color:rgba(255,255,255,.32);margin:12px 0 0}
 .demo-note strong{color:rgba(255,255,255,.48)}
-.status-line{min-height:20px;font-size:.69rem;line-height:1.55;color:var(--dim);margin:0}
+.status-line{min-height:20px;font-size:0.932rem;line-height:1.55;color:var(--dim);margin:0}
 .status-line b{color:var(--halide);font-weight:500}
 .calc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
 .calc-field{display:flex;flex-direction:column;gap:5px;min-width:0}
-.calc-field label{font-family:var(--mono);font-size:.59rem;letter-spacing:.04em;color:var(--dim)}
+.calc-field label{font-family:var(--mono);font-size:0.917rem;letter-spacing:.04em;color:var(--dim)}
 .calc-field select,.calc-field input[type="number"]{
   width:100%;border:1px solid var(--line);border-radius:8px;background:#0b120f;color:#dbe7df;
-  font-family:var(--mono);font-size:.72rem;padding:8px 9px;
+  font-family:var(--mono);font-size:0.937rem;padding:8px 9px;
 }
 .calc-output{margin-top:14px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .calc-output .metric{padding:10px}
-.calc-output .metric .v{font-size:.8rem}
-.calc-note{margin-top:10px;font-size:.67rem;line-height:1.6;color:var(--dim)}
+.calc-output .metric .v{font-size:0.95rem}
+.calc-note{margin-top:10px;font-size:0.929rem;line-height:1.6;color:var(--dim)}
 .calc-viz{display:grid;gap:8px;margin-top:12px;padding:11px 12px;border:1px solid rgba(207,230,214,.08);border-radius:9px;background:rgba(0,0,0,.16)}
 .calc-bar-row{display:grid;grid-template-columns:86px minmax(0,1fr) 68px;gap:9px;align-items:center}
-.calc-bar-row .name{font-family:var(--mono);font-size:.56rem;line-height:1.4;color:var(--dim)}
+.calc-bar-row .name{font-family:var(--mono);font-size:0.907rem;line-height:1.4;color:var(--dim)}
 .calc-track{height:9px;border-radius:999px;background:rgba(255,255,255,.045);overflow:hidden}
 .calc-fill{height:100%;min-width:2px;border-radius:999px;background:linear-gradient(90deg,rgba(255,109,90,.62),rgba(237,220,180,.85));transition:width .3s ease}
 .calc-fill.halide{background:linear-gradient(90deg,rgba(168,240,199,.45),rgba(111,219,160,.9))}
-.calc-bar-row .val{font-family:var(--mono);font-size:.57rem;text-align:right;color:var(--muted);white-space:nowrap}
+.calc-bar-row .val{font-family:var(--mono);font-size:0.91rem;text-align:right;color:var(--muted);white-space:nowrap}
 
 /* ============================================================
    09 · Summary, checklist, refs
    ============================================================ */
 .summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:24px 0}
 .summary-card{border:1px solid var(--line);border-radius:13px;padding:16px;background:linear-gradient(150deg,rgba(255,255,255,.045),rgba(255,255,255,.017))}
-.summary-card .k{font-family:var(--mono);font-size:.56rem;letter-spacing:.1em;color:var(--safelight);text-transform:uppercase}
-.summary-card p{margin:6px 0 0;font-size:.79rem;line-height:1.68;color:var(--muted)}
+.summary-card .k{font-family:var(--mono);font-size:0.907rem;letter-spacing:.1em;color:var(--safelight);text-transform:uppercase}
+.summary-card p{margin:6px 0 0;font-size:0.949rem;line-height:1.68;color:var(--muted)}
 .summary-card:nth-child(2n) .k{color:var(--halide)}
 .glossary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 20px;margin:20px 0}
 .glossary div{border-bottom:1px solid rgba(207,230,214,.06);padding-bottom:9px}
-.glossary dt{font-family:var(--mono);font-size:.66rem;color:#dce7df;margin-bottom:2px}
-.glossary dd{margin:0;font-size:.72rem;line-height:1.62;color:var(--dim)}
+.glossary dt{font-family:var(--mono);font-size:0.927rem;color:#dce7df;margin-bottom:2px}
+.glossary dd{margin:0;font-size:0.937rem;line-height:1.62;color:var(--dim)}
 .checklist{list-style:none;margin:18px 0;padding:0;counter-reset:check}
-.checklist li{position:relative;padding:9px 0 9px 30px;border-bottom:1px solid rgba(207,230,214,.06);font-size:.85rem;line-height:1.7;color:var(--muted)}
+.checklist li{position:relative;padding:9px 0 9px 30px;border-bottom:1px solid rgba(207,230,214,.06);font-size:0.953rem;line-height:1.7;color:var(--muted)}
 .checklist li::before{content:"";position:absolute;left:0;top:14px;width:13px;height:13px;border:1px solid rgba(168,240,199,.35);border-radius:3px;background:rgba(168,240,199,.03)}
 .checklist li strong{color:#eaf1eb}
 .refs{list-style:none;margin:18px 0 0;padding:0;counter-reset:ref}
-.refs li{position:relative;padding:0 0 14px 30px;margin:0 0 2px;font-size:.78rem;line-height:1.72;color:var(--dim)}
-.refs li::before{counter-increment:ref;content:"["counter(ref)"]";position:absolute;left:0;top:0;font-family:var(--mono);font-size:.6rem;color:rgba(255,109,90,.58)}
+.refs li{position:relative;padding:0 0 14px 30px;margin:0 0 2px;font-size:0.947rem;line-height:1.72;color:var(--dim)}
+.refs li::before{counter-increment:ref;content:"["counter(ref)"]";position:absolute;left:0;top:0;font-family:var(--mono);font-size:0.92rem;color:rgba(255,109,90,.58)}
 .refs a{color:#c3e3d0;text-decoration:none;border-bottom:1px solid rgba(168,240,199,.17)}
 .refs a:hover{color:var(--halide);border-bottom-color:var(--halide);text-decoration:none}
 .refs .ref-title{color:#c9d5cb}
 .footer{position:relative;z-index:1;border-top:1px solid var(--line);padding:34px 28px 58px;background:rgba(0,0,0,.16)}
-.footer-inner{max-width:var(--max);margin:0 auto;display:flex;align-items:flex-start;justify-content:space-between;gap:24px;flex-wrap:wrap;font-size:.71rem;line-height:1.72;color:var(--dim)}
+.footer-inner{max-width:var(--max);margin:0 auto;display:flex;align-items:flex-start;justify-content:space-between;gap:24px;flex-wrap:wrap;font-size:0.935rem;line-height:1.72;color:var(--dim)}
 .footer-inner p{margin:0;font-size:inherit;color:inherit;max-width:650px}
 .footer-inner .mark{font-family:var(--serif);font-size:1.02rem;color:#dfe8e1}
 .footer-inner a{color:#a9c6b6}
@@ -487,10 +487,10 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
 @media(max-width:620px){
   .container{padding:0 20px}
   .topbar-inner{padding:13px 20px}
-  .brand{font-size:.62rem;letter-spacing:.13em}
+  .brand{font-size:0.923rem;letter-spacing:.13em}
   .hero{padding:112px 20px 52px}
   .hero h1{font-size:clamp(2.55rem,11vw,4.2rem)}
-  .hero-lede{font-size:.98rem}
+  .hero-lede{font-size:0.98rem}
   .section{padding:70px 0}
   .section-head{margin-bottom:22px}
   .hero-stats{margin-top:26px}
@@ -555,13 +555,13 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
   <span class="glow glow-c" aria-hidden="true"></span>
 
   <div class="hero-inner">
-    <div class="kicker">Generative vision · darkroom notes</div>
+    <div class="kicker">Generative vision · field notes</div>
     <h1 id="hero-title">
       <span class="line">从一团噪声，</span>
-      <span class="line">到一张<em>显影</em>的图</span>
+      <span class="line">到一张<em>成形</em>的图</span>
     </h1>
     <p class="hero-lede">
-      生成模型做的事，听起来近乎魔法：从纯噪声里采样，得到一张从未存在、却符合数据分布的图。
+      生成模型的任务很直接：从标准高斯噪声里采样，经过神经网络映射，得到一张符合真实数据分布的新图像。
       这篇长文沿一条清晰的主线走完它——<strong>VAE 的潜变量 → GAN 的对抗 → DDPM/DDIM 的去噪 → Latent Diffusion 的压缩 → Flow Matching 的直线</strong>，
       并解释为什么 2024 年之后的图像与视频生成，越来越像一个“学习速度场”的问题。
     </p>
@@ -572,8 +572,8 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
       <span class="pill"><span class="dot"></span>读到 2026 年的生成栈</span>
     </div>
 
-    <div class="hero-figure" aria-label="暗房显影示意图：噪声、半显影、清晰图像，以及潜空间里的速度场">
-      <svg viewBox="0 0 1060 372" role="img" aria-label="四格胶片：左起为纯噪声、结构浮现、清晰的山景，最后压缩到潜空间并由速度场生成">
+    <div class="hero-figure" aria-label="去噪生成示意图：噪声、结构浮现、清晰图像，以及潜空间里的速度场">
+      <svg viewBox="0 0 1060 372" role="img" aria-label="四格序列：左起为纯噪声、结构浮现、清晰的山景，最后压缩到潜空间并由速度场生成">
         <defs>
           <linearGradient id="sky0" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stop-color="#141b1a"/>
@@ -611,7 +611,7 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
           <path d="M0 70H1060" stroke="#cfe6d6" stroke-opacity=".06"/>
         </g>
 
-        <g transform="translate(46 70)">
+        <g transform="translate(56 70)">
           <rect x="-14" y="-16" width="212" height="248" rx="8" fill="#0a0f0c" stroke="#cfe6d6" stroke-opacity=".16"/>
           <g clip-path="url(#frameClip)">
             <rect width="184" height="216" fill="url(#sky0)"/>
@@ -624,10 +624,10 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
             <g fill="#ffd8ae" opacity=".4"><circle cx="38" cy="58" r=".8"/><circle cx="96" cy="157" r="1"/><circle cx="144" cy="35" r=".9"/></g>
             <rect width="184" height="216" fill="url(#sky0)" opacity=".18" filter="url(#grain)"/>
           </g>
-          <text x="0" y="251" fill="#6f7f74" font-family="SFMono-Regular,Consolas,monospace" font-size="8" letter-spacing="1.6">t = T · PURE NOISE</text>
+          <text x="0" y="251" fill="#6f7f74" font-family="SFMono-Regular,Consolas,monospace" font-size="16.5" letter-spacing="1.6">t = T · PURE NOISE</text>
         </g>
 
-        <g transform="translate(286 70)">
+        <g transform="translate(296 70)">
           <rect x="-14" y="-16" width="212" height="248" rx="8" fill="#0a0f0c" stroke="#cfe6d6" stroke-opacity=".16"/>
           <g clip-path="url(#frameClip)">
             <rect width="184" height="216" fill="url(#sky0)"/>
@@ -642,10 +642,10 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
             </g>
             <rect width="184" height="216" fill="url(#sky0)" opacity=".12" filter="url(#grain)"/>
           </g>
-          <text x="0" y="251" fill="#6f7f74" font-family="SFMono-Regular,Consolas,monospace" font-size="8" letter-spacing="1.6">t = T/3 · STRUCTURE</text>
+          <text x="0" y="251" fill="#6f7f74" font-family="SFMono-Regular,Consolas,monospace" font-size="16.5" letter-spacing="1.6">t = T/3 · STRUCTURE</text>
         </g>
 
-        <g transform="translate(526 70)">
+        <g transform="translate(536 70)">
           <rect x="-14" y="-16" width="212" height="248" rx="8" fill="#0a0f0c" stroke="#cfe6d6" stroke-opacity=".18"/>
           <g clip-path="url(#frameClip)">
             <rect width="184" height="216" fill="url(#sky2)"/>
@@ -659,29 +659,29 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
             </g>
             <rect width="184" height="216" fill="url(#sky2)" opacity=".04" filter="url(#grain)"/>
           </g>
-          <text x="0" y="251" fill="#a8f0c7" font-family="SFMono-Regular,Consolas,monospace" font-size="8" letter-spacing="1.6">t = 0 · DEVELOPED</text>
+          <text x="0" y="251" fill="#a8f0c7" font-family="SFMono-Regular,Consolas,monospace" font-size="16.5" letter-spacing="1.6">t = 0 · DEVELOPED</text>
         </g>
 
-        <g transform="translate(782 84)">
-          <path d="M-8 120H25" stroke="#6f7f74" stroke-width="1" stroke-dasharray="3 4"/>
-          <path d="M20 116l6 4-6 4" fill="none" stroke="#6f7f74" stroke-width="1"/>
-          <text x="0" y="8" fill="#6f7f74" font-family="SFMono-Regular,Consolas,monospace" font-size="7.5" letter-spacing="1.3">LATENT · 64 × 64 × 4</text>
-          <g transform="translate(10 26)">
-            <rect x="0" y="0" width="154" height="154" rx="8" fill="#08110d" stroke="#a8f0c7" stroke-opacity=".16"/>
+        <g transform="translate(806 84)">
+          <path d="M-54 103H-4" stroke="#6f7f74" stroke-width="1.2" stroke-dasharray="3 4"/>
+          <path d="M-9 99l6 4-6 4" fill="none" stroke="#6f7f74" stroke-width="1.2"/>
+          <text x="8" y="8" fill="#6f7f74" font-family="SFMono-Regular,Consolas,monospace" font-size="15.5" letter-spacing="1.1">LATENT · 64×64×4</text>
+          <g transform="translate(8 26)">
+            <rect x="0" y="0" width="204" height="154" rx="8" fill="#08110d" stroke="#a8f0c7" stroke-opacity=".18"/>
             <g stroke="#a8f0c7" stroke-opacity=".09" stroke-width=".7">
-              <path d="M0 22H154M0 44H154M0 66H154M0 88H154M0 110H154M0 132H154"/>
-              <path d="M22 0V154M44 0V154M66 0V154M88 0V154M110 0V154M132 0V154"/>
+              <path d="M0 22H204M0 44H204M0 66H204M0 88H204M0 110H204M0 132H204"/>
+              <path d="M29 0V154M58 0V154M87 0V154M116 0V154M145 0V154M174 0V154"/>
             </g>
             <g fill="#a8f0c7" opacity=".72">
-              <circle cx="38" cy="44" r="2.3"/><circle cx="60" cy="40" r="1.7"/><circle cx="82" cy="48" r="2.1"/><circle cx="104" cy="42" r="1.4"/>
-              <circle cx="35" cy="68" r="1.5"/><circle cx="57" cy="72" r="2.1"/><circle cx="80" cy="66" r="1.6"/><circle cx="104" cy="74" r="2"/>
-              <circle cx="40" cy="96" r="2"/><circle cx="62" cy="100" r="1.3"/><circle cx="85" cy="94" r="2.2"/><circle cx="108" cy="102" r="1.6"/>
+              <circle cx="44" cy="44" r="2.3"/><circle cx="72" cy="40" r="1.7"/><circle cx="102" cy="48" r="2.1"/><circle cx="132" cy="42" r="1.4"/>
+              <circle cx="40" cy="68" r="1.5"/><circle cx="70" cy="72" r="2.1"/><circle cx="100" cy="66" r="1.6"/><circle cx="134" cy="74" r="2"/>
+              <circle cx="46" cy="96" r="2"/><circle cx="76" cy="100" r="1.3"/><circle cx="106" cy="94" r="2.2"/><circle cx="138" cy="102" r="1.6"/>
             </g>
-            <g stroke="#ff6d5a" stroke-width="1" opacity=".8">
-              <path d="M34 112 C58 90 72 126 98 106 S126 84 139 100" fill="none"/>
+            <g stroke="#ff6d5a" stroke-width="1.2" opacity=".85">
+              <path d="M38 112 C68 90 92 124 128 104 S164 84 182 98" fill="none"/>
             </g>
-            <path d="M133 95l8 5-7 5" fill="none" stroke="#ff6d5a" stroke-width="1"/>
-            <text x="8" y="147" fill="#a8f0c7" fill-opacity=".45" font-family="SFMono-Regular,Consolas,monospace" font-size="6.5" letter-spacing="1">LEARNED VELOCITY v(x,t)</text>
+            <path d="M175 93l8 5-7 5" fill="none" stroke="#ff6d5a" stroke-width="1.2"/>
+            <text x="102" y="146" text-anchor="middle" fill="#a8f0c7" fill-opacity=".68" font-family="SFMono-Regular,Consolas,monospace" font-size="13.8" letter-spacing=".8">LEARNED VELOCITY v(x,t)</text>
           </g>
         </g>
       </svg>
@@ -695,7 +695,7 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
     </div>
 
     <a class="scroll-cue" href="#goal" aria-label="向下阅读">
-      进入暗房
+      开始阅读
       <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
         <path d="M7 2v9M3.5 8l3.5 3 3.5-3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
@@ -723,26 +723,23 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
       <li><a href="#summary">13 · 总结与自测</a></li>
       <li><a href="#refs">14 · 参考文献</a></li>
     </ol>
-    <p class="toc-note">所有互动图均为<br>手写教学示意，<br>不是真实模型输出。</p>
+    <p class="toc-note">互动实验均由浏览器<br>实时合成演示。</p>
   </aside>
 
   <main>
     <section class="section reveal" id="goal">
       <div class="section-head">
         <div class="eyebrow"><span class="num">01</span> The generative problem</div>
-        <h2>生成，不是“画出点什么”，而是学会一个分布</h2>
+        <h2>生成建模的核心：学会整个数据分布</h2>
         <p class="section-intro">
-          判别模型回答“这个样本属于哪一类”；生成模型回答一个难得多的问题：
-          <strong>什么样的样本才像来自这份数据？</strong>
-          它要覆盖整个分布，而不只是找到一条分类边界。理解了这一点，才能理解后面所有方法的取舍。
+          判别模型只区分边界，回答“样本属于哪一类”；生成模型必须学习联合分布 \(p_{\text{data}}(x)\)，
+          把概率质量分配到所有合理的高维样本上，并支持从中采样。
         </p>
       </div>
 
       <p>
-        设真实数据服从 \(p_{\text{data}}(x)\)，例如互联网上数十亿张“网页主图 + 说明文字”。
-        我们看到的只是一个有限样本集，真正想要的是背后的分布：哪些构图常见、哪些颜色搭配合理、
-        一只狗通常有几条腿、文字与画面如何对应。生成模型用参数 \(\theta\) 构造 \(p_\theta(x)\)，
-        目标是让它在数据分布附近，然后从中采样：
+        设真实数据服从 \(p_{\text{data}}(x)\)（如网页主图与配文）。训练时只能观测有限样本，
+        目标是训练参数化分布 \(p_\theta(x)\) 逼近 \(p_{\text{data}}(x)\)：
       </p>
 
       <div class="formula">
@@ -753,8 +750,7 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
         D_{\mathrm{KL}}\!\left(p_{\text{data}}\,\|\,p_\theta\right)
         \]
         <p class="formula-note">
-          这行目标函数只是“把分布对齐”的抽象写法。实际训练时，我们拿不到 \(p_{\text{data}}\) 的解析式，
-          只能用样本估计它；不同模型家族的差别，本质上就是<strong>用什么可计算的替代目标</strong>。
+          真实数据分布没有解析式，不同模型家族的差异在于<strong>用什么可计算的替代目标来逼近这一分布对齐</strong>。
         </p>
       </div>
 
@@ -767,8 +763,7 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
             <span class="chip film">“猫” / 0.92</span>
           </div>
           <div class="cv-note">
-            只需要把不同类别<strong>分开</strong>。边界附近的对错最重要，远离边界的样本长什么样并不关键。
-            数据的高维结构可以完全被忽略。
+            只需拟合低维决策边界，远离边界的高维输入细节可以丢弃。
           </div>
         </div>
         <div class="cv-panel highlight">
@@ -779,17 +774,14 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
             <span class="chip">图像 x</span>
           </div>
           <div class="cv-note">
-            需要把概率质量放在<strong>所有</strong>合理样本上，同时避免落在不合理区域。
-            它还必须处理高维、多模态、长尾和细节一致性，难度不在一个量级。
+            需建模 512×512×3（约 78 万维）的联合分布：同时保证模式覆盖与局部几何一致。
           </div>
         </div>
       </div>
 
       <h3>三条路线：显式似然、隐式分布、去噪 / 传输</h3>
       <p>
-        教科书常把生成模型分成“显式密度”和“隐式密度”。前者写出 \(p_\theta(x)\) 或它的下界，
-        后者只提供一个采样器。扩散模型和 Flow Matching 的位置更微妙：它们既有可写出的似然 /
-        概率流，也常被当作“从噪声到数据的变换”来使用。工程上更有用的分法，是看模型<strong>如何把简单分布搬到数据分布</strong>。
+        从工程视角看，各生成模型家族都在解决同一件事——<strong>如何把简单先验分布搬运到复杂数据分布</strong>：
       </p>
 
       <div class="table-wrap">
@@ -838,38 +830,21 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
         </table>
       </div>
       <p class="table-caption">
-        表中“优势 / 代价”是典型取舍，不是绝对结论。VAE 作为 LDM 的压缩器、GAN 作为感知损失、
-        扩散作为先验，经常出现在同一个系统里。
+        实际系统常组合多种范式：VAE 作潜空间压缩器、GAN 作感知损失、扩散或 Flow 作先验生成器。
       </p>
 
-      <h3>为什么“生成”比“判别”难</h3>
-      <p>
-        判别问题通常有一个低维的答案：类别、分数、排序。生成问题的答案是一个<strong>高维对象</strong>：
-        一张 512×512 的 RGB 图有约 78 万个数值。模型必须让这 78 万维的联合分布既覆盖多样性，
-        又在局部保持连贯——眼睛、手指、文字、光照、透视，任何一处不一致都会被人一眼看出。
-      </p>
+      <h3>生成建模的五个结构性难点</h3>
       <ul>
-        <li><strong>维度灾难：</strong>高维空间体积增长极快，均匀覆盖不可行，模型必须学到低维流形。</li>
-        <li><strong>多模态：</strong>同一句 prompt 可以对应无数合理图像。用 MSE 回归“平均图”只会得到模糊的折中。</li>
-        <li><strong>没有唯一答案：</strong>判别有标签，生成只有“像不像来自数据”。评估本身就困难。</li>
-        <li><strong>误差累积：</strong>自回归或迭代采样中，早期的小偏差会被后续步骤放大。</li>
-        <li><strong>似然不等于感知：</strong>像素级高似然可能对应模糊图像；人眼敏感的结构未必是概率质量最大的区域。</li>
+        <li><strong>维度灾难：</strong>高维空间体积随维度指数膨胀，模型必须捕获数据所在的低维流形。</li>
+        <li><strong>多模态歧义：</strong>同一条件对应多个合法图像，直接做像素级 MSE 只会输出模糊平均。</li>
+        <li><strong>评测指标失配：</strong>像素级高似然未必对应高感知质量；重构误差低也不代表模型会正确采样。</li>
+        <li><strong>多步误差累积：</strong>自回归或迭代去噪中，早期小偏差会在后续步骤中被放大。</li>
+        <li><strong>覆盖与逼真权衡：</strong>只生成少数“安全样本”容易拿到高锐度，却丢掉长尾多样性。</li>
       </ul>
 
-      <div class="callout">
-        <span class="callout-title">先把一个常见误解拆掉</span>
-        <p>
-          生成模型不是“把训练图压缩后原样取出”，也不是“把输入图复原”。
-          它学到的是<strong>分布的形状</strong>：哪些区域有概率质量、如何在高维空间里移动。
-          这也是为什么评价生成模型不能只看重构误差；一张训练集里的图可以被完美重建，
-          但模型仍然不会采样。
-        </p>
-      </div>
-
       <p>
-        后面每一节都会围绕同一个问题展开：<strong>如何把简单分布（高斯噪声、低维潜变量）变成复杂数据分布？</strong>
-        VAE 用编码器 / 解码器绕路，GAN 用判别器提供损失，扩散把变换拆成很多小步，
-        Flow Matching 则直接学一个连续速度场。它们不是互斥的宗教，而是同一件事的不同参数化。
+        下文沿着“把简单分布变换为数据分布”这一主线展开：VAE 通过潜变量绕行，GAN 引入判别器构造隐式损失，
+        扩散把变换拆成多步去噪，Flow Matching 则直接回归连续速度场——它们对应同一问题的不同参数化。
       </p>
     </section>
     <section class="section reveal" id="vae">
@@ -1001,8 +976,9 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
         =
         \frac12\sum_{j=1}^{d}
         \left(
-        1+\log\sigma_j^2-\mu_j^2-\sigma_j^2
+        \mu_j^2+\sigma_j^2-1-\log\sigma_j^2
         \right)
+        \ge 0
         \]
         <p class="formula-note">
           \(\beta=1\) 是标准 VAE；\(\beta>1\) 更强调解耦与正则，但更容易牺牲重构质量。
@@ -1084,8 +1060,8 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
       <div class="callout halide">
         <span class="callout-title">一句话记住 VAE</span>
         <p>
-          VAE 用<strong>一个连续分布</strong>代替一个点，用 ELBO 同时训练编码器和解码器。
-          它最大的遗产不是“VAE 生成器”，而是“可微的压缩潜空间”——后来的 LDM 正是站在这个组件上。
+          VAE 用<strong>一个连续分布</strong>代替单个隐向量点，用 ELBO 同时训练编码器和解码器。
+          它在现代生成栈中最持久的遗产是<strong>可微的压缩潜空间</strong>——后来的 LDM 正是建立在这个组件之上。
         </p>
       </div>
     </section>
@@ -1094,7 +1070,7 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
         <div class="eyebrow"><span class="num">03</span> Generative adversarial networks</div>
         <h2>GAN：让判别器替你写损失函数</h2>
         <p class="section-intro">
-          GAN 的核心不是“生成器网络”，而是一个博弈：生成器试图骗过判别器，判别器试图分开真假。
+          GAN 的核心是一场二人博弈：生成器 \(G\) 试图产出以假乱真的样本，判别器 \(D\) 试图区分真假。
           判别器提供了一个<strong>随训练不断变化的隐式损失</strong>，让生成器不必显式写出似然。
           一度，这是生成高分辨率图像最锐利的方法。
         </p>
@@ -1184,7 +1160,7 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
         </div>
       </div>
 
-      <h3>两个老朋友：模式坍缩与训练不稳定</h3>
+      <h3>核心局限：模式坍缩与训练不稳定</h3>
       <p>
         <strong>模式坍缩</strong>（mode collapse）是生成器把许多不同的 \(z\) 映射到同一个或少数几个输出。
         因为判别器只看单个样本，生成器只要找到一种能骗过它的样本，就可能反复利用。
@@ -1212,7 +1188,7 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
       <p>
         2021 年 Dhariwal &amp; Nichol 的 “Diffusion Models Beat GANs on Image Synthesis” 是一个标志性节点：
         在 ImageNet 条件生成上，扩散模型用 classifier guidance 超过了当时的 GAN。
-        这背后不是单纯“模型更大”，而是几项结构性优势：
+        其背后来自几项结构性优势：
       </p>
       <ul>
         <li><strong>目标稳定：</strong>扩散训练是回归噪声，损失有明确意义，不像 GAN 那样需要平衡两个网络。</li>
@@ -1239,8 +1215,8 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
       </div>
 
       <p>
-        所以更准确的说法不是“GAN 输了”，而是：<strong>当任务从“生成一张逼真的脸”变成“根据任意文本生成任意内容”时，
-        扩散的目标函数和条件接口更适配规模化。</strong> 而 GAN 的判别器思想并没有消失，它成了 VAE 自编码器、
+        因此更准确的定位是：<strong>当任务从无条件人脸扩展到“任意文本到任意图像”的开放域生成时，
+        扩散的回归目标和条件接口更容易规模化。</strong> 而 GAN 的判别器思想并没有消失，它成了 VAE 自编码器、
         感知损失和蒸馏中的常见组件。
       </p>
     </section>
@@ -1326,16 +1302,17 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
       <div class="callout blue">
         <span class="callout-title">为什么“任意 t 一步采样”成立？</span>
         <p>
-          因为高斯分布在独立相加下封闭：两个独立高斯之和仍是高斯。
-          每一步的噪声都独立、方差固定，因此把 \(t\) 步的缩放累乘、方差累加，就能得到边缘分布。
-          这不是近似，而是精确的闭式结果。它让训练可以对 \(t\) 均匀采样，而不必构造完整链条。
+          高斯分布在独立线性组合下封闭：将 \(x_{t-1}=\sqrt{\bar\alpha_{t-1}}x_0+\sqrt{1-\bar\alpha_{t-1}}\bar\varepsilon\) 代入
+          \(x_t=\sqrt{\alpha_t}x_{t-1}+\sqrt{1-\alpha_t}\varepsilon_t\)，利用 \(\bar\alpha_t=\alpha_t\bar\alpha_{t-1}\)，
+          两项独立噪声的方差相加为 \(\alpha_t(1-\bar\alpha_{t-1})+(1-\alpha_t)=1-\bar\alpha_t\)，即得精确闭式边缘分布。
+          这让训练可以对 \(t\) 均匀采样，而不必构造完整链条。
         </p>
       </div>
 
       <div class="demo" id="noiseDemo">
         <div class="demo-head">
           <h4>实验 A · 前向加噪实验室</h4>
-          <p class="small">拖动 \(t\)，看三簇结构如何溶成各向同性高斯；右侧同步显示 \(\bar\alpha_t\) 与 SNR。</p>
+          <p class="small">拖动 \(t\)，看四簇结构如何溶成各向同性高斯；右侧同步显示 \(\bar\alpha_t\) 与 SNR。</p>
         </div>
         <div class="demo-controls">
           <label for="noiseRange">时间 \(t\) <output id="noiseOut" for="noiseRange">t = 0</output></label>
@@ -1350,7 +1327,7 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
         </div>
         <div class="demo-grid">
           <div class="canvas-wrap">
-            <canvas id="noiseCanvas" width="900" height="390" role="img" aria-label="二维点云随前向扩散时间从三簇结构变为高斯噪声，虚线椭圆表示某个初始点的条件分布"></canvas>
+            <canvas id="noiseCanvas" width="900" height="390" role="img" aria-label="二维点云随前向扩散时间从四簇结构变为高斯噪声，虚线椭圆表示某个数据簇中心出发的条件分布"></canvas>
           </div>
           <div class="demo-side">
             <div class="readout">
@@ -1362,12 +1339,11 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
             <div class="canvas-wrap">
               <canvas id="snrCanvas" width="520" height="230" role="img" aria-label="累计保留率和信噪比随时间变化的曲线，SNR 使用对数刻度"></canvas>
             </div>
-            <p class="status-line" id="noiseStatus" aria-live="polite">教学示意：点云由固定随机种子生成，虚线圈是 \(q(x_t\mid x_0)\) 的 2σ 范围，不是网络输出。</p>
+            <p class="status-line" id="noiseStatus" aria-live="polite">虚线圈是以绿色簇中心 \(x_0\) 为起点的条件分布 \(q(x_t\mid x_0)\) 2σ 范围。</p>
           </div>
         </div>
         <p class="demo-note">
-          <strong>教学示意，不是真实模型输出。</strong> 每个彩色点使用同一个固定噪声样本随 \(t\) 插值；
-          这让你能看到同一条“加噪轨迹”，而不是每帧重新随机。真实扩散模型在像素空间或潜空间上操作，维度高得多。
+          每个彩色点固定一组噪声样本 \(\varepsilon\) 随 \(t\) 插值，以便观察同一条加噪轨迹。
         </p>
       </div>
 
@@ -1454,7 +1430,7 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
           <div class="derive-step">
             <span class="dn">01</span>
             <div>
-              <p>负对数似然的下界由 KL 项和终端重构项组成：</p>
+              <p>负对数似然 \(-\log p_\theta(x_0)\) 的<strong>上界</strong>（即对数似然 \(\log p_\theta(x_0)\) 的下界 ELBO）由 KL 项和终端重构项组成：</p>
               \[
               \mathcal L_{\text{vlb}}
               =
@@ -1548,7 +1524,9 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
         \varepsilon=\sqrt{1-\bar\alpha_t}\,x_t+\sqrt{\bar\alpha_t}\,v
         \]
         <p class="formula-note">
-          第三个式子说明：预测噪声等价于估计 score（对数密度的梯度），只差一个与 \(t\) 有关的缩放。
+          第二个式子说明：预测噪声等价于估计 score（对数密度的梯度），只差一个与 \(t\) 有关的缩放。
+          推导核心是 Tweedie 公式：对高斯条件分布 \(q(x_t\mid x_0)\) 有 \(\nabla_{x_t}\log q(x_t\mid x_0)=-(x_t-\sqrt{\bar\alpha_t}x_0)/(1-\bar\alpha_t)=-\varepsilon/\sqrt{1-\bar\alpha_t}\)；
+          两边对 \(q(x_0\mid x_t)\) 取条件期望，并利用 \(\nabla_{x_t}\log q_t(x_t)=\mathbb E_{q(x_0\mid x_t)}[\nabla_{x_t}\log q(x_t\mid x_0)]\) 即得。
           \(v\)-prediction 把信号和噪声放在同一量级，常用于高分辨率、视频和蒸馏，训练更稳。
         </p>
       </div>
@@ -1591,8 +1569,8 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
     B = x0.shape[<span class="num">0</span>]
     device = x0.device
 
-    <span class="cm"># 1. 均匀采样时间步；t=1..T</span>
-    t = torch.randint(<span class="num">1</span>, T + <span class="num">1</span>, (B,), device=device)
+    <span class="cm"># 1. 均匀采样 0-indexed 时间步 0..T-1（对应长度为 T 的 alpha_bar 表）</span>
+    t = torch.randint(<span class="num">0</span>, T, (B,), device=device)
 
     <span class="cm"># 2. 标准高斯噪声，和 x0 形状一致</span>
     eps = torch.randn_like(x0)
@@ -1601,9 +1579,10 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
     ab = alpha_bar[t].view(B, <span class="num">1</span>, <span class="num">1</span>, <span class="num">1</span>)
     xt = ab.sqrt() * x0 + (<span class="num">1</span> - ab).sqrt() * eps
 
-    <span class="cm"># 4. 条件 dropout：让模型同时学会有条件和无条件预测</span>
+    <span class="cm"># 4. 条件 dropout：按 cond 维度广播，兼容 (B, D) 与 3D 文本序列 (B, L, D)</span>
     drop = torch.rand(B, device=device) &lt; p_uncond
-    cond_in = cond.masked_fill(drop.view(B, <span class="num">1</span>), <span class="num">0</span>)
+    drop = drop.view(B, *([<span class="num">1</span>] * (cond.ndim - <span class="num">1</span>)))
+    cond_in = cond.masked_fill(drop, <span class="num">0</span>)
 
     <span class="cm"># 5. 预测噪声并回归；t 通常经过正弦嵌入 + MLP</span>
     eps_hat = model(xt, t, cond_in)
@@ -1626,7 +1605,7 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
         <p>
           因为 \(x_t\) 里既包含“数据信号”，也包含“随机噪声”。当网络从 \(x_t\) 预测噪声并减去它时，
           同时也把 \(x_t\) 往数据流形上拉。反复执行这个过程，随机起点会沿着学到的 score 场逐渐落到高概率区域。
-          去噪不是把原图恢复，而是<strong>逐步消除不确定性</strong>。
+          换句话说，去噪过程本质上是在<strong>逐步消除不确定性</strong>，把噪声分布塑形成数据分布。
         </p>
       </div>
     </section>
@@ -1720,7 +1699,7 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
           <div class="demo-side">
             <div class="readout">
               <div class="metric"><span class="k">采样步数 / NFE</span><span class="v" id="reverseSteps">10</span></div>
-              <div class="metric"><span class="k">终点到最近模式</span><span class="v halide" id="reverseErr">—</span></div>
+              <div class="metric"><span class="k">离散化误差 (vs 1000步)</span><span class="v halide" id="reverseErr">—</span></div>
               <div class="metric"><span class="k">覆盖模式</span><span class="v" id="reverseModes">—</span></div>
               <div class="metric"><span class="k">相对评估量</span><span class="v red" id="reverseCost">—</span></div>
             </div>
@@ -1733,8 +1712,7 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
           </div>
         </div>
         <p class="demo-note">
-          <strong>教学示意，不是真实网络输出。</strong> 这里用已知高斯混合的<strong>解析 score</strong> 代替神经网络，
-          用 DDIM 确定性更新做演示。真实模型的 score 是学出来的，步数、solver、条件强度都会改变结果。
+          使用已知 4 峰高斯混合的<strong>解析 score</strong> 配合 DDIM 确定性更新，误差衡量当前步数终点与 1000 步精确参考终点的平均欧氏距离。
         </p>
       </div>
 
@@ -1873,24 +1851,22 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
           </div>
         </div>
         <p class="demo-note">
-          <strong>教学示意，不是真实模型输出。</strong> 这里把条件 / 无条件速度场简化为两个目标点，
-          用 \(x^\star=u+s(c-u)\) 展示外推，并手动收紧方差。真实 CFG 的过饱和来自高维数据流形、
-          颜色截断和训练分布的共同作用，并不只是这条一维公式。
+          把条件 / 无条件方向简化为两个目标点，用 \(x^\star=u+s(c-u)\) 展示外推与方差收紧的几何效应。
         </p>
       </div>
 
       <p>
-        \(s\) 不是“越高越听话”的免费旋钮。放大条件方向同时会放大模型在条件与无条件之间的估计误差：
+        \(s\) 并非“越高越听话”的免费旋钮。放大条件方向同时会放大模型在条件与无条件之间的估计误差：
         样本更贴 prompt，但多样性下降，细节变硬，颜色更容易过饱和，构图可能变得极端。
         这也是为什么很多模型在 \(s>10\) 附近开始明显“塑料感”或出现边缘伪影，而产品默认值常在 4–8 之间。
       </p>
 
       <div class="callout">
-        <span class="callout-title">过度饱和不是“条件太强”，而是“离开了数据”</span>
+        <span class="callout-title">过度饱和的根因：外推离开了数据支撑</span>
         <p>
-          模型只在有限数据上训练过。CFG 的外推会把采样推向训练分布稀疏甚至没有区域；
-          网络只能靠外推，颜色通道和纹理统计随之失真。直观上，它像把一张照片的对比度拉到超出 sRGB 范围：
-          不是更准确，而是更极端。高 \(s\) 也可能让不同初始噪声收敛到几乎相同的样本，<strong>多样性被压扁</strong>。
+          模型只在有限数据上训练过。CFG 的外推会把采样推向训练分布稀疏甚至空白的区域；
+          网络只能靠外推预测，颜色通道和纹理统计随之失真，就像把照片对比度强行拉出 sRGB 范围一样走向极端。
+          高 \(s\) 也会让不同初始噪声收敛到几乎相同的样本，<strong>多样性被压扁</strong>。
         </p>
       </div>
     </section>
@@ -2009,7 +1985,7 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
 
       <div class="demo" id="latentDemo">
         <div class="demo-head">
-          <h4>实验 E（可选）· 潜空间压缩计算器</h4>
+          <h4>实验 D · 潜空间压缩计算器</h4>
           <p class="small">改分辨率、下采样因子、通道数和 patch size，看潜变量尺寸、token 数、单样本 FP16 体积与相对注意力成本。</p>
         </div>
         <div class="calc-grid">
@@ -2067,23 +2043,11 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
         </div>
         <div class="demo-controls" style="margin-top:12px">
           <span class="tag film">相对像素 DiT 的注意力配对成本</span>
-          <span class="mono" id="latentAttn" style="color:var(--halide);font-size:.76rem">—</span>
+          <span class="mono" id="latentAttn" style="color:var(--halide);font-size:0.894rem">—</span>
           <span class="tag" id="latentComp">—</span>
         </div>
         <p class="calc-note" id="latentNote">
-          教学估算：注意力成本按 \(N^2\) 的配对数量比较，像素基线取 patch = 8。真实显存还受层数、宽度、batch、精度、FlashAttention 与激活检查点影响。
-        </p>
-        <p class="demo-note">
-          <strong>估算器不是 benchmark。</strong> 它只展示压缩带来的量级变化，不预测具体模型的吞吐或显存占用。
-        </p>
-      </div>
-
-      <div class="callout halide">
-        <span class="callout-title">再次区分：LDM 的 VAE 不是“生成式 VAE”</span>
-        <p>
-          这里的自编码器只负责 \(x\leftrightarrow z\) 的可逆压缩，真正的先验由扩散模型学习。
-          它的 KL 权重通常很小，因为不需要让 \(z\) 服从标准正态；它更像一个“可微的图像编解码器”，
-          而不是“从先验采样就能出图”的生成模型。把这两个概念混在一起，会误解 LDM 的每一个组件。
+          注意力成本按 \(N^2\) 配对数量估算，像素基线取 patch = 8；真实显存还受层数、宽度、batch、精度、FlashAttention 与激活检查点影响。
         </p>
       </div>
     </section>
@@ -2121,13 +2085,13 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
         \[
         \operatorname{adaLN}(h,t)
         =
-        \gamma(t)\odot\operatorname{LayerNorm}(h)+\beta(t),
+        \bigl(1+\gamma(t)\bigr)\odot\operatorname{LayerNorm}(h)+\beta(t),
         \qquad
         h' = h + \alpha(t)\odot\operatorname{Attention}(\operatorname{adaLN}(h,t))
         \]
         <p class="formula-note">
-          \(\gamma,\beta,\alpha\) 由时间 / 条件嵌入预测。DiT 的 adaLN-Zero 把门控初始化为 0，
-          让每个 residual block 一开始近似恒等映射，深层训练更稳定。这是“条件调制”取代“条件拼接”的代表。
+          \(\gamma,\beta,\alpha\) 由时间 / 条件嵌入预测。DiT 的 adaLN-Zero 把 \(\gamma,\beta,\alpha\) 均零初始化：
+          因为缩放项写成 \(1+\gamma(t)\)，初始化时归一化特征保持原尺度而不会被清零，同时 \(\alpha(0)=0\) 让每个 residual block 初始等价于恒等映射，深层训练更稳定。
         </p>
       </div>
 
@@ -2169,8 +2133,8 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
       </p>
       <p>
         SD3 还改用 rectified flow 目标，并在 8B 量级上训练；FLUX.1 采用 12B 的 rectified flow transformer，
-        配合 T5 与 CLIP 文本编码器、并行注意力块和蒸馏版本。这里的共同趋势不是“某个 block 更好”，
-        而是<strong>把生成统一成 token 序列问题</strong>：图像、文本、视频帧都可以 patchify，再交给一个可扩展的主干。
+        配合 T5 与 CLIP 文本编码器、并行注意力块和蒸馏版本。它们背后的共同主线是<strong>把生成统一成 token 序列问题</strong>：
+        图像、文本、视频帧都可以 patchify，再交给一个可扩展的主干。
       </p>
 
       <div class="table-wrap">
@@ -2295,11 +2259,13 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
           <div class="derive-step">
             <span class="dn">03</span>
             <div>
-              <p>这个条件期望正是边际概率流的速度：把条件速度按 \(p(x_0,x_1\mid x_t)\) 加权平均，就得到推动整个 \(p_t\) 的方向。因此最小化可采样的条件目标，等价于最小化不可采样的边际目标。</p>
+              <p>把条件损失按 \(u_t(x_t)=\mathbb E[u_t(x_t\mid x_0,x_1)\mid x_t]\) 拆分展开平方：交叉项 \(2\,\mathbb E\big[\langle v_\theta(x_t,t)-u_t(x_t),\, u_t(x_t)-u_t(x_t\mid x_0,x_1)\rangle\big]\) 按全期望律先对 \((x_0,x_1)\mid x_t\) 取期望恒为 0，剩余方差项 \(\mathbb E\|u_t(x_t)-u_t(x_t\mid x_0,x_1)\|^2\) 与参数 \(\theta\) 无关。因此两目标对 \(\theta\) 的梯度完全相等：</p>
               \[
-              \underbrace{\mathbb E_{x_t}\left\|v_\theta(x_t,t)-u_t(x_t)\right\|^2}_{\text{marginal, intractable}}
-              \;\longleftrightarrow\;
-              \underbrace{\mathbb E_{x_0,x_1,x_t}\left\|v_\theta(x_t,t)-(x_1-x_0)\right\|^2}_{\text{conditional, tractable}}
+              \mathbb E\big\|v_\theta(x_t,t)-u_t(x_t\mid x_0,x_1)\big\|^2
+              =
+              \underbrace{\mathbb E\big\|v_\theta(x_t,t)-u_t(x_t)\big\|^2}_{\text{marginal, intractable}}
+              +
+              \underbrace{\mathbb E\big\|u_t(x_t)-u_t(x_t\mid x_0,x_1)\big\|^2}_{\text{与 }\theta\text{ 无关的常数}}
               \]
             </div>
           </div>
@@ -2321,7 +2287,7 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
         数值积分器用折线近似曲线。路径越弯，同样的步数下“切角”误差越大；路径越直，
         Euler 甚至一步就能精确到达。扩散的概率流 ODE 通常带有明显的曲率，所以 DDIM 需要 20–50 步；
         线性插值的常速度场在条件层面是直的，因此少步方法有更大的空间。
-        这不是说 Flow Matching 天然一步生成，而是说它<strong>把“路径形状”变成了可设计的变量</strong>。
+        Flow Matching 并不天然等于一步生成，但它<strong>把“路径形状”变成了可设计的变量</strong>。
       </p>
 
       <div class="flow-figure" aria-label="弯曲路径与直线路径的示意图">
@@ -2339,34 +2305,34 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
           <rect width="860" height="310" fill="#070c09"/>
           <line x1="430" y1="28" x2="430" y2="282" stroke="#cfe6d6" stroke-opacity=".1"/>
           <g transform="translate(20 18)">
-            <text x="0" y="0" fill="#eddcb4" font-family="SFMono-Regular,Consolas,monospace" font-size="8.5" letter-spacing="1.4">CURVED · DIFFUSION-LIKE</text>
-            <circle cx="68" cy="140" r="58" fill="url(#fmSrc)"/>
+            <text x="0" y="0" fill="#eddcb4" font-family="SFMono-Regular,Consolas,monospace" font-size="13.9" letter-spacing="1.4">CURVED · DIFFUSION-LIKE</text>
+            <circle cx="68" cy="140" r="56" fill="url(#fmSrc)"/>
             <circle cx="68" cy="140" r="4" fill="#a8f0c7"/>
-            <circle cx="352" cy="114" r="56" fill="url(#fmDst)"/>
-            <circle cx="352" cy="114" r="4" fill="#ff6d5a"/>
-            <path d="M72 140 C128 54 234 216 346 118" fill="none" stroke="#a8f0c7" stroke-opacity=".72" stroke-width="1.6"/>
-            <path d="M72 140 C122 170 186 84 246 124 S316 190 346 118" fill="none" stroke="#ff6d5a" stroke-opacity=".3" stroke-width="1" stroke-dasharray="3 4"/>
+            <circle cx="336" cy="114" r="54" fill="url(#fmDst)"/>
+            <circle cx="336" cy="114" r="4" fill="#ff6d5a"/>
+            <path d="M72 140 C126 54 226 216 330 118" fill="none" stroke="#a8f0c7" stroke-opacity=".72" stroke-width="1.6"/>
+            <path d="M72 140 C120 170 182 84 238 124 S302 188 330 118" fill="none" stroke="#ff6d5a" stroke-opacity=".3" stroke-width="1" stroke-dasharray="3 4"/>
             <g fill="#eddcb4">
-              <circle cx="72" cy="140" r="2.4"/><circle cx="123" cy="96" r="2.4"/><circle cx="176" cy="98" r="2.4"/><circle cx="230" cy="150" r="2.4"/><circle cx="286" cy="156" r="2.4"/><circle cx="346" cy="118" r="2.4"/>
+              <circle cx="72" cy="140" r="2.4"/><circle cx="120" cy="96" r="2.4"/><circle cx="170" cy="98" r="2.4"/><circle cx="222" cy="150" r="2.4"/><circle cx="274" cy="154" r="2.4"/><circle cx="330" cy="118" r="2.4"/>
             </g>
-            <text x="0" y="230" fill="#6f7f74" font-family="SFMono-Regular,Consolas,monospace" font-size="7.5">PATH ≈ 2.0× 直线长度</text>
-            <text x="0" y="245" fill="#6f7f74" font-family="SFMono-Regular,Consolas,monospace" font-size="7.5">需要更多步数控制切角误差</text>
+            <text x="0" y="230" fill="#8ea396" font-family="SFMono-Regular,Consolas,monospace" font-size="13.7">PATH ≈ 2.0× 直线长度</text>
+            <text x="0" y="248" fill="#8ea396" font-family="SFMono-Regular,Consolas,monospace" font-size="13.7">需要更多步数控制切角误差</text>
           </g>
           <g transform="translate(456 18)">
-            <text x="0" y="0" fill="#a8f0c7" font-family="SFMono-Regular,Consolas,monospace" font-size="8.5" letter-spacing="1.4">STRAIGHT · RECTIFIED FLOW</text>
-            <circle cx="68" cy="140" r="58" fill="url(#fmSrc)"/>
+            <text x="0" y="0" fill="#a8f0c7" font-family="SFMono-Regular,Consolas,monospace" font-size="13.9" letter-spacing="1.4">STRAIGHT · RECTIFIED FLOW</text>
+            <circle cx="68" cy="140" r="56" fill="url(#fmSrc)"/>
             <circle cx="68" cy="140" r="4" fill="#a8f0c7"/>
-            <circle cx="352" cy="114" r="56" fill="url(#fmDst)"/>
-            <circle cx="352" cy="114" r="4" fill="#ff6d5a"/>
-            <path d="M72 140 L346 118" fill="none" stroke="#a8f0c7" stroke-opacity=".78" stroke-width="1.6"/>
+            <circle cx="336" cy="114" r="54" fill="url(#fmDst)"/>
+            <circle cx="336" cy="114" r="4" fill="#ff6d5a"/>
+            <path d="M72 140 L330 118" fill="none" stroke="#a8f0c7" stroke-opacity=".78" stroke-width="1.6"/>
             <g fill="#eddcb4">
-              <circle cx="72" cy="140" r="2.4"/><circle cx="120" cy="136" r="2.4"/><circle cx="170" cy="131" r="2.4"/><circle cx="220" cy="126" r="2.4"/><circle cx="272" cy="122" r="2.4"/><circle cx="346" cy="118" r="2.4"/>
+              <circle cx="72" cy="140" r="2.4"/><circle cx="122" cy="136" r="2.4"/><circle cx="174" cy="131" r="2.4"/><circle cx="226" cy="127" r="2.4"/><circle cx="278" cy="122" r="2.4"/><circle cx="330" cy="118" r="2.4"/>
             </g>
-            <text x="0" y="230" fill="#6f7f74" font-family="SFMono-Regular,Consolas,monospace" font-size="7.5">PATH = 直线距离</text>
-            <text x="0" y="245" fill="#6f7f74" font-family="SFMono-Regular,Consolas,monospace" font-size="7.5">Euler 在常速度场中精确</text>
+            <text x="0" y="230" fill="#8ea396" font-family="SFMono-Regular,Consolas,monospace" font-size="13.7">PATH = 直线距离</text>
+            <text x="0" y="248" fill="#8ea396" font-family="SFMono-Regular,Consolas,monospace" font-size="13.7">Euler 在常速度场中精确</text>
           </g>
-          <g transform="translate(390 282)">
-            <text x="0" y="0" fill="#6f7f74" font-family="SFMono-Regular,Consolas,monospace" font-size="7" letter-spacing="1">同一对端点 · 不同路径几何</text>
+          <g transform="translate(430 292)">
+            <text x="0" y="0" text-anchor="middle" fill="#8ea396" font-family="SFMono-Regular,Consolas,monospace" font-size="13.5" letter-spacing="1">同一对端点 · 不同路径几何</text>
           </g>
         </svg>
         <div class="figcap">示意图：路径曲率决定了数值积分的难度。真实模型的速度场由网络学习，边际轨迹通常比条件轨迹更弯。</div>
@@ -2374,7 +2340,7 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
 
       <div class="demo" id="flowDemo">
         <div class="demo-head">
-          <h4>实验 D · 弯曲扩散 vs 直线 Flow Matching</h4>
+          <h4>实验 E · 弯曲扩散 vs 直线 Flow Matching</h4>
           <p class="small">并排看两种路径。切换步数与视图，比较路径长度、端点误差，以及达到同一误差阈值所需步数。</p>
         </div>
         <div class="demo-controls">
@@ -2409,14 +2375,13 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
         </div>
         <p class="status-line" id="flowStatus" aria-live="polite">—</p>
         <p class="demo-note">
-          <strong>教学示意，不是真实模型输出。</strong> 弯曲路径用二次 Bézier 的切线做 Euler 积分，
-          直线路径用常速度场。真实扩散 / Flow Matching 的曲率与速度场来自网络，solver 也远比这里复杂。
+          弯曲路径用二次 Bézier 的切线做 Euler 积分，直线路径用常速度场，展示路径曲率与步数误差的几何关系。
         </p>
       </div>
 
       <h3>Rectified Flow：用 reflow 把轨迹拉直</h3>
       <p>
-        Rectified Flow 的核心不是“再换一个损失”，而是<strong>改变训练配对的耦合</strong>。
+        Rectified Flow 的核心在于<strong>改变训练配对的耦合</strong>：
         先用独立噪声和真实数据训练一个速度场，得到从噪声到样本的轨迹；
         然后用这个模型生成新的 \(\{x_0,x_1\}\) 配对，在这些配对上再训练一次。
         新的配对更符合模型自己的传输方式，轨迹更直，积分误差更小，步数可以继续压缩。
@@ -2430,8 +2395,8 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
 
       <h3>与扩散的 SDE / ODE 视角统一</h3>
       <p>
-        扩散和 Flow Matching 不是两套互不相干的数学。扩散可以写成一条概率流 ODE；
-        Flow Matching 则允许你选择任意概率路径 \(x_t=\alpha_t x_1+\sigma_t x_0\)，再学它的速度。
+        扩散和 Flow Matching 同属连续时间概率传输框架。扩散可以写成一条概率流 ODE；
+        Flow Matching 则允许你选择任意概率路径 \(x_t=\alpha_t x_1+\sigma_t x_0\)（此处沿用 Flow Matching 约定：\(x_1\) 为数据，\(x_0\) 为噪声，与前文 DDPM 相反），再学它的速度。
         当路径选成扩散的 VP 日程、目标包含 score 项时，两者在连续时间极限下重合。
         区别在于：<strong>扩散先指定一个特定的噪声日程，Flow Matching 把“路径”和“耦合”也纳入设计空间</strong>。
       </p>
@@ -2474,9 +2439,10 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
     xt = (<span class="num">1</span> - t_view) * x0 + t_view * x1
     target_v = x1 - x0
 
-    <span class="cm"># 条件 dropout，供 CFG 在采样时使用</span>
+    <span class="cm"># 条件 dropout：按 cond 维度广播，兼容 (B, D) 与 3D 文本序列 (B, L, D)</span>
     drop = torch.rand(B, device=device) &lt; p_uncond
-    cond_in = cond.masked_fill(drop.view(B, <span class="num">1</span>), <span class="num">0</span>)
+    drop = drop.view(B, *([<span class="num">1</span>] * (cond.ndim - <span class="num">1</span>)))
+    cond_in = cond.masked_fill(drop, <span class="num">0</span>)
 
     v_hat = model(xt, t, cond_in)
     loss = F.mse_loss(v_hat, target_v)
@@ -2498,8 +2464,8 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
       <p>
         一个容易忽略的工程点：Flow Matching 的训练目标和扩散一样是 MSE，但它对<strong>路径参数化</strong>更敏感。
         同样的网络，换 \(t\) 的采样分布、换插值方式、换噪声尺度，都会改变轨迹曲率和少步质量。
-        SD3 等模型选择 rectified flow，不是因为它“理论上更高级”，而是因为在大规模训练中，
-        它提供了更直接的速度场接口、更简单的少步采样路径，以及和 Transformer 更好的配合。
+        SD3 等模型选择 rectified flow，主要出于规模化工程收益：它提供更直接的速度场接口、更简洁的少步采样路径，
+        并且与 Transformer 主干配合良好。
       </p>
     </section>
     <section class="section reveal" id="modern">
@@ -2546,8 +2512,8 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
         Stable Diffusion 3 的关键词是 MMDiT、rectified flow 和 8B 参数。它把文本与图像 token
         放进联合注意力，并用更直的概率路径训练。FLUX.1 则是 12B 量级的 rectified flow transformer，
         搭配 T5-XXL 与 CLIP 文本编码器；其 Schnell 版本通过步数蒸馏把推理压到约 4 步。
-        这些数字不是“越大越好”的证明，而是说明：<strong>主干、目标、文本编码器、蒸馏</strong>
-        已经形成一个协同设计的系统。
+        这些数字说明：<strong>主干、目标、文本编码器与蒸馏</strong>
+        已经形成一套协同设计的系统。
       </p>
 
       <div class="table-wrap">
@@ -2621,8 +2587,8 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
         \]
         <p class="formula-note">
           \(f_t\) 是时间压缩因子，\(f_s\) 是空间下采样因子，\(p\) 是 DiT patch 大小。
-          例如 10 秒、24fps、1280×720，若 \(f_t=4\)、\(f_s=8\)、\(p=2\)，token 数约为
-          \(60\times90\times160 / 4 \approx 2.16\times10^5\)。全局注意力的配对数是平方级。
+          例如 10 秒、24fps、1280×720，若 \(f_t=4\)、\(f_s=8\)、\(p=2\)，时空网格为
+          \(60\times45\times80 = 2.16\times10^5\) 个 token。全局注意力的配对数是平方级。
         </p>
       </div>
 
@@ -2743,50 +2709,24 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
         </p>
       </div>
 
-      <h3>生成图检测与溯源：没有单一“真相按钮”</h3>
+      <h3>生成图检测与合成数据风险</h3>
       <p>
-        生成图检测通常有三类证据，各自有边界：
+        生成图溯源依赖三类互补证据：<strong>内容凭证（如 C2PA）</strong>携带签名和来源，但易被截图或二次转码剥离；
+        <strong>不可见水印（如 SynthID）</strong>面向压缩和裁剪设计，但未覆盖所有模型且非绝对不可移除；
+        <strong>取证分类器</strong>捕捉频域与纹理痕迹，但在新模型、强压缩或对抗扰动下泛化下降。
+        因此实务上必须做<strong>多层证据融合</strong>，评测时不能只看干净集 AUC，还要测 JPEG 压缩、缩放、截图与跨生成器切片。
       </p>
-      <ul>
-        <li><strong>元数据 / 内容凭证：</strong>C2PA 等内容凭证可以携带签名、编辑历史和生成来源，但平台转码、截图、裁剪可能把它们剥离。</li>
-        <li><strong>不可见水印：</strong>SynthID 等工作把信号嵌入像素，设计目标是抗压缩、裁剪和常见编辑；它不是绝对不可去除，也不覆盖所有模型。</li>
-        <li><strong>取证分类器：</strong>学习生成器的频率 / 纹理 / 语义痕迹。面对新模型、强压缩、截图或对抗扰动，泛化会下降。</li>
-      </ul>
       <p>
-        实务上应该做<strong>多层证据融合</strong>：先看来源与凭证，再看水印，再看取证模型，最后保留人工复核。
-        评估检测器时，不要只报告干净测试集上的 AUC；要报告 JPEG 压缩、缩放、裁剪、截图、
-        社媒二次上传后的性能，并按生成器、语言、内容类型切片。检测是一场持续的对抗，不是一次性上线。
+        合成数据可以补齐长尾、稀有视角和困难样本，但在<strong>递归自训练、缺少真实锚点或过滤不足</strong>时，
+        生成器偏差会被放大并引发尾部丢失（模型坍缩）。同时，训练数据授权、肖像、商标与人群默认偏差不会随分辨率提升消失，
+        工程落地必须绑定来源记录、跨真/合成池去重、切片评测与高风险内容人工复核。具体验收与合成管线 gate 见下一节。
       </p>
 
-      <h3>合成数据：配比、锚点与模型坍缩</h3>
-      <p>
-        合成数据能补长尾、补标注、补困难样本，但它会把生成器的偏差、伪影和风格一起带进训练集。
-        如果模型反复在自己的输出上训练，尾部信息可能逐步丢失，分布变窄——这就是“模型坍缩”的风险。
-        它不是“只要用合成数据就必然发生”的定律，但在<strong>递归训练、缺少真实数据锚点、过滤不足</strong>时更值得警惕。
-      </p>
-      <ul>
-        <li><strong>保留真实锚点：</strong>不要让合成数据完全替代真实数据；至少保留一个固定的真实验证集和一部分真实训练配比。</li>
-        <li><strong>先做小规模消融：</strong>合成比例、来源模型、过滤阈值都应该在验证集上做 ablation，而不是拍一个百分比。</li>
-        <li><strong>覆盖优先于数量：</strong>合成数据最容易重复头部模式；用聚类、去重和切片覆盖来检查多样性。</li>
-        <li><strong>来源可追踪：</strong>记录生成模型、prompt、seed、后处理和水印；否则出错时无法定位。</li>
-        <li><strong>评估合成数据的“独立性”：</strong>如果合成样本和某个真实样本高度相似，它可能带来记忆与版权风险。</li>
-      </ul>
-
-      <div class="callout blue">
-        <span class="callout-title">版权、偏见与“看起来没问题”</span>
-        <p>
-          训练数据的授权、风格模仿、人物肖像、商标和输出记忆，是生成模型绕不开的问题；
-          不同司法辖区的规则仍在变化。偏见也不会因为分辨率变高而消失：职业、文化、性别、
-          肤色、语言和身体形态的默认值，常常来自数据分布。数据质量团队能做的是
-          <strong>记录来源、建立切片评测、保留人工复核、对高风险内容设门槛</strong>，而不是假装指标已经覆盖一切。
-        </p>
-      </div>
-
-      <h3>放回你的工作：三条可执行的原则</h3>
+      <h3>评测落地：三条执行原则</h3>
       <ol>
-        <li><strong>先定义错误，再定义指标。</strong>“图文不一致”是 caption 错、主体错、数量错、文字错，还是风格不匹配？不同错误需要不同检测器。</li>
-        <li><strong>报告切片与置信区间。</strong>整体 FID 或平均 CLIPScore 会掩盖长尾、语种和小众题材的失败；数据质量工作应该按切片看。</li>
-        <li><strong>把生成来源当特征。</strong>合成图、编辑图、真实图应有不同的质量门槛和溯源字段；不要在一个池子里用同一阈值。</li>
+        <li><strong>先定义错误，再选指标。</strong>区分 caption 错、主体错、数量错、文字错与风格不匹配，各自配对应检测器。</li>
+        <li><strong>报告切片与置信区间。</strong>整体 FID 或均值 CLIPScore 会掩盖长尾、语种和小众题材的失败。</li>
+        <li><strong>把生成来源当特征。</strong>合成图、编辑图与真实图应分池管理并使用不同质量门槛与溯源字段。</li>
       </ol>
     </section>
     <section class="section reveal" id="practice">
@@ -2897,12 +2837,11 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
       </div>
 
       <div class="callout halide">
-        <span class="callout-title">和你的 16 周计划怎么衔接</span>
+        <span class="callout-title">动手实践与延伸阅读路径</span>
         <p>
-          如果你在做网页质量或合成数据，不需要等学完所有生成模型才开始。
-          本周就可以做一个小实验：取一批图文对，按“主体 / 属性 / 数量 / 文字 / 风格”五类错误标注 200 条，
-          计算 CLIPScore 与人工判断的排序相关性，再按页面类型切片。
-          如果 CLIPScore 在某个切片上失效，那个切片就是你下一步要补的评测器——这比通读一篇 40 页论文更贴近“预测—验证”。
+          把本文方法落到实际业务，可从一份 200 条的小型验证集起步：按“主体 / 属性 / 数量 / 文字 / 风格”五类错误做人工标注，
+          计算 CLIPScore 与人工判断的排序相关性并按页面类型切片——CLIPScore 失效的切片，正是需要补充 OCR、VQA 或专有评测器的地方。
+          若希望继续向系统侧延伸，建议按 <strong>DDPM/DDIM → DiT/MMDiT → Rectified Flow → 多模态评测与溯源</strong> 的顺序结合第 14 节一手论文精读。
         </p>
       </div>
 
@@ -2961,13 +2900,13 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
         </div>
         <div class="summary-card">
           <div class="k">08 · Flow Matching</div>
-          <p>直接回归条件速度 \(x_1-x_0\)，线性路径更直；reflow 改变耦合、拉直边际轨迹。少步潜力来自几何，不是魔法。</p>
+          <p>直接回归条件速度 \(x_1-x_0\)，线性路径更直；reflow 改变耦合、拉直边际轨迹。少步潜力源自路径几何与数值积分。</p>
         </div>
       </div>
 
       <h3>如果只记 5 件事</h3>
       <ol>
-        <li><strong>前向是固定的，反向才是学习目标。</strong> 扩散训练不是“逐步生成”，而是在所有噪声等级上做去噪回归。</li>
+        <li><strong>前向是固定的，反向才是学习目标。</strong> 扩散训练直接在所有噪声等级上做去噪回归，不必逐步展开采样链。</li>
         <li><strong>\(\bar\alpha_t\) 是时间的方向盘。</strong> 它决定信号剩多少、SNR 多高、网络在每一步看到什么。</li>
         <li><strong>Score、噪声、速度是一组坐标变换。</strong> 看懂 \(\varepsilon\leftrightarrow x_0\leftrightarrow \nabla\log p_t\)，DDIM、CFG、蒸馏和 Flow Matching 就不再是四套公式。</li>
         <li><strong>潜空间压缩是算力杠杆，也是质量上限。</strong> LDM 的 VAE 不是生成模型，它的重建误差会进入最终图像。</li>
@@ -3047,8 +2986,8 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
       <div class="callout">
         <span class="callout-title">最后一个判断</span>
         <p>
-          从 VAE 到 Flow Matching，生成式视觉的主线不是“模型越来越大”，而是
-          <strong>把不可解的分布问题，逐步改写成可训练、可采样、可控制的几何问题</strong>：
+          从 VAE 到 Flow Matching，生成式视觉演进的真正主线在于
+          <strong>把不可解的分布建模问题，逐步改写成可训练、可采样、可控制的几何问题</strong>：
           先学潜变量，再学去噪方向，再把去噪写成速度场，最后把速度场做直。
           数据质量工作也一样：先把“像不像”拆成可观测的错误，再选择能解释这些错误的指标。
         </p>
@@ -3059,8 +2998,7 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
         <div class="eyebrow"><span class="num">14</span> References</div>
         <h2>参考文献与延伸阅读</h2>
         <p class="section-intro">
-          一手论文优先。本文的关键公式来自下列工作；互动图、轨迹和数值均为教学示意，
-          不替代原文实验或任何真实 checkpoint 的评测。
+          一手论文优先。本文的关键公式与架构演进脉络均来自下列原始工作。
         </p>
       </div>
 
@@ -3218,9 +3156,8 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
       </ol>
 
       <p class="small mt-24">
-        注：本文的五个互动实验均由页面内原生 JavaScript 绘制，使用合成点云、解析 score 或简化速度场，
-        目的是解释机制，<strong>不是任何真实扩散 / Flow Matching checkpoint 的输出</strong>。
-        若用于研究、生产验收或版权判断，请以原论文、官方代码、模型卡与实际基准为准。
+        注：文中五个交互实验均在浏览器内以合成点云、解析 score 与简化速度场实时计算，用于直观展示公式与几何机制；
+        工程评测与生产决策请以原论文、官方实现与实际验证集为准。
       </p>
     </section>
   </main>
@@ -3229,8 +3166,8 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
 <footer class="footer">
   <div class="footer-inner">
     <div>
-      <div class="mark">噪声不是空的，它是一张尚未显影的分布。</div>
-      <p>写于 2026-11 · 沿 VAE、GAN、DDPM/DDIM、Latent Diffusion 与 Flow Matching 的一手论文整理。页面中的交互图、数值与轨迹均为教学示意，不代表任何真实 checkpoint 的输出。</p>
+      <div class="mark">从高斯噪声到数据分布：生成模型的几何主线。</div>
+      <p>写于 2026-11 · 沿 VAE、GAN、DDPM/DDIM、Latent Diffusion 与 Flow Matching 的一手论文整理。</p>
     </div>
     <div>
       <a href="#top">回到顶部 ↑</a><br>
@@ -3426,7 +3363,7 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
         });
       }
     });
-    var anchor = { x: 0.18, y: -0.02 };
+    var anchor = { x: clusters[0].x, y: clusters[0].y };
 
     function noiseTime() { return clamp(Number(noiseRange.value) / 1000, 0, 1); }
 
@@ -3488,7 +3425,7 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
       ctx.moveTo(X(ax), Y(ay) - 4);
       ctx.lineTo(X(ax), Y(ay) + 4);
       ctx.stroke();
-      ctx.font = '9px SFMono-Regular, Consolas, monospace';
+      ctx.font = '11.7px SFMono-Regular, Consolas, monospace';
       ctx.fillStyle = 'rgba(237,220,180,.72)';
       var condLabelX = X(ax) + radius + 7;
       var condAlign = 'left';
@@ -3498,7 +3435,7 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
       ctx.textAlign = 'left';
       ctx.restore();
 
-      ctx.font = '9px SFMono-Regular, Consolas, monospace';
+      ctx.font = '11.7px SFMono-Regular, Consolas, monospace';
       ctx.fillStyle = 'rgba(220,236,224,.48)';
       ctx.fillText('q(x_t) · 颜色 = 初始簇', 12, 18);
       ctx.textAlign = 'right';
@@ -3579,7 +3516,7 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
         dot(ctx, X(t), Y(cm), 3, '#ff6d5a', 1);
       }
 
-      ctx.font = '9px SFMono-Regular, Consolas, monospace';
+      ctx.font = '11.7px SFMono-Regular, Consolas, monospace';
       ctx.fillStyle = 'rgba(168,240,199,.72)';
       ctx.fillText('ᾱ_t', 6, top + 9);
       ctx.fillStyle = 'rgba(255,109,90,.72)';
@@ -3610,7 +3547,7 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
       if (noiseStatus) {
         noiseStatus.innerHTML = '当前信号系数 √ᾱ_t = <b>' + Math.sqrt(ab).toFixed(3) +
           '</b>，噪声标准差 = <b>' + Math.sqrt(Math.max(0, 1 - ab)).toFixed(3) +
-          '</b>。虚线圈是条件分布 q(x_t | x_0) 的 2σ 范围。教学示意，非真实模型输出。';
+          '</b>。虚线圈是以绿色簇中心 x_0 为起点的条件分布 q(x_t | x_0) 的 2σ 范围。';
       }
       $$('.seg button', $('#noiseDemo')).forEach(function (btn) {
         btn.setAttribute('aria-pressed', String(Number(btn.dataset.t) === Number(noiseRange.value)));
@@ -3647,6 +3584,7 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
       seed: 73,
       n: 10,
       starts: [],
+      refFinals: [],
       trajectories: [],
       finals: [],
       progress: 1,
@@ -3722,7 +3660,6 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
     }
 
     function reverseMetrics() {
-      var nearest = [];
       var occupied = 0;
       targetModes.forEach(function (m) {
         var hit = false;
@@ -3732,15 +3669,21 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
         });
         if (hit) occupied++;
       });
-      reverseState.finals.forEach(function (p) {
-        var best = Infinity;
-        targetModes.forEach(function (m) {
-          best = Math.min(best, Math.sqrt((p.x - m.x) * (p.x - m.x) + (p.y - m.y) * (p.y - m.y)));
-        });
-        nearest.push(best);
-      });
-      var mean = nearest.length ? nearest.reduce(function (a, b) { return a + b; }, 0) / nearest.length : 0;
+      var totalErr = 0;
+      var count = Math.min(reverseState.finals.length, reverseState.refFinals.length);
+      for (var i = 0; i < count; i++) {
+        var p = reverseState.finals[i];
+        var ref = reverseState.refFinals[i];
+        totalErr += Math.sqrt((p.x - ref.x) * (p.x - ref.x) + (p.y - ref.y) * (p.y - ref.y));
+      }
+      var mean = count ? totalErr / count : 0;
       return { mean: mean, occupied: occupied };
+    }
+
+    function computeReference() {
+      reverseState.refFinals = reverseState.starts.map(function (start) {
+        return integrateReverse(start, 1000).final;
+      });
     }
 
     function computeReverse(steps) {
@@ -3756,8 +3699,9 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
       if (reverseModesEl) reverseModesEl.textContent = metrics.occupied + ' / 4';
       if (reverseCostEl) reverseCostEl.textContent = (steps / 50).toFixed(2) + '×';
       if (reverseStatus) {
-        reverseStatus.innerHTML = '已完成 <b>' + steps + '</b> 次解析 score 评估，最终覆盖 <b>' +
-          metrics.occupied + '/4</b> 个模式。步数越少，轨迹越容易“切角”；步数越多，计算越贵。';
+        reverseStatus.innerHTML = '已完成 <b>' + steps + '</b> 次解析 score 评估，覆盖 <b>' +
+          metrics.occupied + '/4</b> 个模式，相对 1000 步精确参考终点的离散化误差为 <b>' +
+          metrics.mean.toFixed(3) + '</b>。步数越少，离散化误差越大。';
       }
       if (reverseState.raf) cancelAnimationFrame(reverseState.raf);
       if (reduceMotion) {
@@ -3841,15 +3785,15 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
           reverseState.progress > 0.985 ? '#ff6d5a' : 'rgba(168,240,199,.75)', 0.9);
       });
 
-      ctx.font = '9px SFMono-Regular, Consolas, monospace';
-      ctx.fillStyle = 'rgba(220,236,224,.5)';
+      ctx.font = '12px SFMono-Regular, Consolas, monospace';
+      ctx.fillStyle = 'rgba(220,236,224,.68)';
       ctx.fillText('4 峰混合 · DDIM 采样', 12, 18);
       ctx.textAlign = 'right';
-      ctx.fillStyle = 'rgba(255,255,255,.8)';
+      ctx.fillStyle = 'rgba(255,255,255,.85)';
       ctx.fillText('N=' + total + ' · ' + Math.round(reverseState.progress * 100) + '%', w - 12, 18);
       ctx.textAlign = 'left';
-      ctx.fillStyle = 'rgba(255,109,90,.65)';
-      ctx.fillText('解析 score 代替网络 · 教学示意', 14, h - 12);
+      ctx.fillStyle = 'rgba(255,140,122,.78)';
+      ctx.fillText('解析 score · 误差相对 N=1000 基准', 14, h - 12);
       ctx.textAlign = 'left';
     }
 
@@ -3861,6 +3805,7 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
     }
 
     reverseState.starts = makeStarts(reverseState.seed);
+    computeReference();
     selectReverse(10);
 
     $$('button', reverseSeg).forEach(function (btn) {
@@ -3870,6 +3815,7 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
       reverseReset.addEventListener('click', function () {
         reverseState.seed = (Math.imul(reverseState.seed, 1664525) + 1013904223) >>> 0;
         reverseState.starts = makeStarts(reverseState.seed);
+        computeReference();
         computeReverse(reverseState.n);
       });
     }
@@ -3936,13 +3882,13 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
       var stepY = Math.max(1, Math.ceil((maxY - minY) / 6));
       for (var gx = Math.ceil(minX / stepX) * stepX; gx <= maxX; gx += stepX) {
         line(ctx, X(gx), Y(minY), X(gx), Y(maxY), 'rgba(207,230,214,.055)', 1);
-        ctx.font = '9px SFMono-Regular, Consolas, monospace';
+        ctx.font = '11.7px SFMono-Regular, Consolas, monospace';
         ctx.fillStyle = 'rgba(180,198,185,.35)';
         ctx.fillText(String(gx), X(gx) + 2, Y(minY) - 5);
       }
       for (var gy = Math.ceil(minY / stepY) * stepY; gy <= maxY; gy += stepY) {
         line(ctx, X(minX), Y(gy), X(maxX), Y(gy), 'rgba(207,230,214,.055)', 1);
-        ctx.font = '9px SFMono-Regular, Consolas, monospace';
+        ctx.font = '11.7px SFMono-Regular, Consolas, monospace';
         ctx.fillStyle = 'rgba(180,198,185,.35)';
         ctx.fillText(String(gy), X(minX) + 2, Y(gy) - 4);
       }
@@ -3950,17 +3896,20 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
       line(ctx, X(minX), Y(0), X(maxX), Y(0), 'rgba(207,230,214,.14)', 1);
 
       ctx.save();
-      ctx.fillStyle = 'rgba(237,220,180,.055)';
-      ctx.strokeStyle = 'rgba(237,220,180,.24)';
+      ctx.fillStyle = 'rgba(237,220,180,.06)';
+      ctx.strokeStyle = 'rgba(237,220,180,.30)';
       ctx.setLineDash([4, 5]);
+      var manifoldR = Math.max(18, 0.34 * unit);
       ctx.beginPath();
-      ctx.arc(X(cfgC.x), Y(cfgC.y), Math.max(15, 0.34 * unit), 0, Math.PI * 2);
+      ctx.arc(X(cfgC.x), Y(cfgC.y), manifoldR, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
       ctx.restore();
-      ctx.font = '9px SFMono-Regular, Consolas, monospace';
-      ctx.fillStyle = 'rgba(237,220,180,.55)';
-      ctx.fillText('数据流形 / 支撑', X(cfgC.x) + 10, Y(cfgC.y) - 10);
+      ctx.font = '12px SFMono-Regular, Consolas, monospace';
+      ctx.fillStyle = 'rgba(237,220,180,.82)';
+      ctx.textAlign = 'center';
+      ctx.fillText('数据流形 / 支撑', X(cfgC.x), Math.max(36, Y(cfgC.y) - manifoldR - 8));
+      ctx.textAlign = 'left';
 
       cfgOffsets.forEach(function (o) {
         dot(ctx, X(sx + spread * o.x), Y(sy + spread * o.y), 2.2, '#a8f0c7', 0.42);
@@ -4007,25 +3956,27 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
       dot(ctx, X(cfgC.x), Y(cfgC.y), 3.6, '#ff6d5a', 1);
       dot(ctx, X(sx), Y(sy), 4.2, '#a8f0c7', 1);
 
-      ctx.font = '10px SFMono-Regular, Consolas, monospace';
-      ctx.fillStyle = 'rgba(157,185,255,.8)';
-      ctx.fillText('∅ 无条件', X(cfgU.x) + 7, Y(cfgU.y) + 15);
-      ctx.fillStyle = 'rgba(255,109,90,.85)';
-      ctx.fillText('c 条件', X(cfgC.x) + 7, Y(cfgC.y) - 9);
+      ctx.font = '12.2px SFMono-Regular, Consolas, monospace';
+      ctx.fillStyle = 'rgba(157,185,255,.92)';
+      ctx.textAlign = 'right';
+      ctx.fillText('∅ 无条件', X(cfgU.x) - 8, Y(cfgU.y) + 16);
+      ctx.textAlign = 'left';
+      ctx.fillStyle = 'rgba(255,126,108,.95)';
+      ctx.fillText('c 条件', X(cfgC.x) + 9, Y(cfgC.y) + 16);
       if (s > 0.01) {
-        ctx.fillStyle = 'rgba(168,240,199,.9)';
-        ctx.fillText('x*', X(sx) + 7, Y(sy) - 7);
+        ctx.fillStyle = 'rgba(168,240,199,.95)';
+        ctx.fillText('x*', X(sx) + 8, Y(sy) - 8);
       }
 
-      ctx.font = '9px SFMono-Regular, Consolas, monospace';
-      ctx.fillStyle = 'rgba(220,236,224,.5)';
+      ctx.font = '12px SFMono-Regular, Consolas, monospace';
+      ctx.fillStyle = 'rgba(220,236,224,.72)';
       ctx.fillText('CFG · 目标外推', 12, 18);
       ctx.textAlign = 'right';
-      ctx.fillStyle = s >= 10 ? 'rgba(255,109,90,.9)' : 'rgba(255,255,255,.78)';
+      ctx.fillStyle = s >= 10 ? 'rgba(255,126,108,.95)' : 'rgba(255,255,255,.86)';
       ctx.fillText('s = ' + s.toFixed(1), w - 14, 20);
       ctx.textAlign = 'left';
-      ctx.fillStyle = 'rgba(255,109,90,.62)';
-      ctx.fillText('教学示意，不是真实网络输出', 14, h - 12);
+      ctx.fillStyle = 'rgba(220,236,224,.64)';
+      ctx.fillText('x* = ∅ + s·(c − ∅)', 14, h - 12);
     }
 
     function renderCfg() {
@@ -4072,7 +4023,7 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
     });
     renderCfg();
   }
-  /* ---------- Demo D · curved diffusion vs straight flow ---------- */
+  /* ---------- Demo E · curved diffusion vs straight flow ---------- */
   var flowCurveCanvas = $('#flowCurveCanvas');
   if (flowCurveCanvas) {
     var flowStraightCanvas = $('#flowStraightCanvas');
@@ -4182,7 +4133,7 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
       var pair = canvasPair(canvas);
       if (!pair) return;
       var ctx = pair.ctx, w = pair.w, h = pair.h;
-      var minX = -2.15, maxX = 2.10, minY = -2.25, maxY = 2.25;
+      var minX = -2.25, maxX = 2.20, minY = -2.80, maxY = 2.80;
       var pad = 24;
       var scale = Math.min((w - pad * 2) / (maxX - minX), (h - pad * 2) / (maxY - minY));
       var usedW = (maxX - minX) * scale, usedH = (maxY - minY) * scale;
@@ -4261,7 +4212,7 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
         dot(ctx, X(t.x), Y(t.y), 2.4, col, 0.7);
       });
 
-      ctx.font = '9px SFMono-Regular, Consolas, monospace';
+      ctx.font = '11.7px SFMono-Regular, Consolas, monospace';
       ctx.textAlign = 'right';
       ctx.fillStyle = 'rgba(255,255,255,.78)';
       ctx.fillText('N = ' + total, w - 12, 18);
@@ -4356,7 +4307,7 @@ input[type="range"]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;b
       flowResize = window.setTimeout(drawFlow, 100);
     });
   }
-  /* ---------- Demo E · latent-space calculator ---------- */
+  /* ---------- Demo D · latent-space calculator ---------- */
   var latentRes = $('#latentRes');
   if (latentRes) {
     var latentF = $('#latentF');

@@ -54,7 +54,7 @@ body{
   min-height:100vh;
   color:var(--text);
   font-family:var(--sans);
-  font-size:16px;
+  font-size:17px;
   line-height:1.72;
   overflow-x:hidden;
   background:
@@ -130,7 +130,7 @@ pre code{background:none;border:0;padding:0;white-space:pre;font-size:inherit;co
 .brand{
   display:inline-flex;align-items:center;gap:10px;
   color:#eef3f8;text-decoration:none;font-family:var(--mono);
-  font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;white-space:nowrap;
+  font-size:0.933rem;letter-spacing:.15em;text-transform:uppercase;white-space:nowrap;
 }
 .brand:hover{text-decoration:none}
 .brand-dot{
@@ -143,7 +143,7 @@ pre code{background:none;border:0;padding:0;white-space:pre;font-size:inherit;co
 .brand em{color:var(--dim);font-style:normal}
 .topnav{display:flex;align-items:center;gap:2px}
 .topnav a{
-  color:var(--dim);text-decoration:none;font-size:.76rem;
+  color:var(--dim);text-decoration:none;font-size:0.944rem;
   padding:6px 9px;border-radius:7px;transition:color .2s,background .2s;
   white-space:nowrap;
 }
@@ -151,7 +151,7 @@ pre code{background:none;border:0;padding:0;white-space:pre;font-size:inherit;co
 .topnav a.active{color:var(--copper);background:rgba(255,126,54,.07)}
 .print-btn{
   border:1px solid var(--line);background:rgba(255,255,255,.035);
-  color:var(--muted);font-size:.7rem;font-family:var(--mono);letter-spacing:.04em;
+  color:var(--muted);font-size:0.933rem;font-family:var(--mono);letter-spacing:.04em;
   border-radius:7px;padding:6px 10px;cursor:pointer;
   transition:border-color .2s,color .2s,background .2s;
 }
@@ -191,7 +191,7 @@ pre code{background:none;border:0;padding:0;white-space:pre;font-size:inherit;co
 .kicker{
   display:flex;align-items:center;gap:12px;margin-bottom:20px;
   color:var(--copper);font-family:var(--mono);
-  font-size:.67rem;letter-spacing:.18em;text-transform:uppercase;
+  font-size:0.929rem;letter-spacing:.18em;text-transform:uppercase;
 }
 .kicker::before{content:"";display:block;width:34px;height:1px;background:var(--copper)}
 .kicker i{font-style:normal;color:var(--dim)}
@@ -226,19 +226,19 @@ pre code{background:none;border:0;padding:0;white-space:pre;font-size:inherit;co
 .hero-stat b.g{color:var(--scope)}
 .hero-stat span{
   display:block;margin-top:5px;font-family:var(--mono);
-  font-size:.61rem;letter-spacing:.11em;text-transform:uppercase;color:var(--dim);
+  font-size:0.921rem;letter-spacing:.11em;text-transform:uppercase;color:var(--dim);
 }
 .hero-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .cta{
   display:inline-flex;align-items:center;gap:9px;
   background:linear-gradient(180deg,#ff8f50,#f06a1f);
-  color:#1a0d05;font-weight:700;font-size:.82rem;
+  color:#1a0d05;font-weight:700;font-size:0.951rem;
   padding:10px 16px;border-radius:8px;text-decoration:none;
   box-shadow:0 8px 26px rgba(255,126,54,.2),inset 0 1px 0 rgba(255,255,255,.25);
 }
 .cta:hover{text-decoration:none;filter:brightness(1.06)}
 .cta-ghost{
-  color:var(--muted);font-size:.78rem;font-family:var(--mono);
+  color:var(--muted);font-size:0.947rem;font-family:var(--mono);
   border-bottom:1px dashed rgba(255,255,255,.18);padding-bottom:2px;
 }
 .cta-ghost:hover{color:var(--cyan);text-decoration:none}
@@ -256,7 +256,7 @@ pre code{background:none;border:0;padding:0;white-space:pre;font-size:inherit;co
 .die-frame::before{
   content:"DIE SHOT · H100 SXM5 · REV A";
   position:absolute;left:14px;top:11px;z-index:3;
-  font-family:var(--mono);font-size:.53rem;letter-spacing:.14em;color:var(--dim);
+  font-family:var(--mono);font-size:0.907rem;letter-spacing:.14em;color:var(--dim);
 }
 .die-frame::after{
   content:"";
@@ -265,12 +265,13 @@ pre code{background:none;border:0;padding:0;white-space:pre;font-size:inherit;co
   opacity:.6;
 }
 .die-svg{display:block;width:100%;height:auto}
+.die-svg .svg-label{font-size:14.2px;letter-spacing:.01em}
 .die-legend{
   display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;
 }
 .die-legend div{
   display:flex;align-items:center;gap:8px;
-  font-family:var(--mono);font-size:.62rem;color:var(--dim);
+  font-family:var(--mono);font-size:0.923rem;color:var(--dim);
   letter-spacing:.04em;
 }
 .die-legend i{width:8px;height:8px;border-radius:2px;display:inline-block;flex:none}
@@ -278,7 +279,7 @@ pre code{background:none;border:0;padding:0;white-space:pre;font-size:inherit;co
   grid-column:1/-1;
   margin-top:10px;
   display:flex;flex-wrap:wrap;gap:8px 22px;
-  font-family:var(--mono);font-size:.61rem;letter-spacing:.08em;color:var(--dim);
+  font-family:var(--mono);font-size:0.921rem;letter-spacing:.08em;color:var(--dim);
   border-top:1px solid rgba(255,255,255,.05);padding-top:12px;
 }
 .hero-telemetry b{color:var(--scope);font-weight:500}
@@ -286,7 +287,7 @@ pre code{background:none;border:0;padding:0;white-space:pre;font-size:inherit;co
 .hero-telemetry .m{color:var(--magenta)}
 .scroll-hint{
   position:absolute;left:50%;bottom:20px;transform:translateX(-50%);
-  z-index:3;font-family:var(--mono);font-size:.58rem;letter-spacing:.2em;
+  z-index:3;font-family:var(--mono);font-size:0.914rem;letter-spacing:.2em;
   color:var(--dim);text-transform:uppercase;display:flex;align-items:center;gap:9px;
 }
 .scroll-hint::before{
@@ -319,12 +320,12 @@ pre code{background:none;border:0;padding:0;white-space:pre;font-size:inherit;co
   font-family:var(--mono);
 }
 .toc-title{
-  font-size:.58rem;letter-spacing:.18em;text-transform:uppercase;
+  font-size:0.914rem;letter-spacing:.18em;text-transform:uppercase;
   color:var(--dim);margin-bottom:12px;
 }
 .toc a{
   display:block;position:relative;
-  color:var(--dim);text-decoration:none;font-size:.71rem;line-height:1.45;
+  color:var(--dim);text-decoration:none;font-size:0.935rem;line-height:1.45;
   padding:6px 0 6px 2px;transition:color .2s;
 }
 .toc a:hover{color:var(--text);text-decoration:none}
@@ -333,13 +334,13 @@ pre code{background:none;border:0;padding:0;white-space:pre;font-size:inherit;co
   content:"";position:absolute;left:-19.5px;top:8px;bottom:8px;width:2px;
   background:var(--copper);box-shadow:0 0 10px rgba(255,126,54,.6);
 }
-.toc a.sub{padding-left:12px;font-size:.65rem;color:#59636f}
+.toc a.sub{padding-left:12px;font-size:0.926rem;color:#59636f}
 .toc a.sub:hover{color:var(--muted)}
 .toc a.sub.active{color:var(--cyan)}
 .toc a.sub.active::before{background:var(--cyan);box-shadow:0 0 10px rgba(54,214,231,.5)}
 .toc-meta{
   margin-top:18px;padding-top:12px;border-top:1px solid var(--line);
-  font-size:.56rem;letter-spacing:.08em;color:#4e5863;line-height:1.8;
+  font-size:0.907rem;letter-spacing:.08em;color:#4e5863;line-height:1.8;
 }
 .mobile-toc{display:none}
 details.mobile-toc{
@@ -348,13 +349,13 @@ details.mobile-toc{
 }
 details.mobile-toc summary{
   cursor:pointer;padding:11px 0;font-family:var(--mono);
-  font-size:.7rem;letter-spacing:.1em;color:var(--muted);list-style:none;
+  font-size:0.933rem;letter-spacing:.1em;color:var(--muted);list-style:none;
 }
 details.mobile-toc summary::-webkit-details-marker{display:none}
 details.mobile-toc summary::before{content:"▤ ";color:var(--copper)}
 details.mobile-toc nav{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;padding:2px 0 12px}
-details.mobile-toc a{font-size:.75rem;color:var(--muted);padding:4px 0}
-details.mobile-toc a.sub{font-size:.68rem;color:var(--dim);padding-left:10px}
+details.mobile-toc a{font-size:0.942rem;color:var(--muted);padding:4px 0}
+details.mobile-toc a.sub{font-size:0.93rem;color:var(--dim);padding-left:10px}
 
 /* ============================================================
    4. Prose
@@ -381,10 +382,10 @@ details.mobile-toc a.sub{font-size:.68rem;color:var(--dim);padding-left:10px}
 .mini:nth-child(2)::before{background:var(--copper)}
 .mini:nth-child(3)::before{background:var(--magenta)}
 .mini b{
-  display:block;font-family:var(--mono);font-size:.6rem;letter-spacing:.1em;
+  display:block;font-family:var(--mono);font-size:0.92rem;letter-spacing:.1em;
   color:var(--dim);margin-bottom:7px;
 }
-.mini p{font-size:.82rem;line-height:1.7;margin:0;color:var(--muted)}
+.mini p{font-size:0.951rem;line-height:1.7;margin:0;color:var(--muted)}
 .mini p strong{color:#fff}
 
 .chapter{
@@ -401,7 +402,7 @@ details.mobile-toc a.sub{font-size:.68rem;color:var(--dim);padding-left:10px}
 }
 .chapter-kicker{
   display:flex;align-items:center;gap:10px;margin-bottom:10px;
-  font-family:var(--mono);font-size:.62rem;letter-spacing:.19em;
+  font-family:var(--mono);font-size:0.923rem;letter-spacing:.19em;
   color:var(--copper);text-transform:uppercase;
 }
 .chapter-kicker::before{content:"";width:22px;height:1px;background:var(--copper)}
@@ -413,18 +414,18 @@ details.mobile-toc a.sub{font-size:.68rem;color:var(--dim);padding-left:10px}
   line-height:1.16;letter-spacing:-.03em;margin-bottom:14px;
 }
 .chapter-lede{
-  font-size:.98rem;color:#b2bdc9;line-height:1.85;max-width:740px;
+  font-size:0.98rem;color:#b2bdc9;line-height:1.85;max-width:740px;
 }
 .chapter h3{
   font-family:var(--serif);font-size:1.36rem;font-weight:600;
   letter-spacing:-.015em;margin:40px 0 14px;color:#f0f4f9;
 }
 .chapter h3 .idx{
-  font-family:var(--mono);font-size:.62rem;letter-spacing:.12em;
+  font-family:var(--mono);font-size:0.923rem;letter-spacing:.12em;
   color:var(--copper);margin-right:9px;font-weight:400;vertical-align:2px;
 }
 .chapter h4{
-  font-size:.98rem;font-weight:600;color:#e9eff6;
+  font-size:0.98rem;font-weight:600;color:#e9eff6;
   margin:26px 0 10px;letter-spacing:.01em;
 }
 .chapter ul,.chapter ol{
@@ -453,7 +454,7 @@ details.mobile-toc a.sub{font-size:.68rem;color:var(--dim);padding-left:10px}
 .callout::before{
   content:attr(data-label);
   display:block;
-  font-family:var(--mono);font-size:.56rem;letter-spacing:.15em;
+  font-family:var(--mono);font-size:0.907rem;letter-spacing:.15em;
   text-transform:uppercase;color:var(--dim);margin-bottom:7px;
 }
 .callout p:last-child{margin-bottom:0}
@@ -478,7 +479,7 @@ details.mobile-toc a.sub{font-size:.68rem;color:var(--dim);padding-left:10px}
   padding:20px 20px 8px;
 }
 .formula .f-label{
-  font-family:var(--mono);font-size:.56rem;letter-spacing:.16em;
+  font-family:var(--mono);font-size:0.907rem;letter-spacing:.16em;
   text-transform:uppercase;color:var(--dim);margin-bottom:10px;
 }
 .formula .f-body{
@@ -488,7 +489,7 @@ details.mobile-toc a.sub{font-size:.68rem;color:var(--dim);padding-left:10px}
 .formula .f-note{
   border-top:1px solid rgba(255,255,255,.06);
   padding-top:10px;margin-top:2px;
-  font-size:.76rem;line-height:1.7;color:var(--dim);
+  font-size:0.944rem;line-height:1.7;color:var(--dim);
 }
 .formula .katex-display{margin:.3em 0}
 .eq-inline{color:#e6edf5}
@@ -506,19 +507,19 @@ details.mobile-toc a.sub{font-size:.68rem;color:var(--dim);padding-left:10px}
 .fig-head{
   display:flex;align-items:center;justify-content:space-between;gap:12px;
   padding:11px 16px;border-bottom:1px solid var(--line);
-  font-family:var(--mono);font-size:.59rem;letter-spacing:.13em;
+  font-family:var(--mono);font-size:0.917rem;letter-spacing:.13em;
   text-transform:uppercase;color:var(--dim);
 }
 .fig-head b{color:var(--muted);font-weight:500;letter-spacing:.08em}
 .fig-body{padding:18px 16px 8px}
 .fig-body svg{display:block;width:100%;height:auto}
 .fig-cap{
-  padding:0 16px 14px;font-size:.75rem;line-height:1.7;color:var(--dim);
+  padding:0 16px 14px;font-size:0.942rem;line-height:1.7;color:var(--dim);
 }
 .fig-cap b{color:var(--muted);font-weight:500}
-.svg-label{font-family:var(--mono);font-size:9px;fill:var(--dim);letter-spacing:.04em}
-.svg-label-b{font-family:var(--mono);font-size:9.5px;fill:#c9d4e0}
-.svg-title{font-family:var(--mono);font-size:10px;fill:var(--muted);letter-spacing:.1em}
+.svg-label{font-family:var(--mono);font-size:12.5px;fill:var(--dim);letter-spacing:.04em}
+.svg-label-b{font-family:var(--mono);font-size:12.5px;fill:#c9d4e0}
+.svg-title{font-family:var(--mono);font-size:12.7px;fill:var(--muted);letter-spacing:.1em}
 
 /* table */
 .table-wrap{
@@ -528,7 +529,7 @@ details.mobile-toc a.sub{font-size:.68rem;color:var(--dim);padding-left:10px}
 }
 table{
   border-collapse:collapse;width:100%;min-width:560px;
-  font-size:.81rem;
+  font-size:0.951rem;
 }
 th,td{
   padding:10px 13px;text-align:left;
@@ -536,20 +537,20 @@ th,td{
   vertical-align:top;
 }
 th{
-  font-family:var(--mono);font-size:.6rem;letter-spacing:.09em;
+  font-family:var(--mono);font-size:0.92rem;letter-spacing:.09em;
   text-transform:uppercase;color:var(--dim);font-weight:500;
   background:rgba(255,255,255,.025);
 }
 td{color:var(--muted);line-height:1.6}
 td strong{color:#f1f5f9}
 tr:last-child td{border-bottom:0}
-td.num,th.num{font-family:var(--mono);font-size:.76rem;white-space:nowrap}
+td.num,th.num{font-family:var(--mono);font-size:0.944rem;white-space:nowrap}
 td .hot{color:var(--copper)}
 td .good{color:var(--scope)}
 td .bad{color:var(--red)}
 table.compact td,table.compact th{padding:8px 11px}
 .table-note{
-  margin:-16px 0 26px;font-family:var(--mono);font-size:.62rem;
+  margin:-16px 0 26px;font-family:var(--mono);font-size:0.923rem;
   color:var(--dim);line-height:1.7;
 }
 
@@ -562,16 +563,16 @@ table.compact td,table.compact th{padding:8px 11px}
   display:flex;align-items:center;justify-content:space-between;gap:10px;
   padding:9px 14px;border-bottom:1px solid var(--line);
   background:rgba(255,255,255,.025);
-  font-family:var(--mono);font-size:.62rem;letter-spacing:.06em;color:var(--muted);
+  font-family:var(--mono);font-size:0.923rem;letter-spacing:.06em;color:var(--muted);
 }
 .code-head .lang{
-  color:var(--dim);font-size:.55rem;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--dim);font-size:0.907rem;letter-spacing:.14em;text-transform:uppercase;
 }
 .code-head .dotrow{display:flex;gap:5px;align-items:center}
 .code-head .dotrow i{width:6px;height:6px;border-radius:50%;display:block}
 .code-body{
   margin:0;padding:15px 16px 17px;overflow-x:auto;
-  font-family:var(--mono);font-size:.74rem;line-height:1.7;color:#c8d4e2;
+  font-family:var(--mono);font-size:0.94rem;line-height:1.7;color:#c8d4e2;
   tab-size:4;
 }
 .code-body code{white-space:pre;color:inherit;background:none;border:0;padding:0;font-size:inherit}
@@ -584,14 +585,14 @@ table.compact td,table.compact th{padding:8px 11px}
 .op{color:#8b9aac}
 .code-foot{
   padding:8px 14px;border-top:1px solid rgba(255,255,255,.05);
-  font-family:var(--mono);font-size:.59rem;color:#505b68;line-height:1.6;
+  font-family:var(--mono);font-size:0.917rem;color:#505b68;line-height:1.6;
 }
 .code-foot b{color:var(--scope);font-weight:500}
 
 /* badges */
 .badge{
   display:inline-flex;align-items:center;gap:6px;
-  font-family:var(--mono);font-size:.6rem;letter-spacing:.06em;
+  font-family:var(--mono);font-size:0.92rem;letter-spacing:.06em;
   border:1px solid var(--line);border-radius:999px;padding:2px 8px;
   color:var(--muted);white-space:nowrap;
 }
@@ -620,7 +621,7 @@ table.compact td,table.compact th{padding:8px 11px}
   background:linear-gradient(90deg,rgba(255,126,54,.06),transparent 55%);
 }
 .lab-id{
-  font-family:var(--mono);font-size:.58rem;letter-spacing:.15em;
+  font-family:var(--mono);font-size:0.914rem;letter-spacing:.15em;
   text-transform:uppercase;color:var(--copper);
   display:flex;align-items:center;gap:9px;white-space:nowrap;
 }
@@ -629,16 +630,16 @@ table.compact td,table.compact th{padding:8px 11px}
   background:var(--scope);box-shadow:0 0 9px rgba(93,230,138,.9);
 }
 .lab-head h4{
-  margin:0;font-family:var(--sans);font-size:.9rem;font-weight:600;
+  margin:0;font-family:var(--sans);font-size:0.956rem;font-weight:600;
   color:#eef3f8;letter-spacing:.01em;
 }
 .lab-head .lab-status{
-  font-family:var(--mono);font-size:.57rem;letter-spacing:.07em;color:var(--dim);
+  font-family:var(--mono);font-size:0.91rem;letter-spacing:.07em;color:var(--dim);
   white-space:nowrap;
 }
 .lab-body{padding:18px}
 .lab-intro{
-  font-size:.8rem;line-height:1.75;color:var(--dim);margin:0 0 16px;
+  font-size:0.95rem;line-height:1.75;color:var(--dim);margin:0 0 16px;
 }
 .lab-intro b{color:var(--muted);font-weight:500}
 .ctl-grid{
@@ -650,11 +651,11 @@ table.compact td,table.compact th{padding:8px 11px}
 .field{min-width:0}
 .field label{
   display:flex;justify-content:space-between;align-items:baseline;gap:8px;
-  font-family:var(--mono);font-size:.58rem;letter-spacing:.09em;
+  font-family:var(--mono);font-size:0.914rem;letter-spacing:.09em;
   text-transform:uppercase;color:var(--dim);margin-bottom:6px;
 }
 .field label output{
-  color:var(--copper);font-size:.68rem;letter-spacing:0;
+  color:var(--copper);font-size:0.93rem;letter-spacing:0;
   font-variant-numeric:tabular-nums;
 }
 select,input[type=range]{width:100%}
@@ -665,7 +666,7 @@ select{
     linear-gradient(135deg,var(--dim) 50%,transparent 50%) calc(100% - 8px) 52%/5px 5px no-repeat,
     var(--bg-3);
   border:1px solid var(--line);border-radius:7px;
-  color:#e4ebf3;font-family:var(--mono);font-size:.7rem;
+  color:#e4ebf3;font-family:var(--mono);font-size:0.933rem;
   padding:7px 26px 7px 10px;cursor:pointer;
 }
 select:hover{border-color:var(--line-2)}
@@ -690,7 +691,7 @@ input[type=range]::-moz-range-thumb{
 }
 .seg button{
   flex:1;border:0;background:var(--bg-3);color:var(--dim);
-  font-family:var(--mono);font-size:.62rem;letter-spacing:.03em;
+  font-family:var(--mono);font-size:0.923rem;letter-spacing:.03em;
   padding:7px 4px;cursor:pointer;border-right:1px solid var(--line);
   transition:background .18s,color .18s;
   white-space:nowrap;
@@ -705,7 +706,7 @@ input[type=range]::-moz-range-thumb{
 .seg.mg button.active{color:#21020f;background:linear-gradient(180deg,#f7a8ce,#dd4e97)}
 .btn{
   border:1px solid var(--line-2);border-radius:7px;background:rgba(255,255,255,.045);
-  color:var(--muted);font-family:var(--mono);font-size:.65rem;letter-spacing:.04em;
+  color:var(--muted);font-family:var(--mono);font-size:0.926rem;letter-spacing:.04em;
   padding:7px 12px;cursor:pointer;transition:all .18s;white-space:nowrap;
 }
 .btn:hover{border-color:var(--copper);color:#ffd2b6;background:rgba(255,126,54,.08)}
@@ -722,7 +723,7 @@ input[type=range]::-moz-range-thumb{
 }
 .readout{background:#0f1318;padding:10px 11px;min-width:0}
 .readout b{
-  display:block;font-family:var(--mono);font-size:.92rem;font-weight:500;
+  display:block;font-family:var(--mono);font-size:0.958rem;font-weight:500;
   color:#fff;line-height:1.3;letter-spacing:-.01em;
   font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
@@ -731,19 +732,19 @@ input[type=range]::-moz-range-thumb{
 .readout b.scope{color:var(--scope)}
 .readout b.magenta{color:var(--magenta)}
 .readout span{
-  display:block;margin-top:3px;font-family:var(--mono);font-size:.52rem;
+  display:block;margin-top:3px;font-family:var(--mono);font-size:0.907rem;
   letter-spacing:.06em;text-transform:uppercase;color:var(--dim);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 .lab-note{
-  margin:14px 0 0;font-family:var(--mono);font-size:.61rem;line-height:1.7;color:var(--dim);
+  margin:14px 0 0;font-family:var(--mono);font-size:0.921rem;line-height:1.7;color:var(--dim);
 }
 .lab-note b{color:var(--copper);font-weight:500}
 .lab-note .g{color:var(--scope)}
 .lab-note .m{color:var(--magenta)}
 .legend{
   display:flex;flex-wrap:wrap;gap:6px 16px;
-  font-family:var(--mono);font-size:.58rem;color:var(--dim);margin:8px 0 0;
+  font-family:var(--mono);font-size:0.914rem;color:var(--dim);margin:8px 0 0;
 }
 .legend i{
   display:inline-block;width:9px;height:3px;border-radius:1px;
@@ -755,7 +756,7 @@ input[type=range]::-moz-range-thumb{
   border:1px solid var(--line);border-radius:9px;background:#0b0e13;padding:11px;
 }
 .lab-panel-title{
-  font-family:var(--mono);font-size:.55rem;letter-spacing:.12em;
+  font-family:var(--mono);font-size:0.907rem;letter-spacing:.12em;
   text-transform:uppercase;color:var(--dim);margin-bottom:8px;
   display:flex;justify-content:space-between;gap:8px;
 }
@@ -767,7 +768,7 @@ input[type=range]::-moz-range-thumb{
 .roof-legend{
   display:flex;flex-wrap:wrap;gap:6px 15px;padding:8px 10px 9px;
   border-top:1px solid rgba(255,255,255,.05);
-  font-family:var(--mono);font-size:.56rem;color:var(--dim);
+  font-family:var(--mono);font-size:0.907rem;color:var(--dim);
 }
 .roof-legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 .exp1-badge-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
@@ -779,7 +780,7 @@ input[type=range]::-moz-range-thumb{
 }
 .fa-matrix-head{
   display:flex;justify-content:space-between;gap:8px;
-  font-family:var(--mono);font-size:.55rem;letter-spacing:.08em;color:var(--dim);
+  font-family:var(--mono);font-size:0.907rem;letter-spacing:.08em;color:var(--dim);
   margin-bottom:7px;
 }
 .fa-mat-svg{display:block;width:100%;height:auto}
@@ -793,7 +794,7 @@ input[type=range]::-moz-range-thumb{
 .mem-box.hbm{border-color:rgba(255,126,54,.24)}
 .mem-box.sram{border-color:rgba(54,214,231,.26)}
 .mem-box h5{
-  margin:0 0 6px;font-family:var(--mono);font-size:.52rem;letter-spacing:.1em;
+  margin:0 0 6px;font-family:var(--mono);font-size:0.907rem;letter-spacing:.1em;
   text-transform:uppercase;color:var(--dim);font-weight:500;
   display:flex;justify-content:space-between;gap:4px;
 }
@@ -801,7 +802,7 @@ input[type=range]::-moz-range-thumb{
 .mem-box.sram h5{color:var(--cyan)}
 .mem-chips{display:flex;flex-wrap:wrap;gap:4px}
 .chip{
-  font-family:var(--mono);font-size:.56rem;padding:3px 6px;border-radius:4px;
+  font-family:var(--mono);font-size:0.907rem;padding:3px 6px;border-radius:4px;
   border:1px solid var(--line);color:var(--dim);background:rgba(255,255,255,.03);
   transition:all .2s;
 }
@@ -817,23 +818,23 @@ input[type=range]::-moz-range-thumb{
 }
 .fa-state-title{
   display:flex;justify-content:space-between;gap:8px;
-  font-family:var(--mono);font-size:.54rem;letter-spacing:.1em;color:var(--dim);
+  font-family:var(--mono);font-size:0.907rem;letter-spacing:.1em;color:var(--dim);
   text-transform:uppercase;margin-bottom:6px;
 }
 .fa-state-title b{color:var(--cyan);font-weight:500}
-.fa-table{width:100%;border-collapse:collapse;min-width:0;font-size:.62rem}
+.fa-table{width:100%;border-collapse:collapse;min-width:0;font-size:0.923rem}
 .fa-table th,.fa-table td{
   padding:3px 4px;border-bottom:1px solid rgba(255,255,255,.04);
-  font-family:var(--mono);font-size:.6rem;text-align:right;
+  font-family:var(--mono);font-size:0.92rem;text-align:right;
 }
-.fa-table th{background:none;border-bottom:1px solid var(--line);font-size:.5rem;letter-spacing:.03em;text-transform:none;color:var(--dim)}
+.fa-table th{background:none;border-bottom:1px solid var(--line);font-size:0.907rem;letter-spacing:.03em;text-transform:none;color:var(--dim)}
 .fa-table td:first-child,.fa-table th:first-child{text-align:left;color:var(--dim)}
 .fa-table td{color:#c5d1de}
 .fa-table td.up{color:var(--scope)}
 .fa-table td.down{color:var(--magenta)}
 .fa-table td.old{color:#59636f}
 .fa-anim-note{
-  font-family:var(--mono);font-size:.56rem;line-height:1.65;color:var(--dim);
+  font-family:var(--mono);font-size:0.907rem;line-height:1.65;color:var(--dim);
   margin:7px 0 0;min-height:2.9em;
 }
 .fa-anim-note b{color:var(--copper);font-weight:500}
@@ -841,7 +842,7 @@ input[type=range]::-moz-range-thumb{
 .fa-anim-note .c{color:var(--cyan)}
 .fa-traffic-chart{border:1px solid var(--line);border-radius:9px;background:#080b0e;margin-top:10px;padding:8px}
 .fa-chart-svg{display:block;width:100%;height:auto}
-.fa-traffic-stats{display:flex;justify-content:space-between;gap:10px;margin-top:6px;font-family:var(--mono);font-size:.56rem;color:var(--dim);flex-wrap:wrap}
+.fa-traffic-stats{display:flex;justify-content:space-between;gap:10px;margin-top:6px;font-family:var(--mono);font-size:0.907rem;color:var(--dim);flex-wrap:wrap}
 .fa-traffic-stats b{color:var(--copper);font-weight:500}
 .fa-traffic-stats .f{color:var(--scope)}
 
@@ -849,7 +850,7 @@ input[type=range]::-moz-range-thumb{
 .quant-grid{display:grid;grid-template-columns:1fr;gap:12px;align-items:start}
 .q-charts{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .q-chart-legend{
-  margin:2px 0 0;font-family:var(--mono);font-size:.56rem;line-height:1.65;
+  margin:2px 0 0;font-family:var(--mono);font-size:0.907rem;line-height:1.65;
   color:var(--dim);letter-spacing:.02em;
 }
 .q-chart-legend b{color:var(--muted);font-weight:500}
@@ -858,7 +859,7 @@ input[type=range]::-moz-range-thumb{
 }
 .q-chart-title{
   display:flex;justify-content:space-between;gap:6px;
-  font-family:var(--mono);font-size:.52rem;letter-spacing:.08em;color:var(--dim);
+  font-family:var(--mono);font-size:0.907rem;letter-spacing:.08em;color:var(--dim);
   margin-bottom:4px;text-transform:uppercase;
 }
 .q-chart-title b{font-weight:500;color:var(--muted);letter-spacing:0;text-transform:none}
@@ -873,20 +874,20 @@ input[type=range]::-moz-range-thumb{
 }
 .q-err-big.ok{color:var(--scope)}
 .q-err-big.mid{color:var(--copper)}
-.q-err-label{font-family:var(--mono);font-size:.53rem;letter-spacing:.08em;color:var(--dim);text-transform:uppercase;margin-top:3px}
+.q-err-label{font-family:var(--mono);font-size:0.907rem;letter-spacing:.08em;color:var(--dim);text-transform:uppercase;margin-top:3px}
 .q-err-track{
   height:5px;border-radius:3px;background:rgba(255,255,255,.07);margin-top:9px;overflow:hidden;
 }
 .q-err-track span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--scope),var(--copper),var(--red));transition:width .25s}
 .q-kv{
   display:flex;justify-content:space-between;gap:8px;
-  font-family:var(--mono);font-size:.58rem;color:var(--dim);
+  font-family:var(--mono);font-size:0.914rem;color:var(--dim);
   padding:3px 0;border-bottom:1px solid rgba(255,255,255,.04);
 }
 .q-kv:last-child{border-bottom:0}
 .q-kv b{color:#d8e2ec;font-weight:500;font-variant-numeric:tabular-nums}
 .q-mode-desc{
-  font-family:var(--mono);font-size:.58rem;line-height:1.7;color:var(--dim);
+  font-family:var(--mono);font-size:0.914rem;line-height:1.7;color:var(--dim);
   margin:0;min-height:0;
 }
 .q-mode-desc b{color:var(--copper);font-weight:500}
@@ -904,7 +905,7 @@ input[type=range]::-moz-range-thumb{
 .spec-side{display:grid;gap:8px}
 .spec-log{
   border:1px solid var(--line);border-radius:9px;background:#0b0e13;
-  padding:10px;font-family:var(--mono);font-size:.58rem;line-height:1.75;color:var(--dim);
+  padding:10px;font-family:var(--mono);font-size:0.914rem;line-height:1.75;color:var(--dim);
   min-height:118px;
 }
 .spec-log b{color:var(--copper);font-weight:500}
@@ -919,13 +920,13 @@ input[type=range]::-moz-range-thumb{
 }
 .speed-head{
   display:flex;justify-content:space-between;align-items:baseline;gap:8px;
-  font-family:var(--mono);font-size:.56rem;letter-spacing:.08em;color:var(--dim);
+  font-family:var(--mono);font-size:0.907rem;letter-spacing:.08em;color:var(--dim);
   text-transform:uppercase;margin-bottom:6px;flex-wrap:wrap;
 }
 .speed-head b{color:var(--copper);font-weight:500;letter-spacing:0}
 .speed-svg{display:block;width:100%;height:auto}
 .speed-verdict{
-  margin-top:8px;font-family:var(--mono);font-size:.6rem;line-height:1.7;color:var(--dim);
+  margin-top:8px;font-family:var(--mono);font-size:0.92rem;line-height:1.7;color:var(--dim);
   padding:8px 10px;border:1px solid var(--line);border-radius:7px;background:rgba(255,255,255,.02);
 }
 .speed-verdict b{color:var(--scope);font-weight:500}
@@ -941,12 +942,12 @@ input[type=range]::-moz-range-thumb{
 .decision.offline{border-color:rgba(54,214,231,.2)}
 .decision.online{border-color:rgba(255,126,54,.22)}
 .decision h4{
-  margin:0 0 5px;font-family:var(--mono);font-size:.66rem;letter-spacing:.1em;
+  margin:0 0 5px;font-family:var(--mono);font-size:0.927rem;letter-spacing:.1em;
   text-transform:uppercase;color:var(--cyan);
 }
 .decision.online h4{color:var(--copper)}
-.decision p{font-size:.78rem;line-height:1.7;margin:0 0 10px;color:var(--dim)}
-.decision ul{padding-left:16px;margin:0;font-size:.78rem}
+.decision p{font-size:0.947rem;line-height:1.7;margin:0 0 10px;color:var(--dim)}
+.decision ul{padding-left:16px;margin:0;font-size:0.947rem}
 .decision li{margin-bottom:5px;color:var(--muted)}
 .decision li::marker{color:var(--dim)}
 
@@ -957,16 +958,16 @@ input[type=range]::-moz-range-thumb{
 }
 .take-card b{
   display:flex;align-items:center;gap:8px;
-  font-family:var(--mono);font-size:.6rem;letter-spacing:.09em;
+  font-family:var(--mono);font-size:0.92rem;letter-spacing:.09em;
   color:var(--copper);text-transform:uppercase;margin-bottom:7px;
 }
 .take-card b i{width:5px;height:5px;background:var(--copper);border-radius:50%;display:inline-block}
-.take-card p{margin:0;font-size:.8rem;line-height:1.75;color:var(--muted)}
+.take-card p{margin:0;font-size:0.95rem;line-height:1.75;color:var(--muted)}
 .take-card code{white-space:normal}
 
 .chapter-end{
   margin-top:26px;padding-top:16px;border-top:1px dashed rgba(255,255,255,.09);
-  font-family:var(--mono);font-size:.59rem;letter-spacing:.08em;color:#4e5863;
+  font-family:var(--mono);font-size:0.917rem;letter-spacing:.08em;color:#4e5863;
   display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
 }
 
@@ -978,7 +979,7 @@ footer{
 .footer-inner{
   max-width:var(--max);margin:0 auto;
   display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;
-  font-family:var(--mono);font-size:.62rem;color:var(--dim);line-height:1.9;
+  font-family:var(--mono);font-size:0.923rem;color:var(--dim);line-height:1.9;
 }
 .footer-inner b{color:var(--muted);font-weight:500}
 .footer-inner .refs{max-width:660px}
@@ -1031,7 +1032,7 @@ footer{
   .chapter{padding-top:44px}
   .chapter-ghost{font-size:5rem;top:-20px}
   .formula{padding:15px 14px 4px}
-  .code-body{font-size:.68rem;padding:12px}
+  .code-body{font-size:0.93rem;padding:12px}
   .fig-body{padding:12px 10px 4px}
   .fa-mem{grid-template-columns:1fr}
   .footer-inner{flex-direction:column}
@@ -1126,9 +1127,9 @@ footer{
         三个看起来毫不相干的技术，如何瞄准同一个靶心。
       </p>
       <div class="hero-stats">
-        <div class="hero-stat"><b>989<span style="font-size:.55em;color:#8b97a5"> TFLOPS</span></b><span>H100 FP16 峰值算力</span></div>
-        <div class="hero-stat"><b class="c">3.35<span style="font-size:.55em;color:#8b97a5"> TB/s</span></b><span>HBM3 显存带宽</span></div>
-        <div class="hero-stat"><b class="g">≈ 1<span style="font-size:.55em;color:#8b97a5"> FLOP/B</span></b><span>Decode 的算术强度</span></div>
+        <div class="hero-stat"><b>989<span style="font-size:12.5px;color:#8b97a5"> TFLOPS</span></b><span>H100 FP16 峰值算力</span></div>
+        <div class="hero-stat"><b class="c">3.35<span style="font-size:12.5px;color:#8b97a5"> TB/s</span></b><span>HBM3 显存带宽</span></div>
+        <div class="hero-stat"><b class="g">≈ 1<span style="font-size:12.5px;color:#8b97a5"> FLOP/B</span></b><span>Decode 的算术强度</span></div>
       </div>
       <div class="hero-actions">
         <a class="cta" href="#wall">进入硅片 <span aria-hidden="true">↓</span></a>
@@ -1167,46 +1168,46 @@ footer{
 
           <!-- left HBM stack -->
           <g>
-            <rect x="50" y="84" width="104" height="304" rx="6" fill="url(#hbmGrad)" stroke="rgba(255,126,54,.34)"/>
+            <rect x="38" y="84" width="124" height="304" rx="6" fill="url(#hbmGrad)" stroke="rgba(255,126,54,.34)"/>
             <g fill="#20262f" stroke="rgba(255,255,255,.08)">
-              <rect x="58" y="94" width="88" height="26" rx="2"/>
-              <rect x="58" y="126" width="88" height="26" rx="2"/>
-              <rect x="58" y="158" width="88" height="26" rx="2"/>
-              <rect x="58" y="190" width="88" height="26" rx="2"/>
-              <rect x="58" y="222" width="88" height="26" rx="2"/>
-              <rect x="58" y="254" width="88" height="26" rx="2"/>
-              <rect x="58" y="286" width="88" height="26" rx="2"/>
-              <rect x="58" y="318" width="88" height="26" rx="2"/>
+              <rect x="48" y="94" width="104" height="26" rx="2"/>
+              <rect x="48" y="126" width="104" height="26" rx="2"/>
+              <rect x="48" y="158" width="104" height="26" rx="2"/>
+              <rect x="48" y="190" width="104" height="26" rx="2"/>
+              <rect x="48" y="222" width="104" height="26" rx="2"/>
+              <rect x="48" y="254" width="104" height="26" rx="2"/>
+              <rect x="48" y="286" width="104" height="26" rx="2"/>
+              <rect x="48" y="318" width="104" height="26" rx="2"/>
             </g>
             <g fill="#33404e">
-              <circle cx="68" cy="107" r="2"/><circle cx="68" cy="139" r="2"/><circle cx="68" cy="171" r="2"/><circle cx="68" cy="203" r="2"/>
-              <circle cx="68" cy="235" r="2"/><circle cx="68" cy="267" r="2"/><circle cx="68" cy="299" r="2"/><circle cx="68" cy="331" r="2"/>
+              <circle cx="58" cy="107" r="2"/><circle cx="58" cy="139" r="2"/><circle cx="58" cy="171" r="2"/><circle cx="58" cy="203" r="2"/>
+              <circle cx="58" cy="235" r="2"/><circle cx="58" cy="267" r="2"/><circle cx="58" cy="299" r="2"/><circle cx="58" cy="331" r="2"/>
             </g>
-            <text x="102" y="360" text-anchor="middle" class="svg-label" fill="#ff7e36">HBM3 · 80 GB</text>
-            <text x="102" y="372" text-anchor="middle" class="svg-label" fill="#8a6049">3.35 TB/s</text>
-            <text x="102" y="72" text-anchor="middle" class="svg-label">STACK 0</text>
+            <text x="100" y="361" text-anchor="middle" class="svg-label" fill="#ff7e36">HBM3 (总 80 GB)</text>
+            <text x="100" y="379" text-anchor="middle" class="svg-label" fill="#a87a62">总带宽 3.35 TB/s</text>
+            <text x="100" y="72" text-anchor="middle" class="svg-label">HBM STACK A</text>
           </g>
 
           <!-- right HBM stack -->
           <g>
-            <rect x="606" y="84" width="104" height="304" rx="6" fill="url(#hbmGrad)" stroke="rgba(255,126,54,.34)"/>
+            <rect x="598" y="84" width="124" height="304" rx="6" fill="url(#hbmGrad)" stroke="rgba(255,126,54,.34)"/>
             <g fill="#20262f" stroke="rgba(255,255,255,.08)">
-              <rect x="614" y="94" width="88" height="26" rx="2"/>
-              <rect x="614" y="126" width="88" height="26" rx="2"/>
-              <rect x="614" y="158" width="88" height="26" rx="2"/>
-              <rect x="614" y="190" width="88" height="26" rx="2"/>
-              <rect x="614" y="222" width="88" height="26" rx="2"/>
-              <rect x="614" y="254" width="88" height="26" rx="2"/>
-              <rect x="614" y="286" width="88" height="26" rx="2"/>
-              <rect x="614" y="318" width="88" height="26" rx="2"/>
+              <rect x="608" y="94" width="104" height="26" rx="2"/>
+              <rect x="608" y="126" width="104" height="26" rx="2"/>
+              <rect x="608" y="158" width="104" height="26" rx="2"/>
+              <rect x="608" y="190" width="104" height="26" rx="2"/>
+              <rect x="608" y="222" width="104" height="26" rx="2"/>
+              <rect x="608" y="254" width="104" height="26" rx="2"/>
+              <rect x="608" y="286" width="104" height="26" rx="2"/>
+              <rect x="608" y="318" width="104" height="26" rx="2"/>
             </g>
             <g fill="#33404e">
-              <circle cx="624" cy="107" r="2"/><circle cx="624" cy="139" r="2"/><circle cx="624" cy="171" r="2"/><circle cx="624" cy="203" r="2"/>
-              <circle cx="624" cy="235" r="2"/><circle cx="624" cy="267" r="2"/><circle cx="624" cy="299" r="2"/><circle cx="624" cy="331" r="2"/>
+              <circle cx="618" cy="107" r="2"/><circle cx="618" cy="139" r="2"/><circle cx="618" cy="171" r="2"/><circle cx="618" cy="203" r="2"/>
+              <circle cx="618" cy="235" r="2"/><circle cx="618" cy="267" r="2"/><circle cx="618" cy="299" r="2"/><circle cx="618" cy="331" r="2"/>
             </g>
-            <text x="658" y="360" text-anchor="middle" class="svg-label" fill="#ff7e36">HBM3 · 80 GB</text>
-            <text x="658" y="372" text-anchor="middle" class="svg-label" fill="#8a6049">3.35 TB/s</text>
-            <text x="658" y="72" text-anchor="middle" class="svg-label">STACK 1</text>
+            <text x="660" y="361" text-anchor="middle" class="svg-label" fill="#ff7e36">HBM3 (总 80 GB)</text>
+            <text x="660" y="379" text-anchor="middle" class="svg-label" fill="#a87a62">总带宽 3.35 TB/s</text>
+            <text x="660" y="72" text-anchor="middle" class="svg-label">HBM STACK B</text>
           </g>
 
           <!-- interposer traces left -->
@@ -1235,34 +1236,34 @@ footer{
           <text x="380" y="70" text-anchor="middle" class="svg-label" fill="#36d6e7">SRAM / L2 · ~50 MB · 33 TB/s</text>
 
           <!-- GPU die -->
-          <rect x="248" y="94" width="264" height="286" rx="4" fill="#10151b" stroke="rgba(255,255,255,.16)"/>
-          <rect x="248" y="94" width="264" height="286" rx="4" fill="url(#dieGlow)"/>
+          <rect x="248" y="94" width="264" height="302" rx="4" fill="#10151b" stroke="rgba(255,255,255,.16)"/>
+          <rect x="248" y="94" width="264" height="302" rx="4" fill="url(#dieGlow)"/>
           <g fill="url(#smGrad)" stroke="rgba(255,255,255,.07)">
-            <rect x="260" y="106" width="26" height="26"/><rect x="292" y="106" width="26" height="26"/><rect x="324" y="106" width="26" height="26"/><rect x="356" y="106" width="26" height="26"/><rect x="388" y="106" width="26" height="26"/><rect x="420" y="106" width="26" height="26"/><rect x="452" y="106" width="26" height="26"/><rect x="484" y="106" width="26" height="26"/>
-            <rect x="260" y="138" width="26" height="26"/><rect x="292" y="138" width="26" height="26"/><rect x="324" y="138" width="26" height="26"/><rect x="356" y="138" width="26" height="26"/><rect x="388" y="138" width="26" height="26"/><rect x="420" y="138" width="26" height="26"/><rect x="452" y="138" width="26" height="26"/><rect x="484" y="138" width="26" height="26"/>
-            <rect x="260" y="170" width="26" height="26"/><rect x="292" y="170" width="26" height="26"/><rect x="324" y="170" width="26" height="26"/><rect x="356" y="170" width="26" height="26"/><rect x="388" y="170" width="26" height="26"/><rect x="420" y="170" width="26" height="26"/><rect x="452" y="170" width="26" height="26"/><rect x="484" y="170" width="26" height="26"/>
-            <rect x="260" y="202" width="26" height="26"/><rect x="292" y="202" width="26" height="26"/><rect x="324" y="202" width="26" height="26"/><rect x="356" y="202" width="26" height="26"/><rect x="388" y="202" width="26" height="26"/><rect x="420" y="202" width="26" height="26"/><rect x="452" y="202" width="26" height="26"/><rect x="484" y="202" width="26" height="26"/>
-            <rect x="260" y="234" width="26" height="26"/><rect x="292" y="234" width="26" height="26"/><rect x="324" y="234" width="26" height="26"/><rect x="356" y="234" width="26" height="26"/><rect x="388" y="234" width="26" height="26"/><rect x="420" y="234" width="26" height="26"/><rect x="452" y="234" width="26" height="26"/><rect x="484" y="234" width="26" height="26"/>
-            <rect x="260" y="266" width="26" height="26"/><rect x="292" y="266" width="26" height="26"/><rect x="324" y="266" width="26" height="26"/><rect x="356" y="266" width="26" height="26"/><rect x="388" y="266" width="26" height="26"/><rect x="420" y="266" width="26" height="26"/><rect x="452" y="266" width="26" height="26"/><rect x="484" y="266" width="26" height="26"/>
-            <rect x="260" y="298" width="26" height="26"/><rect x="292" y="298" width="26" height="26"/><rect x="324" y="298" width="26" height="26"/><rect x="356" y="298" width="26" height="26"/><rect x="388" y="298" width="26" height="26"/><rect x="420" y="298" width="26" height="26"/><rect x="452" y="298" width="26" height="26"/><rect x="484" y="298" width="26" height="26"/>
-            <rect x="260" y="330" width="26" height="26"/><rect x="292" y="330" width="26" height="26"/><rect x="324" y="330" width="26" height="26"/><rect x="356" y="330" width="26" height="26"/><rect x="388" y="330" width="26" height="26"/><rect x="420" y="330" width="26" height="26"/><rect x="452" y="330" width="26" height="26"/><rect x="484" y="330" width="26" height="26"/>
+            <rect x="260" y="104" width="26" height="24"/><rect x="292" y="104" width="26" height="24"/><rect x="324" y="104" width="26" height="24"/><rect x="356" y="104" width="26" height="24"/><rect x="388" y="104" width="26" height="24"/><rect x="420" y="104" width="26" height="24"/><rect x="452" y="104" width="26" height="24"/><rect x="484" y="104" width="26" height="24"/>
+            <rect x="260" y="134" width="26" height="24"/><rect x="292" y="134" width="26" height="24"/><rect x="324" y="134" width="26" height="24"/><rect x="356" y="134" width="26" height="24"/><rect x="388" y="134" width="26" height="24"/><rect x="420" y="134" width="26" height="24"/><rect x="452" y="134" width="26" height="24"/><rect x="484" y="134" width="26" height="24"/>
+            <rect x="260" y="164" width="26" height="24"/><rect x="292" y="164" width="26" height="24"/><rect x="324" y="164" width="26" height="24"/><rect x="356" y="164" width="26" height="24"/><rect x="388" y="164" width="26" height="24"/><rect x="420" y="164" width="26" height="24"/><rect x="452" y="164" width="26" height="24"/><rect x="484" y="164" width="26" height="24"/>
+            <rect x="260" y="194" width="26" height="24"/><rect x="292" y="194" width="26" height="24"/><rect x="324" y="194" width="26" height="24"/><rect x="356" y="194" width="26" height="24"/><rect x="388" y="194" width="26" height="24"/><rect x="420" y="194" width="26" height="24"/><rect x="452" y="194" width="26" height="24"/><rect x="484" y="194" width="26" height="24"/>
+            <rect x="260" y="224" width="26" height="24"/><rect x="292" y="224" width="26" height="24"/><rect x="324" y="224" width="26" height="24"/><rect x="356" y="224" width="26" height="24"/><rect x="388" y="224" width="26" height="24"/><rect x="420" y="224" width="26" height="24"/><rect x="452" y="224" width="26" height="24"/><rect x="484" y="224" width="26" height="24"/>
+            <rect x="260" y="254" width="26" height="24"/><rect x="292" y="254" width="26" height="24"/><rect x="324" y="254" width="26" height="24"/><rect x="356" y="254" width="26" height="24"/><rect x="388" y="254" width="26" height="24"/><rect x="420" y="254" width="26" height="24"/><rect x="452" y="254" width="26" height="24"/><rect x="484" y="254" width="26" height="24"/>
+            <rect x="260" y="284" width="26" height="24"/><rect x="292" y="284" width="26" height="24"/><rect x="324" y="284" width="26" height="24"/><rect x="356" y="284" width="26" height="24"/><rect x="388" y="284" width="26" height="24"/><rect x="420" y="284" width="26" height="24"/><rect x="452" y="284" width="26" height="24"/><rect x="484" y="284" width="26" height="24"/>
+            <rect x="260" y="314" width="26" height="24"/><rect x="292" y="314" width="26" height="24"/><rect x="324" y="314" width="26" height="24"/><rect x="356" y="314" width="26" height="24"/><rect x="388" y="314" width="26" height="24"/><rect x="420" y="314" width="26" height="24"/><rect x="452" y="314" width="26" height="24"/><rect x="484" y="314" width="26" height="24"/>
           </g>
           <g class="sm-hot" fill="#5de68a" filter="url(#softGlow)">
-            <rect x="356" y="202" width="26" height="26" fill-opacity=".2" stroke="#5de68a" stroke-opacity=".7"/>
-            <rect x="420" y="266" width="26" height="26" fill-opacity=".2" stroke="#5de68a" stroke-opacity=".7"/>
-            <rect x="292" y="298" width="26" height="26" fill-opacity=".2" stroke="#5de68a" stroke-opacity=".7"/>
-            <rect x="484" y="138" width="26" height="26" fill-opacity=".2" stroke="#5de68a" stroke-opacity=".7"/>
+            <rect x="356" y="194" width="26" height="24" fill-opacity=".2" stroke="#5de68a" stroke-opacity=".7"/>
+            <rect x="420" y="254" width="26" height="24" fill-opacity=".2" stroke="#5de68a" stroke-opacity=".7"/>
+            <rect x="292" y="284" width="26" height="24" fill-opacity=".2" stroke="#5de68a" stroke-opacity=".7"/>
+            <rect x="484" y="134" width="26" height="24" fill-opacity=".2" stroke="#5de68a" stroke-opacity=".7"/>
           </g>
-          <text x="380" y="372" text-anchor="middle" class="svg-label" fill="#5de68a">TENSOR CORE · 989 TFLOPS</text>
-          <text x="380" y="386" text-anchor="middle" class="svg-label">GPU DIE · 814 mm² · 528 SM</text>
+          <text x="380" y="362" text-anchor="middle" class="svg-label" fill="#5de68a">TENSOR CORE · 989 TFLOPS</text>
+          <text x="380" y="381" text-anchor="middle" class="svg-label">132 SM / 528 Tensor Cores · 814 mm²</text>
 
           <!-- oscilloscope inset -->
           <g>
-            <rect x="582" y="398" width="128" height="50" rx="3" fill="#080b0e" stroke="rgba(93,230,138,.2)"/>
-            <text x="588" y="409" class="svg-label" fill="#5de68a" style="font-size:6.5px">SM UTIL / 1.2 ms</text>
-            <polyline points="588,438 596,438 600,426 606,440 612,434 618,422 624,437 630,430 636,431 642,418 648,441 654,432 660,436 666,424 672,439 678,433 684,433 690,427 696,440 702,438"
+            <rect x="556" y="398" width="166" height="54" rx="3" fill="#080b0e" stroke="rgba(93,230,138,.2)"/>
+            <text x="564" y="413" class="svg-label" fill="#5de68a">SM UTIL / 1.2 ms</text>
+            <polyline points="564,440 574,440 580,428 588,442 596,436 604,424 612,439 620,432 628,433 636,421 644,443 652,434 660,438 668,426 676,441 684,435 692,435 700,429 708,442 714,440"
               fill="none" stroke="#5de68a" stroke-width="1.2" stroke-opacity=".9"/>
-            <line x1="588" y1="444" x2="702" y2="444" stroke="rgba(255,255,255,.07)"/>
+            <line x1="564" y1="446" x2="714" y2="446" stroke="rgba(255,255,255,.07)"/>
           </g>
 
           <!-- corner ticks -->
@@ -1273,10 +1274,9 @@ footer{
         </svg>
       </div>
       <div class="die-legend">
-        <div><i style="background:#ff7e36"></i>HBM 全域搬运 · 墙的来源</div>
-        <div><i style="background:#36d6e7"></i>SRAM 片上缓存 · 快 10×</div>
+        <div><i style="background:#ff7e36"></i>HBM 全域搬运 · 带宽瓶颈</div>
+        <div><i style="background:#36d6e7"></i>SRAM 片上缓存 · 带宽快 ~10×</div>
         <div><i style="background:#5de68a"></i>Tensor Core · 算力峰值</div>
-        <div><i style="background:#e85da8"></i>离群值通道 · 量化天敌</div>
       </div>
     </div>
 
@@ -1314,10 +1314,9 @@ footer{
   <section class="opening reveal">
     <p class="big">
       如果你只从这篇带走一句话，那应该是：
-      <strong>大模型推理的默认状态，不是「算得快」，而是「等得久」。</strong>
-      你付钱买下的 Tensor Core 大部分时间在打盹，真正忙碌的是把权重从显存搬上芯片的
-      那条数据高速公路。所有看似魔法般的加速——FlashAttention、INT4、投机解码——
-      本质上都在做同一件事：<strong>让每个被搬动的字节，干更多的活。</strong>
+      <strong>大模型推理的默认瓶颈在于显存带宽，而不是算力峰值。</strong>
+      单请求解码时，Tensor Core 绝大多数周期处于等待数据的空转状态，真正满载的是连接 HBM 与芯片的显存总线。
+      FlashAttention、低比特量化与投机解码看似各自独立，本质上都在提高<strong>每搬运一字节数据所完成的有效计算量</strong>。
     </p>
     <div class="three-cards">
       <div class="mini">
@@ -1470,7 +1469,7 @@ footer{
             <path d="M120 252 H480" stroke="rgba(255,126,54,.35)" stroke-dasharray="3 5"/>
             <path d="M120 264 H300" stroke="rgba(54,214,231,.35)" stroke-dasharray="3 5"/>
             <text x="120" y="282" class="svg-label">← 越靠上：更快、更小、更贵；越靠下：更大、更慢</text>
-            <text x="560" y="282" class="svg-label" fill="#ff7e36">10× 带宽差 = 10× 性能差的上限</text>
+            <text x="732" y="282" text-anchor="end" class="svg-label" fill="#ff7e36">10× 带宽差 = 10× 性能差的上限</text>
           </g>
         </svg>
       </div>
@@ -1595,8 +1594,11 @@ footer{
     <p>
       这个极限值值得盯两秒：<strong>即使 batch 开到无限大，这个配置也到不了脊点</strong>。
       它说明了一件事——在 Decode 阶段，单靠「堆 batch」不可能变成 Compute-Bound。
-      要提高算力利用率，要么减少字节（量化权重与 KV），要么改变算法结构。
-      这正好铺垫了后面三章的全部动机。
+      除了量化 KV，架构层面也在直接压缩 \(K_{\text{ctx}}\)：
+      相比每个查询头配独立 KV 头的 <strong>MHA</strong>，<strong>MQA</strong>（Multi-Query Attention）让全部查询头共享 1 组 KV，显存与 KV 带宽按头数倍数骤降；
+      <strong>GQA</strong>（Grouped-Query Attention，如 Llama-3 / Qwen 常用的 8 组 KV）在质量与带宽之间折中，使上述 \(2P/K_{\text{ctx}}\) 上限抬高数倍；
+      更进一步的 <strong>MLA</strong>（Multi-Head Latent Attention，如 DeepSeek-V2/V3）把 KV 投影到低维潜在向量再缓存，把每 token 的 KV 字节压到 GQA 的几分之一，直接拉高大 batch 下的 Decode 算术强度上限，让系统更接近计算脊点。
+      要突破内存墙，要么减少搬运字节（架构压缩与权重/KV 量化），要么改变算法访存与并行结构——这正是后面三章的全部动机。
     </p>
 
     <div class="table-wrap">
@@ -1663,10 +1665,7 @@ footer{
       </table>
     </div>
     <p>
-      它们的共同点不是「更聪明的数学」，而是<strong>更吝啬的字节搬运</strong>。
-      FlashAttention 不落地中间矩阵，量化让每个字节代表更多参数，投机解码让一次权重搬运
-      服务多个 token，系统调度让同一段前缀只算一次。
-      下面我们逐个拆开，先从不改变任何数学结果的 FlashAttention 开始。
+      下面我们按表从上到下逐个展开，先从数学等价、零精度损失的 FlashAttention 开始。
     </p>
 
     <div class="lab" id="lab-roofline">
@@ -1789,20 +1788,22 @@ footer{
       单头单层，FP16，HBM 流量大约是 \(8N^2\) 字节（四次 \(N^2\) 元素的读写，每次 2 字节）。
     </p>
     <p>
-      把数字代进去就知道有多离谱。\(N=16384\) 时，一个 \(N\times N\) 的 FP16 矩阵是
-      <strong>512 MB</strong>；四次往返就是 <strong>2.1 GB</strong>——这还只是<em>一个头、一层</em>。
-      一个 32 层、32 头的模型，所有 attention 矩阵加起来有 550 GB 量级的元素被写出又读回。
-      在 3.35 TB/s 的 H100 上，光搬这些中间结果就要约 650 ms，而真正的矩阵乘法只需几十毫秒。
+      把数字代进去就知道开销有多大（以下均按十进制 \(1\,\text{GB}=10^9\,\text{B}\) 统一估算，与硬件带宽 TB/s 口径一致）。
+      \(N=16384\) 时，一个 \(N\times N\) 的 FP16 矩阵约 <strong>537 MB</strong>（512 MiB）；
+      四次 HBM 往返（写 \(S\)、读 \(S\)、写 \(P\)、读 \(P\)）就是 <strong>2.15 GB</strong>——这还只是<em>一个头、一层</em>。
+      一个 32 层、32 头的模型，单张 \(N\times N\) 矩阵跨全部层和头合计约 550 GB，四次往返的总 HBM 流量高达约 <strong>2.2 TB</strong>。
+      在 3.35 TB/s 的 H100 上，仅搬运这些中间结果就需要约 <strong>650 ms</strong>，而真正的矩阵乘法只需几十毫秒。
     </p>
     <div class="callout magenta" data-label="真正的病根">
       <p>
-        Attention 的 FLOPs 是 \(O(N^2 d)\)，HBM 流量也是 \(O(N^2)\)。当 \(N\) 从 2K 涨到 32K，
-        计算涨 16 倍，访存也涨 16 倍；而 GPU 的算力/带宽比是 295，访存这道坎永远先到。
-        <strong>不是乘加太慢，是中间结果被迫去 HBM 出了一趟差。</strong>
+        标准 Attention 的计算量是 \(O(N^2 d)\)，HBM 中间矩阵流量是 \(O(N^2)\)。当序列长度 \(N\) 从 2K 涨到 32K（扩大 16 倍），
+        \(O(N^2)\) 的计算量与标准注意力的 HBM 访存量都会暴涨 <strong>256 倍</strong>；
+        由于每次搬运的字节与算力需求按平方同步飙升、且 softmax 等逐元素算子的算术强度极低（远低于 H100 的脊点 295 FLOP/B），
+        访存带宽会先于计算单元达到饱和。<strong>瓶颈在于中间矩阵 \(S\) 与 \(P\) 被迫反复落地 HBM。</strong>
       </p>
     </div>
 
-    <h3><span class="idx">2.2</span>核心解法一：Tiling，把中间矩阵焊在 SRAM 里</h3>
+    <h3><span class="idx">2.2</span>核心解法一：Tiling，把中间矩阵留在 SRAM 里</h3>
     <p>
       如果 \(N\times N\) 矩阵太大装不进 SRAM，那就永远不要一次算完它。
       把 Q 按行切成 \(B_r\) 大小的块，把 K、V 按列切成 \(B_c\) 大小的块，
@@ -1811,16 +1812,17 @@ footer{
     <div class="formula">
       <div class="f-label">一个分块内的融合计算</div>
       <div class="f-body">
-        \[ S_{ij}=Q_iK_j^\top \;\longrightarrow\; \tilde P_{ij}=\exp(S_{ij}-m)
-           \;\longrightarrow\; O_i \mathrel{+}= \tilde P_{ij}V_j \]
+        \[ S_{ij}=\frac{Q_iK_j^\top}{\sqrt d} \;\longrightarrow\; \tilde P_{ij}=\exp(S_{ij}-m_{\text{new}})
+           \;\longrightarrow\; A_i \leftarrow c\,A_i + \tilde P_{ij}V_j \]
       </div>
-      <div class="f-note">三步在同一个 kernel 内完成，\(S_{ij}\) 与 \(\tilde P_{ij}\) 只存在于 SRAM / 寄存器，从不写回 HBM。</div>
+      <div class="f-note">三步在同一个 kernel 内完成，其中 \(c=e^{m_{\text{old}}-m_{\text{new}}}\) 修正历史累加项，\(S_{ij}\) 与 \(\tilde P_{ij}\) 只存在于 SRAM / 寄存器，从不写回 HBM。</div>
     </div>
     <p>
       这被称为<strong>算子融合</strong>（kernel fusion）。中间矩阵从不落地，
       HBM 上只保留输入 Q/K/V 和最终输出 O。显存峰值从 \(O(N^2)\) 直接降到 \(O(N)\)，
-      HBM 流量则降到约 \(2Ndw + 2N^2dw/B_r\)——当块大小 \(B_r=128\)、\(d=64\) 时，
-      主项只有原来的几分之一。\(N\) 越长，收益越大。
+      在片上 SRAM 容量为 \(M\) 时（块大小 \(B_r,B_c=\Theta(M/d)\)），FlashAttention 的总 HBM 访存复杂度为
+      \(O\!\left(N^2 d^2 / M\right)\)（等价写作约 \(2Ndw + 2N^2dw/B_r\)）——当 \(B_r=128\)、\(d=64\) 时，
+      相比标准 Attention 的 \(\Theta(Nd + N^2)\) HBM 读写大幅下降，且 \(N\) 越长、\(M\) 越大，收益越显著。
     </p>
     <p>
       但分块带来一个尖锐的数学问题：<strong>Softmax 是全局操作</strong>。
@@ -1883,7 +1885,7 @@ footer{
     <div class="figure">
       <div class="fig-head"><span>FIG. 2-1</span><b>分块扫描与在线状态修正</b></div>
       <div class="fig-body">
-        <svg viewBox="0 0 760 330" role="img" aria-label="FlashAttention 分块扫描示意：Q 行块固定，K/V 列块依次流过 SRAM，在线更新 m、l、O">
+        <svg viewBox="0 0 800 356" role="img" aria-label="FlashAttention 分块扫描示意：Q 行块固定，K/V 列块依次流过 SRAM，在线更新 m、l、O">
           <defs>
             <marker id="arrowC" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
               <path d="M0,0 L10,5 L0,10 z" fill="#36d6e7"/>
@@ -1893,12 +1895,12 @@ footer{
             </marker>
           </defs>
 
-          <text x="24" y="26" class="svg-title">HBM · 只存 Q / K / V / O</text>
-          <text x="360" y="26" class="svg-title">SRAM · 一个块的临时舞台</text>
-          <text x="596" y="26" class="svg-title">ONLINE STATE</text>
+          <text x="20" y="26" class="svg-title">HBM · 只存 Q / K / V / O</text>
+          <text x="316" y="26" class="svg-title">SRAM · 一个块的临时舞台</text>
+          <text x="580" y="26" class="svg-title">ONLINE STATE</text>
 
           <!-- HBM matrix -->
-          <g transform="translate(24,42)">
+          <g transform="translate(20,42)">
             <text x="0" y="0" class="svg-label">S = QKᵀ  (N × N, 从不落地)</text>
             <g>
               <rect x="0" y="12" width="220" height="220" fill="rgba(255,255,255,.015)" stroke="rgba(255,255,255,.12)"/>
@@ -1907,65 +1909,66 @@ footer{
                 <path d="M28 12 V232 M56 12 V232 M84 12 V232 M112 12 V232 M140 12 V232 M168 12 V232 M196 12 V232"/>
               </g>
               <rect x="28" y="40" width="56" height="56" fill="rgba(54,214,231,.22)" stroke="#36d6e7"/>
-              <rect x="28" y="96" width="56" height="56" fill="rgba(255,126,54,.14)" stroke="rgba(255,126,54,.55)" stroke-dasharray="3 3"/>
+              <rect x="84" y="40" width="56" height="56" fill="rgba(255,126,54,.14)" stroke="rgba(255,126,54,.65)" stroke-dasharray="3 3"/>
+              <path d="M84 68 H94" stroke="#ff7e36" stroke-width="1.4" marker-end="url(#arrowO)"/>
               <text x="56" y="72" text-anchor="middle" class="svg-label" fill="#a9f4fb">当前块</text>
-              <text x="56" y="127" text-anchor="middle" class="svg-label" fill="#ffb58c">下一块</text>
+              <text x="112" y="72" text-anchor="middle" class="svg-label" fill="#ffb58c">下一块</text>
             </g>
-            <text x="0" y="254" class="svg-label">Q 行块固定 → K/V 列块流式扫过</text>
+            <text x="0" y="254" class="svg-label">Q 行块固定 → K/V 列块向右流式扫过</text>
           </g>
 
           <!-- arrow -->
-          <path d="M252 160 H318" stroke="#36d6e7" stroke-width="1.4" marker-end="url(#arrowC)" stroke-dasharray="4 4"/>
-          <text x="284" y="152" text-anchor="middle" class="svg-label" fill="#36d6e7">load</text>
+          <path d="M248 160 H298" stroke="#36d6e7" stroke-width="1.4" marker-end="url(#arrowC)" stroke-dasharray="4 4"/>
+          <text x="272" y="152" text-anchor="middle" class="svg-label" fill="#36d6e7">load</text>
 
           <!-- SRAM die -->
-          <g transform="translate(326,48)">
-            <rect x="0" y="0" width="222" height="210" rx="8" fill="#0d151b" stroke="rgba(54,214,231,.3)"/>
-            <text x="10" y="18" class="svg-label" fill="#36d6e7">SRAM TILE · 片上</text>
-            <rect x="12" y="30" width="58" height="34" rx="3" fill="rgba(255,126,54,.12)" stroke="rgba(255,126,54,.5)"/>
-            <text x="41" y="51" text-anchor="middle" class="svg-label" fill="#ffb58c">Qᵢ (Br×d)</text>
-            <rect x="80" y="30" width="58" height="34" rx="3" fill="rgba(93,230,138,.1)" stroke="rgba(93,230,138,.45)"/>
-            <text x="109" y="51" text-anchor="middle" class="svg-label" fill="#a5f5bd">Kⱼ (Bc×d)</text>
-            <rect x="148" y="30" width="58" height="34" rx="3" fill="rgba(232,93,168,.1)" stroke="rgba(232,93,168,.45)"/>
-            <text x="177" y="51" text-anchor="middle" class="svg-label" fill="#f7a8ce">Vⱼ (Bc×d)</text>
+          <g transform="translate(306,48)">
+            <rect x="0" y="0" width="246" height="210" rx="8" fill="#0d151b" stroke="rgba(54,214,231,.3)"/>
+            <text x="12" y="18" class="svg-label" fill="#36d6e7">SRAM TILE · 片上</text>
+            <rect x="8" y="30" width="72" height="34" rx="3" fill="rgba(255,126,54,.12)" stroke="rgba(255,126,54,.5)"/>
+            <text x="44" y="51" text-anchor="middle" class="svg-label" fill="#ffb58c" style="font-size:11.2px">Qᵢ (Br×d)</text>
+            <rect x="87" y="30" width="72" height="34" rx="3" fill="rgba(93,230,138,.1)" stroke="rgba(93,230,138,.45)"/>
+            <text x="123" y="51" text-anchor="middle" class="svg-label" fill="#a5f5bd" style="font-size:11.2px">Kⱼ (Bc×d)</text>
+            <rect x="166" y="30" width="72" height="34" rx="3" fill="rgba(232,93,168,.1)" stroke="rgba(232,93,168,.45)"/>
+            <text x="202" y="51" text-anchor="middle" class="svg-label" fill="#f7a8ce" style="font-size:11.2px">Vⱼ (Bc×d)</text>
 
-            <rect x="12" y="78" width="194" height="46" rx="4" fill="rgba(54,214,231,.06)" stroke="rgba(54,214,231,.3)"/>
-            <text x="109" y="96" text-anchor="middle" class="svg-label" fill="#a9f4fb">Sᵢⱼ = QᵢKⱼᵀ / √d</text>
-            <text x="109" y="112" text-anchor="middle" class="svg-label">然后 exp、行和、累加——全部在片上</text>
+            <rect x="12" y="78" width="222" height="46" rx="4" fill="rgba(54,214,231,.06)" stroke="rgba(54,214,231,.3)"/>
+            <text x="123" y="96" text-anchor="middle" class="svg-label" fill="#a9f4fb">Sᵢⱼ = QᵢKⱼᵀ / √d</text>
+            <text x="123" y="112" text-anchor="middle" class="svg-label">然后 exp、行和、累加——全部在片上</text>
 
-            <rect x="12" y="132" width="194" height="42" rx="4" fill="rgba(93,230,138,.05)" stroke="rgba(93,230,138,.25)" stroke-dasharray="3 3"/>
-            <text x="109" y="149" text-anchor="middle" class="svg-label" fill="#a5f5bd">Oᵢ += P̃ᵢⱼ Vⱼ</text>
-            <text x="109" y="165" text-anchor="middle" class="svg-label">中间矩阵不写回 HBM</text>
+            <rect x="12" y="132" width="222" height="42" rx="4" fill="rgba(93,230,138,.05)" stroke="rgba(93,230,138,.25)" stroke-dasharray="3 3"/>
+            <text x="123" y="149" text-anchor="middle" class="svg-label" fill="#a5f5bd">Oᵢ += P̃ᵢⱼ Vⱼ</text>
+            <text x="123" y="165" text-anchor="middle" class="svg-label">中间矩阵不写回 HBM</text>
 
-            <text x="109" y="194" text-anchor="middle" class="svg-label" fill="#ff7e36">✕ 没有 512 MB 的 N×N 往返</text>
+            <text x="123" y="194" text-anchor="middle" class="svg-label" fill="#ff7e36">✕ 没有 512 MB 的 N×N 往返</text>
           </g>
 
           <!-- state column -->
           <g transform="translate(576,52)">
             <text x="0" y="0" class="svg-label">每行维护三个量</text>
             <g>
-              <rect x="0" y="12" width="160" height="48" rx="4" fill="rgba(255,255,255,.025)" stroke="rgba(255,255,255,.1)"/>
+              <rect x="0" y="12" width="206" height="48" rx="4" fill="rgba(255,255,255,.025)" stroke="rgba(255,255,255,.1)"/>
               <text x="10" y="31" class="svg-label" fill="#e8ecf1">m_new = max(m_old, m̃)</text>
               <text x="10" y="48" class="svg-label">行最大值 · 防溢出</text>
             </g>
             <g>
-              <rect x="0" y="68" width="160" height="48" rx="4" fill="rgba(255,255,255,.025)" stroke="rgba(255,255,255,.1)"/>
+              <rect x="0" y="68" width="206" height="48" rx="4" fill="rgba(255,255,255,.025)" stroke="rgba(255,255,255,.1)"/>
               <text x="10" y="87" class="svg-label" fill="#e8ecf1">ℓ_new = c·ℓ_old + Σe^s</text>
               <text x="10" y="104" class="svg-label">归一化分母</text>
             </g>
             <g>
-              <rect x="0" y="124" width="160" height="48" rx="4" fill="rgba(255,255,255,.025)" stroke="rgba(255,255,255,.1)"/>
+              <rect x="0" y="124" width="206" height="48" rx="4" fill="rgba(255,255,255,.025)" stroke="rgba(255,255,255,.1)"/>
               <text x="10" y="143" class="svg-label" fill="#e8ecf1">A_new = c·A_old + Σe^s·v</text>
               <text x="10" y="160" class="svg-label">未归一化输出</text>
             </g>
             <g>
-              <rect x="0" y="180" width="160" height="34" rx="4" fill="rgba(232,93,168,.07)" stroke="rgba(232,93,168,.3)"/>
+              <rect x="0" y="180" width="206" height="34" rx="4" fill="rgba(232,93,168,.07)" stroke="rgba(232,93,168,.3)"/>
               <text x="10" y="202" class="svg-label" fill="#f7a8ce">c = e^(m_old − m_new)</text>
             </g>
           </g>
 
-          <path d="M550 208 C 562 208, 564 206, 574 206" stroke="#e85da8" stroke-width="1.2" fill="none" marker-end="url(#arrowO)"/>
-          <text x="24" y="300" class="svg-label">复杂度：显存峰值 O(N²) → O(N)；HBM 流量主项 O(N²) → O(N²d/Bᵣ)；Softmax 结果保持全局精确。</text>
+          <path d="M554 208 C 562 208, 566 206, 574 206" stroke="#e85da8" stroke-width="1.2" fill="none" marker-end="url(#arrowO)"/>
+          <text x="20" y="330" class="svg-label">复杂度：显存峰值 O(N²) → O(N)；HBM 流量主项 O(N²) → O(N²d/Bᵣ)；Softmax 结果保持全局精确。</text>
         </svg>
       </div>
       <div class="fig-cap">
@@ -2083,7 +2086,7 @@ footer{
                 <span>ATTENTION SCORE MATRIX · 8 × 8</span>
                 <span>块大小 4 × 4</span>
               </div>
-              <svg class="fa-mat-svg" id="faSvg" viewBox="0 0 420 340" role="img" aria-label="8×8 注意力矩阵分块动画，显示当前 QK 块与已扫描块"></svg>
+              <svg class="fa-mat-svg" id="faSvg" viewBox="0 0 420 358" role="img" aria-label="8×8 注意力矩阵分块动画，显示当前 QK 块与已扫描块"></svg>
             </div>
             <div class="fa-anim-note" id="faNote">尚未开始。矩阵中每个格子的亮度代表分数高低；青色边框是当前正在 SRAM 中计算的块。</div>
           </div>
@@ -2267,7 +2270,7 @@ footer{
 
     <h3><span class="idx">3.4</span>四种拆弹方式</h3>
 
-    <h4>① LLM.int8()：把离群值请进 FP16 的贵宾室</h4>
+    <h4>① LLM.int8()：把离群列拆分到 FP16 支路</h4>
     <p>
       最直接的办法是混合精度分解。Dettmers 的 LLM.int8() 对每个矩阵乘做两路：
       找出激活中绝对值超过阈值（默认 6.0）的维度，把这些<strong>离群列</strong>单独抽出来，
@@ -2330,10 +2333,11 @@ footer{
     <div class="formula">
       <div class="f-label">误差补偿更新</div>
       <div class="f-body">
-        \[ \delta=-\frac{\hat w_i-w_i}{[H^{-1}]_{ii}}\;H^{-1}_{:,\,i},
+        \[ \delta = -\frac{w_i-\hat w_i}{[H^{-1}]_{ii}}\;H^{-1}_{i,\,i+1:}
+           = +\frac{\hat w_i-w_i}{[H^{-1}]_{ii}}\;H^{-1}_{i,\,i+1:},
            \qquad W_{:,\,i+1:}\leftarrow W_{:,\,i+1:}+\delta \]
       </div>
-      <div class="f-note">若记量化误差 \(e_i=\hat w_i-w_i\)，则更新为 \(\delta=-e_i\,H^{-1}_{:,i}/[H^{-1}]_{ii}\)：用未量化列的反向调整抵消当前列造成的输出偏差。Cholesky 分解可把复杂度降到可接受。</div>
+      <div class="f-note">以 \(w_i\) 表示第 \(i\) 列权重、\(\hat w_i\) 表示其量化值（逐行更新时为列向量与行切片 \([H^{-1}]_{i,i+1:}\) 的外积）：将当前列的舍入误差按二阶曲率分摊到尚未量化的列 \(i+1:\) 以抵消层输出偏差。Cholesky 分解可把批量更新复杂度降到工程可接受。</div>
     </div>
     <p>
       配合 group=128 与 act-order（按激活重要性重排列），4-bit GPTQ 在多数模型上
@@ -2344,14 +2348,21 @@ footer{
     <h4>④ AWQ：只保护那 1% 真正重要的权重</h4>
     <p>
       AWQ（Activation-aware Weight Quantization）的洞察更简洁：
-      <strong>不是所有权重同等重要</strong>。对应大激活通道的少数权重（约 0.1%–1%）
+      <strong>权重的重要性由对应输入激活的幅值决定</strong>。对应大激活通道的少数权重（约 0.1%–1%）
       对输出影响最大，量化它们会造成不成比例的损失。
-      AWQ 不为它们单独存 FP16（那会破坏硬件规则），而是沿通道乘一个缩放因子，
-      把这些显著权重的数值「抬高」到 INT4 格点更密的有效区间，
-      再对激活做反向缩放保持数学等价。
+      AWQ 不为它们单独存 FP16（那会破坏硬件规则），而是对每个输入通道按平均激活幅值 \(s_X\) 计算缩放因子，
+      在等价变换 \(XW=(X\operatorname{diag}(s)^{-1})(\operatorname{diag}(s)W)\) 中把显著权重抬高到 INT4 格点更密的有效区间：
     </p>
+    <div class="formula">
+      <div class="f-label">AWQ 通道缩放与搜索目标</div>
+      <div class="f-body">
+        \[ s = s_X^{\alpha}, \qquad
+           \alpha^* = \arg\min_{\alpha\in[0,1]} \bigl\|Q\bigl(W\cdot\operatorname{diag}(s)\bigr)\bigl(\operatorname{diag}(s)^{-1}X\bigr) - WX\bigr\|_2^2 \]
+      </div>
+      <div class="f-note">与 SmoothQuant 的公式级区别：SmoothQuant 同时平衡激活与权重（\(s_j=\max|X_j|^\alpha/\max|W_j|^{1-\alpha}\)）并服务于 W8A8；AWQ 面向 W4A16（激活不量化），缩放因子仅依赖输入激活尺度 \(s_X\)，且在单标量 \(\alpha\in[0,1]\) 上网格搜索，避免过拟合校准集。</div>
+    </div>
     <p>
-      缩放因子通过在校准集上最小化层输出误差来网格搜索，而不是依赖反向传播。
+      由于只搜索单个超参 \(\alpha\) 且不需要反向传播或 Hessian 求逆，
       相比 GPTQ，AWQ 更不容易过拟合校准集，工程上更鲁棒，也因此成为大量
       W4A16 部署（vLLM、TensorRT-LLM、LMDeploy）的默认选项之一。
     </p>
@@ -2385,9 +2396,9 @@ footer{
       <p>
         长上下文、高并发时，KV Cache 往往比权重更吃显存。7B GQA-8 模型在 8K 上下文下，
         每条序列的 KV 约 1 GB；FP8 量化直接减半，并发数翻倍。
-        KV 量化的难点在于它对 attention 分数更敏感，通常用 per-head 或 per-token 缩放，
-        并优先量化 K 而保留 V 更高精度。结合 PagedAttention 的分页管理，
-        这是长上下文服务降本最快的一刀。
+        KV 量化的核心特性在于 K 与 V 的分布差异：<strong>Key 沿通道维存在显著离群值、对注意力分数更敏感（工程上常按 per-channel 量化或保留更高精度），
+        而 Value 分布更平滑、更耐量化（常按 per-token 量化）</strong>。
+        结合 PagedAttention 的分页管理，这是长上下文服务降本最快的一刀。
       </p>
     </div>
 
@@ -2559,76 +2570,105 @@ footer{
     <div class="figure">
       <div class="fig-head"><span>FIG. 4-1</span><b>一轮投机解码的时间线</b></div>
       <div class="fig-body">
-        <svg viewBox="0 0 760 270" role="img" aria-label="投机解码时间线：草稿模型串行生成 5 个 token，目标模型一次前向并行验证，接受 3 个后在第四个位置拒绝并补偿">
+        <svg viewBox="0 0 760 310" role="img" aria-label="投机解码时间线：草稿模型串行生成 5 个 token，目标模型一次前向并行验证，接受 3 个后在第四个位置拒绝并补偿">
           <defs>
             <marker id="arrowG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
               <path d="M0,0 L10,5 L0,10 z" fill="#5de68a"/>
+            </marker>
+            <marker id="arrowC4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+              <path d="M0,0 L10,5 L0,10 z" fill="#36d6e7"/>
             </marker>
             <marker id="arrowM" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
               <path d="M0,0 L10,5 L0,10 z" fill="#e85da8"/>
             </marker>
           </defs>
-          <text x="24" y="24" class="svg-title">DRAFT MODEL q · 串行 · 便宜</text>
-          <text x="24" y="132" class="svg-title">TARGET MODEL p · 一次前向 · 并行</text>
-          <text x="560" y="24" class="svg-title">VERDICT</text>
 
+          <!-- Column 1: Draft model (x=20..226) -->
+          <text x="20" y="24" class="svg-title">1. DRAFT MODEL q（串行）</text>
           <g>
-            <text x="24" y="50" class="svg-label">q₁</text>
-            <rect x="44" y="38" width="58" height="22" rx="3" fill="rgba(54,214,231,.12)" stroke="rgba(54,214,231,.55)"/>
-            <text x="73" y="53" text-anchor="middle" class="svg-label-b">x₁</text>
-            <text x="24" y="82" class="svg-label">q₂</text>
-            <rect x="108" y="70" width="58" height="22" rx="3" fill="rgba(54,214,231,.12)" stroke="rgba(54,214,231,.55)"/>
-            <text x="137" y="85" text-anchor="middle" class="svg-label-b">x₂</text>
-            <text x="24" y="114" class="svg-label">q₃</text>
-            <rect x="172" y="102" width="58" height="22" rx="3" fill="rgba(54,214,231,.12)" stroke="rgba(54,214,231,.55)"/>
-            <text x="201" y="117" text-anchor="middle" class="svg-label-b">x₃</text>
-            <text x="24" y="146" class="svg-label">q₄</text>
-            <rect x="236" y="134" width="58" height="22" rx="3" fill="rgba(54,214,231,.12)" stroke="rgba(54,214,231,.55)"/>
-            <text x="265" y="149" text-anchor="middle" class="svg-label-b">x₄</text>
-            <text x="24" y="178" class="svg-label">q₅</text>
-            <rect x="300" y="166" width="58" height="22" rx="3" fill="rgba(54,214,231,.12)" stroke="rgba(54,214,231,.55)"/>
-            <text x="329" y="181" text-anchor="middle" class="svg-label-b">x₅</text>
-            <path d="M102 49 H108 M166 81 H172 M230 113 H236 M294 145 H300" stroke="rgba(54,214,231,.5)"/>
+            <text x="20" y="57" class="svg-label">q₁</text>
+            <rect x="44" y="42" width="54" height="22" rx="3" fill="rgba(54,214,231,.12)" stroke="rgba(54,214,231,.55)"/>
+            <text x="71" y="57" text-anchor="middle" class="svg-label-b">x₁</text>
+
+            <text x="20" y="91" class="svg-label">q₂</text>
+            <rect x="68" y="76" width="54" height="22" rx="3" fill="rgba(54,214,231,.12)" stroke="rgba(54,214,231,.55)"/>
+            <text x="95" y="91" text-anchor="middle" class="svg-label-b">x₂</text>
+
+            <text x="20" y="125" class="svg-label">q₃</text>
+            <rect x="92" y="110" width="54" height="22" rx="3" fill="rgba(54,214,231,.12)" stroke="rgba(54,214,231,.55)"/>
+            <text x="119" y="125" text-anchor="middle" class="svg-label-b">x₃</text>
+
+            <text x="20" y="159" class="svg-label">q₄</text>
+            <rect x="116" y="144" width="54" height="22" rx="3" fill="rgba(54,214,231,.12)" stroke="rgba(54,214,231,.55)"/>
+            <text x="143" y="159" text-anchor="middle" class="svg-label-b">x₄</text>
+
+            <text x="20" y="193" class="svg-label">q₅</text>
+            <rect x="140" y="178" width="54" height="22" rx="3" fill="rgba(54,214,231,.12)" stroke="rgba(54,214,231,.55)"/>
+            <text x="167" y="193" text-anchor="middle" class="svg-label-b">x₅</text>
+
+            <path d="M71 64 V76 M95 98 V110 M119 132 V144 M143 166 V178" stroke="rgba(54,214,231,.45)"/>
           </g>
 
-          <path d="M366 94 H408" stroke="#36d6e7" stroke-width="1.3" marker-end="url(#arrowG)" stroke-dasharray="4 4"/>
-          <text x="387" y="86" text-anchor="middle" class="svg-label" fill="#36d6e7">batch</text>
+          <!-- Arrow 1 -> 2 -->
+          <path d="M204 121 H244" stroke="#36d6e7" stroke-width="1.4" marker-end="url(#arrowC4)" stroke-dasharray="4 3"/>
+          <text x="224" y="112" text-anchor="middle" class="svg-label" fill="#36d6e7">batch</text>
 
+          <!-- Column 2: Target model (x=254..506) -->
+          <text x="254" y="24" class="svg-title">2. TARGET MODEL p（并行验证）</text>
           <g>
-            <rect x="416" y="118" width="310" height="46" rx="5" fill="rgba(255,126,54,.08)" stroke="rgba(255,126,54,.4)"/>
-            <text x="571" y="137" text-anchor="middle" class="svg-label" fill="#ffb58c">ONE FORWARD · p₁ … p₅ + bonus</text>
-            <text x="571" y="153" text-anchor="middle" class="svg-label">权重只搬一次，6 列并行验证</text>
-            <g fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.18)">
-              <rect x="428" y="160" width="48" height="18" rx="2"/><rect x="480" y="160" width="48" height="18" rx="2"/>
-              <rect x="532" y="160" width="48" height="18" rx="2"/><rect x="584" y="160" width="48" height="18" rx="2"/>
-              <rect x="636" y="160" width="48" height="18" rx="2"/><rect x="688" y="160" width="30" height="18" rx="2"/>
+            <rect x="254" y="42" width="246" height="158" rx="6" fill="rgba(255,126,54,.07)" stroke="rgba(255,126,54,.45)"/>
+            <text x="377" y="66" text-anchor="middle" class="svg-label" fill="#ffb58c">ONE FORWARD · p₁ … p₅ + bonus</text>
+            <text x="377" y="86" text-anchor="middle" class="svg-label">权重仅搬运一次，6 个位置并行算完</text>
+            <g fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.22)">
+              <rect x="266" y="106" width="34" height="28" rx="3"/>
+              <rect x="304" y="106" width="34" height="28" rx="3"/>
+              <rect x="342" y="106" width="34" height="28" rx="3"/>
+              <rect x="380" y="106" width="34" height="28" rx="3"/>
+              <rect x="418" y="106" width="34" height="28" rx="3"/>
+              <rect x="456" y="106" width="34" height="28" rx="3"/>
             </g>
+            <text x="283" y="124" text-anchor="middle" class="svg-label" fill="#a5f5bd">p₁</text>
+            <text x="321" y="124" text-anchor="middle" class="svg-label" fill="#a5f5bd">p₂</text>
+            <text x="359" y="124" text-anchor="middle" class="svg-label" fill="#a5f5bd">p₃</text>
+            <text x="397" y="124" text-anchor="middle" class="svg-label" fill="#ff9aa5">p₄</text>
+            <text x="435" y="124" text-anchor="middle" class="svg-label" fill="#6f7b8a">p₅</text>
+            <text x="473" y="124" text-anchor="middle" class="svg-label" fill="#6f7b8a">p₆</text>
+            <text x="377" y="160" text-anchor="middle" class="svg-label" fill="#9fb0c2">算术强度 AI: 1 → 6（仍在带宽斜坡）</text>
+            <text x="377" y="182" text-anchor="middle" class="svg-label" fill="#9fb0c2">耗时 ≈ 单步 Decode</text>
           </g>
 
+          <!-- Arrow 2 -> 3 -->
+          <path d="M504 121 H540" stroke="#5de68a" stroke-width="1.4" marker-end="url(#arrowG)"/>
+
+          <!-- Column 3: Verdict (x=548..740) -->
+          <text x="548" y="24" class="svg-title">3. VERDICT（拒绝采样）</text>
           <g>
-            <rect x="560" y="36" width="172" height="26" rx="3" fill="rgba(93,230,138,.12)" stroke="rgba(93,230,138,.5)"/>
-            <text x="646" y="53" text-anchor="middle" class="svg-label" fill="#a5f5bd">✓ x₁ accepted</text>
-            <rect x="560" y="66" width="172" height="26" rx="3" fill="rgba(93,230,138,.12)" stroke="rgba(93,230,138,.5)"/>
-            <text x="646" y="83" text-anchor="middle" class="svg-label" fill="#a5f5bd">✓ x₂ accepted</text>
-            <rect x="560" y="96" width="172" height="26" rx="3" fill="rgba(93,230,138,.12)" stroke="rgba(93,230,138,.5)"/>
-            <text x="646" y="113" text-anchor="middle" class="svg-label" fill="#a5f5bd">✓ x₃ accepted</text>
-            <rect x="560" y="126" width="172" height="26" rx="3" fill="rgba(255,93,108,.12)" stroke="rgba(255,93,108,.5)"/>
-            <text x="646" y="143" text-anchor="middle" class="svg-label" fill="#ff9aa5">✗ x₄ rejected → resample</text>
-            <text x="560" y="178" class="svg-label" fill="#e85da8">丢弃 x₅；补偿 token 来自 p′</text>
+            <rect x="548" y="42" width="192" height="26" rx="3" fill="rgba(93,230,138,.12)" stroke="rgba(93,230,138,.5)"/>
+            <text x="644" y="59" text-anchor="middle" class="svg-label" fill="#a5f5bd">✓ x₁ accepted</text>
+
+            <rect x="548" y="74" width="192" height="26" rx="3" fill="rgba(93,230,138,.12)" stroke="rgba(93,230,138,.5)"/>
+            <text x="644" y="91" text-anchor="middle" class="svg-label" fill="#a5f5bd">✓ x₂ accepted</text>
+
+            <rect x="548" y="106" width="192" height="26" rx="3" fill="rgba(93,230,138,.12)" stroke="rgba(93,230,138,.5)"/>
+            <text x="644" y="123" text-anchor="middle" class="svg-label" fill="#a5f5bd">✓ x₃ accepted</text>
+
+            <rect x="548" y="138" width="192" height="26" rx="3" fill="rgba(255,93,108,.12)" stroke="rgba(255,93,108,.55)"/>
+            <text x="644" y="155" text-anchor="middle" class="svg-label" fill="#ff9aa5">✗ x₄ rejected → 补采</text>
+
+            <rect x="548" y="170" width="192" height="26" rx="3" fill="rgba(232,93,168,.10)" stroke="rgba(232,93,168,.45)" stroke-dasharray="3 3"/>
+            <text x="644" y="187" text-anchor="middle" class="svg-label" fill="#f7a8ce">丢弃 x₅；补偿来自 p′</text>
           </g>
 
-          <path d="M560 139 C 534 139, 530 128, 518 128" stroke="#e85da8" stroke-width="1.2" fill="none" marker-end="url(#arrowM)"/>
-          <path d="M560 53 C 540 53, 540 60, 518 60" stroke="rgba(93,230,138,.7)" stroke-width="1.2" fill="none" marker-end="url(#arrowG)"/>
-
-          <g transform="translate(24,210)">
-            <rect x="0" y="0" width="712" height="42" rx="4" fill="rgba(255,255,255,.02)" stroke="rgba(255,255,255,.08)"/>
-            <rect x="8" y="10" width="86" height="10" rx="2" fill="rgba(54,214,231,.55)"/>
-            <text x="51" y="32" text-anchor="middle" class="svg-label">draft ×5</text>
-            <rect x="100" y="10" width="150" height="10" rx="2" fill="rgba(255,126,54,.65)"/>
-            <text x="175" y="32" text-anchor="middle" class="svg-label">verify (same cost as 1 step)</text>
-            <rect x="256" y="10" width="96" height="10" rx="2" fill="rgba(93,230,138,.5)"/>
-            <text x="304" y="32" text-anchor="middle" class="svg-label">emit 4 tokens</text>
-            <text x="392" y="25" class="svg-label" fill="#5de68a">净效果：一轮生成 4 个 token（3 草稿 + 1 补偿），目标模型只做了一次前向。</text>
+          <!-- Timeline summary bar -->
+          <g transform="translate(20,224)">
+            <rect x="0" y="0" width="720" height="66" rx="5" fill="rgba(255,255,255,.02)" stroke="rgba(255,255,255,.08)"/>
+            <rect x="12" y="12" width="108" height="12" rx="2" fill="rgba(54,214,231,.55)"/>
+            <text x="66" y="40" text-anchor="middle" class="svg-label">draft ×5</text>
+            <rect x="128" y="12" width="184" height="12" rx="2" fill="rgba(255,126,54,.65)"/>
+            <text x="220" y="40" text-anchor="middle" class="svg-label">verify (≈ 1 target step)</text>
+            <rect x="320" y="12" width="116" height="12" rx="2" fill="rgba(93,230,138,.55)"/>
+            <text x="378" y="40" text-anchor="middle" class="svg-label">emit 4 tokens</text>
+            <text x="12" y="57" class="svg-label" fill="#5de68a">净效果：一轮产出 4 个 token（3 草稿 + 1 补偿），目标模型仅执行 1 次前向，输出分布严格等于 p。</text>
           </g>
         </svg>
       </div>
@@ -2712,7 +2752,7 @@ footer{
         \[ S(\gamma)=\frac{\mathbb E[\text{tokens}]}{1+c\gamma}
            =\frac{1-\alpha^{\gamma+1}}{(1-\alpha)(1+c\gamma)} \]
       </div>
-      <div class="f-note">例：α=0.8、γ=4、c=0.05 → \(3.36/1.2\approx2.8\times\)。若 c=0.3、α=0.5、γ=4 → \(1.94/2.2\approx0.88\times\)，反而变慢。</div>
+      <div class="f-note">例：理想零验证增量（\(\beta=0\)）下，\(\alpha=0.8,\gamma=4,c=0.05\) 得 \(3.36/1.2\approx2.80\times\)；若计入实验四中目标并行验证的小幅额外开销（低并发 \(\beta=0.06\)，分母 \(1+(\beta+c)\gamma\)），则约 \(2.33\times\)。若 \(c=0.3,\alpha=0.5,\gamma=4\)，即使 \(\beta=0\) 也只有 \(1.94/2.2\approx0.88\times\)，反而变慢。</div>
     </div>
     <p>
       对 \(\gamma\) 求极值可以得到最优草稿长度。直觉是：\(\gamma\) 越大，每轮潜在收益越接近 \(1/(1-\alpha)\)，
@@ -2826,7 +2866,7 @@ footer{
 
         <div class="speed-wrap">
           <div class="speed-head">
-            <span>期望净加速比 vs 草稿长度 γ</span>
+            <span>期望净加速比 vs 草稿长度 γ（含目标验证增量系数：低并发 β=0.06，高并发 β=0.55）</span>
             <span>当前：<b id="sSpeed">—</b> · 最优 γ* = <b id="sBest">—</b> · 每轮 <b id="sTokens">—</b> token</span>
           </div>
           <svg class="speed-svg" id="sChart" viewBox="0 0 760 250" role="img" aria-label="净加速比随草稿长度变化的曲线，标注最优 gamma 和 1 倍红线"></svg>
@@ -2924,67 +2964,75 @@ footer{
     <div class="figure">
       <div class="fig-head"><span>FIG. 5-1</span><b>Prefix Caching：一千万次请求共享同一段 Rubric</b></div>
       <div class="fig-body">
-        <svg viewBox="0 0 760 310" role="img" aria-label="无 Prefix Cache 时每个请求重复计算 800 token 系统提示；有缓存时共享 KV 块，只计算页面正文">
+        <svg viewBox="0 0 760 316" role="img" aria-label="无 Prefix Cache 时每个请求重复计算 800 token 系统提示；有缓存时共享 KV 块，只计算页面正文">
           <defs>
             <marker id="shareArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
-              <path d="M0,0 L10,5 L0,10 z" fill="rgba(93,230,138,.8)"/>
+              <path d="M0,0 L10,5 L0,10 z" fill="rgba(93,230,138,.85)"/>
             </marker>
           </defs>
-          <text x="26" y="24" class="svg-title">WITHOUT CACHE · 每条都重算 1000 token</text>
-          <text x="422" y="24" class="svg-title">WITH PREFIX CACHE · 共享 800 token KV</text>
+          <text x="20" y="24" class="svg-title">WITHOUT CACHE · 每条重算 1000 token</text>
+          <text x="412" y="24" class="svg-title">WITH PREFIX CACHE · 共享 800 token KV</text>
 
+          <!-- Left pane: x=20..384 -->
           <g>
-            <text x="26" y="52" class="svg-label">req 1</text>
-            <rect x="86" y="40" width="188" height="18" rx="2" fill="rgba(255,126,54,.55)"/>
-            <rect x="274" y="40" width="48" height="18" rx="2" fill="rgba(54,214,231,.55)"/>
-            <text x="332" y="53" class="svg-label">rubric 800 + page 200</text>
-            <text x="26" y="88" class="svg-label">req 2</text>
-            <rect x="86" y="76" width="188" height="18" rx="2" fill="rgba(255,126,54,.55)"/>
-            <rect x="274" y="76" width="48" height="18" rx="2" fill="rgba(54,214,231,.55)"/>
-            <text x="332" y="89" class="svg-label">重复 × 10,000,000</text>
-            <text x="26" y="124" class="svg-label">req 3</text>
-            <rect x="86" y="112" width="188" height="18" rx="2" fill="rgba(255,126,54,.55)"/>
-            <rect x="274" y="112" width="48" height="18" rx="2" fill="rgba(54,214,231,.55)"/>
-            <text x="332" y="125" class="svg-label">Prefill FLOPs 100%</text>
-            <text x="86" y="152" class="svg-label" fill="#ff7e36">每一条都从 0 开始算 → 80% 算力花在重复劳动</text>
+            <text x="20" y="55" class="svg-label">req 1</text>
+            <rect x="66" y="42" width="144" height="18" rx="2" fill="rgba(255,126,54,.55)"/>
+            <rect x="210" y="42" width="38" height="18" rx="2" fill="rgba(54,214,231,.55)"/>
+            <text x="256" y="55" class="svg-label">800 + 200 tok</text>
+
+            <text x="20" y="95" class="svg-label">req 2</text>
+            <rect x="66" y="82" width="144" height="18" rx="2" fill="rgba(255,126,54,.55)"/>
+            <rect x="210" y="82" width="38" height="18" rx="2" fill="rgba(54,214,231,.55)"/>
+            <text x="256" y="95" class="svg-label">重复 × 10M 次</text>
+
+            <text x="20" y="135" class="svg-label">req 3</text>
+            <rect x="66" y="122" width="144" height="18" rx="2" fill="rgba(255,126,54,.55)"/>
+            <rect x="210" y="122" width="38" height="18" rx="2" fill="rgba(54,214,231,.55)"/>
+            <text x="256" y="135" class="svg-label">Prefill 100%</text>
+
+            <rect x="20" y="168" width="356" height="48" rx="4" fill="rgba(255,126,54,.07)" stroke="rgba(255,126,54,.28)"/>
+            <text x="32" y="188" class="svg-label" fill="#ff7e36">每条请求从 0 重算 800 token Rubric</text>
+            <text x="32" y="206" class="svg-label">80% 的 Prefill 算力花在重复计算上</text>
           </g>
 
-          <line x1="404" y1="34" x2="404" y2="286" stroke="rgba(255,255,255,.08)" stroke-dasharray="3 5"/>
+          <line x1="394" y1="34" x2="394" y2="294" stroke="rgba(255,255,255,.1)" stroke-dasharray="3 5"/>
 
+          <!-- Right pane: x=412..740 -->
           <g>
-            <rect x="426" y="38" width="282" height="52" rx="5" fill="rgba(93,230,138,.08)" stroke="rgba(93,230,138,.35)"/>
-            <text x="438" y="56" class="svg-label" fill="#a5f5bd">SHARED KV BLOCKS · rubric 800</text>
+            <rect x="412" y="38" width="328" height="58" rx="5" fill="rgba(93,230,138,.08)" stroke="rgba(93,230,138,.35)"/>
+            <text x="424" y="57" class="svg-label" fill="#a5f5bd">SHARED KV BLOCKS · rubric 800</text>
             <g>
-              <rect x="438" y="64" width="34" height="16" rx="2" fill="rgba(93,230,138,.25)" stroke="rgba(93,230,138,.5)"/>
-              <rect x="476" y="64" width="34" height="16" rx="2" fill="rgba(93,230,138,.25)" stroke="rgba(93,230,138,.5)"/>
-              <rect x="514" y="64" width="34" height="16" rx="2" fill="rgba(93,230,138,.25)" stroke="rgba(93,230,138,.5)"/>
-              <rect x="552" y="64" width="34" height="16" rx="2" fill="rgba(93,230,138,.25)" stroke="rgba(93,230,138,.5)"/>
-              <rect x="590" y="64" width="34" height="16" rx="2" fill="rgba(93,230,138,.25)" stroke="rgba(93,230,138,.5)"/>
-              <rect x="628" y="64" width="34" height="16" rx="2" fill="rgba(93,230,138,.25)" stroke="rgba(93,230,138,.5)"/>
+              <rect x="424" y="67" width="32" height="18" rx="2" fill="rgba(93,230,138,.25)" stroke="rgba(93,230,138,.5)"/>
+              <rect x="460" y="67" width="32" height="18" rx="2" fill="rgba(93,230,138,.25)" stroke="rgba(93,230,138,.5)"/>
+              <rect x="496" y="67" width="32" height="18" rx="2" fill="rgba(93,230,138,.25)" stroke="rgba(93,230,138,.5)"/>
+              <rect x="532" y="67" width="32" height="18" rx="2" fill="rgba(93,230,138,.25)" stroke="rgba(93,230,138,.5)"/>
+              <rect x="568" y="67" width="32" height="18" rx="2" fill="rgba(93,230,138,.25)" stroke="rgba(93,230,138,.5)"/>
+              <rect x="604" y="67" width="32" height="18" rx="2" fill="rgba(93,230,138,.25)" stroke="rgba(93,230,138,.5)"/>
             </g>
-            <text x="674" y="76" class="svg-label" fill="#5de68a">ref=10M</text>
+            <text x="728" y="81" text-anchor="end" class="svg-label" fill="#5de68a">ref=10M</text>
 
-            <text x="426" y="116" class="svg-label">page table</text>
-            <path d="M492 110 C 540 110, 536 100, 550 92" stroke="rgba(93,230,138,.65)" fill="none" marker-end="url(#shareArrow)"/>
-            <path d="M492 138 C 540 138, 536 100, 550 92" stroke="rgba(93,230,138,.65)" fill="none"/>
-            <path d="M492 166 C 540 166, 536 100, 550 92" stroke="rgba(93,230,138,.65)" fill="none"/>
-
+            <text x="412" y="116" class="svg-label">page table 引用</text>
             <g>
-              <rect x="426" y="124" width="58" height="28" rx="3" fill="rgba(54,214,231,.12)" stroke="rgba(54,214,231,.4)"/>
-              <text x="455" y="142" text-anchor="middle" class="svg-label" fill="#a9f4fb">page A</text>
-              <rect x="426" y="156" width="58" height="28" rx="3" fill="rgba(54,214,231,.12)" stroke="rgba(54,214,231,.4)"/>
-              <text x="455" y="174" text-anchor="middle" class="svg-label" fill="#a9f4fb">page B</text>
-              <rect x="426" y="188" width="58" height="28" rx="3" fill="rgba(54,214,231,.12)" stroke="rgba(54,214,231,.4)"/>
-              <text x="455" y="206" text-anchor="middle" class="svg-label" fill="#a9f4fb">page C</text>
+              <rect x="412" y="126" width="64" height="26" rx="3" fill="rgba(54,214,231,.12)" stroke="rgba(54,214,231,.4)"/>
+              <text x="444" y="143" text-anchor="middle" class="svg-label" fill="#a9f4fb">page A</text>
+              <rect x="412" y="158" width="64" height="26" rx="3" fill="rgba(54,214,231,.12)" stroke="rgba(54,214,231,.4)"/>
+              <text x="444" y="175" text-anchor="middle" class="svg-label" fill="#a9f4fb">page B</text>
+              <rect x="412" y="190" width="64" height="26" rx="3" fill="rgba(54,214,231,.12)" stroke="rgba(54,214,231,.4)"/>
+              <text x="444" y="207" text-anchor="middle" class="svg-label" fill="#a9f4fb">page C</text>
             </g>
 
-            <text x="498" y="140" class="svg-label">每个请求只算自己的 200 token</text>
-            <text x="498" y="156" class="svg-label">KV 直接引用共享块</text>
-            <text x="498" y="172" class="svg-label">最后一块写时复制</text>
+            <!-- Curves routed cleanly in x=478..524 channel, never crossing x=536+ text -->
+            <path d="M478 139 C 504 139, 504 114, 512 98" stroke="rgba(93,230,138,.7)" fill="none" stroke-width="1.3" marker-end="url(#shareArrow)"/>
+            <path d="M478 171 C 510 171, 510 124, 512 100" stroke="rgba(93,230,138,.65)" fill="none" stroke-width="1.2"/>
+            <path d="M478 203 C 516 203, 516 130, 512 100" stroke="rgba(93,230,138,.6)" fill="none" stroke-width="1.2"/>
 
-            <rect x="426" y="230" width="282" height="38" rx="4" fill="rgba(255,126,54,.07)" stroke="rgba(255,126,54,.3)"/>
-            <text x="438" y="248" class="svg-label" fill="#ffb58c">Prefill 计算量：1000 → 200 token</text>
-            <text x="438" y="262" class="svg-label">节省 80%（前提：800 token 字节级完全一致）</text>
+            <text x="534" y="142" class="svg-label">只计算各自的 200 token 正文</text>
+            <text x="534" y="168" class="svg-label">前缀 KV 直接复用共享物理块</text>
+            <text x="534" y="194" class="svg-label">末尾不完整块按写时复制处理</text>
+
+            <rect x="412" y="236" width="328" height="48" rx="4" fill="rgba(255,126,54,.07)" stroke="rgba(255,126,54,.3)"/>
+            <text x="424" y="256" class="svg-label" fill="#ffb58c">Prefill 计算量：1000 → 200 token</text>
+            <text x="424" y="274" class="svg-label">节省 80%（前提：前缀逐 token 一致）</text>
           </g>
         </svg>
       </div>
@@ -3057,7 +3105,7 @@ footer{
         上线量化模型前，用同一批人工标注样本比较：
         分数与人工评分的 Spearman 相关、分档一致率（Cohen's κ）、坏页召回率。
         <strong>只看困惑度是不够的。</strong>若阈值敏感，优先 FP8 而不是 INT4；
-        或者对量化前后分数做等距回归再重设阈值。
+        或者对量化前后分数做<strong>保序回归</strong>（Isotonic Regression）再重设阈值。
       </p>
     </div>
 
@@ -3176,7 +3224,7 @@ footer{
     <h3>上线前的八个自检问题</h3>
     <ol>
       <li>这个任务是 Prefill 主导还是 Decode 主导？先测两者的时间占比，再选武器。</li>
-      <li>当前配置的算术强度是多少？用 \(\mathrm{AI}=2P/(Pw+B K)\) 估一下，离脊点多远？</li>
+      <li>当前配置的算术强度是多少？用 \(\mathrm{AI}=2BP/(Pw+BK_{\text{ctx}})\) 估一下（\(B=1\) 时退化为 \(2P/(Pw+K_{\text{ctx}})\)），离脊点多远？</li>
       <li>显存里权重占多少、KV 占多少？70B FP16 是否真的单卡放得下？</li>
       <li>请求是否有稳定前缀？能否把 system prompt 做到逐字节一致以命中 Prefix Cache？</li>
       <li>量化方案是否量化了激活？如果是 INT8 激活，离群值检查做了吗？</li>
@@ -3185,22 +3233,18 @@ footer{
       <li>所有加速是否在真实引擎（vLLM / TensorRT-LLM / SGLang）里实测过，而不是纸面相乘？</li>
     </ol>
 
-    <div class="callout copper" data-label="最后一句">
+    <div class="callout copper" data-label="一句话收束">
       <p>
-        GPU 不是一台更快的 CPU，而是一台<strong>必须被喂饱的机器</strong>。
-        性能工程的核心动作，是数清每个字节被复用了多少次，然后想办法让这个数字变大。
-        FlashAttention 让 SRAM 里的字节多干活，量化让每个字节代表更多参数，
-        投机解码让一次搬运服务多个 token，Prefix Caching 让同一段前缀只算一次。
-        <strong>它们都是同一句话的不同方言。</strong>
+        推理优化的核心动作，是数清每个字节在片上被复用了多少次，然后把瓶颈项（算力或带宽）对应拉齐。
       </p>
     </div>
 
     <h3>继续往下读</h3>
     <p>
       这篇讲的是推理侧的系统效率。如果你还没读前面的基础篇，建议按顺序补上：
-      第 13 篇《Attention 与 Transformer》给出 Q/K/V 与复杂度；
-      第 15 篇《LLM 架构与解码》讲清 KV Cache、GQA 与采样；
-      第 11 篇《Tokenizer 与 Embedding》解释 token 数如何决定你的账单。
+      第 09 篇《Attention 与 Transformer》给出 Q/K/V 与复杂度；
+      第 10 篇《LLM 架构与解码》讲清 KV Cache、GQA 与采样；
+      第 08 篇《分词与词表征》解释 token 数如何决定你的账单。
       三篇连起来，这篇的每个公式都会落到具体的代码与配置上。
     </p>
     <p>
@@ -3264,6 +3308,8 @@ footer{
     </div>
   </div>
 </footer>
+
+<button class="back-top" type="button" aria-label="回到顶部" title="回到顶部">↑</button>
 
 <script>
 /* ==========================================================
@@ -3403,7 +3449,7 @@ footer{
   var GPUS = {
     h100: { label: 'H100 SXM5', peak: 989e12, bw: 3.35e12, mem: 80e9, memGB: 80, fp8: true },
     a100: { label: 'A100 80GB', peak: 312e12, bw: 2.039e12, mem: 80e9, memGB: 80, fp8: false },
-    rtx4090: { label: 'RTX 4090', peak: 165e12, bw: 1.008e12, mem: 24e9, memGB: 24, fp8: false }
+    rtx4090: { label: 'RTX 4090', peak: 165e12, bw: 1.008e12, mem: 24e9, memGB: 24, fp8: true }
   };
   var MODELS = {
     '7': { P: 7e9, layers: 32, kvHeads: 8, headDim: 128, label: '7B' },
@@ -3413,7 +3459,7 @@ footer{
   var PREC = {
     fp16: { w: 2, mult: 1, label: 'FP16' },
     fp8: { w: 1, mult: 2, label: 'FP8' },
-    int4: { w: 0.5, mult: 2, label: 'INT4' }
+    int4: { w: 0.5, mult: 1, label: 'INT4 (W4A16)' }
   };
   var CTX = 1024;
   var PREFILL_L = 2048;
@@ -3957,7 +4003,7 @@ footer{
   function flashPeak(n) { return 8 * n * 64; }
 
   function drawTraffic() {
-    var L = 62, R = 22, T = 26, B = 34;
+    var L = 76, R = 22, T = 26, B = 34;
     var W = 760 - L - R, H = 240 - T - B;
     var xmin = 1024, xmax = 65536, ymin = 1e5, ymax = 1e11;
     var n = Number(nRange.value);
@@ -4052,7 +4098,7 @@ footer{
   var noteEl = $('#qNote');
 
   var BASE_X = [0.16, -0.22, 0.19, 1.5, 0.13, -0.25, 0.21, 0.17];
-  var W = [0.82, -0.9, 0.72, 0.0015, -0.64, -0.86, 0.9, 0.76];
+  var W = [0.82, -0.9, 0.35, 0.05, -0.64, -0.86, 0.9, 0.76];
   var OUT = 3;
 
   var state = { mode: 'naive', outlier: 40, alpha: 0.5 };
@@ -4194,8 +4240,8 @@ footer{
       var y = zero - f * half;
       parts.push('<line x1="4" y1="' + y.toFixed(1) + '" x2="296" y2="' + y.toFixed(1) + '" stroke="rgba(255,255,255,' + (f === 0 ? '.18' : '.05') + ')"/>');
     });
-    parts.push('<text x="292" y="14" class="svg-label" text-anchor="end">+' + fmtVal(maxAbs) + '</text>');
-    parts.push('<text x="292" y="138" class="svg-label" text-anchor="end">−' + fmtVal(maxAbs) + '</text>');
+    parts.push('<text x="292" y="18" class="svg-label" text-anchor="end">+' + fmtVal(maxAbs) + '</text>');
+    parts.push('<text x="292" y="135" class="svg-label" text-anchor="end">−' + fmtVal(maxAbs) + '</text>');
 
     for (var i = 0; i < 8; i++) {
       var x = x0 + i * slot + (slot - bw) / 2;
@@ -4210,11 +4256,11 @@ footer{
         var yOrig = vals[i] >= 0 ? zero - hOrig : zero;
         parts.push('<rect x="' + x.toFixed(1) + '" y="' + yOrig.toFixed(1) + '" width="' + bw + '" height="' + hOrig.toFixed(1) + '" fill="none" stroke="' + (hot ? '#f7a8ce' : 'rgba(255,255,255,.5)') + '" stroke-width="1"/>');
       }
-      parts.push('<text x="' + (x + bw / 2).toFixed(1) + '" y="150" class="svg-label" text-anchor="middle" fill="' + (hot ? '#e85da8' : '#6f7b8a') + '">' + (i + 1) + '</text>');
+      parts.push('<text x="' + (x + bw / 2).toFixed(1) + '" y="156" class="svg-label" text-anchor="middle" fill="' + (hot ? '#e85da8' : '#6f7b8a') + '">' + (i + 1) + '</text>');
     }
     if (extreme) {
       var ox = x0 + OUT * slot + slot / 2;
-      parts.push('<text x="' + ox.toFixed(1) + '" y="166" class="svg-label" text-anchor="middle" fill="#e85da8">离群通道</text>');
+      parts.push('<text x="' + ox.toFixed(1) + '" y="172" class="svg-label" text-anchor="middle" fill="#e85da8">离群通道</text>');
       if (color === '#36d6e7' && otherMax < maxAbs * 0.06) {
         parts.push('<text x="10" y="100" class="svg-label" fill="#ff9aa5">正常通道 ≈ 0（被步长压扁）</text>');
       }
@@ -4398,24 +4444,30 @@ footer{
   }
 
   function drawBars() {
-    var L = 34, T = 20, W = 398, H = 184;
-    var yMax = 0.4;
+    var L = 44, T = 20, W = 388, H = 184;
+    var emp = empirical();
+    var maxVal = 0.4;
+    for (var k = 0; k < 6; k++) {
+      maxVal = Math.max(maxVal, P[k], Q[k], RESID_N[k], emp[k]);
+    }
+    var yMax = Math.ceil(maxVal * 10) / 10;
     var groupW = W / 6;
     var parts = [];
     parts.push('<rect x="' + L + '" y="' + T + '" width="' + W + '" height="' + H + '" fill="rgba(255,255,255,.012)" stroke="rgba(255,255,255,.06)"/>');
 
-    [0, 0.1, 0.2, 0.3, 0.4].forEach(function (v) {
+    var ticks = [0, yMax * 0.25, yMax * 0.5, yMax * 0.75, yMax];
+    ticks.forEach(function (v) {
       var y = T + H - (v / yMax) * H;
       parts.push('<line x1="' + L + '" y1="' + y.toFixed(1) + '" x2="' + (L + W) + '" y2="' + y.toFixed(1) + '" stroke="rgba(255,255,255,.05)"/>');
-      parts.push('<text x="' + (L - 7) + '" y="' + (y + 3).toFixed(1) + '" class="svg-label" text-anchor="end">' + v.toFixed(1) + '</text>');
+      parts.push('<text x="' + (L - 7) + '" y="' + (y + 3).toFixed(1) + '" class="svg-label" text-anchor="end">' + v.toFixed(2) + '</text>');
     });
 
-    var emp = empirical();
     for (var i = 0; i < 6; i++) {
       var gx = L + i * groupW;
       var base = T + H;
       function bar(off, w, val, fill, stroke, opacity) {
-        var h = Math.max(0, (val / yMax) * H);
+        var clamped = Math.min(val, yMax);
+        var h = Math.max(0, (clamped / yMax) * H);
         if (h < 0.4) return '';
         return '<rect x="' + (gx + off).toFixed(1) + '" y="' + (base - h).toFixed(1) + '" width="' + w + '" height="' + h.toFixed(1) +
           '" fill="' + fill + '"' + (opacity ? ' opacity="' + opacity + '"' : '') +
@@ -4495,7 +4547,7 @@ footer{
   function betaFor(load) { return load === 'memory' ? 0.06 : 0.55; }
 
   function drawSpeed() {
-    var L = 48, R = 16, T = 28, B = 36;
+    var L = 66, R = 16, T = 28, B = 36;
     var W = 760 - L - R, H = 250 - T - B;
     var a = sstate.alpha, c = sstate.c;
     var mem = [], comp = [];
@@ -4576,8 +4628,8 @@ footer{
       cls += ' warn';
       html = '<b>收益有限。</b> 当前 ' + s.toFixed(2) + '×；草稿太贵或接受率不够高。把 α 提到 0.85+ 或 c 降到 0.05 以下再试。';
     } else {
-      html = '<b>值得开。</b> 低并发 Memory-Bound：验证几乎不增加时间。每轮期望 ' + e.toFixed(2) +
-        ' 个 token，净加速 ' + s.toFixed(2) + '×；最优 γ*=' + (bestIdx + 1) + ' 可达 ' + bestS.toFixed(2) + '×。';
+      html = '<b>值得开。</b> 低并发 Memory-Bound（含验证小幅增量 β=0.06）：每轮期望 ' + e.toFixed(2) +
+        ' 个 token，总耗时 ' + (1 + (beta + c) * sstate.gamma).toFixed(2) + ' 步，净加速 ' + s.toFixed(2) + '×；最优 γ*=' + (bestIdx + 1) + ' 可达 ' + bestS.toFixed(2) + '×。';
     }
     sVerdict.className = cls;
     sVerdict.innerHTML = html;

@@ -21,9 +21,9 @@
   --white:#ffffff;
   --panel:#e9ece6;
   --ink:#171b20;
-  --body:#3b424b;
-  --muted:#6c747e;
-  --faint:#959ca4;
+  --body:#353c45;
+  --muted:#565e68;
+  --faint:#68707a;
   --line:rgba(23,27,32,.12);
   --line-2:rgba(23,27,32,.22);
   --cobalt:#1b5e9e;
@@ -65,7 +65,7 @@ body{
     linear-gradient(rgba(27,94,158,.05) 1px,transparent 1px);
   background-size:96px 96px,96px 96px,24px 24px,24px 24px;
   font-family:var(--sans);
-  font-size:16px;
+  font-size:17px;
   line-height:1.75;
   overflow-x:hidden;
 }
@@ -136,14 +136,14 @@ pre code{white-space:pre;background:none;border:0;padding:0;color:inherit;font-s
 }
 .brand{
   display:inline-flex;align-items:center;gap:10px;
-  font-family:var(--mono);font-size:.62rem;letter-spacing:.14em;
+  font-family:var(--mono);font-size:0.923rem;letter-spacing:.14em;
   color:var(--ink);text-decoration:none;text-transform:uppercase;white-space:nowrap;
 }
 .brand:hover{color:var(--ink);text-decoration:none}
 .brand-mark{
   position:relative;display:grid;place-items:center;
   width:29px;height:29px;border:1px solid var(--ink);
-  font-family:var(--serif);font-size:.98rem;line-height:1;
+  font-family:var(--serif);font-size:0.98rem;line-height:1;
 }
 .brand-mark::before,.brand-mark::after{
   content:"";position:absolute;background:var(--cobalt);
@@ -154,14 +154,14 @@ pre code{white-space:pre;background:none;border:0;padding:0;color:inherit;font-s
 .brand .slash{color:var(--faint)}
 .topnav{display:flex;align-items:center;gap:2px;min-width:0}
 .topnav a{
-  font-size:.71rem;color:var(--muted);text-decoration:none;
+  font-size:0.935rem;color:var(--muted);text-decoration:none;
   padding:7px 9px;border-radius:2px;white-space:nowrap;
   transition:color .18s,background .18s;
 }
 .topnav a:hover{color:var(--ink);background:rgba(23,27,32,.045);text-decoration:none}
 .print-btn{
   border:1px solid var(--ink);background:transparent;color:var(--ink);
-  font-family:var(--mono);font-size:.59rem;letter-spacing:.08em;
+  font-family:var(--mono);font-size:0.917rem;letter-spacing:.08em;
   padding:7px 10px;border-radius:2px;cursor:pointer;white-space:nowrap;
   transition:background .18s,color .18s;
 }
@@ -185,7 +185,7 @@ pre code{white-space:pre;background:none;border:0;padding:0;color:inherit;font-s
   display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;
   border-top:1px solid var(--ink);border-bottom:1px solid var(--line);
   padding:9px 0;margin-bottom:32px;
-  font-family:var(--mono);font-size:.6rem;letter-spacing:.13em;
+  font-family:var(--mono);font-size:0.92rem;letter-spacing:.13em;
   color:var(--muted);text-transform:uppercase;
 }
 .hero-masthead .left,.hero-masthead .right{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -194,7 +194,7 @@ pre code{white-space:pre;background:none;border:0;padding:0;color:inherit;font-s
 .hero-grid{display:grid;grid-template-columns:minmax(0,1fr) 252px;gap:50px;align-items:end}
 .hero-kicker{
   display:flex;align-items:center;gap:11px;margin-bottom:17px;
-  font-family:var(--mono);font-size:.63rem;letter-spacing:.16em;
+  font-family:var(--mono);font-size:0.924rem;letter-spacing:.16em;
   text-transform:uppercase;color:var(--cobalt);
 }
 .hero-kicker::before{content:"";width:34px;height:1px;background:var(--cobalt)}
@@ -220,7 +220,7 @@ pre code{white-space:pre;background:none;border:0;padding:0;color:inherit;font-s
   display:inline-flex;align-items:center;gap:7px;
   border:1px solid var(--line-2);background:rgba(255,255,255,.7);
   padding:5px 9px;border-radius:2px;
-  font-family:var(--mono);font-size:.58rem;letter-spacing:.04em;color:var(--muted);
+  font-family:var(--mono);font-size:0.914rem;letter-spacing:.04em;color:var(--muted);
 }
 .pill i{display:block;width:5px;height:5px;border-radius:50%;background:var(--green);font-style:normal}
 .pill.red i{background:var(--red)}
@@ -230,7 +230,7 @@ pre code{white-space:pre;background:none;border:0;padding:0;color:inherit;font-s
   border-left:1px solid var(--ink);padding:2px 0 2px 17px;align-self:start;margin-top:22px;
 }
 .hero-note .nlabel{
-  display:block;font-family:var(--mono);font-size:.57rem;letter-spacing:.13em;
+  display:block;font-family:var(--mono);font-size:0.91rem;letter-spacing:.13em;
   color:var(--cobalt);text-transform:uppercase;margin-bottom:9px;
 }
 .hero-note p{
@@ -238,7 +238,7 @@ pre code{white-space:pre;background:none;border:0;padding:0;color:inherit;font-s
   margin:0 0 13px;
 }
 .hero-note small{
-  font-family:var(--mono);font-size:.56rem;line-height:1.8;color:var(--muted);
+  font-family:var(--mono);font-size:0.907rem;line-height:1.8;color:var(--muted);
   text-transform:uppercase;letter-spacing:.06em;
 }
 .scope{
@@ -248,7 +248,7 @@ pre code{white-space:pre;background:none;border:0;padding:0;color:inherit;font-s
 .scope-head{
   display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
   background:var(--ink);color:#e9ece6;padding:10px 15px;
-  font-family:var(--mono);font-size:.57rem;letter-spacing:.11em;text-transform:uppercase;
+  font-family:var(--mono);font-size:0.91rem;letter-spacing:.11em;text-transform:uppercase;
 }
 .scope-head .live{display:inline-flex;align-items:center;gap:7px;color:#9fd8c3}
 .scope-head .live i{
@@ -256,13 +256,13 @@ pre code{white-space:pre;background:none;border:0;padding:0;color:inherit;font-s
   box-shadow:0 0 0 3px rgba(78,203,154,.14);
   animation:blink 2.2s ease-in-out infinite;
 }
-.scope-head .ch{color:#8b939c}
+.scope-head .ch{color:#b4bec8}
 .scope-body{display:grid;grid-template-columns:minmax(0,1fr) 188px}
 .scope-canvas-wrap{position:relative;padding:12px 12px 6px;min-width:0}
 #heroScope{display:block;width:100%;height:258px}
 .scope-legend{
   display:flex;align-items:center;gap:16px;flex-wrap:wrap;
-  padding:0 4px 10px;font-family:var(--mono);font-size:.55rem;color:var(--muted);
+  padding:0 4px 10px;font-family:var(--mono);font-size:0.907rem;color:var(--muted);
 }
 .scope-legend span{display:inline-flex;align-items:center;gap:6px}
 .scope-legend i{width:14px;height:2px;display:inline-block;background:var(--red)}
@@ -278,14 +278,14 @@ pre code{white-space:pre;background:none;border:0;padding:0;color:inherit;font-s
 }
 .readout:last-child{border-bottom:0}
 .readout .rl{
-  font-family:var(--mono);font-size:.52rem;letter-spacing:.1em;
+  font-family:var(--mono);font-size:0.907rem;letter-spacing:.1em;
   text-transform:uppercase;color:var(--muted);display:block;margin-bottom:4px;
 }
 .readout .rv{font-family:var(--mono);font-size:1.05rem;line-height:1.1;color:var(--ink)}
 .readout .rv.red{color:var(--red)}
 .readout .rv.green{color:var(--green)}
 .readout .rv.cobalt{color:var(--cobalt)}
-.readout small{font-family:var(--mono);font-size:.5rem;color:var(--faint);line-height:1.5;margin-top:3px;display:block}
+.readout small{font-family:var(--mono);font-size:0.907rem;color:var(--faint);line-height:1.5;margin-top:3px;display:block}
 @keyframes blink{0%,100%{opacity:1}50%{opacity:.28}}
 .anchor-grid{
   display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
@@ -294,12 +294,12 @@ pre code{white-space:pre;background:none;border:0;padding:0;color:inherit;font-s
 .anchor-card{padding:16px 17px 19px;border-right:1px solid var(--line);background:rgba(255,255,255,.5)}
 .anchor-card:last-child{border-right:0}
 .anchor-card .anum{
-  font-family:var(--mono);font-size:.59rem;letter-spacing:.08em;color:var(--cobalt);
+  font-family:var(--mono);font-size:0.917rem;letter-spacing:.08em;color:var(--cobalt);
   display:flex;align-items:center;gap:8px;margin-bottom:12px;
 }
 .anchor-card .anum::after{content:"";height:1px;flex:1;background:var(--line)}
-.anchor-card h3{font-family:var(--sans);font-size:.98rem;line-height:1.32;letter-spacing:-.012em;margin:0 0 6px;font-weight:650}
-.anchor-card p{font-size:.73rem;line-height:1.66;margin:0;color:var(--muted)}
+.anchor-card h3{font-family:var(--sans);font-size:0.98rem;line-height:1.32;letter-spacing:-.012em;margin:0 0 6px;font-weight:650}
+.anchor-card p{font-size:0.938rem;line-height:1.66;margin:0;color:var(--muted)}
 .anchor-card:nth-child(1){border-top:3px solid var(--red)}
 .anchor-card:nth-child(2){border-top:3px solid var(--amber)}
 .anchor-card:nth-child(3){border-top:3px solid var(--cobalt)}
@@ -312,12 +312,12 @@ pre code{white-space:pre;background:none;border:0;padding:0;color:inherit;font-s
 .layout{display:grid;grid-template-columns:214px minmax(0,var(--main));gap:62px;align-items:start;justify-content:center}
 .toc{
   position:sticky;top:86px;
-  font-family:var(--mono);font-size:.65rem;
+  font-family:var(--mono);font-size:0.926rem;
   border-top:1px solid var(--ink);padding-top:12px;
 }
 .toc-label{
   display:flex;align-items:center;justify-content:space-between;gap:10px;
-  font-size:.54rem;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);
+  font-size:0.907rem;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);
   margin-bottom:14px;
 }
 .toc-label b{color:var(--cobalt);font-weight:500}
@@ -334,7 +334,7 @@ pre code{white-space:pre;background:none;border:0;padding:0;color:inherit;font-s
 .toc a.active .n{color:var(--cobalt)}
 .toc-foot{
   margin-top:17px;padding-top:12px;border-top:1px solid var(--line);
-  font-size:.54rem;line-height:1.9;letter-spacing:.05em;color:var(--faint);
+  font-size:0.907rem;line-height:1.9;letter-spacing:.05em;color:var(--faint);
 }
 .toc-foot strong{display:block;color:var(--ink);font-weight:500}
 .toc-scale{display:flex;align-items:flex-end;gap:2px;height:13px;margin-top:9px}
@@ -351,7 +351,7 @@ pre code{white-space:pre;background:none;border:0;padding:0;color:inherit;font-s
 .sec-meta{
   display:flex;align-items:center;gap:11px;border-top:1px solid var(--ink);
   padding-top:10px;margin-bottom:18px;
-  font-family:var(--mono);font-size:.59rem;letter-spacing:.11em;
+  font-family:var(--mono);font-size:0.917rem;letter-spacing:.11em;
   text-transform:uppercase;color:var(--muted);
 }
 .sec-meta .no{color:var(--cobalt);font-weight:500}
@@ -374,19 +374,19 @@ pre code{white-space:pre;background:none;border:0;padding:0;color:inherit;font-s
   margin:37px 0 12px;font-weight:650;
 }
 .section h3 .num{
-  display:inline-block;font-family:var(--mono);font-size:.56rem;letter-spacing:.06em;
+  display:inline-block;font-family:var(--mono);font-size:0.907rem;letter-spacing:.06em;
   color:var(--cobalt);vertical-align:middle;margin-right:9px;transform:translateY(-2px);
 }
 .section h4{
-  font-family:var(--mono);font-size:.63rem;letter-spacing:.1em;text-transform:uppercase;
+  font-family:var(--mono);font-size:0.924rem;letter-spacing:.1em;text-transform:uppercase;
   color:var(--muted);margin:24px 0 9px;
 }
 .lead{font-size:1.07rem;line-height:1.86;color:#2d333b}
-.small{font-size:.75rem;line-height:1.66;color:var(--muted)}
-.micro{font-family:var(--mono);font-size:.61rem;letter-spacing:.06em;color:var(--muted)}
+.small{font-size:0.942rem;line-height:1.66;color:var(--muted)}
+.micro{font-family:var(--mono);font-size:0.921rem;letter-spacing:.06em;color:var(--muted)}
 .divider{border:0;border-top:1px solid var(--line);margin:30px 0}
 .clean{list-style:none;padding:0;margin:0 0 1.2em}
-.clean li{position:relative;padding-left:18px;margin:6px 0;color:var(--body);font-size:.94rem}
+.clean li{position:relative;padding-left:18px;margin:6px 0;color:var(--body);font-size:0.959rem}
 .clean li::before{content:"";position:absolute;left:0;top:.74em;width:6px;height:6px;background:var(--cobalt)}
 .clean.green li::before{background:var(--green)}
 .clean.red li::before{background:var(--red)}
@@ -409,19 +409,19 @@ pre code{white-space:pre;background:none;border:0;padding:0;color:inherit;font-s
 .callout.violet{border-left-color:var(--violet);background:linear-gradient(90deg,rgba(107,90,166,.045),transparent 55%),var(--white)}
 .callout-label{
   display:flex;align-items:center;gap:8px;margin-bottom:6px;
-  font-family:var(--mono);font-size:.57rem;letter-spacing:.11em;
+  font-family:var(--mono);font-size:0.91rem;letter-spacing:.11em;
   text-transform:uppercase;color:var(--cobalt);
 }
 .callout.red .callout-label{color:var(--red)}
 .callout.green .callout-label{color:var(--green)}
 .callout.amber .callout-label{color:var(--amber)}
 .callout.violet .callout-label{color:var(--violet)}
-.callout-title{font-weight:650;font-size:.98rem;line-height:1.48;margin:0 0 7px;color:var(--ink)}
-.callout p{font-size:.85rem;line-height:1.76;margin-bottom:8px}
+.callout-title{font-weight:650;font-size:0.98rem;line-height:1.48;margin:0 0 7px;color:var(--ink)}
+.callout p{font-size:0.953rem;line-height:1.76;margin-bottom:8px}
 .callout p:last-child{margin-bottom:0}
 .note{
   border-top:1px solid var(--line);border-bottom:1px solid var(--line);
-  padding:11px 0;margin:21px 0;color:var(--muted);font-size:.78rem;line-height:1.72;
+  padding:11px 0;margin:21px 0;color:var(--muted);font-size:0.947rem;line-height:1.72;
 }
 .note b{color:var(--ink)}
 .pullquote{
@@ -431,7 +431,7 @@ pre code{white-space:pre;background:none;border:0;padding:0;color:inherit;font-s
 }
 .pullquote .mark{color:var(--cobalt);font-size:1.7em;line-height:0;vertical-align:-.24em;margin-right:.08em}
 .pullquote small{
-  display:block;font-family:var(--mono);font-size:.56rem;line-height:1.7;
+  display:block;font-family:var(--mono);font-size:0.907rem;line-height:1.7;
   letter-spacing:.08em;color:var(--muted);margin-top:12px;text-transform:uppercase;
 }
 .formula{
@@ -441,18 +441,18 @@ pre code{white-space:pre;background:none;border:0;padding:0;color:inherit;font-s
 .formula.dark{
   background:var(--code);border-color:var(--code);color:#e7edf2;
 }
-.formula.dark .formula-label{color:#8d97a3}
+.formula.dark .formula-label{color:#b4bec9}
 .formula.dark .formula-label::before{background:#4ecb9a}
-.formula.dark .formula-note{color:#9aa4af;border-top-color:rgba(255,255,255,.12)}
+.formula.dark .formula-note{color:#c4ced8;border-top-color:rgba(255,255,255,.14)}
 .formula.dark .katex{color:#e7edf2}
 .formula-label{
   display:flex;align-items:center;gap:8px;margin-bottom:8px;
-  font-family:var(--mono);font-size:.56rem;letter-spacing:.1em;text-transform:uppercase;
+  font-family:var(--mono);font-size:0.907rem;letter-spacing:.1em;text-transform:uppercase;
   color:var(--muted);
 }
 .formula-label::before{content:"";width:18px;height:1px;background:var(--cobalt)}
 .formula .katex-display{margin:.3em 0 .5em}
-.formula-note{font-size:.69rem;line-height:1.62;color:var(--muted);margin:2px 0 0;padding-top:8px;border-top:1px solid var(--line)}
+.formula-note{font-size:0.932rem;line-height:1.62;color:var(--muted);margin:2px 0 0;padding-top:8px;border-top:1px solid var(--line)}
 .katex{font-size:1.02em}
 .katex-display{overflow-x:auto;overflow-y:hidden;padding:3px 0}
 /* Offline fallback: raw LaTeX must wrap instead of being clipped */
@@ -464,11 +464,11 @@ pre code{white-space:pre;background:none;border:0;padding:0;color:inherit;font-s
 .stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:22px 0}
 .stat-card{background:var(--white);border:1px solid var(--line);padding:15px 15px 14px}
 .stat-card .sl{
-  font-family:var(--mono);font-size:.54rem;letter-spacing:.1em;text-transform:uppercase;
+  font-family:var(--mono);font-size:0.907rem;letter-spacing:.1em;text-transform:uppercase;
   color:var(--muted);display:block;margin-bottom:7px;
 }
 .stat-card b{display:block;font-size:1.5rem;line-height:1;letter-spacing:-.04em;font-weight:650}
-.stat-card small{display:block;margin-top:8px;font-size:.65rem;color:var(--muted);line-height:1.55}
+.stat-card small{display:block;margin-top:8px;font-size:0.926rem;color:var(--muted);line-height:1.55}
 .stat-card.red b{color:var(--red)}
 .stat-card.green b{color:var(--green)}
 .stat-card.cobalt b{color:var(--cobalt)}
@@ -478,11 +478,11 @@ pre code{white-space:pre;background:none;border:0;padding:0;color:inherit;font-s
 .grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
 .mini-card{background:var(--white);border:1px solid var(--line);padding:15px 16px}
 .mini-card .mlabel{
-  font-family:var(--mono);font-size:.54rem;letter-spacing:.09em;text-transform:uppercase;
+  font-family:var(--mono);font-size:0.907rem;letter-spacing:.09em;text-transform:uppercase;
   color:var(--muted);display:block;margin-bottom:7px;
 }
-.mini-card h4{margin:0 0 5px;font-family:var(--sans);font-size:.92rem;letter-spacing:-.01em;color:var(--ink);text-transform:none}
-.mini-card p{font-size:.75rem;line-height:1.66;margin:0;color:var(--muted)}
+.mini-card h4{margin:0 0 5px;font-family:var(--sans);font-size:0.958rem;letter-spacing:-.01em;color:var(--ink);text-transform:none}
+.mini-card p{font-size:0.942rem;line-height:1.66;margin:0;color:var(--muted)}
 .mini-card.red{border-top:2px solid var(--red)}
 .mini-card.green{border-top:2px solid var(--green)}
 .mini-card.cobalt{border-top:2px solid var(--cobalt)}
@@ -490,7 +490,7 @@ pre code{white-space:pre;background:none;border:0;padding:0;color:inherit;font-s
 .tags{display:flex;flex-wrap:wrap;gap:6px}
 .tag{
   display:inline-flex;align-items:center;gap:5px;
-  font-family:var(--mono);font-size:.54rem;letter-spacing:.05em;
+  font-family:var(--mono);font-size:0.907rem;letter-spacing:.05em;
   padding:3px 7px;border:1px solid var(--line-2);color:var(--muted);
   background:var(--white);white-space:nowrap;
 }
@@ -500,9 +500,9 @@ pre code{white-space:pre;background:none;border:0;padding:0;color:inherit;font-s
 .tag.amber{border-color:rgba(198,123,20,.28);color:#8b6106;background:var(--amber-soft)}
 .tag.dark{border-color:var(--ink);color:#fff;background:var(--ink)}
 .table-wrap{overflow-x:auto;margin:21px 0;background:var(--white);border:1px solid var(--line)}
-table{border-collapse:collapse;width:100%;min-width:570px;font-size:.79rem}
+table{border-collapse:collapse;width:100%;min-width:570px;font-size:0.949rem}
 th{
-  text-align:left;font-family:var(--mono);font-size:.55rem;letter-spacing:.09em;
+  text-align:left;font-family:var(--mono);font-size:0.907rem;letter-spacing:.09em;
   text-transform:uppercase;color:var(--muted);font-weight:500;
   background:var(--paper-2);border-bottom:1px solid var(--line-2);
   padding:9px 11px;white-space:nowrap;
@@ -510,39 +510,39 @@ th{
 td{padding:10px 11px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--body);line-height:1.65}
 tr:last-child td{border-bottom:0}
 td strong{color:var(--ink)}
-.table-num{font-family:var(--mono);font-size:.74rem;white-space:nowrap}
+.table-num{font-family:var(--mono);font-size:0.94rem;white-space:nowrap}
 .table-good{color:var(--green);font-weight:600}
 .table-bad{color:var(--red);font-weight:600}
 .figure{background:var(--white);border:1px solid var(--line);margin:26px 0;overflow:hidden}
 .fig-head{
   display:flex;align-items:center;justify-content:space-between;gap:14px;
   padding:10px 14px;border-bottom:1px solid var(--line);
-  font-family:var(--mono);font-size:.56rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);
+  font-family:var(--mono);font-size:0.907rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);
 }
 .fig-head b{color:var(--cobalt);font-weight:500}
 .fig-body{padding:14px;overflow-x:auto}
 .fig-body svg{display:block;width:100%;height:auto;min-width:0}
 .fig-body .scroll-svg{min-width:660px}
-.fig-foot{padding:9px 14px 11px;border-top:1px solid var(--line);font-size:.67rem;line-height:1.62;color:var(--muted)}
+.fig-foot{padding:9px 14px 11px;border-top:1px solid var(--line);font-size:0.929rem;line-height:1.62;color:var(--muted)}
 .figure.dark{background:var(--code);border-color:var(--code)}
-.figure.dark .fig-head{color:#8d97a3;border-bottom-color:rgba(255,255,255,.1)}
-.figure.dark .fig-foot{color:#9aa4af;border-top-color:rgba(255,255,255,.1)}
+.figure.dark .fig-head{color:#b4bec9;border-bottom-color:rgba(255,255,255,.12)}
+.figure.dark .fig-foot{color:#c4ced8;border-top-color:rgba(255,255,255,.12)}
 .formula-chain{display:grid;grid-template-columns:1fr;gap:0;margin:24px 0;border-top:1px solid var(--ink)}
 .chain-row{
   display:grid;grid-template-columns:52px minmax(0,1fr);gap:17px;
   padding:16px 0;border-bottom:1px solid var(--line);
 }
-.chain-row .cn{font-family:var(--mono);font-size:.65rem;color:var(--cobalt);padding-top:3px}
+.chain-row .cn{font-family:var(--mono);font-size:0.926rem;color:var(--cobalt);padding-top:3px}
 .chain-row h3{margin:0 0 5px;font-size:1.05rem;letter-spacing:-.012em}
-.chain-row p{font-size:.85rem;line-height:1.72;margin:0}
+.chain-row p{font-size:0.953rem;line-height:1.72;margin:0}
 .principle-list{display:grid;grid-template-columns:1fr;gap:0;border-top:1px solid var(--ink);margin:26px 0}
 .principle{
   display:grid;grid-template-columns:54px minmax(0,1fr);gap:18px;
   padding:20px 0 21px;border-bottom:1px solid var(--line);
 }
-.principle .pnum{font-family:var(--mono);font-size:.65rem;color:var(--cobalt);padding-top:4px;letter-spacing:.05em}
+.principle .pnum{font-family:var(--mono);font-size:0.926rem;color:var(--cobalt);padding-top:4px;letter-spacing:.05em}
 .principle h3{margin:0 0 6px;font-size:1.1rem;letter-spacing:-.014em}
-.principle p{font-size:.88rem;line-height:1.78;margin:0 0 7px}
+.principle p{font-size:0.955rem;line-height:1.78;margin:0 0 7px}
 .principle p:last-child{margin-bottom:0}
 .checklist{display:grid;grid-template-columns:1fr;gap:0;border-top:1px solid var(--ink);margin:24px 0}
 .check-item{display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:start}
@@ -550,31 +550,31 @@ td strong{color:var(--ink)}
 .check-item:first-child .check-box::after{
   content:"";position:absolute;left:3px;top:3px;right:3px;bottom:3px;background:var(--green);
 }
-.check-item p{margin:0;font-size:.83rem;line-height:1.7}
+.check-item p{margin:0;font-size:0.952rem;line-height:1.7}
 .check-item strong{color:var(--ink)}
 details.quiz{border-bottom:1px solid var(--line)}
 details.quiz summary{
   cursor:pointer;list-style:none;display:flex;align-items:flex-start;gap:11px;
-  padding:13px 0;font-size:.88rem;line-height:1.65;color:var(--ink);font-weight:550;
+  padding:13px 0;font-size:0.955rem;line-height:1.65;color:var(--ink);font-weight:550;
 }
 details.quiz summary::-webkit-details-marker{display:none}
 details.quiz summary::before{
   content:"+";flex:0 0 auto;display:grid;place-items:center;width:17px;height:17px;
-  border:1px solid var(--line-2);font-family:var(--mono);font-size:.7rem;color:var(--cobalt);margin-top:2px;
+  border:1px solid var(--line-2);font-family:var(--mono);font-size:0.933rem;color:var(--cobalt);margin-top:2px;
 }
 details.quiz[open] summary::before{content:"−";background:var(--cobalt);border-color:var(--cobalt);color:#fff}
-details.quiz .answer{padding:0 0 16px 28px;font-size:.82rem;line-height:1.78;color:var(--body)}
+details.quiz .answer{padding:0 0 16px 28px;font-size:0.951rem;line-height:1.78;color:var(--body)}
 details.quiz .answer strong{color:var(--ink)}
 .glossary{display:grid;grid-template-columns:1fr 1fr;gap:0 26px;border-top:1px solid var(--ink);margin:24px 0}
 .gloss-item{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
-.gloss-item dt{font-family:var(--mono);font-size:.6rem;color:var(--cobalt);line-height:1.55}
-.gloss-item dd{margin:0;font-size:.72rem;line-height:1.65;color:var(--muted)}
+.gloss-item dt{font-family:var(--mono);font-size:0.92rem;color:var(--cobalt);line-height:1.55}
+.gloss-item dd{margin:0;font-size:0.937rem;line-height:1.65;color:var(--muted)}
 .mission-map{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--ink);margin:24px 0;background:var(--white)}
 .mission-half{padding:20px;border-right:1px solid var(--line)}
 .mission-half:last-child{border-right:0}
-.mission-half .mh{font-family:var(--mono);font-size:.56rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+.mission-half .mh{font-family:var(--mono);font-size:0.907rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
 .mission-half h3{margin:0 0 8px;font-size:1.08rem;letter-spacing:-.015em}
-.mission-half p{font-size:.8rem;line-height:1.7;margin:0}
+.mission-half p{font-size:0.95rem;line-height:1.7;margin:0}
 .mission-half .mnum{font-family:var(--serif);font-size:1.9rem;color:var(--cobalt);line-height:1;display:block;margin-bottom:9px}
 
 /* ============================================================
@@ -590,14 +590,14 @@ details.quiz .answer strong{color:var(--ink)}
 }
 .lab-head .lk{
   display:flex;align-items:center;gap:8px;
-  font-family:var(--mono);font-size:.55rem;letter-spacing:.13em;text-transform:uppercase;color:#a9b0b8;
+  font-family:var(--mono);font-size:0.907rem;letter-spacing:.13em;text-transform:uppercase;color:#c2cad2;
 }
-.lab-head .lk b{color:#7fb6e0;font-weight:500}
-.lab-head .lt{font-size:.9rem;font-weight:600;letter-spacing:-.005em;color:#fff}
+.lab-head .lk b{color:#8dc4ee;font-weight:500}
+.lab-head .lt{font-size:0.956rem;font-weight:600;letter-spacing:-.005em;color:#fff}
 .lab-head .lstatus{
   display:inline-flex;align-items:center;gap:6px;
-  font-family:var(--mono);font-size:.54rem;letter-spacing:.05em;color:#cfd5da;
-  border:1px solid rgba(255,255,255,.22);padding:3px 7px;white-space:nowrap;
+  font-family:var(--mono);font-size:0.907rem;letter-spacing:.05em;color:#dce2e8;
+  border:1px solid rgba(255,255,255,.26);padding:3px 7px;white-space:nowrap;
 }
 .lab-head .lstatus i{width:5px;height:5px;border-radius:50%;background:#4ecb9a;display:inline-block}
 .lab-head .lstatus.warn i{background:#e0a24b}
@@ -605,12 +605,12 @@ details.quiz .answer strong{color:var(--ink)}
 .lab-body{padding:19px}
 .lab-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:0 0 15px}
 .lab-toolbar .tl{
-  font-family:var(--mono);font-size:.54rem;letter-spacing:.08em;text-transform:uppercase;
+  font-family:var(--mono);font-size:0.907rem;letter-spacing:.08em;text-transform:uppercase;
   color:var(--muted);margin-right:3px;
 }
 .chip{
   appearance:none;border:1px solid var(--line-2);background:var(--white);
-  font-family:var(--mono);font-size:.58rem;letter-spacing:.02em;color:var(--muted);
+  font-family:var(--mono);font-size:0.914rem;letter-spacing:.02em;color:var(--muted);
   padding:6px 8px;cursor:pointer;border-radius:2px;line-height:1.2;
   transition:background .16s,color .16s,border-color .16s;
 }
@@ -623,7 +623,7 @@ details.quiz .answer strong{color:var(--ink)}
 .chip.violet.active{background:var(--violet);border-color:var(--violet)}
 .btn{
   appearance:none;border:1px solid var(--ink);background:var(--white);color:var(--ink);
-  font-family:var(--mono);font-size:.61rem;letter-spacing:.03em;
+  font-family:var(--mono);font-size:0.921rem;letter-spacing:.03em;
   padding:8px 12px;cursor:pointer;border-radius:2px;line-height:1.2;
   transition:background .16s,color .16s,opacity .16s;
 }
@@ -633,14 +633,14 @@ details.quiz .answer strong{color:var(--ink)}
 .btn.green{background:var(--green);border-color:var(--green);color:#fff}
 .btn.green:hover{background:#0f6249;border-color:#0f6249}
 .btn:disabled{opacity:.34;cursor:not-allowed}
-.btn.small{padding:5px 8px;font-size:.55rem}
-.lab-note{font-size:.7rem;line-height:1.65;color:var(--muted);margin-top:11px}
+.btn.small{padding:5px 8px;font-size:0.907rem}
+.lab-note{font-size:0.933rem;line-height:1.65;color:var(--muted);margin-top:11px}
 .lab-note b{color:var(--ink)}
-.lab-fine{font-family:var(--mono);font-size:.54rem;line-height:1.72;color:var(--faint);margin-top:12px}
+.lab-fine{font-family:var(--mono);font-size:0.907rem;line-height:1.72;color:var(--faint);margin-top:12px}
 .lab .callout{margin-bottom:0}
 .toggle{
   display:inline-flex;align-items:center;gap:7px;cursor:pointer;
-  font-family:var(--mono);font-size:.57rem;color:var(--muted);
+  font-family:var(--mono);font-size:0.91rem;color:var(--muted);
   border:1px solid var(--line-2);background:var(--white);padding:6px 8px;border-radius:2px;
   user-select:none;
 }
@@ -654,10 +654,10 @@ details.quiz .answer strong{color:var(--ink)}
 .toggle:has(input:checked){color:var(--ink);border-color:rgba(20,125,92,.35)}
 .toggle:has(input:checked) span::after{content:" ON";color:var(--green)}
 .toggle span::after{content:" OFF";color:var(--faint);font-size:.9em}
-.lab-noscript{background:var(--amber-soft);border:1px solid rgba(198,123,20,.3);padding:9px 11px;font-size:.72rem;color:#7a520e;margin-top:10px}
+.lab-noscript{background:var(--amber-soft);border:1px solid rgba(198,123,20,.3);padding:9px 11px;font-size:0.937rem;color:#7a520e;margin-top:10px}
 .status-line{
   display:flex;align-items:flex-start;gap:9px;margin-top:12px;padding:9px 11px;
-  border:1px solid var(--line);background:#fbfcfa;font-size:.72rem;line-height:1.6;color:var(--body);
+  border:1px solid var(--line);background:#fbfcfa;font-size:0.937rem;line-height:1.6;color:var(--body);
 }
 .status-line .sdot{width:8px;height:8px;border-radius:50%;background:var(--green);margin-top:5px;flex:0 0 auto}
 .status-line.warn{border-color:rgba(198,123,20,.28);background:var(--amber-soft)}
@@ -666,38 +666,38 @@ details.quiz .answer strong{color:var(--ink)}
 .status-line.bad .sdot{background:var(--red)}
 .status-line b{color:var(--ink)}
 
-/* Lab 1 — scope */
+/* Lab 2 — scope */
 .scope-lab-grid{display:grid;grid-template-columns:minmax(0,1fr) 214px;gap:15px}
 .scope-display{border:1px solid var(--line);background:#fbfcfa;padding:10px 10px 6px;min-width:0}
 .scope-display canvas{display:block;width:100%;height:230px}
 #sigForward,#sigGrad{height:128px}
 .scope-axis-note{
   display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;
-  font-family:var(--mono);font-size:.52rem;color:var(--faint);padding:0 2px 4px;
+  font-family:var(--mono);font-size:0.907rem;color:var(--faint);padding:0 2px 4px;
 }
 .scope-side{border:1px solid var(--line);display:flex;flex-direction:column;min-width:0}
 .scope-side .ss-head{
-  font-family:var(--mono);font-size:.52rem;letter-spacing:.08em;text-transform:uppercase;
+  font-family:var(--mono);font-size:0.907rem;letter-spacing:.08em;text-transform:uppercase;
   color:var(--muted);padding:7px 9px;border-bottom:1px solid var(--line);background:var(--paper-2);
 }
-.lamp-row{display:flex;align-items:center;gap:8px;padding:7px 9px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:.54rem;color:var(--muted)}
+.lamp-row{display:flex;align-items:center;gap:8px;padding:7px 9px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:0.907rem;color:var(--muted)}
 .lamp{width:7px;height:7px;border-radius:50%;background:var(--line-2);flex:0 0 auto}
 .lamp.ok{background:var(--green);box-shadow:0 0 0 3px rgba(20,125,92,.12)}
 .lamp.warn{background:var(--amber);box-shadow:0 0 0 3px rgba(198,123,20,.14)}
 .lamp.bad{background:var(--red);box-shadow:0 0 0 3px rgba(200,62,50,.12)}
 .scope-kpi{padding:8px 9px;border-bottom:1px solid var(--line)}
-.scope-kpi .kl{font-family:var(--mono);font-size:.51rem;letter-spacing:.07em;color:var(--muted);text-transform:uppercase;display:block}
-.scope-kpi .kv{font-family:var(--mono);font-size:.92rem;color:var(--ink);line-height:1.35;margin-top:2px}
+.scope-kpi .kl{font-family:var(--mono);font-size:0.907rem;letter-spacing:.07em;color:var(--muted);text-transform:uppercase;display:block}
+.scope-kpi .kv{font-family:var(--mono);font-size:0.958rem;color:var(--ink);line-height:1.35;margin-top:2px}
 .scope-kpi .kv.green{color:var(--green)}
 .scope-kpi .kv.red{color:var(--red)}
 .scope-kpi .kv.amber{color:var(--amber)}
 .scope-controls{margin-bottom:12px}
 .scope-controls .ctrl-row{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-bottom:8px}
 .scope-controls .ctrl-row .cl{
-  font-family:var(--mono);font-size:.53rem;letter-spacing:.07em;text-transform:uppercase;
+  font-family:var(--mono);font-size:0.907rem;letter-spacing:.07em;text-transform:uppercase;
   color:var(--muted);min-width:47px;
 }
-.slider-wrap{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:.55rem;color:var(--muted)}
+.slider-wrap{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:0.907rem;color:var(--muted)}
 .slider-wrap output{color:var(--ink);min-width:26px;text-align:right}
 input[type="range"]{
   appearance:none;height:3px;background:var(--panel);border-radius:99px;outline:none;
@@ -712,18 +712,18 @@ input[type="range"]::-moz-range-thumb{
   width:9px;height:9px;border-radius:50%;background:var(--cobalt);
   border:2px solid var(--white);box-shadow:0 0 0 1px var(--cobalt);cursor:pointer;
 }
-.scope-legend-inline{display:flex;gap:13px;flex-wrap:wrap;font-family:var(--mono);font-size:.53rem;color:var(--muted);margin-top:4px}
+.scope-legend-inline{display:flex;gap:13px;flex-wrap:wrap;font-family:var(--mono);font-size:0.907rem;color:var(--muted);margin-top:4px}
 .scope-legend-inline span{display:inline-flex;align-items:center;gap:5px}
 .scope-legend-inline i{width:12px;height:2px;background:var(--cobalt);display:inline-block}
 .scope-legend-inline i.green{background:var(--green)}
 .scope-legend-inline i.red{background:var(--red)}
 
-/* Lab 2 — norm inspector */
+/* Lab 1 — norm inspector */
 .norm-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(250px,.75fr);gap:15px}
 .norm-left{min-width:0}
 .tensor-head{
   display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
-  font-family:var(--mono);font-size:.53rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);
+  font-family:var(--mono);font-size:0.907rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);
   margin-bottom:7px;
 }
 .tensor-head b{color:var(--ink);font-weight:500}
@@ -731,39 +731,39 @@ input[type="range"]::-moz-range-thumb{
 .tensor-stack{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .tensor-slice{border:1px solid var(--line);background:#fbfcfa;padding:5px}
 .tensor-slice .ts-label{
-  font-family:var(--mono);font-size:.49rem;color:var(--faint);display:flex;justify-content:space-between;margin-bottom:3px;
+  font-family:var(--mono);font-size:0.907rem;color:var(--faint);display:flex;justify-content:space-between;margin-bottom:3px;
 }
 .tensor-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:1px}
 .tcell{
   aspect-ratio:1;background:var(--white);border:1px solid rgba(23,27,32,.06);
   display:flex;align-items:center;justify-content:center;
-  font-family:var(--mono);font-size:.42rem;color:rgba(23,27,32,.5);
+  font-family:var(--mono);font-size:0.907rem;color:rgba(23,27,32,.5);
   transition:background .2s,box-shadow .2s,color .2s;
   min-width:0;overflow:hidden;
 }
 .tcell.hl{background:rgba(27,94,158,.16);box-shadow:inset 0 0 0 1px rgba(27,94,158,.4);color:var(--ink)}
 .tcell.hl-row{background:rgba(198,123,20,.16);box-shadow:inset 0 0 0 1px rgba(198,123,20,.4);color:var(--ink)}
 .tcell.dim{opacity:.38}
-.tensor-note{font-family:var(--mono);font-size:.5rem;line-height:1.6;color:var(--faint);margin-top:6px}
+.tensor-note{font-family:var(--mono);font-size:0.907rem;line-height:1.6;color:var(--faint);margin-top:6px}
 .norm-side{border:1px solid var(--line);padding:12px;min-width:0}
-.norm-side .ns-title{font-family:var(--mono);font-size:.52rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
-.norm-formula{font-size:.8rem;line-height:1.6;min-height:52px;margin-bottom:8px;overflow-x:auto}
+.norm-side .ns-title{font-family:var(--mono);font-size:0.907rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.norm-formula{font-size:0.95rem;line-height:1.6;min-height:52px;margin-bottom:8px;overflow-x:auto}
 .norm-props{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:9px}
 .norm-prop{background:var(--paper-2);padding:6px 7px}
-.norm-prop .npk{font-family:var(--mono);font-size:.46rem;letter-spacing:.03em;color:var(--muted);display:block}
-.norm-prop .npv{font-family:var(--mono);font-size:.55rem;color:var(--ink);margin-top:2px;display:block}
+.norm-prop .npk{font-family:var(--mono);font-size:0.907rem;letter-spacing:.03em;color:var(--muted);display:block}
+.norm-prop .npv{font-family:var(--mono);font-size:0.907rem;color:var(--ink);margin-top:2px;display:block}
 .norm-jitter{border-top:1px solid var(--line);padding-top:9px}
-.norm-jitter .jlabel{font-family:var(--mono);font-size:.5rem;letter-spacing:.05em;color:var(--muted);display:flex;justify-content:space-between;margin-bottom:2px}
+.norm-jitter .jlabel{font-family:var(--mono);font-size:0.907rem;letter-spacing:.05em;color:var(--muted);display:flex;justify-content:space-between;margin-bottom:2px}
 .jitter-chart{width:100%;height:62px;display:block}
-.norm-slider-row{display:flex;align-items:center;gap:7px;margin:7px 0 9px;font-family:var(--mono);font-size:.52rem;color:var(--muted)}
+.norm-slider-row{display:flex;align-items:center;gap:7px;margin:7px 0 9px;font-family:var(--mono);font-size:0.907rem;color:var(--muted)}
 .norm-slider-row input[type="range"]{flex:1;min-width:0}
 .norm-slider-row output{color:var(--ink);min-width:19px;text-align:right}
-.norm-verdict{font-family:var(--mono);font-size:.51rem;line-height:1.6;color:var(--muted);border-top:1px solid var(--line);padding-top:7px}
+.norm-verdict{font-family:var(--mono);font-size:0.907rem;line-height:1.6;color:var(--muted);border-top:1px solid var(--line);padding-top:7px}
 .norm-verdict b{color:var(--ink)}
 .drift-panel{margin-top:9px;border:1px solid var(--line);padding:8px}
-.drift-panel .dph{font-family:var(--mono);font-size:.5rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.drift-panel .dph{font-family:var(--mono);font-size:0.907rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
 .drift-bars{display:flex;flex-direction:column;gap:4px}
-.drift-bar{display:grid;grid-template-columns:46px minmax(0,1fr) 48px;gap:5px;align-items:center;font-family:var(--mono);font-size:.49rem;color:var(--muted)}
+.drift-bar{display:grid;grid-template-columns:46px minmax(0,1fr) 48px;gap:5px;align-items:center;font-family:var(--mono);font-size:0.907rem;color:var(--muted)}
 .drift-bar .track{height:7px;background:var(--paper-2);position:relative;overflow:hidden}
 .drift-bar .fill{display:block;height:100%;background:var(--cobalt);width:0;transition:width .25s}
 .drift-bar .fill.green{background:var(--green)}
@@ -774,39 +774,39 @@ input[type="range"]::-moz-range-thumb{
 .race-grid{display:grid;grid-template-columns:minmax(0,1fr) 244px;gap:14px}
 .race-stage{border:1px solid var(--line);background:#fbfcfa;padding:6px;min-width:0;position:relative}
 #raceCanvas{display:block;width:100%;height:366px;cursor:crosshair;touch-action:manipulation}
-.race-stage-note{font-family:var(--mono);font-size:.5rem;color:var(--faint);padding:3px 3px 0;display:flex;justify-content:space-between;gap:8px}
+.race-stage-note{font-family:var(--mono);font-size:0.907rem;color:var(--faint);padding:3px 3px 0;display:flex;justify-content:space-between;gap:8px}
 .race-side{display:flex;flex-direction:column;gap:8px;min-width:0}
 .race-controls{border:1px solid var(--line);padding:9px}
 .race-controls .rg-row{display:flex;align-items:center;gap:6px;margin-bottom:6px}
 .race-controls .rg-row:last-child{margin-bottom:0}
-.race-controls label{font-family:var(--mono);font-size:.5rem;color:var(--muted);min-width:37px}
+.race-controls label{font-family:var(--mono);font-size:0.907rem;color:var(--muted);min-width:37px}
 .race-controls input[type="range"]{flex:1;min-width:0}
-.race-controls output{font-family:var(--mono);font-size:.5rem;color:var(--ink);min-width:36px;text-align:right}
+.race-controls output{font-family:var(--mono);font-size:0.907rem;color:var(--ink);min-width:36px;text-align:right}
 .race-buttons{display:flex;flex-wrap:wrap;gap:4px}
-.race-buttons .btn{flex:1;min-width:0;padding:7px 5px;font-size:.52rem}
+.race-buttons .btn{flex:1;min-width:0;padding:7px 5px;font-size:0.907rem}
 .race-score{border:1px solid var(--line);background:#fbfcfa}
 .race-score .rs-head{
   display:flex;justify-content:space-between;padding:6px 8px;border-bottom:1px solid var(--line);
-  font-family:var(--mono);font-size:.49rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);
+  font-family:var(--mono);font-size:0.907rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);
 }
 .race-row{display:grid;grid-template-columns:8px minmax(0,1fr) 48px;gap:5px;align-items:center;padding:5px 8px;border-bottom:1px solid var(--line)}
 .race-row:last-child{border-bottom:0}
 .race-row .dot{width:7px;height:7px;border-radius:50%;display:block}
-.race-row .rn{font-family:var(--mono);font-size:.51rem;color:var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.race-row .rv{font-family:var(--mono);font-size:.52rem;color:var(--ink);text-align:right}
-.race-legend{display:flex;flex-wrap:wrap;gap:8px 12px;font-family:var(--mono);font-size:.51rem;color:var(--muted);padding:7px 8px;border-top:1px solid var(--line)}
+.race-row .rn{font-family:var(--mono);font-size:0.907rem;color:var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.race-row .rv{font-family:var(--mono);font-size:0.907rem;color:var(--ink);text-align:right}
+.race-legend{display:flex;flex-wrap:wrap;gap:8px 12px;font-family:var(--mono);font-size:0.907rem;color:var(--muted);padding:7px 8px;border-top:1px solid var(--line)}
 .race-legend span{display:inline-flex;align-items:center;gap:5px}
 .race-legend i{width:9px;height:2px;display:inline-block}
 .loss-chart{border:1px solid var(--line);background:#fbfcfa;padding:4px 4px 2px}
 #raceLoss{display:block;width:100%;height:92px}
 .decay-compare{border:1px solid var(--line);padding:8px;background:var(--white)}
-.decay-compare .dch{font-family:var(--mono);font-size:.49rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
-.decay-row{display:grid;grid-template-columns:47px minmax(0,1fr) 39px;gap:4px;align-items:center;font-family:var(--mono);font-size:.48rem;color:var(--muted);margin-bottom:4px}
+.decay-compare .dch{font-family:var(--mono);font-size:0.907rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+.decay-row{display:grid;grid-template-columns:47px minmax(0,1fr) 39px;gap:4px;align-items:center;font-family:var(--mono);font-size:0.907rem;color:var(--muted);margin-bottom:4px}
 .decay-row .dtrack{height:6px;background:var(--paper-2);overflow:hidden}
 .decay-row .dfill{display:block;height:100%;background:var(--red);width:0;transition:width .25s}
 .decay-row .dfill.green{background:var(--green)}
 .decay-row b{text-align:right;color:var(--ink);font-weight:500}
-.decay-note{font-family:var(--mono);font-size:.47rem;line-height:1.55;color:var(--faint);margin-top:4px}
+.decay-note{font-family:var(--mono);font-size:0.907rem;line-height:1.55;color:var(--faint);margin-top:4px}
 
 /* Lab 4 — schedule */
 .sched-grid{display:grid;grid-template-columns:minmax(0,1fr) 232px;gap:14px}
@@ -819,19 +819,19 @@ input[type="range"]::-moz-range-thumb{
 .sched-controls{border:1px solid var(--line);padding:9px}
 .sched-controls .rg-row{display:flex;align-items:center;gap:6px;margin-bottom:6px}
 .sched-controls .rg-row:last-child{margin-bottom:0}
-.sched-controls label{font-family:var(--mono);font-size:.5rem;color:var(--muted);min-width:46px}
+.sched-controls label{font-family:var(--mono);font-size:0.907rem;color:var(--muted);min-width:46px}
 .sched-controls input[type="range"]{flex:1;min-width:0}
-.sched-controls output{font-family:var(--mono);font-size:.5rem;color:var(--ink);min-width:34px;text-align:right}
+.sched-controls output{font-family:var(--mono);font-size:0.907rem;color:var(--ink);min-width:34px;text-align:right}
 .sched-kpis{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--line);background:#fbfcfa}
 .sched-kpi{padding:6px 7px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
 .sched-kpi:nth-child(2n){border-right:0}
 .sched-kpi:nth-last-child(-n+2){border-bottom:0}
-.sched-kpi .sk{font-family:var(--mono);font-size:.45rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);display:block}
-.sched-kpi .sv{font-family:var(--mono);font-size:.72rem;color:var(--ink);margin-top:1px;display:block}
+.sched-kpi .sk{font-family:var(--mono);font-size:0.907rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);display:block}
+.sched-kpi .sv{font-family:var(--mono);font-size:0.937rem;color:var(--ink);margin-top:1px;display:block}
 .sched-kpi .sv.red{color:var(--red)}
 .sched-kpi .sv.green{color:var(--green)}
 .sched-kpi .sv.amber{color:var(--amber)}
-.sched-msg{border:1px solid var(--line);padding:7px 8px;font-family:var(--mono);font-size:.49rem;line-height:1.6;color:var(--muted);background:var(--white)}
+.sched-msg{border:1px solid var(--line);padding:7px 8px;font-family:var(--mono);font-size:0.907rem;line-height:1.6;color:var(--muted);background:var(--white)}
 .sched-msg b{color:var(--ink)}
 .sched-msg.bad{border-color:rgba(200,62,50,.3);background:var(--red-soft)}
 .sched-msg.good{border-color:rgba(20,125,92,.28);background:var(--green-soft)}
@@ -843,63 +843,63 @@ input[type="range"]::-moz-range-thumb{
 .code-shell{background:var(--code);border:1px solid var(--code);margin:25px 0;overflow:hidden}
 .code-head{
   display:flex;align-items:center;justify-content:space-between;gap:12px;
-  padding:9px 13px;border-bottom:1px solid rgba(255,255,255,.1);
-  font-family:var(--mono);font-size:.55rem;letter-spacing:.08em;text-transform:uppercase;color:#8d97a3;
+  padding:9px 13px;border-bottom:1px solid rgba(255,255,255,.12);
+  font-family:var(--mono);font-size:0.907rem;letter-spacing:.08em;text-transform:uppercase;color:#b4bec9;
 }
 .code-head .dots{display:flex;gap:4px;margin-right:3px}
 .code-head .dots i{width:6px;height:6px;border-radius:50%;background:#3d444e;display:block}
 .code-head .dots i:first-child{background:#b5544c}
-.code-tabs{display:flex;flex-wrap:wrap;gap:0;border-bottom:1px solid rgba(255,255,255,.1);background:#191d23}
+.code-tabs{display:flex;flex-wrap:wrap;gap:0;border-bottom:1px solid rgba(255,255,255,.12);background:#191d23}
 .code-tab{
   appearance:none;border:0;border-right:1px solid rgba(255,255,255,.08);
-  background:transparent;color:#8d97a3;font-family:var(--mono);font-size:.57rem;
+  background:transparent;color:#b0bac5;font-family:var(--mono);font-size:0.91rem;
   padding:8px 12px;cursor:pointer;letter-spacing:.03em;transition:background .16s,color .16s;
 }
-.code-tab:hover{color:#cfd8e0;background:rgba(255,255,255,.04)}
-.code-tab.active{color:#cfe6ff;background:#20262e;box-shadow:inset 0 -2px 0 #5a9bd4}
+.code-tab:hover{color:#e2e9f0;background:rgba(255,255,255,.05)}
+.code-tab.active{color:#d8ecff;background:#20262e;box-shadow:inset 0 -2px 0 #5a9bd4}
 .code-panel{display:none}
 .code-panel.active{display:block}
 .code-panel pre{
   margin:0;padding:15px 16px 17px;overflow-x:auto;
-  font-family:var(--mono);font-size:.72rem;line-height:1.75;color:#d9e2ea;
+  font-family:var(--mono);font-size:0.937rem;line-height:1.75;color:#e0e8f0;
   tab-size:4;
 }
-.code-panel pre .cm{color:#6f7c89}
-.code-panel pre .kw{color:#8db6dd}
-.code-panel pre .fn{color:#c9a6e0}
-.code-panel pre .st{color:#9bd19b}
-.code-panel pre .nm{color:#e2c08d}
-.code-panel pre .op{color:#9ecbca}
+.code-panel pre .cm{color:#9aa8b6}
+.code-panel pre .kw{color:#93c0ea}
+.code-panel pre .fn{color:#d2b1ea}
+.code-panel pre .st{color:#a4dca4}
+.code-panel pre .nm{color:#ebd09d}
+.code-panel pre .op{color:#a8dad9}
 .code-panel pre .hi{background:rgba(198,123,20,.18);display:inline-block;width:100%}
 .copy-btn{
-  border:1px solid rgba(255,255,255,.18);background:transparent;color:#a9b3bd;
-  font-family:var(--mono);font-size:.52rem;padding:3px 7px;cursor:pointer;border-radius:2px;
+  border:1px solid rgba(255,255,255,.24);background:transparent;color:#c8d1da;
+  font-family:var(--mono);font-size:0.907rem;padding:3px 7px;cursor:pointer;border-radius:2px;
 }
-.copy-btn:hover{color:#fff;border-color:rgba(255,255,255,.4)}
+.copy-btn:hover{color:#fff;border-color:rgba(255,255,255,.5)}
 .code-note{
-  padding:9px 14px;border-top:1px solid rgba(255,255,255,.1);
-  font-size:.68rem;line-height:1.65;color:#94a0ab;
+  padding:9px 14px;border-top:1px solid rgba(255,255,255,.12);
+  font-size:0.93rem;line-height:1.65;color:#bfc9d3;
 }
 .code-note b{color:#e3eaf0}
 .pitfall-table td:first-child{width:24%}
 .severity{
-  display:inline-block;font-family:var(--mono);font-size:.49rem;letter-spacing:.05em;
+  display:inline-block;font-family:var(--mono);font-size:0.907rem;letter-spacing:.05em;
   padding:2px 5px;border:1px solid currentColor;border-radius:2px;white-space:nowrap;
 }
 .severity.critical{color:var(--red);background:var(--red-soft)}
 .severity.high{color:var(--amber);background:var(--amber-soft)}
 .severity.medium{color:var(--cobalt);background:var(--cobalt-soft)}
 .diag-table{min-width:760px}
-.diag-table td{font-size:.74rem}
+.diag-table td{font-size:0.94rem}
 .diag-table td:first-child{font-weight:600;color:var(--ink);width:17%}
-.diag-action{font-family:var(--mono);font-size:.66rem;line-height:1.55;color:var(--cobalt)}
+.diag-action{font-family:var(--mono);font-size:0.927rem;line-height:1.55;color:var(--cobalt)}
 .summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:22px 0}
 .summary-card{background:var(--white);border:1px solid var(--line);border-top:2px solid var(--cobalt);padding:15px 16px}
 .summary-card.green{border-top-color:var(--green)}
 .summary-card.red{border-top-color:var(--red)}
 .summary-card.amber{border-top-color:var(--amber)}
-.summary-card h3{margin:0 0 6px;font-size:.96rem;letter-spacing:-.01em}
-.summary-card p{font-size:.74rem;line-height:1.68;margin:0;color:var(--muted)}
+.summary-card h3{margin:0 0 6px;font-size:0.96rem;letter-spacing:-.01em}
+.summary-card p{font-size:0.94rem;line-height:1.68;margin:0;color:var(--muted)}
 .summary-card b{color:var(--ink)}
 
 /* ============================================================
@@ -909,13 +909,13 @@ input[type="range"]::-moz-range-thumb{
 .footer-inner{max-width:var(--max);margin:0 auto;padding:36px 24px 44px}
 .footer-top{display:flex;align-items:flex-start;justify-content:space-between;gap:40px;flex-wrap:wrap}
 .footer-brand{font-family:var(--serif);font-size:1.35rem;letter-spacing:-.02em;margin:0 0 8px}
-.footer p{font-size:.76rem;line-height:1.7;margin:0;color:var(--muted);max-width:520px}
-.footer-meta{font-family:var(--mono);font-size:.55rem;line-height:1.9;letter-spacing:.05em;color:var(--faint);text-align:right}
+.footer p{font-size:0.944rem;line-height:1.7;margin:0;color:var(--muted);max-width:520px}
+.footer-meta{font-family:var(--mono);font-size:0.907rem;line-height:1.9;letter-spacing:.05em;color:var(--faint);text-align:right}
 .footer-meta b{color:var(--ink);font-weight:500}
 .footer-foot{
   display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;
   margin-top:25px;padding-top:13px;border-top:1px solid var(--line);
-  font-family:var(--mono);font-size:.52rem;letter-spacing:.06em;color:var(--faint);
+  font-family:var(--mono);font-size:0.907rem;letter-spacing:.06em;color:var(--faint);
 }
 .footer-foot a{color:var(--muted)}
 
@@ -965,22 +965,22 @@ input[type="range"]::-moz-range-thumb{
 }
 @media (max-width:760px){
   .topbar-inner{height:50px;padding:0 15px;gap:10px}
-  .brand{font-size:.54rem;letter-spacing:.1em;gap:7px}
-  .brand-mark{width:23px;height:23px;font-size:.86rem}
+  .brand{font-size:0.907rem;letter-spacing:.1em;gap:7px}
+  .brand-mark{width:23px;height:23px;font-size:0.954rem}
   .topnav a{display:none}
-  .print-btn{font-size:.53rem;padding:6px 8px}
+  .print-btn{font-size:0.907rem;padding:6px 8px}
   .hero,.page,.footer-inner{padding-left:16px;padding-right:16px}
   .hero{padding-top:80px;padding-bottom:46px}
   .hero h1{font-size:clamp(2.38rem,10.5vw,3.8rem)}
-  .hero-lede{font-size:.95rem}
+  .hero-lede{font-size:0.96rem}
   .hero-pills{gap:5px}
-  .pill{font-size:.53rem;padding:4px 7px}
+  .pill{font-size:0.907rem;padding:4px 7px}
   .scope{box-shadow:6px 6px 0 #e4e7e0;margin-top:28px}
   #heroScope{height:200px}
   .scope-readouts{flex-direction:column}
   .readout{border-right:0;border-bottom:1px solid var(--line);flex-direction:row;align-items:center;justify-content:space-between;gap:10px;padding:7px 10px}
-  .readout .rl{margin-bottom:0;font-size:.48rem}
-  .readout .rv{font-size:.88rem}
+  .readout .rl{margin-bottom:0;font-size:0.907rem}
+  .readout .rv{font-size:0.955rem}
   .readout small{display:none}
   .anchor-grid{grid-template-columns:1fr}
   .anchor-card{border-right:0!important;border-top:3px solid var(--line)}
@@ -992,10 +992,10 @@ input[type="range"]::-moz-range-thumb{
   .section h2{font-size:clamp(1.8rem,7.6vw,2.6rem)}
   .sec-meta{flex-wrap:wrap;row-gap:4px}
   .sec-meta .line{display:none}
-  .sec-dek{font-size:.93rem}
+  .sec-dek{font-size:0.958rem}
   .formula-label::after{
     content:"↔ 可横向滑动";margin-left:auto;
-    font-size:.48rem;letter-spacing:.02em;color:var(--faint);
+    font-size:0.907rem;letter-spacing:.02em;color:var(--faint);
     text-transform:none;font-weight:400;
   }
   .stat-grid{grid-template-columns:1fr 1fr}
@@ -1005,38 +1005,38 @@ input[type="range"]::-moz-range-thumb{
   .lab{box-shadow:4px 4px 0 #e4e7e0;margin:27px 0}
   .lab-head{padding:9px 11px}
   .lab-body{padding:12px}
-  .lab-head .lt{font-size:.78rem}
+  .lab-head .lt{font-size:0.947rem}
   .scope-display canvas{height:190px}
   .tensor-stack{grid-template-columns:1fr 1fr;gap:5px}
-  .tcell{font-size:.38rem}
+  .tcell{font-size:0.907rem}
   .race-side,.sched-side{grid-template-columns:1fr}
   .race-controls,.decay-compare,.loss-chart,.sched-controls,.sched-toggles,.sched-msg{grid-column:auto}
   #raceCanvas{height:290px}
   .gloss-item{grid-template-columns:84px minmax(0,1fr)}
-  .code-panel pre{font-size:.65rem;padding:12px 11px}
-  .table-wrap table{font-size:.72rem}
-  .fig-head{font-size:.5rem;padding:8px 10px}
+  .code-panel pre{font-size:0.926rem;padding:12px 11px}
+  .table-wrap table{font-size:0.937rem}
+  .fig-head{font-size:0.907rem;padding:8px 10px}
   .fig-body{padding:9px}
   .fig-body .scroll-svg{min-width:640px}
   .footer-meta{text-align:left}
   .scope-controls .ctrl-row{gap:5px}
-  .chip{font-size:.54rem;padding:5px 6px}
-  .tensor-slice .ts-label{font-size:.44rem}
+  .chip{font-size:0.907rem;padding:5px 6px}
+  .tensor-slice .ts-label{font-size:0.907rem}
   .norm-side{padding:9px}
 }
 @media (max-width:430px){
   .hero h1{font-size:2.32rem}
-  .sec-meta{font-size:.51rem;gap:7px}
+  .sec-meta{font-size:0.907rem;gap:7px}
   .sec-meta .en{display:none}
   .pullquote{font-size:1.13rem}
   .scope-readout{display:none}
   .tensor-stack{grid-template-columns:1fr}
-  .tcell{font-size:.5rem}
+  .tcell{font-size:0.907rem}
   .scope-lab-grid{gap:9px}
   .scope-display canvas{height:170px}
   .race-buttons .btn{flex:1 1 40%}
   .sched-kpis{grid-template-columns:1fr 1fr}
-  .code-tab{font-size:.52rem;padding:7px 9px}
+  .code-tab{font-size:0.907rem;padding:7px 9px}
 }
 
 /* ============================================================
@@ -1165,7 +1165,7 @@ input[type="range"]::-moz-range-thumb{
     </div>
     <aside class="hero-note">
       <span class="nlabel">阅读坐标</span>
-      <p>“深度”不是灾难的来源，<br>“每层增益不为 1”才是。</p>
+      <p>深度本身无害，<br>每层增益偏离 1 才会指数失控。</p>
       <small>
         先看信号怎么死，<br>
         再看结构怎么救，<br>
@@ -1182,9 +1182,9 @@ input[type="range"]::-moz-range-thumb{
     </div>
     <div class="scope-body">
       <div class="scope-canvas-wrap">
-        <canvas id="heroScope" width="880" height="258" role="img" aria-label="信号方差从红线的指数爆炸与坍缩，被钴蓝与绿色基线驯服到 1 附近"></canvas>
+        <canvas id="heroScope" width="880" height="258" role="img" aria-label="激活标准差从红线的指数爆炸（每层放大 1.1 倍），被稳定化后的绿色基线控制在 1 附近"></canvas>
         <div class="scope-legend">
-          <span><i></i>失控连乘 1.1<sup>L</sup></span>
+          <span><i></i>失控连乘 · 每层标准差 ×1.1（1.1<sup>L</sup>）</span>
           <span><i class="cobalt"></i>训练目标带 σ = 1</span>
           <span><i class="green"></i>稳定化后 · 保真通道</span>
         </div>
@@ -1192,8 +1192,8 @@ input[type="range"]::-moz-range-thumb{
       <div class="scope-readouts">
         <div class="readout">
           <span class="rl">L60 / UNSTABLE</span>
-          <span class="rv red" id="heroUnstable">1.1<sup>60</sup> ≈ 304</span>
-          <small>任其连乘，指数接管</small>
+          <span class="rv red" id="heroUnstable">σ = 1.1<sup>60</sup> ≈ 304</span>
+          <small>每层 σ ×1.1（方差 ×1.21），指数接管</small>
         </div>
         <div class="readout">
           <span class="rl">L60 / STABILIZED</span>
@@ -1203,7 +1203,7 @@ input[type="range"]::-moz-range-thumb{
         <div class="readout">
           <span class="rl">DIAGNOSIS</span>
           <span class="rv cobalt" id="heroDiag">稳态 · 可训练</span>
-          <small>每层增益被钉在 1 附近</small>
+          <small>每层标准差增益钉在 1 附近</small>
         </div>
       </div>
     </div>
@@ -1213,7 +1213,7 @@ input[type="range"]::-moz-range-thumb{
     <article class="anchor-card">
       <div class="anum">A / 病灶</div>
       <h3>连乘的诅咒</h3>
-      <p>每层 1.1 倍或 0.9 倍，50 层后就是 117 倍或 0.005 倍。方差与梯度共享同一套乘法。</p>
+      <p>每层方差倍率 1.1 或 0.9，50 层后就是 117 倍或 0.005 倍（标准差约 10.8× 或 0.072×）。激活与梯度共享同一套乘法。</p>
     </article>
     <article class="anchor-card">
       <div class="anum">B / 结构</div>
@@ -1278,7 +1278,7 @@ input[type="range"]::-moz-range-thumb{
 
       <p class="lead">
         先把整篇文章的地图摊开。左边是“让信号活着到深层”，右边是“让优化器沿着病态地形稳健走到谷底”。
-        它们不是并列的知识点，而是一条排障顺序：<em>先确认数值健康，再谈收敛速度</em>。
+        两者有严格的排障先后顺序：<em>先确认数值健康，再谈收敛速度</em>。
         如果第 3 层就已经 NaN，讨论 Adam 的 β₂ 没有意义。
       </p>
 
@@ -1394,8 +1394,8 @@ input[type="range"]::-moz-range-thumb{
       <p>
         注意 1.01 这一行：50 层只有 1.64 倍，听起来无伤大雅。但如果网络的最终 logit 是
         800 维向量与 800 维隐层的点积，这个尺度漂移会继续被放大；再叠加 Softmax 与交叉熵，
-        数值问题会在损失端突然现身。稳定性的目标从来不是“看起来还行”，而是
-        <strong>每一层的二阶矩都可预测、可复现</strong>。
+        数值问题会在损失端突然现身。稳定性的工程标准非常具体：
+        <strong>每一层的二阶矩都必须可预测、可复现</strong>。
       </p>
 
       <div class="figure">
@@ -1407,7 +1407,7 @@ input[type="range"]::-moz-range-thumb{
                 <path d="M0,0 L10,5 L0,10 z" fill="#6c747e"></path>
               </marker>
             </defs>
-            <g font-family="SFMono-Regular,Consolas,monospace" font-size="10" fill="#6c747e">
+            <g font-family="SFMono-Regular,Consolas,monospace" font-size="13" fill="#6c747e">
               <text x="22" y="20">h⁽⁰⁾</text><text x="152" y="20">h⁽¹⁾</text><text x="282" y="20">h⁽²⁾</text>
               <text x="412" y="20">h⁽³⁾</text><text x="542" y="20">h⁽⁴⁾</text><text x="672" y="20">h⁽ᴸ⁾</text>
             </g>
@@ -1419,7 +1419,7 @@ input[type="range"]::-moz-range-thumb{
               <rect x="538" y="34" width="88" height="52" fill="#fbeae7" stroke="#c83e32" stroke-width="1.2"></rect>
               <rect x="668" y="34" width="74" height="52" fill="#171b20" stroke="#171b20" stroke-width="1.2"></rect>
             </g>
-            <g font-family="SFMono-Regular,Consolas,monospace" font-size="11" text-anchor="middle">
+            <g font-family="SFMono-Regular,Consolas,monospace" font-size="13.2" text-anchor="middle">
               <text x="62" y="65" fill="#171b20">W⁽¹⁾</text>
               <text x="192" y="65" fill="#1b5e9e">W⁽²⁾</text>
               <text x="322" y="65" fill="#1b5e9e">W⁽³⁾</text>
@@ -1434,11 +1434,11 @@ input[type="range"]::-moz-range-thumb{
               <line x1="496" y1="60" x2="532" y2="60"></line>
               <line x1="626" y1="60" x2="662" y2="60"></line>
             </g>
-            <g font-family="SFMono-Regular,Consolas,monospace" font-size="9" fill="#c67b14" text-anchor="middle">
+            <g font-family="SFMono-Regular,Consolas,monospace" font-size="12.7" fill="#c67b14" text-anchor="middle">
               <text x="124" y="50">×α</text><text x="254" y="50">×α</text><text x="384" y="50">×α</text>
               <text x="514" y="50">×α</text><text x="644" y="50">×α</text>
             </g>
-            <g font-family="SFMono-Regular,Consolas,monospace" font-size="9" fill="#6c747e">
+            <g font-family="SFMono-Regular,Consolas,monospace" font-size="12.7" fill="#6c747e">
               <text x="62" y="105" text-anchor="middle">1.0</text>
               <text x="192" y="105" text-anchor="middle">α</text>
               <text x="322" y="105" text-anchor="middle">α²</text>
@@ -1447,7 +1447,7 @@ input[type="range"]::-moz-range-thumb{
               <text x="705" y="105" text-anchor="middle" fill="#6c747e">αᴸ</text>
             </g>
             <line x1="18" y1="132" x2="742" y2="132" stroke="#d8dcd4" stroke-width="1"></line>
-            <g font-family="SFMono-Regular,Consolas,monospace" font-size="10">
+            <g font-family="SFMono-Regular,Consolas,monospace" font-size="13">
               <text x="18" y="154" fill="#6c747e">α = 1.10 · L = 50 →</text>
               <text x="18" y="171" fill="#c83e32" font-size="14">117.4×</text>
               <text x="250" y="154" fill="#6c747e">α = 0.90 · L = 50 →</text>
@@ -1458,41 +1458,42 @@ input[type="range"]::-moz-range-thumb{
           </svg>
         </div>
         <div class="fig-foot">
-          同一组乘法既作用于前向激活，也作用于反向梯度。所谓“训练不稳定”，首先是一次乘积失控，
-          而不是某个神秘超参数没调好。
+          同一组乘法既作用于前向激活，也作用于反向梯度。训练不稳定的第一现场往往就是这种连乘失控，
+          排查时应先看逐层尺度再动超参数。
         </div>
       </div>
 
       <h3><span class="num">1.2</span>反向传播为什么同病相怜</h3>
       <p>
-        对同一线性层，反向的雅可比就是 \(W^\top\)。若前向方差传递因子是
-        \(\alpha = n_{\text{in}}\operatorname{Var}(W)\)，在输入输出维度相近时，反向的方差因子约为
-        \(\beta = n_{\text{out}}\operatorname{Var}(W)\)。因此损失对第 \(l\) 层激活的梯度
-        \(\partial L / \partial h^{(l)}\) 也以近似相同的速率被连乘：
+        对同一线性层 \(h^{(l)} = W^{(l)} h^{(l-1)}\)，记损失对第 \(l\) 层激活的梯度为
+        \(\delta^{(l)} = \partial L / \partial h^{(l)}\)。反向传播公式是
+        \(\delta^{(l-1)} = (W^{(l)})^\top \delta^{(l)}\)，每个分量
+        \(\delta_j^{(l-1)} = \sum_{i=1}^{n_{\text{out}}} W_{ij}^{(l)} \delta_i^{(l)}\)
+        是对 \(n_{\text{out}}\) 项求和。在零均值、独立假设下，单分量的方差传递与前向完全对称：
       </p>
 
       <div class="formula">
-        <div class="formula-label">BACKWARD NORM / 反向梯度的连乘</div>
+        <div class="formula-label">BACKWARD VARIANCE / 反向梯度的逐层方差传递</div>
         \[
         \begin{aligned}
-        \left\|\frac{\partial L}{\partial h^{(l)}}\right\|
-        &\;\approx\;
-        \left\|\frac{\partial L}{\partial h^{(L)}}\right\|
-        \prod_{k=l+1}^{L} \left\| J_k \right\|\\[4pt]
-        \mathbb{E}\left[\|J_k\|^2\right] &\approx n_{\text{out}}\operatorname{Var}(W_k)
+        \delta_j^{(l-1)} &= \sum_{i=1}^{n_{\text{out}}} W_{ij}^{(l)} \delta_i^{(l)}\\[4pt]
+        \operatorname{Var}\!\left(\delta_j^{(l-1)}\right)
+        &= n_{\text{out}}\,\operatorname{Var}\!\left(W^{(l)}\right)\,\operatorname{Var}\!\left(\delta^{(l)}\right)
         \end{aligned}
         \]
         <p class="formula-note">
-          线性网络里，前向与反向的增益是同一枚硬币的两面。非线性会改变具体系数，
-          但不会改变“逐层相乘”这个结构性事实。
+          前向方差因子是 \(\alpha = n_{\text{in}}\operatorname{Var}(W)\)，反向单分量方差因子是
+          \(\beta = n_{\text{out}}\operatorname{Var}(W)\)。递推 \(L-l\) 层后，梯度方差按
+          \(\prod_{k=l+1}^{L}\beta_k\) 缩放。非线性激活的导数会再乘一个系数，但无法改变“逐层相乘”的结构。
         </p>
       </div>
 
       <p>
         这就解释了一个常见的迷惑现象：<strong>前向看起来正常，梯度却没了</strong>。
         激活值可能因为偏置或残差被撑在合理范围，但梯度在回传时仍要穿过每个权重的雅可比。
-        如果每层把梯度乘 0.9，50 层后只剩 \(0.9^{50} \approx 0.005\)；
-        对顶层有效、对底层几乎为零。底层的 Embedding 或第一层卷积就学不动。
+        如果每层把梯度方差乘 0.9，50 层后方差只剩 \(0.9^{50} \approx 0.005\)（标准差约 \(0.072\)）；
+        若每层标准差本身就乘 0.9，50 层后梯度范数就只剩 \(0.005\)。对顶层有效、对底层几乎为零，
+        底层的 Embedding 或第一层卷积就学不动。
       </p>
 
       <div class="callout red">
@@ -1500,8 +1501,8 @@ input[type="range"]::-moz-range-thumb{
         <p class="callout-title">“每层都只差一点点”，是指数级错误的完美伪装。</p>
         <p>
           \(\alpha = 1.1\) 和 \(\alpha = 0.9\) 在单层看来都“接近 1”，但 50 层后一个变成 117 倍，
-          一个变成 0.005 倍。稳定性不是“平均表现”，而是要求每一层的增益都精确地落在 1 附近，
-          并且在参数更新、分布漂移之后仍然如此。
+          一个变成 0.005 倍。稳定的必要条件是每一层的增益都精确落在 1 附近，
+          并且在参数更新、分布漂移之后仍然保持。
         </p>
       </div>
 
@@ -1520,61 +1521,61 @@ input[type="range"]::-moz-range-thumb{
       </ul>
 
       <p>
-        衡量这种不对称的量是条件数
-        \(\kappa = \lambda_{\max}/\lambda_{\min}\)。神经网络的 Hessian 条件数动辄 \(10^3\) 到 \(10^6\)，
-        而且随训练变化。SGD 的单一全局步长，本质上是在用一把固定刻度的尺子丈量所有方向。
-        后面所有自适应优化器，都是在回答同一个问题：<strong>能不能让每个方向拥有自己的步长？</strong>
+        衡量这种各向异性曲率的指标，是 <strong>Hessian 矩阵（损失对参数的二阶偏导矩阵 \(H_{ij}=\partial^2 L/\partial w_i\partial w_j\)）的条件数</strong>
+        \(\kappa = \lambda_{\max}/\lambda_{\min}\)：它的特征值刻画损失面沿各主轴的弯曲程度，\(\lambda_{\max}\) 对应最陡的峡谷壁，\(\lambda_{\min}\) 对应最平缓的谷底方向，比值 \(\kappa\) 越大，等高线就被压得越狭长。神经网络的 Hessian 条件数动辄 \(10^3\) 到 \(10^6\)，且会随训练阶段动态变化。
+        SGD 只带一个全局步长 \(\eta\)，被迫迁就最陡方向。后面所有自适应优化器都在回答同一个问题：<strong>能不能让每个方向拥有自己的步长？</strong>
       </p>
 
       <div class="figure">
         <div class="fig-head"><span><b>FIG 1.2</b> / 病态峡谷与同一学习率</span><span>ILL-CONDITIONED QUADRATIC</span></div>
         <div class="fig-body">
-          <svg viewBox="0 0 760 230" role="img" aria-label="狭长椭圆等高线与梯度下降的之字形轨迹，陡方向震荡，缓方向缓慢前进">
+          <svg viewBox="0 0 760 232" role="img" aria-label="狭长水平椭圆等高线与梯度下降沿陡峭短轴上下之字形震荡、沿平缓长轴缓慢靠近中心的轨迹">
             <defs>
               <marker id="arw2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
                 <path d="M0,0 L10,5 L0,10 z" fill="#c83e32"></path>
               </marker>
-              <linearGradient id="valley" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0" stop-color="#f6f7f4"></stop>
-                <stop offset=".55" stop-color="#e7eff7"></stop>
-                <stop offset="1" stop-color="#d6e5f2"></stop>
-              </linearGradient>
             </defs>
             <rect x="12" y="18" width="480" height="190" fill="#fbfcfa" stroke="#d8dcd4"></rect>
-            <g fill="none" stroke="#1b5e9e" stroke-opacity=".36">
-              <ellipse cx="250" cy="113" rx="204" ry="22"></ellipse>
-              <ellipse cx="250" cy="113" rx="168" ry="18"></ellipse>
-              <ellipse cx="250" cy="113" rx="128" ry="14"></ellipse>
-              <ellipse cx="250" cy="113" rx="84" ry="9"></ellipse>
-              <ellipse cx="250" cy="113" rx="36" ry="4"></ellipse>
+            <!-- 坐标主轴虚线 -->
+            <line x1="28" y1="113" x2="476" y2="113" stroke="#d8dcd4" stroke-width="1" stroke-dasharray="3 3"></line>
+            <line x1="250" y1="28" x2="250" y2="196" stroke="#d8dcd4" stroke-width="1" stroke-dasharray="3 3"></line>
+            <!-- 狭长椭圆等高线：长轴水平(缓方向 λmin)，短轴垂直(陡方向 λmax) -->
+            <g fill="none" stroke="#1b5e9e" stroke-opacity=".38" stroke-width="1.1">
+              <ellipse cx="250" cy="113" rx="204" ry="52"></ellipse>
+              <ellipse cx="250" cy="113" rx="164" ry="42"></ellipse>
+              <ellipse cx="250" cy="113" rx="124" ry="31"></ellipse>
+              <ellipse cx="250" cy="113" rx="82" ry="20"></ellipse>
+              <ellipse cx="250" cy="113" rx="40" ry="10"></ellipse>
             </g>
-            <path d="M68 60 L 205 58 L 149 64 L 247 66 L 219 69 L 261 71 L 247 74 L 266 76 L 258 79 L 268 81 L 263 84 L 269 86 L 266 89 L 269 91 L 267 94 L 269 97 L 268 100 L 269 104 L 269 108"
-                  fill="none" stroke="#c83e32" stroke-width="1.6" marker-end="url(#arw2)"></path>
-            <g font-family="SFMono-Regular,Consolas,monospace" font-size="9" fill="#6c747e">
-              <text x="62" y="47">start</text>
-              <text x="262" y="120">min</text>
-              <text x="20" y="200">陡方向 (λmax)</text>
-              <text x="150" y="200">→ 震荡</text>
-              <text x="330" y="200">缓方向 (λmin) → 龟速</text>
+            <!-- 从外椭圆内正确起点 (86, 82) 出发，沿短轴(y方向，陡方向)上下折返，沿长轴(x方向，缓方向)缓慢逼近 (250, 113) -->
+            <path d="M 86 82 L 106 140 L 124 89 L 141 134 L 157 94 L 171 129 L 184 99 L 196 125 L 207 103 L 217 121 L 226 106 L 234 118 L 241 109 L 246 115"
+                  fill="none" stroke="#c83e32" stroke-width="1.75" stroke-linejoin="round" marker-end="url(#arw2)"></path>
+            <circle cx="86" cy="82" r="3.5" fill="#c83e32"></circle>
+            <circle cx="250" cy="113" r="3.5" fill="#147d5c"></circle>
+            <g font-family="SFMono-Regular,Consolas,monospace" font-size="12.5" fill="#565e68">
+              <text x="64" y="69" fill="#c83e32">start</text>
+              <text x="257" y="128" fill="#147d5c">min</text>
+              <text x="22" y="198">y 陡方向 (λmax) → 上下震荡</text>
+              <text x="268" y="198">x 缓方向 (λmin) → 缓慢右移</text>
             </g>
-            <g font-family="SFMono-Regular,Consolas,monospace" font-size="9" fill="#6c747e">
-              <text x="516" y="42">κ = λmax / λmin</text>
-              <rect x="516" y="52" width="220" height="1" fill="#171b20"></rect>
-              <text x="516" y="74" fill="#c83e32" font-size="13">10³ – 10⁶</text>
-              <text x="516" y="90" fill="#6c747e">典型深层网络 Hessian 条件数</text>
-              <rect x="516" y="104" width="118" height="5" fill="#c83e32"></rect>
-              <rect x="634" y="104" width="102" height="5" fill="#d8dcd4"></rect>
-              <text x="516" y="124" fill="#6c747e">λmax（陡）</text>
-              <text x="634" y="124" fill="#6c747e">λmin（缓）</text>
-              <text x="516" y="152" fill="#171b20">SGD 的困境：</text>
-              <text x="516" y="168" fill="#6c747e">η 受 λmax 限制，</text>
-              <text x="516" y="184" fill="#6c747e">在 λmin 方向进展极慢。</text>
-              <text x="516" y="204" fill="#147d5c">→ 需要逐坐标步长</text>
+            <g font-family="SFMono-Regular,Consolas,monospace" font-size="12.5" fill="#565e68">
+              <text x="512" y="42" fill="#171b20">κ = λmax / λmin</text>
+              <rect x="512" y="52" width="224" height="1" fill="#171b20"></rect>
+              <text x="512" y="74" fill="#c83e32" font-size="13.5">10³ – 10⁶</text>
+              <text x="512" y="92" fill="#565e68">典型深层网络 Hessian 条件数</text>
+              <rect x="512" y="106" width="122" height="5" fill="#c83e32"></rect>
+              <rect x="634" y="106" width="102" height="5" fill="#d8dcd4"></rect>
+              <text x="512" y="126" fill="#565e68">λmax（陡）</text>
+              <text x="634" y="126" fill="#565e68">λmin（缓）</text>
+              <text x="512" y="152" fill="#171b20">SGD 的困境：</text>
+              <text x="512" y="169" fill="#565e68">η 受 λmax 上限约束，</text>
+              <text x="512" y="186" fill="#565e68">在 λmin 方向进展极慢。</text>
+              <text x="512" y="206" fill="#147d5c">→ 需要逐坐标自适应步长</text>
             </g>
           </svg>
         </div>
         <div class="fig-foot">
-          陡峭方向要求小步长，平坦方向要求大步长。单一学习率无法同时满足，轨迹便呈现经典之字形。
+          陡峭短轴要求小步长，平缓长轴要求大步长。单一学习率无法同时满足，轨迹便沿短轴上下折返、沿长轴缓慢爬行。
           这个几何图像会在实验三里被真实渲染出来。
         </div>
       </div>
@@ -1675,20 +1676,24 @@ input[type="range"]::-moz-range-thumb{
       </div>
 
       <p>
-        因此每经过一个 ReLU，方差（在保持零均值近似下）直接腰斩。为了抵消这个 \(1/2\)，
-        Kaiming 初始化把权重方差翻倍：
+        注意一个常被含糊带过的细节：\(\operatorname{ReLU}(z)\) 非负，其均值不再为 0，方差本身其实是
+        \(\operatorname{Var}(\operatorname{ReLU}(z)) = \left(\frac{1}{2} - \frac{1}{2\pi}\right)\sigma^2 \approx 0.341\sigma^2\)，
+        并非 \(\frac{1}{2}\sigma^2\)。之所以推导中仍直接用二阶矩 \(\mathbb{E}[\operatorname{ReLU}(z)^2]=\frac{1}{2}\sigma^2\)，
+        是因为<strong>下一层的权重 \(W^{(l+1)}\) 满足零均值且与输入独立</strong>：
+        \(\operatorname{Var}(W_{ij} a_j) = \mathbb{E}[W_{ij}^2]\mathbb{E}[a_j^2] - (\mathbb{E}[W_{ij}]\mathbb{E}[a_j])^2 = \operatorname{Var}(W_{ij})\,\mathbb{E}[a_j^2]\)，
+        权重零均值严格消去了激活的均值交叉项。为了抵消这个 \(1/2\) 的二阶矩系数，Kaiming 初始化把权重方差翻倍：
       </p>
 
       <div class="formula">
-        <div class="formula-label">KAIMING / HE INITIALIZATION (ReLU, fan-out 忽略)</div>
+        <div class="formula-label">KAIMING / HE INITIALIZATION (ReLU, fan-in)</div>
         \[
         \operatorname{Var}(W) = \frac{2}{n_{\text{in}}}
         \qquad\Longleftrightarrow\qquad
         W_{ij} \sim \mathcal{N}\!\left(0,\; \frac{2}{n_{\text{in}}}\right)
         \]
         <p class="formula-note">
-          代入前向增益：\(n_{\text{in}} \cdot \frac{2}{n_{\text{in}}} \cdot \frac{1}{2} = 1\)。
-          那个因子 2 不是经验常数，而是 ReLU 的“半波整流税”。PyTorch 的
+          代入下一层前向方差：\(n_{\text{in}} \cdot \frac{2}{n_{\text{in}}} \cdot \frac{1}{2}\operatorname{Var}(z) = \operatorname{Var}(z)\)。
+          系数 2 源于 ReLU 截断负半轴带来的 \(1/2\) 二阶矩折损。PyTorch 的
           <code>kaiming_normal_(w, nonlinearity="relu")</code> 自带这个补偿。
         </p>
       </div>
@@ -1730,7 +1735,7 @@ input[type="range"]::-moz-range-thumb{
         <b>工程细节：</b>PyTorch 的 <code>nn.Linear</code> 默认使用 Kaiming-uniform（\(a=\sqrt{5}\)）初始化，
         这会让权重方差接近 \(1/(3n_{\text{in}})\) 的量级；<code>nn.Conv2d</code> 也是类似。
         如果你直接把自定义 MLP 堆深，却不重设初始化，默认值未必匹配你的激活函数与归一化位置。
-        显式初始化不是“洁癖”，而是可复现性的一部分。
+        显式指定初始化，才能让实验结果可复现。
       </div>
     </section>
 
@@ -1742,7 +1747,7 @@ input[type="range"]::-moz-range-thumb{
         <div class="sec-meta"><span class="no">03</span><span class="en">RESIDUAL CONNECTIONS</span><span class="line"></span><span>THE IDENTITY HIGHWAY</span></div>
         <h2>加一条 <span class="green">+x</span>，<br>梯度就有了高速路。</h2>
         <p class="sec-dek">
-          残差连接不是“让网络更深”的装饰，而是改变了梯度反传的<strong>代数结构</strong>：
+          残差连接改变了梯度反传的<strong>代数结构</strong>：
           每一层的雅可比从 \(J_l\) 变成 \(I + J_l\)。这个恒等项，让梯度可以绕过任意多层非线性，
           直接抵达底层。
         </p>
@@ -1807,58 +1812,82 @@ input[type="range"]::-moz-range-thumb{
       </div>
 
       <p>
-        这正是“梯度高速路”的数学含义：它不是让每个 \(J_l\) 变大，而是让梯度<strong>不必</strong>
-        依赖所有 \(J_l\) 的乘积。深层网络因此可以训练，而不需要每层都精确地保持增益为 1。
-        这也是为什么 ResNet 能把网络从 20 层推到 100+ 层，而普通堆叠会迅速退化。
+        这正是“梯度高速路”的数学含义：残差连接并不依赖放大每个 \(J_l\)，而是让梯度<strong>不必</strong>
+        完全走过所有 \(J_l\) 的连乘。深层网络因此无需把每层增益都调到严格等于 1 也能稳定训练。
+        这也是 ResNet 能把网络从 20 层推到 100+ 层、而普通堆叠会迅速退化的根本原因。
       </p>
 
       <div class="figure">
         <div class="fig-head"><span><b>FIG 3.1</b> / 恒等高速路</span><span>IDENTITY BYPASS vs NONLINEAR BRANCH</span></div>
         <div class="fig-body">
-          <svg viewBox="0 0 760 250" role="img" aria-label="四层残差块，主干水平直通，梯度从顶层沿主干直接回到输入，同时有分支经过非线性">
+          <svg viewBox="0 0 760 250" role="img" aria-label="四层残差块，主干水平直通，每个块 F1 到 F4 从主干分出输入并在对应的加号节点汇合回主干">
             <defs>
               <marker id="arw3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
                 <path d="M0,0 L10,5 L0,10 z" fill="#147d5c"></path>
               </marker>
-              <marker id="arw3b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-                <path d="M0,0 L10,5 L0,10 z" fill="#6c747e"></path>
+              <marker id="arw3b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M0,0 L10,5 L0,10 z" fill="#565e68"></path>
               </marker>
             </defs>
-            <g font-family="SFMono-Regular,Consolas,monospace" font-size="9" fill="#6c747e">
-              <text x="18" y="30">x₀</text><text x="186" y="30">x₁</text><text x="354" y="30">x₂</text>
-              <text x="522" y="30">x₃</text><text x="690" y="30">x₄</text>
+            <g font-family="SFMono-Regular,Consolas,monospace" font-size="12.7" fill="#565e68">
+              <text x="16" y="32">x₀</text><text x="184" y="32">x₁</text><text x="352" y="32">x₂</text>
+              <text x="520" y="32">x₃</text><text x="694" y="32">x₄</text>
             </g>
-            <line x1="34" y1="62" x2="724" y2="62" stroke="#147d5c" stroke-width="2.4"></line>
-            <path d="M724 62 L 716 58 L 716 66 Z" fill="#147d5c"></path>
-            <g font-family="SFMono-Regular,Consolas,monospace" font-size="9" fill="#147d5c">
-              <text x="308" y="52">identity path · 无参数 · 无连乘</text>
+            <!-- 主干高速路 -->
+            <line x1="24" y1="62" x2="732" y2="62" stroke="#147d5c" stroke-width="2.4" marker-end="url(#arw3)"></line>
+            <g font-family="SFMono-Regular,Consolas,monospace" font-size="12.5" fill="#147d5c">
+              <text x="276" y="48">identity path · 无参数 · 无连乘</text>
             </g>
+            <!-- 四个残差块 F1..F4 -->
             <g>
-              <rect x="64" y="104" width="118" height="44" fill="#ffffff" stroke="#6c747e"></rect>
-              <rect x="232" y="104" width="118" height="44" fill="#ffffff" stroke="#6c747e"></rect>
-              <rect x="400" y="104" width="118" height="44" fill="#ffffff" stroke="#6c747e"></rect>
-              <rect x="568" y="104" width="118" height="44" fill="#ffffff" stroke="#6c747e"></rect>
+              <rect x="60" y="106" width="110" height="42" fill="#ffffff" stroke="#565e68"></rect>
+              <rect x="228" y="106" width="110" height="42" fill="#ffffff" stroke="#565e68"></rect>
+              <rect x="396" y="106" width="110" height="42" fill="#ffffff" stroke="#565e68"></rect>
+              <rect x="564" y="106" width="110" height="42" fill="#ffffff" stroke="#565e68"></rect>
             </g>
-            <g font-family="SFMono-Regular,Consolas,monospace" font-size="10" text-anchor="middle" fill="#3b424b">
-              <text x="123" y="131">F₁(x₀)</text><text x="291" y="131">F₂(x₁)</text>
-              <text x="459" y="131">F₃(x₂)</text><text x="627" y="131">F₄(x₃)</text>
+            <g font-family="SFMono-Regular,Consolas,monospace" font-size="13" text-anchor="middle" fill="#353c45">
+              <text x="115" y="132">F₁(x₀)</text><text x="283" y="132">F₂(x₁)</text>
+              <text x="451" y="132">F₃(x₂)</text><text x="619" y="132">F₄(x₃)</text>
             </g>
-            <g stroke="#6c747e" stroke-width="1.1" fill="none" marker-end="url(#arw3b)">
-              <path d="M34 62 L 34 126 L 58 126"></path>
-              <path d="M182 126 L 204 126 L 204 62"></path>
-              <path d="M350 126 L 372 126 L 372 62"></path>
-              <path d="M518 126 L 540 126 L 540 62"></path>
-              <path d="M686 126 L 708 126 L 708 62"></path>
+            <!-- 从主干分出到 F1..F4 的输入箭头，以及 F1..F4 汇合到主干 + 节点的输出箭头 -->
+            <g stroke="#565e68" stroke-width="1.2" fill="none" marker-end="url(#arw3b)">
+              <!-- F1 分支 -->
+              <path d="M 38 62 L 38 127 L 56 127"></path>
+              <path d="M 170 127 L 194 127 L 194 74"></path>
+              <!-- F2 分支 -->
+              <path d="M 210 62 L 210 127 L 224 127"></path>
+              <path d="M 338 127 L 362 127 L 362 74"></path>
+              <!-- F3 分支 -->
+              <path d="M 378 62 L 378 127 L 392 127"></path>
+              <path d="M 506 127 L 530 127 L 530 74"></path>
+              <!-- F4 分支 -->
+              <path d="M 546 62 L 546 127 L 560 127"></path>
+              <path d="M 674 127 L 698 127 L 698 74"></path>
             </g>
-            <g font-family="SFMono-Regular,Consolas,monospace" font-size="9" fill="#c67b14">
-              <text x="208" y="158">+</text><text x="376" y="158">+</text><text x="544" y="158">+</text><text x="712" y="158">+</text>
+            <!-- 分支分出圆点 -->
+            <g fill="#147d5c">
+              <circle cx="38" cy="62" r="2.8"></circle>
+              <circle cx="210" cy="62" r="2.8"></circle>
+              <circle cx="378" cy="62" r="2.8"></circle>
+              <circle cx="546" cy="62" r="2.8"></circle>
+            </g>
+            <!-- 四个 + 汇合圆位于主干与残差支路交汇点 -->
+            <g fill="#faf0dc" stroke="#c67b14" stroke-width="1.4">
+              <circle cx="194" cy="62" r="10"></circle>
+              <circle cx="362" cy="62" r="10"></circle>
+              <circle cx="530" cy="62" r="10"></circle>
+              <circle cx="698" cy="62" r="10"></circle>
+            </g>
+            <g font-family="SFMono-Regular,Consolas,monospace" font-size="14" font-weight="700" text-anchor="middle" fill="#c67b14">
+              <text x="194" y="67">+</text><text x="362" y="67">+</text>
+              <text x="530" y="67">+</text><text x="698" y="67">+</text>
             </g>
             <line x1="18" y1="184" x2="742" y2="184" stroke="#d8dcd4"></line>
-            <g font-family="SFMono-Regular,Consolas,monospace" font-size="10">
-              <text x="18" y="207" fill="#6c747e">反向：</text>
+            <g font-family="SFMono-Regular,Consolas,monospace" font-size="12.8">
+              <text x="18" y="207" fill="#565e68">反向：</text>
               <text x="70" y="207" fill="#147d5c">∂L/∂x₀ = ∂L/∂x₄ · (1 + ∂ΣF/∂x₀)</text>
-              <text x="18" y="226" fill="#6c747e">那个 1 让梯度可以跳过 4 层，甚至 100 层。</text>
-              <text x="430" y="226" fill="#c67b14">残差分支仍贡献方差，需归一化配合。</text>
+              <text x="18" y="227" fill="#565e68">那个 1 让梯度可以跳过 4 层，甚至 100 层。</text>
+              <text x="412" y="227" fill="#c67b14">残差分支仍贡献方差，需归一化配合。</text>
             </g>
           </svg>
         </div>
@@ -1910,9 +1939,10 @@ input[type="range"]::-moz-range-thumb{
       </div>
 
       <div class="note">
-        <b>边界：</b>残差不是免费午餐。Pre-Norm 深层网络存在“深层贡献偏小/表示坍缩”的现象：
-        主干范数随深度增长，而每个分支的相对贡献被稀释。缓解手段包括 LayerScale、
-        深度缩放初始化、以及适度的 Post-Norm 混合结构。训练稳定不等于每一层都在有效学习。
+        <b>边界：</b>残差并非没有代价。Pre-Norm 深层网络容易出现“深层贡献偏小 / 表示坍缩”：
+        主干范数随深度增长，而每个分支的相对增量被稀释。常见缓解方式包括：
+        <strong>LayerScale</strong>（在每个残差分支输出乘以初始化为 \(10^{-4}\sim 10^{-5}\) 的逐通道可学习向量 \(\operatorname{diag}(\lambda_1,\dots,\lambda_D)\)，让深层从近似恒等平稳长出有效映射）、
+        <strong>DeepNorm</strong>（在 Post-Norm 的残差主干上乘深度常数 \(\alpha=(2N)^{1/4}\) 并按 \(\beta=(8N)^{-1/4}\) 缩小分支权重，使千层 Transformer 也能稳定收敛），以及混合 Norm 结构。训练稳定并不自动等于每一层都在有效学习。
       </div>
     </section>
     <!-- ============================================================
@@ -1931,124 +1961,130 @@ input[type="range"]::-moz-range-thumb{
 
       <h3><span class="num">4.1</span>一张图看清三种切片</h3>
       <p>
-        把一批激活写成三维张量 \((B, T, D)\)：批大小 \(B\)、序列长度/空间位置 \(T\)、特征维 \(D\)。
-        对一个样本 \(n\)、位置 \(t\)、特征 \(d\) 的元素 \(x_{n,t,d}\)：
+        把一批序列激活写成三维张量 \((B, T, D)\)：批大小 \(B\)、序列位置（token 数）\(T\)、特征维（隐藏维）\(D\)。
+        对样本 \(n\)、位置 \(t\)、特征 \(d\) 的元素 \(x_{n,t,d}\)：
       </p>
       <ul class="clean">
         <li><strong>BatchNorm</strong> 固定特征 \(d\)，在 \(B \times T\) 上求均值与方差。同一个通道的所有样本、所有位置共享一组统计量。</li>
-        <li><strong>LayerNorm</strong> 固定样本 \(n\)，在 \(T \times D\) 上求均值与方差。每个 token/样本各自归一化，与其他样本无关。</li>
-        <li><strong>RMSNorm</strong> 与 LayerNorm 同样的切片，但不减均值，只用均方根做缩放。</li>
+        <li><strong>LayerNorm</strong> 固定样本 \(n\) 与位置 \(t\)，<strong>逐 token 沿最后一维 \(D\)（特征维）</strong>求均值与方差。每个 token 独立归一化，与其他样本、其他位置以及 padding 都无关（PyTorch 中即 <code>nn.LayerNorm(D)</code> / <code>mean(dim=-1)</code>）。</li>
+        <li><strong>RMSNorm</strong> 与 LayerNorm 同样的逐 token 切片（沿最后一维 \(D\)），但不减均值，只用均方根做缩放。</li>
       </ul>
 
       <div class="figure">
         <div class="fig-head"><span><b>FIG 4.1</b> / 三维张量上的统计切片</span><span>(B, T, D) = (4, 6, 8)</span></div>
         <div class="fig-body">
-          <svg viewBox="0 0 760 246" role="img" aria-label="B乘T乘D张量，BatchNorm沿批次和位置对同一特征求统计，LayerNorm沿单样本的全部特征求统计，RMSNorm同样切片但不减均值">
-            <g font-family="SFMono-Regular,Consolas,monospace" font-size="9" fill="#6c747e">
-              <text x="16" y="18">B = 4 个样本切片</text>
-              <text x="352" y="18">每片 T = 6 行 × D = 8 列</text>
+          <svg viewBox="0 0 760 252" role="img" aria-label="B乘T乘D张量：BatchNorm沿批次和位置对同一特征列求统计；LayerNorm逐token沿单行特征维D求统计；RMSNorm同样逐token沿D但不减均值">
+            <g font-family="SFMono-Regular,Consolas,monospace" font-size="12.5" fill="#565e68">
+              <text x="16" y="18">B = 4 个样本切片（图中叠放 3 片示意）</text>
+              <text x="470" y="18">每片 T = 6 行(token) × D = 8 列(特征)</text>
             </g>
+            <!-- Panel 1: BatchNorm (同一特征列 d，跨 B × T) -->
             <g>
-              <rect x="18" y="32" width="150" height="96" fill="#fbfcfa" stroke="#171b20"></rect>
-              <rect x="42" y="54" width="150" height="96" fill="#f6f7f4" stroke="#171b20"></rect>
-              <rect x="66" y="76" width="150" height="96" fill="#ffffff" stroke="#171b20"></rect>
-            </g>
-            <g stroke="#d8dcd4" stroke-width=".7">
-              <line x1="18" y1="48" x2="168" y2="48"></line><line x1="18" y1="64" x2="168" y2="64"></line>
-              <line x1="18" y1="80" x2="168" y2="80"></line><line x1="18" y1="96" x2="168" y2="96"></line>
-              <line x1="18" y1="112" x2="168" y2="112"></line>
-              <line x1="42" y1="70" x2="192" y2="70"></line><line x1="42" y1="86" x2="192" y2="86"></line>
-              <line x1="42" y1="102" x2="192" y2="102"></line><line x1="42" y1="118" x2="192" y2="118"></line>
-              <line x1="42" y1="134" x2="192" y2="134"></line>
-              <line x1="66" y1="92" x2="216" y2="92"></line><line x1="66" y1="108" x2="216" y2="108"></line>
-              <line x1="66" y1="124" x2="216" y2="124"></line><line x1="66" y1="140" x2="216" y2="140"></line>
-              <line x1="66" y1="156" x2="216" y2="156"></line>
-            </g>
-            <g fill="#1b5e9e" fill-opacity=".17" stroke="#1b5e9e" stroke-width=".8">
-              <rect x="80" y="76" width="17" height="96"></rect>
-              <rect x="56" y="54" width="17" height="96" fill-opacity=".11"></rect>
-              <rect x="32" y="32" width="17" height="96" fill-opacity=".07"></rect>
-            </g>
-            <g font-family="SFMono-Regular,Consolas,monospace" font-size="8" fill="#1b5e9e">
-              <text x="26" y="200">BN：同一特征列，跨 B × T</text>
-            </g>
-            <g transform="translate(244,0)">
-              <rect x="0" y="32" width="150" height="140" fill="#147d5c" fill-opacity=".08" stroke="#147d5c" stroke-width="1.2"></rect>
-              <rect x="24" y="54" width="150" height="140" fill="#147d5c" fill-opacity=".06" stroke="#147d5c" stroke-width=".8"></rect>
-              <rect x="48" y="76" width="150" height="140" fill="#147d5c" fill-opacity=".04" stroke="#147d5c" stroke-width=".6"></rect>
-              <g font-family="SFMono-Regular,Consolas,monospace" font-size="8" fill="#147d5c">
-                <text x="8" y="200">LN：单个样本，跨 T × D</text>
+              <rect x="18" y="34" width="144" height="96" fill="#fbfcfa" stroke="#171b20"></rect>
+              <rect x="42" y="56" width="144" height="96" fill="#f6f7f4" stroke="#171b20"></rect>
+              <rect x="66" y="78" width="144" height="96" fill="#ffffff" stroke="#171b20"></rect>
+              <g stroke="#d8dcd4" stroke-width=".7">
+                <line x1="66" y1="94" x2="210" y2="94"></line><line x1="66" y1="110" x2="210" y2="110"></line>
+                <line x1="66" y1="126" x2="210" y2="126"></line><line x1="66" y1="142" x2="210" y2="142"></line>
+                <line x1="66" y1="158" x2="210" y2="158"></line>
               </g>
-            </g>
-            <g transform="translate(488,0)">
-              <rect x="0" y="32" width="150" height="140" fill="none" stroke="#c67b14" stroke-width="1.2" stroke-dasharray="4 3"></rect>
-              <rect x="24" y="54" width="150" height="140" fill="none" stroke="#c67b14" stroke-width=".8" stroke-dasharray="4 3"></rect>
-              <rect x="48" y="76" width="150" height="140" fill="none" stroke="#c67b14" stroke-width=".6" stroke-dasharray="4 3"></rect>
-              <g font-family="SFMono-Regular,Consolas,monospace" font-size="8" fill="#c67b14">
-                <text x="8" y="200">RMSNorm：同样切片，不减均值</text>
+              <!-- 高亮同一特征列 d=3，穿透三个样本切片 -->
+              <g fill="#1b5e9e" stroke="#1b5e9e" stroke-width="1">
+                <rect x="72" y="34" width="18" height="96" fill-opacity=".10"></rect>
+                <rect x="96" y="56" width="18" height="96" fill-opacity=".14"></rect>
+                <rect x="120" y="78" width="18" height="96" fill-opacity=".24"></rect>
               </g>
+              <text x="16" y="200" font-family="SFMono-Regular,Consolas,monospace" font-size="12.5" fill="#1b5e9e">BN：同特征列 d，跨 B×T</text>
+              <text x="16" y="220" font-family="SFMono-Regular,Consolas,monospace" font-size="12.2" fill="#565e68">依赖 batch 统计</text>
+              <text x="16" y="237" font-family="SFMono-Regular,Consolas,monospace" font-size="12.2" fill="#c83e32">小 B 抖动 / padding 污染</text>
             </g>
-            <g font-family="SFMono-Regular,Consolas,monospace" font-size="8" fill="#6c747e">
-              <text x="18" y="220">依赖 batch 统计</text>
-              <text x="18" y="233" fill="#c83e32">小 B → 抖动 / 变长 → 污染</text>
-              <text x="262" y="220">样本独立</text>
-              <text x="262" y="233" fill="#147d5c">训练 / 推理一致</text>
-              <text x="506" y="220">样本独立 + 省掉中心化</text>
-              <text x="506" y="233" fill="#147d5c">LLaMA / Qwen 标配</text>
+
+            <!-- Panel 2: LayerNorm (单个样本 n、单个位置 t 的整条 D 维行向量) -->
+            <g transform="translate(254,0)">
+              <rect x="0" y="34" width="144" height="96" fill="#fbfcfa" stroke="#68707a"></rect>
+              <rect x="24" y="56" width="144" height="96" fill="#f6f7f4" stroke="#68707a"></rect>
+              <rect x="48" y="78" width="144" height="96" fill="#ffffff" stroke="#171b20"></rect>
+              <g stroke="#d8dcd4" stroke-width=".7">
+                <line x1="48" y1="94" x2="192" y2="94"></line><line x1="48" y1="110" x2="192" y2="110"></line>
+                <line x1="48" y1="126" x2="192" y2="126"></line><line x1="48" y1="142" x2="192" y2="142"></line>
+                <line x1="48" y1="158" x2="192" y2="158"></line>
+              </g>
+              <!-- 高亮单条 token 向量 (b, t, :) -->
+              <rect x="48" y="110" width="144" height="16" fill="#147d5c" fill-opacity=".26" stroke="#147d5c" stroke-width="1.3"></rect>
+              <text x="120" y="122" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="11.5" fill="#147d5c" font-weight="600">(b, t, :) · 沿 D</text>
+              <text x="0" y="200" font-family="SFMono-Regular,Consolas,monospace" font-size="12.5" fill="#147d5c">LN：逐 token 沿特征维 D</text>
+              <text x="0" y="220" font-family="SFMono-Regular,Consolas,monospace" font-size="12.2" fill="#565e68">不跨样本也不跨位置 t</text>
+              <text x="0" y="237" font-family="SFMono-Regular,Consolas,monospace" font-size="12.2" fill="#147d5c">无 padding 污染 / 因果安全</text>
+            </g>
+
+            <!-- Panel 3: RMSNorm (同样逐 token 沿 D，不减均值) -->
+            <g transform="translate(508,0)">
+              <rect x="0" y="34" width="144" height="96" fill="#fbfcfa" stroke="#68707a"></rect>
+              <rect x="24" y="56" width="144" height="96" fill="#f6f7f4" stroke="#68707a"></rect>
+              <rect x="48" y="78" width="144" height="96" fill="#ffffff" stroke="#171b20"></rect>
+              <g stroke="#d8dcd4" stroke-width=".7">
+                <line x1="48" y1="94" x2="192" y2="94"></line><line x1="48" y1="110" x2="192" y2="110"></line>
+                <line x1="48" y1="126" x2="192" y2="126"></line><line x1="48" y1="142" x2="192" y2="142"></line>
+                <line x1="48" y1="158" x2="192" y2="158"></line>
+              </g>
+              <rect x="48" y="110" width="144" height="16" fill="#c67b14" fill-opacity=".22" stroke="#c67b14" stroke-width="1.3" stroke-dasharray="4 3"></rect>
+              <text x="120" y="122" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="11.5" fill="#9a5c08" font-weight="600">(b, t, :) · 无均值</text>
+              <text x="0" y="200" font-family="SFMono-Regular,Consolas,monospace" font-size="12.5" fill="#c67b14">RMSNorm：逐 token 沿 D</text>
+              <text x="0" y="220" font-family="SFMono-Regular,Consolas,monospace" font-size="12.2" fill="#565e68">同切片 + 省掉均值归约</text>
+              <text x="0" y="237" font-family="SFMono-Regular,Consolas,monospace" font-size="12.2" fill="#147d5c">LLaMA / Qwen 标配</text>
             </g>
           </svg>
         </div>
         <div class="fig-foot">
-          图中半透明切片就是参与均值/方差计算的元素集合。BN 的切片跨样本，LN/RMSNorm 的切片留在样本内部。
-          这是后续所有工程差异的源头。
+          图中高亮区域就是参与一次均值/方差计算的元素集合。BN 跨样本与位置 \((B\times T)\)；LN 与 RMSNorm 在 Transformer 中严格只沿单个 token 的特征维 \(D\)（即一条 \((b,t,:)\) 向量）计算，因此天然免疫 padding 污染，也不破坏自回归因果解码。
         </div>
       </div>
 
       <h3><span class="num">4.2</span>三条公式，一处关键差异</h3>
       <div class="formula">
-        <div class="formula-label">BATCHNORM / 固定通道，跨 (N, T)</div>
+        <div class="formula-label">BATCHNORM / 固定通道 d，跨 (B, T)</div>
         \[
         \begin{aligned}
-        \mu_c &= \frac{1}{NT}\sum_{n,t}x_{n,t,c}\\[4pt]
-        \sigma_c^2 &= \frac{1}{NT}\sum_{n,t}\left(x_{n,t,c}-\mu_c\right)^2
+        \mu_d &= \frac{1}{BT}\sum_{n=1}^{B}\sum_{t=1}^{T}x_{n,t,d}\\[4pt]
+        \sigma_d^2 &= \frac{1}{BT}\sum_{n=1}^{B}\sum_{t=1}^{T}\left(x_{n,t,d}-\mu_d\right)^2
         \end{aligned}
         \]
         \[
-        y_{n,t,c}=\gamma_c\,\frac{x_{n,t,c}-\mu_c}{\sqrt{\sigma_c^2+\epsilon}}+\beta_c
+        y_{n,t,d}=\gamma_d\,\frac{x_{n,t,d}-\mu_d}{\sqrt{\sigma_d^2+\epsilon}}+\beta_d
         \]
         <p class="formula-note">
-          训练时用当前 batch 的 \(\mu_c,\sigma_c^2\)，同时用指数移动平均维护 <code>running_mean / running_var</code>；
+          训练时用当前 batch 的 \(\mu_d,\sigma_d^2\)，同时用指数移动平均维护 <code>running_mean / running_var</code>；
           推理时改用 running stats。\(\gamma,\beta\) 是可学习参数，因此 BN 后面的层仍能恢复表达能力。
         </p>
       </div>
 
       <div class="formula">
-        <div class="formula-label">LAYERNORM / 固定样本，跨 (T, D)</div>
+        <div class="formula-label">LAYERNORM / 固定 (n, t)，逐 token 沿特征维 D</div>
         \[
         \begin{aligned}
-        \mu_n &= \frac{1}{TD}\sum_{t,d}x_{n,t,d}\\[4pt]
-        \sigma_n^2 &= \frac{1}{TD}\sum_{t,d}\left(x_{n,t,d}-\mu_n\right)^2
+        \mu_{n,t} &= \frac{1}{D}\sum_{d=1}^{D}x_{n,t,d}\\[4pt]
+        \sigma_{n,t}^2 &= \frac{1}{D}\sum_{d=1}^{D}\left(x_{n,t,d}-\mu_{n,t}\right)^2
         \end{aligned}
         \]
         \[
-        y_{n,t,d}=\gamma_d\,\frac{x_{n,t,d}-\mu_n}{\sqrt{\sigma_n^2+\epsilon}}+\beta_d
+        y_{n,t,d}=\gamma_d\,\frac{x_{n,t,d}-\mu_{n,t}}{\sqrt{\sigma_{n,t}^2+\epsilon}}+\beta_d
         \]
         <p class="formula-note">
-          统计量与 batch 无关。同一个样本单独推理、和另外 63 个样本一起推理，输出完全一样。
-          代价是：即使特征之间尺度差异很大，也被同一个标量 \(\sigma_n\) 一起缩放。
+          统计量既与 batch 中其他样本无关，也与同一条序列的其他位置（包括后续 token 与 padding）无关。
+          这对应 PyTorch 的 <code>nn.LayerNorm(D)</code>（对 <code>dim=-1</code> 归约）。代价是同一 token 内各特征维被同一个标量 \(\sigma_{n,t}\) 缩放，依靠逐特征参数 \(\gamma_d,\beta_d\) 恢复不同通道的尺度差异。
         </p>
       </div>
 
       <div class="formula">
-        <div class="formula-label">RMSNORM / 去掉中心化</div>
+        <div class="formula-label">RMSNORM / 逐 token 沿特征维 D，去掉中心化</div>
         \[
-        \operatorname{RMS}(x_n)=\sqrt{\frac{1}{TD}\sum_{t,d}x_{n,t,d}^{2}},
+        \operatorname{RMS}\!\left(x_{n,t}\right)=\sqrt{\frac{1}{D}\sum_{d=1}^{D}x_{n,t,d}^{2}},
         \qquad
-        y_{n,t,d}=\gamma_d\,\frac{x_{n,t,d}}{\sqrt{\operatorname{RMS}(x_n)^2+\epsilon}}
+        y_{n,t,d}=\gamma_d\,\frac{x_{n,t,d}}{\sqrt{\operatorname{RMS}(x_{n,t})^2+\epsilon}}
         \]
         <p class="formula-note">
-          不减均值，只除以均方根。省掉一次均值归约与减法，却保留了最重要的“尺度归一”。
-          \(\gamma\) 提供逐特征的重缩放自由度。
+          同样逐 token 沿最后一维 \(D\) 计算，对应下文代码里的 <code>x.pow(2).mean(dim=-1, keepdim=True)</code>。
+          不减均值，省掉一次均值归约与减法，保留最关键的“尺度归一”，并由 \(\gamma_d\) 提供逐特征重缩放自由度。
         </p>
       </div>
 
@@ -2167,15 +2203,19 @@ input[type="range"]::-moz-range-thumb{
             <tr><th>维度</th><th>BatchNorm</th><th>LayerNorm</th><th>RMSNorm</th></tr>
           </thead>
           <tbody>
-            <tr><td><strong>统计切片</strong></td><td>跨 \(B\times T\)，每通道</td><td>单样本内 \(T\times D\)</td><td>单样本内 \(T\times D\)</td></tr>
+            <tr><td><strong>统计切片</strong></td><td>跨 \(B\times T\)，每通道 \(d\)</td><td>逐 token \((n,t)\) 沿特征维 \(D\)</td><td>逐 token \((n,t)\) 沿特征维 \(D\)</td></tr>
             <tr><td><strong>依赖 batch size</strong></td><td class="table-bad">是，强依赖</td><td class="table-good">否</td><td class="table-good">否</td></tr>
             <tr><td><strong>训练 / 推理一致</strong></td><td class="table-bad">否（running stats）</td><td class="table-good">是</td><td class="table-good">是</td></tr>
-            <tr><td><strong>变长序列</strong></td><td class="table-bad">不友好（padding 污染）</td><td class="table-good">友好</td><td class="table-good">友好</td></tr>
+            <tr><td><strong>变长序列 / 因果解码</strong></td><td class="table-bad">不友好（padding 污染）</td><td class="table-good">友好（逐 token 独立）</td><td class="table-good">友好（逐 token 独立）</td></tr>
             <tr><td><strong>是否减均值</strong></td><td>是</td><td>是</td><td class="table-bad">否</td></tr>
             <tr><td><strong>典型场景</strong></td><td>CNN / 大 batch 视觉</td><td>Transformer / 通用</td><td>LLaMA / Qwen 等现代 LLM</td></tr>
             <tr><td><strong>额外状态</strong></td><td>running_mean / running_var</td><td>无（仅 γ, β）</td><td>无（仅 γ）</td></tr>
           </tbody>
         </table>
+      </div>
+
+      <div class="note">
+        <b>补一个视觉小 batch 常用选项：GroupNorm。</b>如果做 CNN 检测/分割且显存只够 \(B=2\) 或 \(4\)，把特征通道分成 \(G\) 组（如 \(G=32\)），在单个样本内沿 \((C/G, H, W)\) 做归一化，就是 <strong>GroupNorm</strong>——它介于 LayerNorm（\(G=1\)）和 InstanceNorm（\(G=C\)）之间，既不依赖 batch size，又保留了卷积通道分组的空间统计结构，下文排错表中的“BN 换 GroupNorm 做 A/B”指的正是它。
       </div>
 
       <div class="callout violet">
@@ -2184,16 +2224,15 @@ input[type="range"]::-moz-range-thumb{
         <p>
           Pre-Norm 的残差流范数随深度增长，而每个分支只贡献一个固定尺度的增量，深层 block
           对最终表示的相对影响被稀释；极端情况下会出现表示坍缩、深层几乎学不到东西。
-          这就是 LayerScale（给分支输出乘一个可学习的小系数）、DeepNorm、以及某些混合
-          Post-Norm 结构存在的理由。稳定，不等于每一层都有效。
+          这也是前文提到的 LayerScale、DeepNorm 及混合 Post-Norm 结构存在的理由：稳定只是前提，不自动保证每一层都学到有效表示。
         </p>
       </div>
 
-      <!-- LAB 02 -->
+      <!-- LAB 01 -->
       <div class="lab" id="normLab" aria-labelledby="normLabTitle">
         <div class="lab-head">
           <div>
-            <div class="lk"><b>LAB 02</b><span>INTERACTIVE / TENSOR SLICE INSPECTOR</span></div>
+            <div class="lk"><b>LAB 01</b><span>INTERACTIVE / TENSOR SLICE INSPECTOR</span></div>
             <div class="lt" id="normLabTitle">归一化切片与 Batch 抖动模拟器</div>
           </div>
           <span class="lstatus" id="normStatus"><i></i>BatchNorm · 依赖 batch</span>
@@ -2205,7 +2244,7 @@ input[type="range"]::-moz-range-thumb{
             <button class="chip green" type="button" data-mode="ln">LayerNorm</button>
             <button class="chip amber" type="button" data-mode="rms">RMSNorm</button>
             <span class="tl" style="margin-left:6px">提示</span>
-            <span class="micro">点击任意格子，选择特征列 / 样本</span>
+            <span class="micro">点击任意格子，切换关注的特征列 (BN) 或 token 行 (LN/RMS)</span>
           </div>
 
           <div class="norm-grid">
@@ -2216,16 +2255,16 @@ input[type="range"]::-moz-range-thumb{
               </div>
               <div class="tensor-stack" id="tensorStack" aria-label="可点击的激活张量切片"></div>
               <p class="tensor-note" id="tensorNote">
-                数字为示意激活值。蓝色高亮格参与当前归一化的统计量计算；点击格子可切换关注的特征或样本。
+                数字为示意激活值。蓝色高亮格参与当前归一化的统计量计算；点击格子可切换关注的特征列或单个 token 向量。
               </p>
             </div>
 
             <aside class="norm-side" aria-live="polite">
               <div class="ns-title">STATISTICS &amp; BEHAVIOUR</div>
               <div class="norm-formula" id="normFormulaBox">
-                <div class="nf" data-mode="bn">\(\mu_c=\operatorname{mean}_{\,n,t}\left(x_{n,t,c}\right)\)<br><span class="micro">沿 B×T 求统计</span></div>
-                <div class="nf" data-mode="ln" hidden>\(\mu_n=\operatorname{mean}_{\,t,d}\left(x_{n,t,d}\right)\)<br><span class="micro">沿单样本 T×D 求统计</span></div>
-                <div class="nf" data-mode="rms" hidden>\(\operatorname{RMS}(x_n)=\sqrt{\operatorname{mean}_{\,t,d}\left(x_{n,t,d}^{\,2}\right)}\)<br><span class="micro">不减均值，只按均方根缩放</span></div>
+                <div class="nf" data-mode="bn">\(\mu_d=\operatorname{mean}_{\,n,t}\left(x_{n,t,d}\right)\)<br><span class="micro">固定通道 d，沿 B×T 求统计</span></div>
+                <div class="nf" data-mode="ln" hidden>\(\mu_{n,t}=\operatorname{mean}_{\,d}\left(x_{n,t,d}\right)\)<br><span class="micro">逐 token (n,t)，沿特征维 D 求统计</span></div>
+                <div class="nf" data-mode="rms" hidden>\(\operatorname{RMS}(x_{n,t})=\sqrt{\operatorname{mean}_{\,d}\left(x_{n,t,d}^{\,2}\right)}\)<br><span class="micro">逐 token 沿 D，不减均值只按均方根缩放</span></div>
               </div>
               <div class="norm-props" id="normProps"></div>
 
@@ -2255,22 +2294,22 @@ input[type="range"]::-moz-range-thumb{
 
           <p class="lab-note">
             试试：把 Batch 从 64 拖到 2，BN 的点云迅速摊开，LN/RMSNorm 几乎不动；
-            勾选“新域漂移 · eval()”，BN 的输出整体平移，而样本内归一化保持稳定。
-            这不是说 LN 永远更准，而是说它的<strong>统计量来源不随 batch 改变</strong>。
+            勾选“新域漂移 · eval()”，BN 的输出整体平移，而逐 token 归一化保持稳定。
+            LN/RMSNorm 的核心优势在于<strong>统计量只由当前 token 自身决定，不随 batch 变化</strong>。
           </p>
           <p class="lab-fine">
-            抖动与偏移为固定种子的教学模拟：BN 的均值估计噪声 ~ \(1/\sqrt{BT}\)，LN 的残差抖动为常数；
+            抖动与偏移为固定种子的教学模拟：BN 的均值估计噪声 ~ \(1/\sqrt{BT}\)，LN/RMSNorm 沿 \(D\) 归约，残差抖动与 \(B\) 无关；
             新域漂移模拟一个整体尺度/偏移变化。真实网络还受权重、激活与 padding 影响。
           </p>
           <noscript><p class="lab-noscript">这个实验需要 JavaScript；左侧图例与上方公式仍可阅读。</p></noscript>
         </div>
       </div>
 
-      <!-- LAB 01 -->
+      <!-- LAB 02 -->
       <div class="lab" id="signalLab" aria-labelledby="signalLabTitle">
         <div class="lab-head">
           <div>
-            <div class="lk"><b>LAB 01</b><span>INTERACTIVE / SIGNAL &amp; GRADIENT SCOPE</span></div>
+            <div class="lk"><b>LAB 02</b><span>INTERACTIVE / SIGNAL &amp; GRADIENT SCOPE</span></div>
             <div class="lt" id="signalLabTitle">50 层深网信号 / 梯度传播示波器</div>
           </div>
           <span class="lstatus" id="sigHeadStatus"><i></i>等待测量</span>
@@ -2334,7 +2373,7 @@ input[type="range"]::-moz-range-thumb{
               <div class="scope-kpi"><span class="kl">FINAL σ(h⁽ᴸ⁾)</span><span class="kv" id="sigFinalStd">—</span></div>
               <div class="scope-kpi"><span class="kl">MIN ‖GRAD‖</span><span class="kv" id="sigMinGrad">—</span></div>
               <div class="scope-kpi"><span class="kl">SCAN L / σ / ‖∇‖</span><span class="kv" id="sigScanStd">L=1</span></div>
-              <div class="scope-kpi" style="border-bottom:0"><span class="kl">VERDICT</span><span class="kv" id="sigVerdict" style="font-size:.66rem;line-height:1.45">—</span></div>
+              <div class="scope-kpi" style="border-bottom:0"><span class="kl">VERDICT</span><span class="kv" id="sigVerdict" style="font-size:0.83rem;line-height:1.45">—</span></div>
             </aside>
           </div>
 
@@ -2426,7 +2465,7 @@ input[type="range"]::-moz-range-thumb{
         <div class="fig-head"><span><b>FIG 5.1</b> / 一个 batch 里的两种掩码</span><span>BERNOULLI MASK · INVERTED SCALE</span></div>
         <div class="fig-body">
           <svg viewBox="0 0 760 176" role="img" aria-label="两层神经元之间，部分连接被随机丢弃，存活连接按 1/(1-p) 放大">
-            <g font-family="SFMono-Regular,Consolas,monospace" font-size="9" fill="#6c747e">
+            <g font-family="SFMono-Regular,Consolas,monospace" font-size="12.7" fill="#6c747e">
               <text x="18" y="20">输入层</text><text x="324" y="20">隐藏层（p = 0.4）</text><text x="590" y="20">输出</text>
             </g>
             <g fill="#e7eff7" stroke="#1b5e9e">
@@ -2449,10 +2488,10 @@ input[type="range"]::-moz-range-thumb{
             <g fill="#fbeae7" stroke="#c83e32">
               <circle cx="214" cy="82" r="13"></circle>
             </g>
-            <g font-family="SFMono-Regular,Consolas,monospace" font-size="8" fill="#c83e32">
+            <g font-family="SFMono-Regular,Consolas,monospace" font-size="12.4" fill="#c83e32">
               <text x="248" y="82">丢弃 → 0</text>
             </g>
-            <g font-family="SFMono-Regular,Consolas,monospace" font-size="8" fill="#147d5c">
+            <g font-family="SFMono-Regular,Consolas,monospace" font-size="12.4" fill="#147d5c">
               <text x="129" y="42">× 1/(1−p)</text>
               <text x="129" y="116">× 1/(1−p)</text>
               <text x="248" y="52">存活 → 放大</text>
@@ -2466,10 +2505,10 @@ input[type="range"]::-moz-range-thumb{
               <rect x="390" y="54" width="150" height="26"></rect>
               <rect x="390" y="92" width="150" height="26"></rect>
             </g>
-            <g font-family="SFMono-Regular,Consolas,monospace" font-size="9" fill="#147d5c">
+            <g font-family="SFMono-Regular,Consolas,monospace" font-size="12.7" fill="#147d5c">
               <text x="404" y="71">E[y] = x</text><text x="404" y="109">推理：原样透传</text>
             </g>
-            <g font-family="SFMono-Regular,Consolas,monospace" font-size="8" fill="#6c747e">
+            <g font-family="SFMono-Regular,Consolas,monospace" font-size="12.4" fill="#6c747e">
               <text x="566" y="59">训练：随机子网络</text>
               <text x="566" y="73">≈ 2ⁿ 个共享权集成</text>
               <text x="566" y="96">推理：完整网络</text>
@@ -2952,17 +2991,17 @@ input[type="range"]::-moz-range-thumb{
             <path d="M42 154 L 136 50 C 260 50, 380 76, 500 112 C 570 134, 650 146, 718 149 L 718 154 Z"
                   fill="#c67b14" fill-opacity=".07"></path>
             <line x1="42" y1="149" x2="718" y2="149" stroke="#147d5c" stroke-dasharray="4 3" stroke-width="1"></line>
-            <g font-family="SFMono-Regular,Consolas,monospace" font-size="8" fill="#6c747e">
+            <g font-family="SFMono-Regular,Consolas,monospace" font-size="12.4" fill="#6c747e">
               <text x="42" y="170">0</text><text x="170" y="170">10%</text><text x="306" y="170">25%</text>
               <text x="442" y="170">50%</text><text x="578" y="170">75%</text><text x="706" y="170">100%</text>
               <text x="8" y="53">peak</text><text x="8" y="152">min</text>
             </g>
-            <g font-family="SFMono-Regular,Consolas,monospace" font-size="8">
+            <g font-family="SFMono-Regular,Consolas,monospace" font-size="12.4">
               <text x="64" y="44" fill="#c67b14">warmup</text>
               <text x="250" y="96" fill="#c67b14">cosine decay</text>
               <text x="584" y="140" fill="#147d5c">floor (10%)</text>
             </g>
-            <g font-family="SFMono-Regular,Consolas,monospace" font-size="8" fill="#6c747e">
+            <g font-family="SFMono-Regular,Consolas,monospace" font-size="12.4" fill="#6c747e">
               <text x="42" y="195">早期：曲率陡 + Adam 二阶矩方差大 → 必须小步</text>
               <text x="430" y="195">后期：平滑退火 → 精细落入平坦盆地</text>
             </g>
@@ -3198,8 +3237,10 @@ opt = AdamW(theta, lr=0.1, weight_decay=0.01)
 
 <span class="kw">class</span> <span class="fn">PreNormBlock</span>(nn.Module):
     <span class="cm"># 简化为 FFN-only 残差块；真实 Transformer 再加 attention 分支</span>
-    <span class="kw">def</span> <span class="fn">__init__</span>(self, dim, hidden=4 * dim, dropout=0.0):
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, dim, hidden=<span class="kw">None</span>, dropout=0.0):
         super().__init__()
+        <span class="kw">if</span> hidden <span class="kw">is</span> <span class="kw">None</span>:
+            hidden = 4 * dim
         self.norm = RMSNorm(dim)
         self.ff = nn.Sequential(
             nn.Linear(dim, hidden), nn.GELU(), nn.Dropout(dropout),
@@ -3431,7 +3472,7 @@ model.train()
         </div>
         <div class="summary-card green">
           <h3>03 / 归一化的分野</h3>
-          <p><b>BN 跨 batch，LN/RMS 跨样本。</b>小 batch、变长序列、训练推理一致性，决定了 Transformer 选择 LN/RMSNorm。Pre-Norm 让主干保持干净。</p>
+          <p><b>BN 跨 batch，LN/RMS 逐 token 沿特征维 D。</b>小 batch、变长序列、训练推理一致性，决定了 Transformer 选择 LN/RMSNorm。Pre-Norm 让主干保持干净。</p>
         </div>
         <div class="summary-card amber">
           <h3>04 / 优化器的语义</h3>
@@ -3466,7 +3507,7 @@ model.train()
           <span class="pnum">04</span>
           <div>
             <h3>BN 的问题不是“不准”，而是“统计量来源会变”。</h3>
-            <p>训练用 batch 统计、推理用 running stats；小 batch 噪声、忘记 eval()、变长 padding、新域漂移都会让这两套统计量错位。LN/RMSNorm 用样本内统计避开这一整类问题。</p>
+            <p>训练用 batch 统计、推理用 running stats；小 batch 噪声、忘记 eval()、变长 padding、新域漂移都会让这两套统计量错位。LN/RMSNorm 逐 token 沿最后一维 D 计算统计量，避开这一整类问题。</p>
           </div>
         </div>
         <div class="principle">
@@ -3515,7 +3556,7 @@ model.train()
       </details>
       <details class="quiz">
         <summary>4. BatchNorm 与 LayerNorm 分别在哪个维度上求均值？各带来什么工程后果？</summary>
-        <div class="answer">BN 固定特征通道，在 batch × 空间/序列位置上求统计；依赖 batch size，训练/推理使用不同统计量（running stats），小 batch 与变长序列不稳定。LN 在单个样本的全部特征上求统计；与 batch 无关，训练/推理一致，适合 Transformer。</div>
+        <div class="answer">BN 固定特征通道，在 batch × 空间/序列位置上求统计；依赖 batch size，训练/推理使用不同统计量（running stats），小 batch 与变长序列不稳定。Transformer 中的 LN/RMSNorm 逐 token 沿最后一维 \(D\)（特征维）求统计；与 batch 和序列长度无关，训练/推理一致，适合 Transformer。</div>
       </details>
       <details class="quiz">
         <summary>5. RMSNorm 去掉了减均值，为什么精度损失通常很小？它保留了什么关键性质？</summary>
@@ -3831,7 +3872,7 @@ model.train()
 
     /* y ticks */
     var ticks = [0.1, 1, 10, 100];
-    ctx.font = "9px SFMono-Regular, Consolas, monospace";
+    ctx.font = "11.7px SFMono-Regular, Consolas, monospace";
     ctx.textBaseline = "middle";
     ctx.textAlign = "right";
     for (var i = 0; i < ticks.length; i++) {
@@ -3900,7 +3941,7 @@ model.train()
   }
 
   function drawLabels() {
-    ctx.font = "9px SFMono-Regular, Consolas, monospace";
+    ctx.font = "11.7px SFMono-Regular, Consolas, monospace";
     ctx.textAlign = "left";
     ctx.textBaseline = "top";
     ctx.fillStyle = "#c83e32";
@@ -3979,6 +4020,7 @@ model.train()
   var mode = "bn";
   var selFeature = 3;
   var selSample = 1;
+  var selToken = 2;
   var cells = [];
 
   function mulberry32(a) {
@@ -4059,27 +4101,23 @@ model.train()
     return { mean: mean, std: Math.sqrt(sq / count) };
   }
 
-  function statsForLn(n) {
-    var sum = 0, count = 0;
-    for (var t = 0; t < T; t++) {
-      for (var d = 0; d < D; d++) { sum += values[n][t][d]; count++; }
+  function statsForLn(n, t) {
+    var sum = 0;
+    for (var d = 0; d < D; d++) { sum += values[n][t][d]; }
+    var mean = sum / D, sq = 0, rms = 0;
+    for (var d2 = 0; d2 < D; d2++) {
+      var dv = values[n][t][d2] - mean;
+      sq += dv * dv;
+      rms += values[n][t][d2] * values[n][t][d2];
     }
-    var mean = sum / count, sq = 0, rms = 0;
-    for (var t2 = 0; t2 < T; t2++) {
-      for (var d2 = 0; d2 < D; d2++) {
-        var dv = values[n][t2][d2] - mean;
-        sq += dv * dv;
-        rms += values[n][t2][d2] * values[n][t2][d2];
-      }
-    }
-    return { mean: mean, std: Math.sqrt(sq / count), rms: Math.sqrt(rms / count) };
+    return { mean: mean, std: Math.sqrt(sq / D), rms: Math.sqrt(rms / D) };
   }
 
   function applyHighlight() {
     for (var i = 0; i < cells.length; i++) {
       var c = cells[i];
-      var n = Number(c.dataset.n), d = Number(c.dataset.d);
-      var inSlice = mode === "bn" ? d === selFeature : n === selSample;
+      var n = Number(c.dataset.n), t = Number(c.dataset.t), d = Number(c.dataset.d);
+      var inSlice = mode === "bn" ? d === selFeature : (n === selSample && t === selToken);
       c.classList.toggle("hl", inSlice && mode !== "rms");
       c.classList.toggle("hl-row", inSlice && mode === "rms");
       c.classList.toggle("dim", !inSlice);
@@ -4096,11 +4134,11 @@ model.train()
       sliceLabel.textContent = "高亮：特征 d = " + selFeature + "，跨全部样本 (B×T)";
       tensorNote.textContent = "BN 对每个特征通道独立统计：同一列在所有样本、所有位置上共享一组 μ/σ。点击其他列切换关注通道。";
     } else if (mode === "ln") {
-      sliceLabel.textContent = "高亮：样本 n = " + selSample + "，跨 T×D";
-      tensorNote.textContent = "LN 对每个样本独立统计：该样本的所有 T×D 元素共享一组 μ/σ。点击其他切片切换样本。";
+      sliceLabel.textContent = "高亮：token (n=" + selSample + ", t=" + selToken + ")，逐 token 沿最后一维 D";
+      tensorNote.textContent = "LN 在 Transformer 中逐 token 沿特征维 D 独立统计：当前行 D 个通道共享一组 μ/σ，不跨样本也不跨位置。点击其他行切换 token。";
     } else {
-      sliceLabel.textContent = "高亮：样本 n = " + selSample + "，跨 T×D（不减均值）";
-      tensorNote.textContent = "RMSNorm 与 LN 使用同一切片，但不减均值，只除以均方根。点击其他切片切换样本。";
+      sliceLabel.textContent = "高亮：token (n=" + selSample + ", t=" + selToken + ")，逐 token 沿最后一维 D（不减均值）";
+      tensorNote.textContent = "RMSNorm 与 LN 同样逐 token 沿最后一维 D 统计，但不减均值，只除以均方根。点击其他行切换 token。";
     }
 
     var mean, second, secondLabel;
@@ -4110,14 +4148,14 @@ model.train()
       second = fmt(s.std);
       secondLabel = "σ";
     } else {
-      var l = statsForLn(selSample);
+      var l = statsForLn(selSample, selToken);
       mean = mode === "rms" ? "—（不减）" : fmt(l.mean);
       second = mode === "rms" ? "RMS " + fmt(l.rms) : fmt(l.std);
       secondLabel = mode === "rms" ? "RMS" : "σ";
     }
 
     var props = [
-      ["统计切片", mode === "bn" ? "B×T / 每通道" : "T×D / 每样本"],
+      ["统计切片", mode === "bn" ? "B×T / 每通道" : "D / 每 token"],
       ["依赖 batch", mode === "bn" ? "是" : "否"],
       ["训练 / 推理", mode === "bn" ? "不同 · running stats" : "完全一致"],
       ["变长序列", mode === "bn" ? "不友好" : "友好"],
@@ -4157,8 +4195,8 @@ model.train()
     out.push('<line x1="' + xOf(0).toFixed(1) + '" y1="4" x2="' + xOf(0).toFixed(1) + '" y2="58" stroke="#c83e32" stroke-opacity=".35" stroke-dasharray="3 3"></line>');
     out.push('<line x1="8" y1="' + y0 + '" x2="222" y2="' + y0 + '" stroke="#e1e4dd"></line>');
     out.push('<line x1="8" y1="' + y1 + '" x2="222" y2="' + y1 + '" stroke="#e1e4dd"></line>');
-    out.push('<text x="2" y="10" font-size="7" fill="#6c747e" font-family="monospace">BN</text>');
-    out.push('<text x="2" y="61" font-size="7" fill="#6c747e" font-family="monospace">LN</text>');
+    out.push('<text x="2" y="10" font-size="11.5" fill="#6c747e" font-family="monospace">BN</text>');
+    out.push('<text x="2" y="61" font-size="11.5" fill="#6c747e" font-family="monospace">LN</text>');
 
     for (var i = 0; i < nDots; i++) {
       var bnv = gauss() * bnSpread + (drift ? 1.9 : 0.01);
@@ -4166,8 +4204,8 @@ model.train()
       out.push('<circle cx="' + xOf(bnv).toFixed(1) + '" cy="' + y0 + '" r="1.35" fill="#1b5e9e" fill-opacity=".55"></circle>');
       out.push('<circle cx="' + xOf(lnv).toFixed(1) + '" cy="' + y1 + '" r="1.35" fill="#147d5c" fill-opacity=".6"></circle>');
     }
-    out.push('<text x="' + xOf(-2).toFixed(1) + '" y="59" font-size="6" fill="#959ca4" font-family="monospace" text-anchor="middle">-2σ</text>');
-    out.push('<text x="' + xOf(2).toFixed(1) + '" y="59" font-size="6" fill="#959ca4" font-family="monospace" text-anchor="middle">+2σ</text>');
+    out.push('<text x="' + xOf(-2).toFixed(1) + '" y="59" font-size="11.5" fill="#959ca4" font-family="monospace" text-anchor="middle">-2σ</text>');
+    out.push('<text x="' + xOf(2).toFixed(1) + '" y="59" font-size="11.5" fill="#959ca4" font-family="monospace" text-anchor="middle">+2σ</text>');
     jitterSvg.innerHTML = out.join("");
 
     if (spreadEl) {
@@ -4224,9 +4262,9 @@ model.train()
     stack.addEventListener("click", function (ev) {
       var cell = ev.target && ev.target.closest ? ev.target.closest(".tcell") : null;
       if (!cell) return;
-      var n = Number(cell.dataset.n), d = Number(cell.dataset.d);
+      var n = Number(cell.dataset.n), t = Number(cell.dataset.t), d = Number(cell.dataset.d);
       if (mode === "bn") selFeature = d;
-      else selSample = n;
+      else { selSample = n; selToken = t; }
       refresh();
     });
   }
@@ -4437,7 +4475,7 @@ model.train()
       var x = xOf(l);
       ctx.beginPath(); ctx.moveTo(x, mt); ctx.lineTo(x, H - mb); ctx.stroke();
     }
-    ctx.font = "8px SFMono-Regular, Consolas, monospace";
+    ctx.font = "11.5px SFMono-Regular, Consolas, monospace";
     ctx.textBaseline = "middle";
     ctx.textAlign = "right";
     ctx.fillStyle = "#959ca4";
@@ -5025,7 +5063,7 @@ model.train()
     b.lineWidth = 1;
     b.strokeRect(view.ox, view.oy, view.w, view.h);
     b.fillStyle = "#959ca4";
-    b.font = "8px SFMono-Regular, Consolas, monospace";
+    b.font = "11.5px SFMono-Regular, Consolas, monospace";
     b.textAlign = "center";
     b.textBaseline = "top";
     for (var xt = -2; xt <= 2; xt++) {
@@ -5053,7 +5091,7 @@ model.train()
       b.beginPath();
       b.moveTo(mx, my - 3.5); b.lineTo(mx + 3.5, my); b.lineTo(mx, my + 3.5); b.lineTo(mx - 3.5, my);
       b.closePath(); b.fill();
-      b.font = "7px SFMono-Regular, Consolas, monospace";
+      b.font = "11.5px SFMono-Regular, Consolas, monospace";
       b.textAlign = "left";
       b.textBaseline = "middle";
       b.fillStyle = "rgba(23,27,32,.55)";
@@ -5089,7 +5127,7 @@ model.train()
     ctx.moveTo(x, y - 5); ctx.lineTo(x, y + 5);
     ctx.stroke();
     ctx.fillStyle = "rgba(23,27,32,.62)";
-    ctx.font = "8px SFMono-Regular, Consolas, monospace";
+    ctx.font = "11.5px SFMono-Regular, Consolas, monospace";
     ctx.textAlign = "left";
     ctx.textBaseline = "bottom";
     ctx.fillText("S", x + 6, y - 3);
@@ -5176,7 +5214,7 @@ model.train()
       var yy = mt + (g / 4) * ih;
       lctx.beginPath(); lctx.moveTo(ml, yy); lctx.lineTo(w - mr, yy); lctx.stroke();
     }
-    lctx.font = "7px SFMono-Regular, Consolas, monospace";
+    lctx.font = "11.5px SFMono-Regular, Consolas, monospace";
     lctx.fillStyle = "#959ca4";
     lctx.textAlign = "right";
     lctx.textBaseline = "middle";
@@ -5638,7 +5676,7 @@ model.train()
     ctx.strokeStyle = "rgba(23,27,32,.18)";
     ctx.strokeRect(ml, mt, iw, ih);
 
-    ctx.font = "8px SFMono-Regular, Consolas, monospace";
+    ctx.font = "11.5px SFMono-Regular, Consolas, monospace";
     ctx.fillStyle = "#959ca4";
     ctx.textAlign = "right";
     ctx.textBaseline = "middle";
@@ -5712,7 +5750,7 @@ model.train()
       ctx.beginPath(); ctx.moveTo(sx, mt); ctx.lineTo(sx, mt + ih); ctx.stroke();
       ctx.setLineDash([]);
       ctx.fillStyle = "rgba(200,62,50,.85)";
-      ctx.font = "8px SFMono-Regular, Consolas, monospace";
+      ctx.font = "11.5px SFMono-Regular, Consolas, monospace";
       ctx.textAlign = "left";
       ctx.textBaseline = "top";
       ctx.fillText("dirty batch", Math.min(w - mr - 52, sx + 4), mt + 2);
@@ -5720,7 +5758,7 @@ model.train()
 
     if (sim.diverged) {
       ctx.fillStyle = "#c83e32";
-      ctx.font = "9px SFMono-Regular, Consolas, monospace";
+      ctx.font = "11.7px SFMono-Regular, Consolas, monospace";
       ctx.textAlign = "right";
       ctx.textBaseline = "top";
       ctx.fillText("DIVERGED", w - mr - 4, mt + 2);
@@ -5729,7 +5767,7 @@ model.train()
     ctx.strokeStyle = "rgba(23,27,32,.18)";
     ctx.strokeRect(ml, mt, iw, ih);
 
-    ctx.font = "8px SFMono-Regular, Consolas, monospace";
+    ctx.font = "11.5px SFMono-Regular, Consolas, monospace";
     ctx.fillStyle = "#959ca4";
     ctx.textAlign = "right";
     ctx.textBaseline = "middle";

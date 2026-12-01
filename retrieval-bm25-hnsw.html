@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="从 BM25 的词频饱和、双塔的信息瓶颈、HNSW 的分层贪心，到 IVF-PQ 的压缩算术、RRF 融合与 Cross-Encoder 精排：一篇带五个交互实验的检索系统长篇讲解。">
 <meta name="color-scheme" content="light">
-<title>在十亿页的海图上，铺一条能抵达答案的航线 · 检索与向量索引</title>
+<title>十亿级网页检索与向量索引：BM25、双塔、HNSW、IVF-PQ 与 RRF</title>
 <script>document.documentElement.classList.add("js");</script>
 
 <!-- 唯一外部依赖：KaTeX 0.16.11。离线时公式回退为 LaTeX 源码，页面与全部交互不受影响。 -->
@@ -63,7 +63,7 @@ body{
     repeating-linear-gradient(0deg,rgba(28,35,41,.018) 0 1px,transparent 1px 92px),
     repeating-linear-gradient(90deg,rgba(28,35,41,.018) 0 1px,transparent 1px 92px);
   font-family:var(--sans);
-  font-size:16px;
+  font-size:17px;
   line-height:1.78;
   overflow-x:hidden;
 }
@@ -114,7 +114,7 @@ pre code{white-space:pre;background:none;border:0;padding:0;color:inherit;font-s
 .a-p{color:var(--prussian)}
 .a-c{color:var(--cobalt)}
 .a-b{color:var(--brass)}
-.small{font-size:.86rem}
+.small{font-size:0.954rem}
 
 /* ============================================================
    01 · Chrome: progress, topbar, back-to-top
@@ -141,14 +141,14 @@ pre code{white-space:pre;background:none;border:0;padding:0;color:inherit;font-s
 }
 .brand{
   display:inline-flex;align-items:center;gap:10px;
-  font-family:var(--mono);font-size:.64rem;letter-spacing:.14em;
+  font-family:var(--mono);font-size:0.925rem;letter-spacing:.14em;
   color:var(--ink);text-decoration:none;text-transform:uppercase;white-space:nowrap;
 }
 .brand:hover{color:var(--ink);text-decoration:none}
 .brand-mark{
   width:27px;height:27px;display:grid;place-items:center;flex:none;
   border:1px solid var(--ink);border-radius:50%;position:relative;
-  font-family:var(--serif);font-size:.76rem;font-style:italic;
+  font-family:var(--serif);font-size:0.944rem;font-style:italic;
 }
 .brand-mark::before,.brand-mark::after{
   content:"";position:absolute;background:var(--ink);opacity:.55;
@@ -163,14 +163,14 @@ pre code{white-space:pre;background:none;border:0;padding:0;color:inherit;font-s
 .brand .slash{color:var(--faint)}
 .topnav{display:flex;align-items:center;gap:1px;min-width:0}
 .topnav a{
-  font-family:var(--mono);font-size:.64rem;letter-spacing:.04em;
+  font-family:var(--mono);font-size:0.925rem;letter-spacing:.04em;
   color:var(--muted);text-decoration:none;padding:7px 9px;border-radius:2px;
   white-space:nowrap;transition:color .18s,background .18s;
 }
 .topnav a:hover{color:var(--ink);background:rgba(28,35,41,.045);text-decoration:none}
 .print-btn{
   border:1px solid var(--ink);background:transparent;color:var(--ink);
-  font-family:var(--mono);font-size:.6rem;letter-spacing:.08em;
+  font-family:var(--mono);font-size:0.92rem;letter-spacing:.08em;
   padding:7px 10px;border-radius:2px;cursor:pointer;white-space:nowrap;
   transition:background .18s,color .18s;
 }
@@ -216,7 +216,7 @@ pre code{white-space:pre;background:none;border:0;padding:0;color:inherit;font-s
 .sheet-meta{
   display:flex;align-items:center;justify-content:space-between;gap:14px;
   padding-bottom:14px;margin-bottom:22px;border-bottom:1px solid var(--ink);
-  font-family:var(--mono);font-size:.59rem;letter-spacing:.16em;
+  font-family:var(--mono);font-size:0.917rem;letter-spacing:.16em;
   color:var(--muted);text-transform:uppercase;
 }
 .sheet-meta b{color:var(--vermilion);font-weight:500}
@@ -227,7 +227,7 @@ pre code{white-space:pre;background:none;border:0;padding:0;color:inherit;font-s
 }
 .kicker{
   display:flex;align-items:center;gap:11px;margin-bottom:18px;
-  font-family:var(--mono);font-size:.63rem;letter-spacing:.17em;
+  font-family:var(--mono);font-size:0.924rem;letter-spacing:.17em;
   color:var(--brass);text-transform:uppercase;
 }
 .kicker::before{content:"";width:30px;height:1px;background:var(--brass)}
@@ -252,13 +252,13 @@ pre code{white-space:pre;background:none;border:0;padding:0;color:inherit;font-s
 }
 .hero-lede strong{color:var(--ink)}
 .hero-sub{
-  max-width:600px;font-size:.9rem;line-height:1.85;color:var(--muted);
+  max-width:600px;font-size:0.956rem;line-height:1.85;color:var(--muted);
   padding-top:14px;border-top:1px solid var(--line);
 }
 .ledger{
   list-style:none;margin:20px 0 0;padding:0;
   display:flex;flex-wrap:wrap;gap:6px 16px;
-  font-family:var(--mono);font-size:.61rem;letter-spacing:.09em;
+  font-family:var(--mono);font-size:0.921rem;letter-spacing:.09em;
   color:var(--muted);text-transform:uppercase;
 }
 .ledger li{display:inline-flex;align-items:center;gap:7px}
@@ -272,9 +272,9 @@ pre code{white-space:pre;background:none;border:0;padding:0;color:inherit;font-s
   transform:rotate(.6deg);
 }
 .map-card::after{
-  content:"RETRIEVAL SEA · 12";
+  content:"RETRIEVAL PIPELINE · 12";
   position:absolute;right:12px;top:12px;
-  font-family:var(--mono);font-size:.5rem;letter-spacing:.16em;
+  font-family:var(--mono);font-size:0.907rem;letter-spacing:.16em;
   color:rgba(28,35,41,.46);
 }
 .map-card svg{display:block;width:100%;height:auto}
@@ -294,7 +294,7 @@ pre code{white-space:pre;background:none;border:0;padding:0;color:inherit;font-s
 }
 .hero-caption{
   margin-top:18px;display:flex;justify-content:space-between;gap:14px;
-  font-family:var(--mono);font-size:.58rem;letter-spacing:.1em;
+  font-family:var(--mono);font-size:0.914rem;letter-spacing:.1em;
   color:var(--faint);text-transform:uppercase;
 }
 
@@ -313,7 +313,7 @@ pre code{white-space:pre;background:none;border:0;padding:0;color:inherit;font-s
   padding-right:10px;border-right:1px solid var(--line);
 }
 .toc-label{
-  font-family:var(--mono);font-size:.57rem;letter-spacing:.15em;
+  font-family:var(--mono);font-size:0.91rem;letter-spacing:.15em;
   color:var(--faint);text-transform:uppercase;margin:2px 0 13px;
 }
 .toc-label b{color:var(--vermilion);font-weight:500}
@@ -321,10 +321,10 @@ pre code{white-space:pre;background:none;border:0;padding:0;color:inherit;font-s
 .toc a{
   display:grid;grid-template-columns:26px 1fr;gap:5px;
   padding:5px 8px 5px 9px;border-left:1px solid transparent;
-  font-size:.76rem;line-height:1.45;color:var(--muted);
+  font-size:0.944rem;line-height:1.45;color:var(--muted);
   text-decoration:none;transition:color .18s,background .18s,border-color .18s;
 }
-.toc a .n{font-family:var(--mono);font-size:.55rem;color:var(--faint);padding-top:.15em}
+.toc a .n{font-family:var(--mono);font-size:0.907rem;color:var(--faint);padding-top:.15em}
 .toc a:hover{color:var(--ink);background:rgba(28,35,41,.03);text-decoration:none}
 .toc a.active{
   color:var(--ink);border-left-color:var(--vermilion);
@@ -333,13 +333,13 @@ pre code{white-space:pre;background:none;border:0;padding:0;color:inherit;font-s
 .toc a.active .n{color:var(--vermilion)}
 .toc-sub{display:flex;flex-direction:column;margin:0 0 6px 35px;gap:1px}
 .toc-sub a{
-  padding:2px 0;font-size:.68rem;border:0;background:none!important;
+  padding:2px 0;font-size:0.93rem;border:0;background:none!important;
   color:var(--muted);
 }
 .toc-sub a::before{content:"—";color:var(--faint);margin-right:5px}
 .toc-foot{
   margin-top:20px;padding-top:14px;border-top:1px solid var(--line);
-  font-family:var(--mono);font-size:.55rem;line-height:1.7;
+  font-family:var(--mono);font-size:0.907rem;line-height:1.7;
   letter-spacing:.06em;color:var(--faint);
 }
 .toc-foot b{display:block;color:var(--ink);font-weight:500;letter-spacing:.1em}
@@ -347,11 +347,11 @@ pre code{white-space:pre;background:none;border:0;padding:0;color:inherit;font-s
 .main-col{min-width:0}
 .mobile-toc{
   display:none;margin:0 0 26px;border:1px solid var(--line-2);
-  background:var(--paper);font-size:.8rem;
+  background:var(--paper);font-size:0.95rem;
 }
 .mobile-toc summary{
   cursor:pointer;padding:11px 14px;font-family:var(--mono);
-  font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);
+  font-size:0.923rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);
 }
 .mobile-toc nav{display:flex;flex-direction:column;padding:0 14px 12px}
 .mobile-toc a{padding:5px 0;color:var(--muted);text-decoration:none;border-top:1px dashed var(--line)}
@@ -364,7 +364,7 @@ pre code{white-space:pre;background:none;border:0;padding:0;color:inherit;font-s
 .section-head{padding-top:8px;margin-bottom:30px}
 .plate{
   display:flex;align-items:center;gap:12px;margin-bottom:14px;
-  font-family:var(--mono);font-size:.6rem;letter-spacing:.15em;
+  font-family:var(--mono);font-size:0.92rem;letter-spacing:.15em;
   color:var(--muted);text-transform:uppercase;
 }
 .plate .no{color:var(--vermilion);font-weight:500}
@@ -386,14 +386,14 @@ pre code{white-space:pre;background:none;border:0;padding:0;color:inherit;font-s
   line-height:1.35;letter-spacing:-.01em;margin:38px 0 12px;
 }
 .section h3 .num{
-  font-family:var(--mono);font-size:.66rem;letter-spacing:.06em;
+  font-family:var(--mono);font-size:0.927rem;letter-spacing:.06em;
   color:var(--vermilion);margin-right:7px;vertical-align:.22em;
 }
 .section h4{
-  font-family:var(--sans);font-size:.82rem;font-weight:700;
+  font-family:var(--sans);font-size:0.951rem;font-weight:700;
   letter-spacing:.02em;margin:0 0 9px;
 }
-.section p{font-size:.97rem}
+.section p{font-size:0.97rem}
 .lead-in{
   font-size:1.04rem!important;line-height:1.95!important;color:var(--ink)!important;
 }
@@ -402,15 +402,15 @@ pre code{white-space:pre;background:none;border:0;padding:0;color:inherit;font-s
   padding:.08em .12em 0 0;color:var(--vermilion);
 }
 .gutter-note{
-  font-family:var(--mono);font-size:.63rem;line-height:1.7;
+  font-family:var(--mono);font-size:0.924rem;line-height:1.7;
   color:var(--faint);letter-spacing:.03em;
 }
 .aside-note{
   margin:20px 0;padding:14px 16px;border-left:2px solid var(--cobalt);
   background:rgba(38,88,159,.045);
-  font-size:.88rem;line-height:1.8;color:var(--body);
+  font-size:0.955rem;line-height:1.8;color:var(--body);
 }
-.aside-note b{color:var(--cobalt);font-family:var(--mono);font-size:.64rem;letter-spacing:.1em}
+.aside-note b{color:var(--cobalt);font-family:var(--mono);font-size:0.925rem;letter-spacing:.1em}
 
 /* ============================================================
    04 · Figures, cards, callouts, formulas
@@ -422,7 +422,7 @@ pre code{white-space:pre;background:none;border:0;padding:0;color:inherit;font-s
 .fig-head{
   display:flex;align-items:center;justify-content:space-between;gap:14px;
   padding:9px 14px;border-bottom:1px solid var(--line);
-  font-family:var(--mono);font-size:.57rem;letter-spacing:.12em;
+  font-family:var(--mono);font-size:0.91rem;letter-spacing:.12em;
   color:var(--muted);text-transform:uppercase;
 }
 .fig-head b{color:var(--vermilion);font-weight:500}
@@ -430,7 +430,7 @@ pre code{white-space:pre;background:none;border:0;padding:0;color:inherit;font-s
 .fig-body svg{display:block;width:100%;height:auto}
 .fig-foot{
   padding:10px 14px 12px;border-top:1px solid var(--line);
-  font-size:.78rem;line-height:1.75;color:var(--muted);background:var(--paper-2);
+  font-size:0.947rem;line-height:1.75;color:var(--muted);background:var(--paper-2);
 }
 .fig-foot strong{color:var(--ink)}
 .card{
@@ -445,7 +445,7 @@ pre code{white-space:pre;background:none;border:0;padding:0;color:inherit;font-s
 .rule-top.b{border-top-color:var(--brass)}
 .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:22px 0}
 .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0}
-.clean{margin:0;padding-left:1.1em;color:var(--body);font-size:.91rem;line-height:1.8}
+.clean{margin:0;padding-left:1.1em;color:var(--body);font-size:0.957rem;line-height:1.8}
 .clean li{margin-bottom:.42em}
 .clean li::marker{color:var(--brass)}
 .clean.v li::marker{color:var(--vermilion)}
@@ -459,7 +459,7 @@ pre code{white-space:pre;background:none;border:0;padding:0;color:inherit;font-s
 .callout.c{border-left-color:var(--cobalt);background:linear-gradient(110deg,rgba(38,88,159,.055),rgba(251,249,243,.6))}
 .callout.b{border-left-color:var(--brass);background:linear-gradient(110deg,rgba(168,121,31,.07),rgba(251,249,243,.6))}
 .callout-label{
-  font-family:var(--mono);font-size:.57rem;letter-spacing:.14em;
+  font-family:var(--mono);font-size:0.91rem;letter-spacing:.14em;
   color:var(--prussian);text-transform:uppercase;margin-bottom:7px;
 }
 .callout.v .callout-label{color:var(--vermilion)}
@@ -476,12 +476,12 @@ pre code{white-space:pre;background:none;border:0;padding:0;color:inherit;font-s
   overflow-x:auto;box-shadow:inset 0 3px 0 rgba(168,121,31,.38);
 }
 .formula-label{
-  font-family:var(--mono);font-size:.56rem;letter-spacing:.13em;
+  font-family:var(--mono);font-size:0.907rem;letter-spacing:.13em;
   color:var(--brass);text-transform:uppercase;margin-bottom:10px;
 }
 .formula-note{
   margin:12px 0 0;padding-top:10px;border-top:1px dashed var(--line);
-  font-size:.82rem;line-height:1.75;color:var(--muted);
+  font-size:0.951rem;line-height:1.75;color:var(--muted);
 }
 .formula-note strong{color:var(--ink)}
 .katex-display{margin:.6em 0!important}
@@ -493,12 +493,12 @@ pre code{white-space:pre;background:none;border:0;padding:0;color:inherit;font-s
 .code-head{
   display:flex;align-items:center;justify-content:space-between;gap:12px;
   padding:8px 13px;border-bottom:1px solid rgba(255,255,255,.12);
-  font-family:var(--mono);font-size:.56rem;letter-spacing:.1em;
+  font-family:var(--mono);font-size:0.907rem;letter-spacing:.1em;
   color:#aeb8b7;text-transform:uppercase;
 }
 .code-head b{color:#f0b08d;font-weight:500}
 .code-body{overflow-x:auto;padding:15px 17px 17px}
-.code-body pre{margin:0;font-family:var(--mono);font-size:.78rem;line-height:1.72;tab-size:2}
+.code-body pre{margin:0;font-family:var(--mono);font-size:0.947rem;line-height:1.72;tab-size:2}
 .tok-c{color:#8e9b96}
 .tok-k{color:#f0b08d}
 .tok-s{color:#b8d7a8}
@@ -507,17 +507,17 @@ pre code{white-space:pre;background:none;border:0;padding:0;color:inherit;font-s
   margin:24px 0;overflow-x:auto;border:1px solid var(--line-2);
   background:var(--paper);box-shadow:var(--shadow);
 }
-table{border-collapse:collapse;width:100%;font-size:.82rem;line-height:1.65}
+table{border-collapse:collapse;width:100%;font-size:0.951rem;line-height:1.65}
 th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
 th{
-  font-family:var(--mono);font-size:.57rem;letter-spacing:.08em;
+  font-family:var(--mono);font-size:0.91rem;letter-spacing:.08em;
   color:var(--muted);text-transform:uppercase;background:var(--paper-2);
   font-weight:500;white-space:nowrap;
 }
 td strong{color:var(--ink)}
 tr:last-child td{border-bottom:0}
 tbody tr:hover{background:rgba(168,121,31,.035)}
-.table-wrap.compact table{font-size:.78rem}
+.table-wrap.compact table{font-size:0.947rem}
 .table-wrap.compact th,.table-wrap.compact td{padding:7px 10px}
 .tick{color:var(--prussian);font-weight:700}
 .cross{color:var(--vermilion);font-weight:700}
@@ -525,22 +525,22 @@ tbody tr:hover{background:rgba(168,121,31,.035)}
   border:1px solid var(--line);background:var(--paper);margin-bottom:8px;
 }
 .quiz summary{
-  cursor:pointer;padding:11px 14px;font-size:.87rem;font-weight:600;color:var(--ink);
+  cursor:pointer;padding:11px 14px;font-size:0.955rem;font-weight:600;color:var(--ink);
   list-style:none;
 }
 .quiz summary::-webkit-details-marker{display:none}
-.quiz summary::before{content:"Q";font-family:var(--mono);color:var(--vermilion);margin-right:8px;font-size:.7rem}
-.quiz details p{padding:0 14px 12px;margin:0;font-size:.84rem;line-height:1.8;color:var(--body)}
+.quiz summary::before{content:"Q";font-family:var(--mono);color:var(--vermilion);margin-right:8px;font-size:0.933rem}
+.quiz details p{padding:0 14px 12px;margin:0;font-size:0.953rem;line-height:1.8;color:var(--body)}
 .quiz details[open]{border-color:var(--line-2);box-shadow:var(--shadow)}
 .refs{list-style:none;padding:0;margin:0;counter-reset:ref}
 .refs li{
   position:relative;padding:11px 0 11px 38px;border-bottom:1px solid var(--line);
-  font-size:.83rem;line-height:1.75;color:var(--body);
+  font-size:0.952rem;line-height:1.75;color:var(--body);
 }
 .refs li::before{
   counter-increment:ref;content:"[" counter(ref) "]";
   position:absolute;left:0;top:11px;font-family:var(--mono);
-  font-size:.66rem;color:var(--brass);
+  font-size:0.927rem;color:var(--brass);
 }
 .refs li:last-child{border-bottom:0}
 .refs em{font-style:italic;color:var(--ink)}
@@ -565,7 +565,7 @@ tbody tr:hover{background:rgba(168,121,31,.035)}
   background:linear-gradient(90deg,rgba(168,121,31,.08),transparent 68%);
 }
 .station-kicker{
-  font-family:var(--mono);font-size:.55rem;letter-spacing:.15em;
+  font-family:var(--mono);font-size:0.907rem;letter-spacing:.15em;
   color:var(--brass);text-transform:uppercase;margin-bottom:3px;
 }
 .station-title{
@@ -574,14 +574,14 @@ tbody tr:hover{background:rgba(168,121,31,.035)}
 .station-stamp{
   flex:none;width:52px;height:52px;border:1px solid var(--vermilion);
   border-radius:50%;display:grid;place-items:center;text-align:center;
-  font-family:var(--mono);font-size:.42rem;line-height:1.35;
+  font-family:var(--mono);font-size:0.907rem;line-height:1.35;
   letter-spacing:.08em;color:var(--vermilion);text-transform:uppercase;
   transform:rotate(7deg);opacity:.8;
 }
 .station-body{position:relative;padding:18px 18px 20px}
-.station-body p{font-size:.9rem}
+.station-body p{font-size:0.956rem}
 .station-note{
-  font-family:var(--mono);font-size:.61rem;line-height:1.75;
+  font-family:var(--mono);font-size:0.921rem;line-height:1.75;
   color:var(--faint);letter-spacing:.02em;margin:0;
 }
 .controls{
@@ -594,12 +594,12 @@ tbody tr:hover{background:rgba(168,121,31,.035)}
 .control{min-width:0}
 .control label,.control .lab{
   display:flex;align-items:baseline;justify-content:space-between;gap:8px;
-  font-family:var(--mono);font-size:.6rem;letter-spacing:.04em;
+  font-family:var(--mono);font-size:0.92rem;letter-spacing:.04em;
   color:var(--muted);margin-bottom:5px;
 }
-.control label b,.control .lab b{color:var(--ink);font-weight:500;font-size:.68rem}
+.control label b,.control .lab b{color:var(--ink);font-weight:500;font-size:0.93rem}
 .control output{
-  font-family:var(--mono);font-size:.66rem;color:var(--vermilion);
+  font-family:var(--mono);font-size:0.927rem;color:var(--vermilion);
   font-weight:600;
 }
 input[type="range"]{
@@ -623,7 +623,7 @@ input[type="range"]:focus-visible{outline:2px solid var(--vermilion);outline-off
 .btn{
   display:inline-flex;align-items:center;justify-content:center;gap:6px;
   border:1px solid var(--ink);background:transparent;color:var(--ink);
-  font-family:var(--mono);font-size:.6rem;letter-spacing:.05em;
+  font-family:var(--mono);font-size:0.92rem;letter-spacing:.05em;
   padding:7px 11px;border-radius:2px;cursor:pointer;
   transition:background .18s,color .18s,border-color .18s;
 }
@@ -637,7 +637,7 @@ input[type="range"]:focus-visible{outline:2px solid var(--vermilion);outline-off
 .seg{display:flex;flex-wrap:wrap;gap:5px}
 .seg button{
   border:1px solid var(--line-2);background:var(--paper);color:var(--muted);
-  font-family:var(--mono);font-size:.58rem;letter-spacing:.03em;
+  font-family:var(--mono);font-size:0.914rem;letter-spacing:.03em;
   padding:6px 9px;border-radius:2px;cursor:pointer;
   transition:background .18s,color .18s,border-color .18s;
 }
@@ -647,7 +647,7 @@ input[type="range"]:focus-visible{outline:2px solid var(--vermilion);outline-off
 .readout{
   display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:14px;padding-top:12px;
   border-top:1px solid var(--line);
-  font-family:var(--mono);font-size:.61rem;color:var(--muted);
+  font-family:var(--mono);font-size:0.921rem;color:var(--muted);
 }
 .readout b{color:var(--ink);font-weight:500}
 .metric-grid{
@@ -658,15 +658,15 @@ input[type="range"]:focus-visible{outline:2px solid var(--vermilion);outline-off
   background:var(--paper);padding:10px 11px;min-width:0;
 }
 .metric .k{
-  font-family:var(--mono);font-size:.52rem;letter-spacing:.08em;
+  font-family:var(--mono);font-size:0.907rem;letter-spacing:.08em;
   color:var(--faint);text-transform:uppercase;margin-bottom:2px;
 }
 .metric .v{
   font-family:var(--serif);font-size:1.18rem;line-height:1.2;color:var(--ink);
   font-variant-numeric:tabular-nums;white-space:nowrap;
 }
-.metric .v small{font-family:var(--mono);font-size:.55rem;color:var(--muted)}
-.metric .s{font-family:var(--mono);font-size:.52rem;color:var(--muted);margin-top:2px}
+.metric .v small{font-family:var(--mono);font-size:0.907rem;color:var(--muted)}
+.metric .s{font-family:var(--mono);font-size:0.907rem;color:var(--muted);margin-top:2px}
 .lab-two{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:18px;align-items:start}
 .lab-two.uneven{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}
 .lab-two.hnsw-grid{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr)}
@@ -678,14 +678,14 @@ input[type="range"]:focus-visible{outline:2px solid var(--vermilion);outline-off
 .plot-head{
   display:flex;align-items:center;justify-content:space-between;gap:8px;
   padding:6px 10px;border-bottom:1px solid var(--line);
-  font-family:var(--mono);font-size:.52rem;letter-spacing:.08em;
+  font-family:var(--mono);font-size:0.907rem;letter-spacing:.08em;
   color:var(--faint);text-transform:uppercase;
 }
 .plot-body{padding:8px;overflow-x:auto}
 .plot-body svg{display:block;width:100%;height:auto}
 .legend{
   display:flex;flex-wrap:wrap;gap:5px 14px;margin:7px 0 0;
-  font-family:var(--mono);font-size:.55rem;color:var(--muted);
+  font-family:var(--mono);font-size:0.907rem;color:var(--muted);
 }
 .legend span{display:inline-flex;align-items:center;gap:5px}
 .legend i{width:14px;height:2px;background:var(--vermilion);display:inline-block}
@@ -699,19 +699,19 @@ input[type="range"]:focus-visible{outline:2px solid var(--vermilion);outline-off
 }
 .score-row:last-child{border-bottom:0}
 .score-rank{
-  font-family:var(--mono);font-size:.58rem;color:var(--faint);text-align:center;
+  font-family:var(--mono);font-size:0.914rem;color:var(--faint);text-align:center;
 }
 .score-main{min-width:0}
 .score-title{
-  font-size:.78rem;line-height:1.4;color:var(--ink);
+  font-size:0.947rem;line-height:1.4;color:var(--ink);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 .score-meta{
-  font-family:var(--mono);font-size:.52rem;color:var(--faint);
+  font-family:var(--mono);font-size:0.907rem;color:var(--faint);
   display:flex;gap:7px;flex-wrap:wrap;margin-top:1px;
 }
 .score-val{
-  font-family:var(--mono);font-size:.68rem;color:var(--ink);
+  font-family:var(--mono);font-size:0.93rem;color:var(--ink);
   text-align:right;font-variant-numeric:tabular-nums;
 }
 .bar{height:3px;background:rgba(28,35,41,.08);margin-top:4px;position:relative}
@@ -722,20 +722,20 @@ input[type="range"]:focus-visible{outline:2px solid var(--vermilion);outline-off
 .bar-row{
   display:grid;grid-template-columns:90px minmax(0,1fr) 52px;
   align-items:center;gap:8px;margin-bottom:5px;
-  font-family:var(--mono);font-size:.56rem;color:var(--muted);
+  font-family:var(--mono);font-size:0.907rem;color:var(--muted);
 }
 .bar-row .bar{margin-top:0}
 .bar-row b{color:var(--ink);font-weight:500;text-align:right;font-variant-numeric:tabular-nums}
 .pill-note{
   display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);
   padding:2px 6px;border-radius:99px;font-family:var(--mono);
-  font-size:.5rem;color:var(--muted);letter-spacing:.03em;
+  font-size:0.907rem;color:var(--muted);letter-spacing:.03em;
 }
 .pill-note.v{border-color:rgba(189,69,38,.35);color:var(--vermilion);background:rgba(189,69,38,.05)}
 .pill-note.p{border-color:rgba(15,92,82,.3);color:var(--prussian);background:rgba(15,92,82,.05)}
 .insight{
   margin-top:13px;padding:10px 12px;border-left:2px solid var(--brass);
-  background:rgba(168,121,31,.055);font-size:.78rem;line-height:1.75;color:var(--body);
+  background:rgba(168,121,31,.055);font-size:0.947rem;line-height:1.75;color:var(--body);
 }
 .insight b{color:var(--ink)}
 .docs-list{margin-top:6px}
@@ -745,7 +745,7 @@ input[type="range"]:focus-visible{outline:2px solid var(--vermilion);outline-off
 .ok{color:var(--prussian)!important}
 .noscript{
   margin:12px 0;padding:9px 11px;border:1px dashed var(--line-2);
-  font-family:var(--mono);font-size:.65rem;color:var(--muted);
+  font-family:var(--mono);font-size:0.926rem;color:var(--muted);
 }
 
 /* ============================================================
@@ -758,7 +758,7 @@ input[type="range"]:focus-visible{outline:2px solid var(--vermilion);outline-off
 .hnsw-legend{
   display:flex;flex-wrap:wrap;gap:5px 12px;padding:7px 10px;
   border-top:1px solid var(--line);background:var(--paper);
-  font-family:var(--mono);font-size:.52rem;color:var(--muted);
+  font-family:var(--mono);font-size:0.907rem;color:var(--muted);
 }
 .hnsw-legend span{display:inline-flex;align-items:center;gap:4px}
 .hnsw-legend i{width:7px;height:7px;border-radius:50%;display:inline-block;background:var(--cobalt)}
@@ -769,7 +769,7 @@ input[type="range"]:focus-visible{outline:2px solid var(--vermilion);outline-off
   display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;min-height:20px;
 }
 .cand{
-  font-family:var(--mono);font-size:.52rem;padding:2px 5px;
+  font-family:var(--mono);font-size:0.907rem;padding:2px 5px;
   border:1px solid var(--line);background:var(--paper-2);color:var(--muted);
 }
 .cand.best{border-color:var(--prussian);color:var(--prussian);background:var(--prussian-soft)}
@@ -786,23 +786,23 @@ input[type="range"]:focus-visible{outline:2px solid var(--vermilion);outline-off
 .doc-card.top{border-color:var(--vermilion);box-shadow:inset 2px 0 0 var(--vermilion)}
 .doc-card-head{display:flex;align-items:baseline;gap:7px}
 .doc-card-id{
-  font-family:var(--mono);font-size:.5rem;color:var(--vermilion);
+  font-family:var(--mono);font-size:0.907rem;color:var(--vermilion);
   flex:none;padding-top:.1em;
 }
-.doc-card-title{font-size:.76rem;line-height:1.45;color:var(--ink);min-width:0}
+.doc-card-title{font-size:0.944rem;line-height:1.45;color:var(--ink);min-width:0}
 .doc-card-sub{
-  font-family:var(--mono);font-size:.5rem;color:var(--faint);
+  font-family:var(--mono);font-size:0.907rem;color:var(--faint);
   margin:2px 0 5px 20px;display:flex;gap:5px;flex-wrap:wrap;
 }
 .mini-bars{display:grid;grid-template-columns:repeat(4,1fr);gap:4px 7px;margin-left:20px}
-.mini{font-family:var(--mono);font-size:.44rem;color:var(--faint)}
+.mini{font-family:var(--mono);font-size:0.907rem;color:var(--faint)}
 .mini .t{display:flex;justify-content:space-between;gap:3px;margin-bottom:1px}
 .mini .t b{font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}
 .mini .bar{height:2px;margin-top:0}
 .mini .bar i{transition:width .25s}
 .rerank-line{
   display:grid;grid-template-columns:92px 1fr 58px;gap:8px;align-items:center;
-  font-family:var(--mono);font-size:.57rem;color:var(--muted);margin-bottom:6px;
+  font-family:var(--mono);font-size:0.91rem;color:var(--muted);margin-bottom:6px;
 }
 .rerank-line b{text-align:right;color:var(--ink);font-weight:500}
 .rerank-line .bar{margin:0}
@@ -811,7 +811,7 @@ input[type="range"]:focus-visible{outline:2px solid var(--vermilion);outline-off
 .ram-row{
   display:grid;grid-template-columns:118px minmax(0,1fr) 74px;gap:9px;
   align-items:center;margin-bottom:7px;
-  font-family:var(--mono);font-size:.56rem;color:var(--muted);
+  font-family:var(--mono);font-size:0.907rem;color:var(--muted);
 }
 .ram-row b{color:var(--ink);font-weight:500;text-align:right;font-variant-numeric:tabular-nums}
 .ram-row .bar{height:5px;margin:0}
@@ -829,21 +829,21 @@ input[type="range"]:focus-visible{outline:2px solid var(--vermilion);outline-off
   display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);
   border:1px solid var(--line);
 }
-.sem-item{background:var(--paper);padding:6px 8px;font-size:.68rem;line-height:1.5;min-width:0}
-.sem-item .id{font-family:var(--mono);font-size:.48rem;color:var(--faint);margin-right:4px}
+.sem-item{background:var(--paper);padding:6px 8px;font-size:0.93rem;line-height:1.5;min-width:0}
+.sem-item .id{font-family:var(--mono);font-size:0.907rem;color:var(--faint);margin-right:4px}
 .sem-item.removed{background:#fdf4f1}
 .sem-item.removed .name{color:var(--vermilion);text-decoration:line-through}
 .sem-item .tag{
-  font-family:var(--mono);font-size:.43rem;color:var(--muted);
+  font-family:var(--mono);font-size:0.907rem;color:var(--muted);
   border:1px solid var(--line);padding:0 3px;margin-left:3px;
 }
 .fault-tree{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:22px 0}
 .fault-col{border:1px solid var(--line);background:var(--paper);padding:10px 10px 11px}
 .fault-col h5{
-  margin:0 0 7px;font-family:var(--mono);font-size:.52rem;letter-spacing:.08em;
+  margin:0 0 7px;font-family:var(--mono);font-size:0.907rem;letter-spacing:.08em;
   color:var(--vermilion);text-transform:uppercase;
 }
-.fault-col p{font-size:.72rem;line-height:1.65;margin:0 0 6px;color:var(--body)}
+.fault-col p{font-size:0.937rem;line-height:1.65;margin:0 0 6px;color:var(--body)}
 .fault-col p:last-child{margin-bottom:0}
 .fault-col b{color:var(--ink)}
 
@@ -864,7 +864,7 @@ input[type="range"]:focus-visible{outline:2px solid var(--vermilion);outline-off
   .hero-copy{max-width:720px}
 }
 @media (max-width:860px){
-  .topnav a{padding:6px 6px;font-size:.58rem}
+  .topnav a{padding:6px 6px;font-size:0.914rem}
   .hero{padding:88px 20px 40px}
   .hero-sheet{padding:24px 20px 26px}
   .controls,.controls.three,.controls.four{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -880,21 +880,21 @@ input[type="range"]:focus-visible{outline:2px solid var(--vermilion);outline-off
   .topnav{display:none}
   .hero h1{font-size:clamp(1.9rem,7.2vw,2.55rem)}
   .hero-sheet{padding:20px 15px 22px}
-  .sheet-meta{font-size:.52rem;letter-spacing:.1em}
-  .hero-caption{font-size:.48rem}
+  .sheet-meta{font-size:0.907rem;letter-spacing:.1em}
+  .hero-caption{font-size:0.907rem}
   .section{margin-bottom:56px}
   .grid-2,.grid-3{grid-template-columns:1fr}
   .controls,.controls.three,.controls.four,.controls.split-wide{grid-template-columns:1fr}
   .station-head{padding:12px 13px}
   .station-body{padding:14px 13px 16px}
-  .station-stamp{width:44px;height:44px;font-size:.38rem}
+  .station-stamp{width:44px;height:44px;font-size:0.907rem}
   .sem-list{grid-template-columns:1fr}
   .fault-tree{grid-template-columns:1fr}
   .metric-grid{grid-template-columns:1fr 1fr}
   .mini-bars{grid-template-columns:1fr 1fr}
   .score-row{grid-template-columns:16px minmax(0,1fr) 62px}
-  .score-title{font-size:.72rem}
-  .fig-head{font-size:.5rem}
+  .score-title{font-size:0.937rem}
+  .fig-head{font-size:0.907rem}
   .fig-body{padding:8px}
   .formula{padding:14px 13px}
   .formula .katex-display{font-size:.88em}
@@ -945,11 +945,11 @@ input[type="range"]:focus-visible{outline:2px solid var(--vermilion);outline-off
 
 <header class="topbar">
   <div class="topbar-inner">
-    <a class="brand" href="#top" aria-label="回到海图总览">
-      <span class="brand-mark"><b>N</b></span>
-      <span>Atlas of Retrieval</span>
+    <a class="brand" href="#top" aria-label="回到顶部">
+      <span class="brand-mark"><b>R</b></span>
+      <span>Retrieval Systems</span>
       <span class="slash">/</span>
-      <span class="sub">Sheet 12</span>
+      <span class="sub">Plate 12</span>
     </a>
     <nav class="topnav" aria-label="章节快跳">
       <a href="#s1">01 漏斗</a>
@@ -978,20 +978,20 @@ input[type="range"]:focus-visible{outline:2px solid var(--vermilion);outline-off
 
     <div class="hero-grid">
       <div class="hero-copy">
-        <div class="kicker">Cartographic notes for retrieval systems</div>
+        <div class="kicker">Engineering notes for retrieval systems</div>
         <h1>
-          <span class="line">在十亿页的海图上，</span>
-          <span class="line"><em>铺一条抵达答案的航线。</em></span>
+          <span class="line">十亿网页检索，</span>
+          <span class="line"><em>如何在 200ms 内召回答案。</em></span>
         </h1>
         <p class="hero-lede">
           用户只愿意等 <strong>200 毫秒</strong>，而候选池是 <strong>10<sup>8</sup> 篇网页</strong>。
-          检索系统的全部工程智慧，都藏在这条从倒排索引、向量航道到精排灯塔的漏斗里：
-          先用便宜的信号把海洋缩成群岛，再用昂贵的模型在群岛上空投一束光。
+          检索系统的核心架构是分阶段漏斗：先用低成本的倒排索引与近似向量索引把亿级候选缩减到百级，
+          再用昂贵的 Cross-Encoder 对最后几十条做全交叉精排。
         </p>
         <p class="hero-sub">
-          这一张海图要讲清五件事：BM25 如何用饱和与长度归一化抵抗关键词堆砌；双塔为什么天然存在信息瓶颈；
-          HNSW 如何在图上一跳一跳逼近最近邻；IVF-PQ 如何把 4096 字节压成 64 字节；以及 RRF 与
-          Cross-Encoder 如何把两套互不相通的分数拼成一条可靠的航线。
+          本文围绕五个核心模块展开：BM25 如何用词频饱和与长度归一化抑制堆词；双塔（Bi-Encoder）为什么天然存在信息瓶颈；
+          HNSW 如何在分层图上贪心逼近最近邻；IVF-PQ 如何把 4096 字节压缩到 64 字节；以及 RRF 与
+          Cross-Encoder 如何融合两套量纲不同的分数并完成精排。
         </p>
         <ul class="ledger" aria-label="主题关键词">
           <li><span class="d"></span>BM25 / Sparse</li>
@@ -1001,10 +1001,10 @@ input[type="range"]:focus-visible{outline:2px solid var(--vermilion);outline-off
         </ul>
       </div>
 
-      <div class="map-card" aria-label="检索海图：从查询港经由稀疏群岛、向量洋流、融合海峡抵达答案灯塔">
+      <div class="map-card" aria-label="检索全链路概览图：Query 经由 BM25、Dense ANN、RRF 融合与 Cross-Encoder 精排抵达最终结果">
         <svg viewBox="0 0 760 520" role="img" aria-labelledby="mapTitle mapDesc">
-          <title id="mapTitle">检索海图</title>
-          <desc id="mapDesc">从 Query 港出发，依次经过 BM25 群岛、ANN 向量洋流、RRF 融合海峡，最终由 Reranker 灯塔抵达 Answer 港。</desc>
+          <title id="mapTitle">检索全链路概览图</title>
+          <desc id="mapDesc">从 Query 出发，依次经过 BM25 稀疏召回、Dense + ANN 向量召回、RRF 名次融合，最终由 Cross-Encoder 精排输出 Top-5。</desc>
           <defs>
             <pattern id="mapGrid" width="76" height="65" patternUnits="userSpaceOnUse">
               <path d="M76 0H0V65" fill="none" stroke="rgba(28,35,41,.075)" stroke-width=".7"/>
@@ -1029,113 +1029,100 @@ input[type="range"]:focus-visible{outline:2px solid var(--vermilion);outline-off
 
           <!-- title cartouche -->
           <g font-family="SFMono-Regular,Consolas,monospace">
-            <text x="34" y="48" font-size="9" letter-spacing="2.4" fill="#68757b">THE RETRIEVAL SEA</text>
-            <text x="34" y="74" font-family="Iowan Old Style,Palatino Linotype,Songti SC,serif" font-size="21" fill="#1c2329">检索海图 · 第十二版</text>
-            <line x1="34" y1="86" x2="290" y2="86" stroke="#1c2329" stroke-width=".8" opacity=".4"/>
-            <text x="34" y="102" font-size="6.8" letter-spacing="1.2" fill="#929b9d">COMPILED FOR WEB-SCALE DATA QUALITY</text>
+            <text x="34" y="48" font-size="18" letter-spacing="1.4" fill="#68757b">RETRIEVAL ARCHITECTURE</text>
+            <text x="34" y="79" font-family="Iowan Old Style,Palatino Linotype,Songti SC,serif" font-size="24" fill="#1c2329">检索全链路架构 · Plate 12</text>
+            <line x1="34" y1="92" x2="368" y2="92" stroke="#1c2329" stroke-width=".8" opacity=".4"/>
+            <text x="34" y="114" font-size="18" letter-spacing=".3" fill="#929b9d">WEB-SCALE SEARCH &amp; DATA QUALITY</text>
           </g>
 
-          <!-- topo rings -->
-          <g fill="none" stroke="#b9ab90" opacity=".3">
-            <path d="M420 114c50-46 140-44 188 2s38 118-22 150-154 14-180-42 8-94 14-110"/>
-            <path d="M444 128c40-34 108-30 142 8s24 84-22 106-110 6-126-36 0-64 6-78"/>
-            <path d="M466 142c28-20 74-16 96 12s10 52-20 66-70 2-80-26 0-42 4-52"/>
-            <path d="M94 318c42-28 104-20 128 18s4 82-44 96-104-18-104-58 12-48 20-56"/>
-            <path d="M112 334c30-18 72-10 88 16s0 56-34 64-70-12-70-40 10-34 16-40"/>
-            <path d="M520 348c34-20 82-10 92 22s-22 62-58 62-58-18-58-46 16-32 24-38"/>
+          <!-- subtle contour rings -->
+          <g fill="none" stroke="#b9ab90" opacity=".28">
+            <path d="M440 240c45-38 128-36 172 6s34 106-20 134-142 12-164-38 6-86 12-102"/>
+            <path d="M94 334c40-26 98-18 120 16s4 76-40 90-98-16-98-54 12-44 18-52"/>
           </g>
 
-          <!-- landmasses / islands -->
+          <!-- decorative regions -->
           <g stroke="#8d8068" stroke-width="1">
-            <path d="M456 252c-20-18-16-44 6-62 20-16 44-10 58 6 14 18 38 18 58 8 24-12 50 2 52 26 2 22-18 34-22 52-4 20-28 34-50 28-20-6-34-24-54-22-20 2-36-16-48-36Z" fill="#e5dbc4"/>
-            <path d="M552 142c14-22 42-30 62-18 18 10 24 32 16 50-8 20-30 28-48 20-20-8-38-28-30-52Z" fill="#e9e0ca"/>
-            <path d="M336 360c10-16 32-22 48-12 16 10 18 32 6 46-12 16-34 18-48 6-12-10-14-28-6-40Z" fill="#e7ddc7"/>
-            <path d="M180 200c8-12 24-16 36-8 12 8 12 24 2 34-10 10-28 10-36-2-6-8-8-16-2-24Z" fill="#ebe2cd"/>
-            <path d="M180 200c8-12 24-16 36-8" fill="none" stroke="#b9ab90"/>
+            <path d="M466 322c-18-16-14-40 6-54 18-14 40-10 54 6 12 16 34 16 54 6 22-10 46 2 48 24 2 20-16 32-20 48-4 18-26 30-46 26-18-6-32-22-50-20-18 2-34-14-46-36Z" fill="#e5dbc4"/>
+            <path d="M294 378c10-14 32-20 48-10 14 10 16 30 6 42-12 14-34 16-48 6-12-10-14-26-6-38Z" fill="#e7ddc7"/>
           </g>
 
-          <!-- island labels -->
+          <!-- region labels (clear of waypoints) -->
           <g font-family="SFMono-Regular,Consolas,monospace" fill="#3d484e">
-            <text x="460" y="286" font-size="8.5" letter-spacing="1.1">BM25 SHOALS</text>
-            <text x="460" y="299" font-size="6.4" fill="#68757b">精确词项 · 倒排群岛</text>
-            <text x="548" y="158" font-size="7.2" letter-spacing=".8" fill="#3d484e">ANN ARCHIPELAGO</text>
-            <text x="548" y="169" font-size="6.2" fill="#68757b">HNSW / IVF-PQ</text>
-            <text x="342" y="390" font-size="6.8" letter-spacing=".7">RRF STRAIT</text>
-            <text x="198" y="214" font-size="6.8" letter-spacing=".7">QUERY COVE</text>
+            <text x="468" y="324" font-size="18" letter-spacing=".3">INVERTED INDEX</text>
+            <text x="468" y="348" font-size="18" fill="#68757b">倒排表 · WAND 剪枝</text>
+            <text x="274" y="438" font-size="18" letter-spacing=".3" fill="#68757b">RANK FUSION LAYER</text>
           </g>
 
           <!-- route -->
-          <path d="M148 300 C215 286 246 260 286 252 S376 236 414 210 S500 190 534 164 S594 140 636 124"
-                fill="none" stroke="#bd4526" stroke-width="1.5" opacity=".35"/>
-          <path class="route-flow" d="M148 300 C215 286 246 260 286 252 S376 236 414 210 S500 190 534 164 S594 140 636 124"
-                fill="none" stroke="#bd4526" stroke-width="1.8" marker-end="url(#routeArrow)"/>
+          <path d="M108 320 C172 308 206 286 244 274 S330 248 372 222 S458 194 496 168 S564 136 626 116"
+                fill="none" stroke="#bd4526" stroke-width="1.6" opacity=".35"/>
+          <path class="route-flow" d="M108 320 C172 308 206 286 244 274 S330 248 372 222 S458 194 496 168 S564 136 626 116"
+                fill="none" stroke="#bd4526" stroke-width="2" marker-end="url(#routeArrow)"/>
 
-          <!-- waypoints -->
+          <!-- waypoints: alternating above/below to eliminate any label overlap -->
           <g font-family="SFMono-Regular,Consolas,monospace">
-            <circle cx="148" cy="300" r="7" fill="#f7f2e5" stroke="#bd4526" stroke-width="1.5"/>
-            <circle class="pulse-ring" cx="148" cy="300" r="10" fill="none" stroke="#bd4526" stroke-width="1"/>
-            <text x="160" y="297" font-size="7.6" fill="#1c2329">QUERY 港</text>
-            <text x="160" y="308" font-size="6" fill="#68757b">tokens + filters</text>
+            <circle cx="108" cy="320" r="7" fill="#f7f2e5" stroke="#bd4526" stroke-width="1.6"/>
+            <circle class="pulse-ring" cx="108" cy="320" r="10" fill="none" stroke="#bd4526" stroke-width="1"/>
+            <text x="108" y="352" font-size="18" fill="#1c2329" text-anchor="middle">QUERY</text>
+            <text x="108" y="376" font-size="18" fill="#68757b" text-anchor="middle">tokens + filters</text>
 
-            <circle cx="286" cy="252" r="5" fill="#bd4526"/>
-            <text x="294" y="248" font-size="6.8" fill="#bd4526">A / BM25 recall</text>
-            <text x="294" y="259" font-size="5.8" fill="#68757b">top-200</text>
+            <circle cx="244" cy="274" r="5.5" fill="#bd4526"/>
+            <text x="230" y="236" font-size="18" fill="#bd4526" text-anchor="end">A / BM25 召回</text>
+            <text x="230" y="260" font-size="18" fill="#68757b" text-anchor="end">Top-200</text>
 
-            <circle cx="414" cy="210" r="5" fill="#bd4526"/>
-            <text x="422" y="206" font-size="6.8" fill="#bd4526">B / Dense + ANN</text>
-            <text x="422" y="217" font-size="5.8" fill="#68757b">top-200</text>
+            <circle cx="372" cy="222" r="5.5" fill="#bd4526"/>
+            <text x="388" y="238" font-size="18" fill="#bd4526">B / Dense + ANN</text>
+            <text x="388" y="262" font-size="18" fill="#68757b">HNSW / IVF-PQ · Top-200</text>
 
-            <circle cx="534" cy="164" r="5" fill="#bd4526"/>
-            <text x="542" y="160" font-size="6.8" fill="#bd4526">C / RRF fusion</text>
-            <text x="542" y="171" font-size="5.8" fill="#68757b">top-50</text>
+            <circle cx="496" cy="168" r="5.5" fill="#bd4526"/>
+            <text x="480" y="142" font-size="18" fill="#bd4526" text-anchor="end">C / RRF 融合</text>
+            <text x="480" y="166" font-size="18" fill="#68757b" text-anchor="end">Top-50</text>
 
-            <!-- lighthouse -->
-            <path d="M630 132l6-18 6 18Z" fill="#bd4526" opacity=".9"/>
-            <rect x="629" y="132" width="14" height="20" fill="none" stroke="#bd4526" stroke-width="1.2"/>
-            <path d="M643 136l44-22M643 146l40 6" stroke="#a8791f" stroke-width=".9" opacity=".55"/>
-            <circle cx="636" cy="124" r="2.5" fill="#f3ead4" stroke="#bd4526" stroke-width=".8"/>
-            <text x="580" y="112" font-size="7" fill="#bd4526" text-anchor="end">RERANK LIGHT</text>
-            <text x="580" y="102" font-size="5.8" fill="#68757b" text-anchor="end">Cross-Encoder · top-5</text>
+            <!-- rerank beacon -->
+            <path d="M622 126l6-18 6 18Z" fill="#bd4526" opacity=".9"/>
+            <rect x="621" y="126" width="14" height="18" fill="none" stroke="#bd4526" stroke-width="1.2"/>
+            <circle cx="628" cy="118" r="2.5" fill="#f3ead4" stroke="#bd4526" stroke-width=".8"/>
+            <text x="614" y="68" font-size="18" fill="#bd4526" text-anchor="middle">D / RERANK</text>
+            <text x="614" y="92" font-size="18" fill="#68757b" text-anchor="middle">Cross-Encoder · Top-5</text>
 
-            <text x="700" y="200" font-size="6.2" fill="#0f5c52" transform="rotate(90 700 200)">ANSWER HARBOR</text>
+            <text x="708" y="196" font-size="18" fill="#0f5c52" transform="rotate(90 708 196)">ANSWER OUTPUT</text>
           </g>
 
           <!-- compass -->
-          <g transform="translate(660 414)">
-            <circle r="40" fill="none" stroke="#1c2329" stroke-width=".8" opacity=".5"/>
-            <circle r="31" fill="none" stroke="#1c2329" stroke-width=".5" opacity=".3"/>
-            <path d="M0-36L7-7 0 0-7-7Z" fill="#bd4526"/>
-            <path d="M0 36L7 7 0 0-7 7Z" fill="#e0d5bf" stroke="#1c2329" stroke-width=".5"/>
-            <path d="M-36 0L-7-7 0 0-7 7Z" fill="#e0d5bf" stroke="#1c2329" stroke-width=".5"/>
-            <path d="M36 0L7-7 0 0 7 7Z" fill="#e0d5bf" stroke="#1c2329" stroke-width=".5"/>
+          <g transform="translate(664 410)">
+            <circle r="36" fill="none" stroke="#1c2329" stroke-width=".8" opacity=".5"/>
+            <circle r="28" fill="none" stroke="#1c2329" stroke-width=".5" opacity=".3"/>
+            <path d="M0-32L6-6 0 0-6-6Z" fill="#bd4526"/>
+            <path d="M0 32L6 6 0 0-6 6Z" fill="#e0d5bf" stroke="#1c2329" stroke-width=".5"/>
+            <path d="M-32 0L-6-6 0 0-6 6Z" fill="#e0d5bf" stroke="#1c2329" stroke-width=".5"/>
+            <path d="M32 0L6-6 0 0 6 6Z" fill="#e0d5bf" stroke="#1c2329" stroke-width=".5"/>
             <circle r="2" fill="#1c2329"/>
-            <text x="0" y="-47" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="7" fill="#1c2329">N</text>
-            <text x="0" y="54" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="5.6" fill="#68757b">p99</text>
+            <text x="0" y="-44" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="18" fill="#1c2329">N</text>
+            <text x="0" y="54" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="18" fill="#68757b">p99</text>
           </g>
 
           <!-- legend / scale -->
           <g font-family="SFMono-Regular,Consolas,monospace" fill="#68757b">
-            <line x1="34" y1="474" x2="134" y2="474" stroke="#1c2329" stroke-width=".8"/>
-            <line x1="34" y1="470" x2="34" y2="478" stroke="#1c2329" stroke-width=".8"/>
-            <line x1="134" y1="470" x2="134" y2="478" stroke="#1c2329" stroke-width=".8"/>
-            <text x="34" y="466" font-size="5.8">0</text>
-            <text x="122" y="466" font-size="5.8">10⁸ DOCS</text>
-            <text x="34" y="494" font-size="5.8" letter-spacing=".8">SOUNDINGS: RECALL@K &amp; p99 LATENCY</text>
+            <line x1="34" y1="468" x2="156" y2="468" stroke="#1c2329" stroke-width=".8"/>
+            <line x1="34" y1="464" x2="34" y2="472" stroke="#1c2329" stroke-width=".8"/>
+            <line x1="156" y1="464" x2="156" y2="472" stroke="#1c2329" stroke-width=".8"/>
+            <text x="34" y="458" font-size="18">0</text>
+            <text x="156" y="458" text-anchor="end" font-size="18">10⁸ DOCS</text>
+            <text x="34" y="494" font-size="18" letter-spacing=".3">METRICS: RECALL@K &amp; p99 LATENCY</text>
           </g>
 
-          <g font-family="SFMono-Regular,Consolas,monospace" fill="#bd4526" opacity=".78">
-            <text x="700" y="480" font-size="6" text-anchor="end">UNCHARTED:</text>
-            <text x="700" y="489" font-size="6" text-anchor="end">VOCABULARY GAP</text>
-            <path d="M706 492c6-4 12 4 18 0" fill="none" stroke="#bd4526" stroke-width=".7"/>
-            <path d="M706 497c6-4 12 4 18 0" fill="none" stroke="#bd4526" stroke-width=".7"/>
+          <g font-family="SFMono-Regular,Consolas,monospace" fill="#bd4526" opacity=".82">
+            <text x="604" y="468" font-size="18" text-anchor="end">BOTTLENECK:</text>
+            <text x="604" y="492" font-size="18" text-anchor="end">VOCABULARY GAP</text>
           </g>
         </svg>
       </div>
     </div>
 
     <div class="hero-caption">
-      <span>FIG. 00 · 一张先看结论的检索全链路海图</span>
-      <span>PARCHMENT LIGHT · 5 FIELD STATIONS INSIDE</span>
+      <span>FIG. 00 · 检索全链路概览</span>
+      <span>5 INTERACTIVE LABS INSIDE</span>
     </div>
   </div>
 </section>
@@ -1144,7 +1131,7 @@ input[type="range"]:focus-visible{outline:2px solid var(--vermilion);outline-off
   <aside class="toc" aria-label="目录">
     <div class="toc-label"><b>INDEX</b> / 章节索引</div>
     <nav>
-      <a href="#s1"><span class="n">01</span><span>漏斗航线：为什么不能一步到位</span></a>
+      <a href="#s1"><span class="n">01</span><span>分阶段漏斗：为什么不能一步到位</span></a>
       <a href="#s2"><span class="n">02</span><span>稀疏检索：TF-IDF 到 BM25</span></a>
       <div class="toc-sub">
         <a href="#lab-bm25">实验一 · 词频饱和与 SEO 攻防</a>
@@ -1153,11 +1140,11 @@ input[type="range"]:focus-visible{outline:2px solid var(--vermilion);outline-off
       <a href="#s4"><span class="n">04</span><span>ANN：HNSW 与 IVF-PQ</span></a>
       <div class="toc-sub">
         <a href="#lab-hnsw">实验二 · HNSW 多跳导航</a>
-        <a href="#lab-budget">实验四 · 内存与召回预算</a>
+        <a href="#lab-budget">实验三 · 内存与召回预算</a>
       </div>
       <a href="#s5"><span class="n">05</span><span>混合检索、RRF 与精排</span></a>
       <div class="toc-sub">
-        <a href="#lab-hybrid">实验三 · 全链路检索实验室</a>
+        <a href="#lab-hybrid">实验四 · 全链路检索实验室</a>
       </div>
       <a href="#s6"><span class="n">06</span><span>语义去重与 RAG 排错</span></a>
       <div class="toc-sub">
@@ -1176,8 +1163,8 @@ input[type="range"]:focus-visible{outline:2px solid var(--vermilion);outline-off
     </svg>
     <div class="toc-foot">
       <b>HOW TO READ</b>
-      先读正文建立地图，<br>
-      再进“观察站”动手。<br>
+      先读正文建立框架，<br>
+      再进实验台动手验证。<br>
       所有实验均离线运行。
     </div>
   </aside>
@@ -1186,15 +1173,15 @@ input[type="range"]:focus-visible{outline:2px solid var(--vermilion);outline-off
     <details class="mobile-toc">
       <summary>打开目录 / INDEX</summary>
       <nav>
-        <a href="#s1">01 · 漏斗航线</a>
+        <a href="#s1">01 · 分阶段漏斗</a>
         <a href="#s2">02 · 稀疏检索 BM25</a>
         <a href="#lab-bm25">实验一 · 词频饱和与 SEO 攻防</a>
         <a href="#s3">03 · 稠密双塔</a>
         <a href="#s4">04 · ANN 与 HNSW / IVF-PQ</a>
         <a href="#lab-hnsw">实验二 · HNSW 多跳导航</a>
-        <a href="#lab-budget">实验四 · 内存与召回预算</a>
+        <a href="#lab-budget">实验三 · 内存与召回预算</a>
         <a href="#s5">05 · RRF 与精排</a>
-        <a href="#lab-hybrid">实验三 · 全链路检索实验室</a>
+        <a href="#lab-hybrid">实验四 · 全链路检索实验室</a>
         <a href="#s6">06 · 语义去重与 RAG 排错</a>
         <a href="#lab-semdedup">实验五 · SemDeDup 沙盘</a>
         <a href="#s7">07 · 一页收束与自测</a>
@@ -1204,11 +1191,11 @@ input[type="range"]:focus-visible{outline:2px solid var(--vermilion);outline-off
 
 <section class="section reveal" id="s1">
   <header class="section-head">
-    <div class="plate"><span class="no">PLATE 01</span><span class="bar"></span><span class="coord">40°N · 74°W</span></div>
-    <h2>检索不是一次模型调用，<br>而是一条<span class="q">漏斗航线</span>。</h2>
+    <div class="plate"><span class="no">PLATE 01</span><span class="bar"></span><span class="coord">PIPELINE &amp; COST MODEL</span></div>
+    <h2>检索的本质：<br>一条多阶段<span class="q">召回—精排漏斗</span>。</h2>
     <p class="sec-dek">
-      所有“检索为什么这么慢 / 为什么没召回 / 为什么排序很差”的问题，先要放回同一条流水线上看。
-      先把问题拆成漏斗，再决定哪一层该用 BM25，哪一层该用向量，哪一层值得烧 GPU。
+      “检索慢、漏召回、排序差”这三类问题，都对应流水线上的不同层级。
+      先建立分阶段漏斗与延迟代价模型，再决定哪一层用 BM25、哪一层用向量索引、哪一层值得消耗 GPU。
     </p>
   </header>
 
@@ -1229,7 +1216,7 @@ input[type="range"]:focus-visible{outline:2px solid var(--vermilion);outline-off
   <figure class="figure">
     <div class="fig-head"><span><b>FIG. 01</b> / 从 10<sup>8</sup> 到 5 的漏斗</span><span>LATENCY BUDGET · p99 &lt; 200 MS</span></div>
     <div class="fig-body">
-      <svg viewBox="0 0 1120 448" role="img" aria-label="检索漏斗：候选池经双路召回、RRF 融合、Cross-Encoder 精排，最终只把少量上下文交给大模型">
+      <svg viewBox="0 0 960 476" role="img" aria-label="检索漏斗：候选池经双路召回、RRF 融合、Cross-Encoder 精排，最终只把少量上下文交给大模型">
         <defs>
           <marker id="funnelArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
             <path d="M0 0L10 5L0 10Z" fill="#1c2329"/>
@@ -1247,68 +1234,68 @@ input[type="range"]:focus-visible{outline:2px solid var(--vermilion);outline-off
             <stop offset="0" stop-color="#f2ddd5"/><stop offset="1" stop-color="#faeee9"/>
           </linearGradient>
         </defs>
-        <rect width="1120" height="448" fill="#fffdf8"/>
+        <rect width="960" height="476" fill="#fffdf8"/>
         <!-- offline marker -->
-        <line x1="48" y1="28" x2="48" y2="94" stroke="#929b9d" stroke-dasharray="3 3"/>
-        <text x="40" y="64" font-family="SFMono-Regular,Consolas,monospace" font-size="7" fill="#929b9d" text-anchor="middle" transform="rotate(-90 40 64)">OFFLINE</text>
-        <line x1="48" y1="108" x2="48" y2="424" stroke="#bd4526" stroke-dasharray="2 4" opacity=".5"/>
-        <text x="40" y="278" font-family="SFMono-Regular,Consolas,monospace" font-size="7" fill="#bd4526" text-anchor="middle" transform="rotate(-90 40 278)">ONLINE · SLO 200 MS</text>
+        <line x1="42" y1="30" x2="42" y2="96" stroke="#929b9d" stroke-dasharray="3 3"/>
+        <text x="30" y="64" font-family="SFMono-Regular,Consolas,monospace" font-size="14.8" fill="#929b9d" text-anchor="middle" transform="rotate(-90 30 64)">OFFLINE</text>
+        <line x1="42" y1="112" x2="42" y2="440" stroke="#bd4526" stroke-dasharray="2 4" opacity=".5"/>
+        <text x="30" y="280" font-family="SFMono-Regular,Consolas,monospace" font-size="14.8" fill="#bd4526" text-anchor="middle" transform="rotate(-90 30 280)">ONLINE · SLO 200 MS</text>
 
         <!-- stage 0 -->
-        <rect x="90" y="28" width="940" height="66" fill="url(#fun0)" stroke="#b9ab90"/>
-        <text x="112" y="54" font-family="SFMono-Regular,Consolas,monospace" font-size="8" letter-spacing="1" fill="#68757b">CORPUS / 离线索引</text>
-        <text x="112" y="76" font-family="Iowan Old Style,Palatino Linotype,Songti SC,serif" font-size="19" fill="#1c2329">10⁸ 篇网页 · 倒排表 + 向量副本 + 图索引</text>
-        <text x="1008" y="54" text-anchor="end" font-family="SFMono-Regular,Consolas,monospace" font-size="7.6" fill="#68757b">build: 小时级 · RAM: 百 GB 级</text>
-        <text x="1008" y="76" text-anchor="end" font-family="SFMono-Regular,Consolas,monospace" font-size="7.6" fill="#a8791f">成本被摊薄到每一条查询</text>
+        <rect x="74" y="30" width="852" height="68" fill="url(#fun0)" stroke="#b9ab90"/>
+        <text x="94" y="56" font-family="SFMono-Regular,Consolas,monospace" font-size="16" letter-spacing=".8" fill="#68757b">CORPUS / 离线索引</text>
+        <text x="94" y="81" font-family="Iowan Old Style,Palatino Linotype,Songti SC,serif" font-size="18.5" fill="#1c2329">10⁸ 篇网页 · 倒排表 + 向量副本 + 图索引</text>
+        <text x="906" y="56" text-anchor="end" font-family="SFMono-Regular,Consolas,monospace" font-size="15.5" fill="#68757b">build: 小时级 · RAM: 百 GB 级</text>
+        <text x="906" y="81" text-anchor="end" font-family="SFMono-Regular,Consolas,monospace" font-size="15.5" fill="#a8791f">成本摊薄到每条查询</text>
 
-        <path d="M560 96V108" stroke="#1c2329" marker-end="url(#funnelArrow)"/>
+        <path d="M500 100V114" stroke="#1c2329" marker-end="url(#funnelArrow)"/>
 
         <!-- stage 1 -->
-        <rect x="170" y="110" width="780" height="72" fill="url(#fun1)" stroke="#93b5aa"/>
-        <text x="192" y="137" font-family="SFMono-Regular,Consolas,monospace" font-size="8" letter-spacing="1" fill="#0f5c52">RECALL / 双路召回</text>
-        <text x="192" y="160" font-family="Iowan Old Style,Palatino Linotype,Songti SC,serif" font-size="18" fill="#1c2329">约 400 条：BM25 Top-200 + Dense ANN Top-200</text>
-        <text x="928" y="137" text-anchor="end" font-family="SFMono-Regular,Consolas,monospace" font-size="7.6" fill="#68757b">8–30 ms</text>
-        <text x="928" y="160" text-anchor="end" font-family="SFMono-Regular,Consolas,monospace" font-size="7.6" fill="#0f5c52">目标：Recall@200 ≥ 0.95</text>
+        <rect x="128" y="116" width="744" height="72" fill="url(#fun1)" stroke="#93b5aa"/>
+        <text x="148" y="143" font-family="SFMono-Regular,Consolas,monospace" font-size="16" letter-spacing=".8" fill="#0f5c52">RECALL / 双路召回</text>
+        <text x="148" y="169" font-family="Iowan Old Style,Palatino Linotype,Songti SC,serif" font-size="18" fill="#1c2329">约 400 条：BM25 Top-200 + Dense ANN Top-200</text>
+        <text x="852" y="143" text-anchor="end" font-family="SFMono-Regular,Consolas,monospace" font-size="15.5" fill="#68757b">8–30 ms</text>
+        <text x="852" y="169" text-anchor="end" font-family="SFMono-Regular,Consolas,monospace" font-size="15.5" fill="#0f5c52">目标：Recall@200 ≥ 0.95</text>
 
-        <path d="M560 184V198" stroke="#1c2329" marker-end="url(#funnelArrow)"/>
+        <path d="M500 190V204" stroke="#1c2329" marker-end="url(#funnelArrow)"/>
 
         <!-- stage 2 -->
-        <rect x="270" y="200" width="580" height="72" fill="url(#fun2)" stroke="#cbb885"/>
-        <text x="292" y="227" font-family="SFMono-Regular,Consolas,monospace" font-size="8" letter-spacing="1" fill="#a8791f">FUSION / 融合</text>
-        <text x="292" y="250" font-family="Iowan Old Style,Palatino Linotype,Songti SC,serif" font-size="18" fill="#1c2329">RRF(k=60) → Top-50，两套分数先换成名次</text>
-        <text x="828" y="227" text-anchor="end" font-family="SFMono-Regular,Consolas,monospace" font-size="7.6" fill="#68757b">1–3 ms</text>
-        <text x="828" y="250" text-anchor="end" font-family="SFMono-Regular,Consolas,monospace" font-size="7.6" fill="#a8791f">不比较无法比较的分数</text>
+        <rect x="192" y="206" width="616" height="72" fill="url(#fun2)" stroke="#cbb885"/>
+        <text x="212" y="233" font-family="SFMono-Regular,Consolas,monospace" font-size="16" letter-spacing=".8" fill="#a8791f">FUSION / 融合</text>
+        <text x="212" y="259" font-family="Iowan Old Style,Palatino Linotype,Songti SC,serif" font-size="18" fill="#1c2329">RRF(k=60) → Top-50，两套分数先换成名次</text>
+        <text x="788" y="233" text-anchor="end" font-family="SFMono-Regular,Consolas,monospace" font-size="15.5" fill="#68757b">1–3 ms</text>
+        <text x="788" y="259" text-anchor="end" font-family="SFMono-Regular,Consolas,monospace" font-size="15.5" fill="#a8791f">绕开分数不可比</text>
 
-        <path d="M560 274V288" stroke="#1c2329" marker-end="url(#funnelArrow)"/>
+        <path d="M500 280V294" stroke="#1c2329" marker-end="url(#funnelArrow)"/>
 
-        <!-- stage 3 -->
-        <rect x="360" y="290" width="400" height="72" fill="url(#fun3)" stroke="#d5a493"/>
-        <text x="382" y="317" font-family="SFMono-Regular,Consolas,monospace" font-size="8" letter-spacing="1" fill="#bd4526">RERANK / 精排</text>
-        <text x="382" y="340" font-family="Iowan Old Style,Palatino Linotype,Songti SC,serif" font-size="18" fill="#1c2329">Cross-Encoder Top-5 · 全交叉注意力</text>
-        <text x="738" y="317" text-anchor="end" font-family="SFMono-Regular,Consolas,monospace" font-size="7.6" fill="#68757b">20–80 ms</text>
-        <text x="738" y="340" text-anchor="end" font-family="SFMono-Regular,Consolas,monospace" font-size="7.6" fill="#bd4526">只算 50 对，不再算 10⁸ 对</text>
+        <!-- stage 3: widened box + split layout so left and right labels have ample clearance -->
+        <rect x="164" y="296" width="492" height="76" fill="url(#fun3)" stroke="#d5a493"/>
+        <text x="184" y="323" font-family="SFMono-Regular,Consolas,monospace" font-size="16" letter-spacing=".8" fill="#bd4526">RERANK / 精排</text>
+        <text x="184" y="349" font-family="Iowan Old Style,Palatino Linotype,Songti SC,serif" font-size="18" fill="#1c2329">Cross-Encoder Top-5 · 全交叉注意力</text>
+        <text x="638" y="323" text-anchor="end" font-family="SFMono-Regular,Consolas,monospace" font-size="15.5" fill="#68757b">20–80 ms</text>
+        <text x="638" y="349" text-anchor="end" font-family="SFMono-Regular,Consolas,monospace" font-size="15" fill="#bd4526">只算 50 对</text>
 
         <!-- off-to-side warning -->
-        <path d="M760 300h76" stroke="#bd4526" stroke-width="1" stroke-dasharray="3 3"/>
-        <text x="842" y="294" font-family="SFMono-Regular,Consolas,monospace" font-size="7.2" fill="#bd4526">直接精排 10⁷ 篇：≈ 27.8 h</text>
-        <text x="842" y="307" font-family="SFMono-Regular,Consolas,monospace" font-size="7.2" fill="#bd4526">10⁸ 篇：≈ 11.6 天 / 单 query</text>
+        <path d="M656 334h30" stroke="#bd4526" stroke-width="1.2" stroke-dasharray="3 3"/>
+        <text x="694" y="326" font-family="SFMono-Regular,Consolas,monospace" font-size="15" fill="#bd4526">直接精排 10⁷ 篇：≈ 27.8 h</text>
+        <text x="694" y="348" font-family="SFMono-Regular,Consolas,monospace" font-size="15" fill="#bd4526">10⁸ 篇：≈ 11.6 天 / 单 query</text>
 
-        <path d="M560 364V376" stroke="#1c2329" marker-end="url(#funnelArrow)"/>
+        <path d="M410 374V392" stroke="#1c2329" marker-end="url(#funnelArrow)"/>
 
         <!-- stage 4 -->
-        <rect x="445" y="378" width="230" height="48" fill="#f7f2e5" stroke="#1c2329"/>
-        <text x="460" y="398" font-family="SFMono-Regular,Consolas,monospace" font-size="7.2" letter-spacing="1" fill="#68757b">GENERATION</text>
-        <text x="460" y="416" font-family="Iowan Old Style,Palatino Linotype,Songti SC,serif" font-size="15" fill="#1c2329">5–10 段上下文 → LLM</text>
+        <rect x="274" y="394" width="272" height="52" fill="#f7f2e5" stroke="#1c2329"/>
+        <text x="292" y="414" font-family="SFMono-Regular,Consolas,monospace" font-size="14.8" letter-spacing=".8" fill="#68757b">GENERATION</text>
+        <text x="292" y="437" font-family="Iowan Old Style,Palatino Linotype,Songti SC,serif" font-size="18" fill="#1c2329">5–10 段上下文 → LLM</text>
 
-        <g font-family="SFMono-Regular,Consolas,monospace" font-size="7" fill="#929b9d">
-          <text x="90" y="18">PIPELINE STAGE</text>
-          <text x="1008" y="18" text-anchor="end">BUDGET</text>
-          <text x="560" y="438" text-anchor="middle">每一级按数量级收缩；如果答案没进第 1 级，后面全部无效</text>
+        <g font-family="SFMono-Regular,Consolas,monospace" font-size="14.8" fill="#929b9d">
+          <text x="74" y="20">PIPELINE STAGE</text>
+          <text x="906" y="20" text-anchor="end">BUDGET</text>
+          <text x="500" y="468" text-anchor="middle">每一级按数量级收缩；如果答案没进第 1 级，后面全部无效</text>
         </g>
       </svg>
     </div>
     <div class="fig-foot">
-      漏斗不是“把模型调小”，而是<strong>在不同阶段使用不同精度、不同成本的相关性信号</strong>。
+      漏斗的核心是在<strong>不同阶段使用不同精度与计算成本的相关性信号</strong>。
       召回阶段允许 5% 的漏召，精排阶段才值得为每一对 query-doc 做全交叉注意力。
     </div>
   </figure>
@@ -1375,12 +1362,11 @@ input[type="range"]:focus-visible{outline:2px solid var(--vermilion);outline-off
 
 <section class="section reveal" id="s2">
   <header class="section-head">
-    <div class="plate"><span class="no">PLATE 02</span><span class="bar"></span><span class="coord">SPARSE SHOALS</span></div>
-    <h2>稀疏检索的巅峰：<br>让词频<span class="warm">饱和</span>，让长度<span class="q">归一</span>。</h2>
+    <div class="plate"><span class="no">PLATE 02</span><span class="bar"></span><span class="coord">SPARSE RETRIEVAL · BM25</span></div>
+    <h2>稀疏检索的基石：<br>让词频<span class="warm">饱和</span>，让长度<span class="q">归一</span>。</h2>
     <p class="sec-dek">
-      BM25 不是一个“老古董公式”，而是对两个真实作弊动机的精确回应：
-      重复关键词应该越来越不值钱，长文档不应该因为字多就天然占便宜。
-      理解这两个反作用力，你才能在 Elasticsearch 里调对 \(k_1\) 和 \(b\)，而不是抄默认值。
+      BM25 是对两个真实作弊动机的工程回应：重复关键词应当边际递减，长文档不应因字数多而天然占便宜。
+      理解这两个反作用力，才能在 Elasticsearch 里有依据地调 \(k_1\) 和 \(b\)，而不只是照抄默认值。
     </p>
   </header>
 
@@ -1472,22 +1458,22 @@ input[type="range"]:focus-visible{outline:2px solid var(--vermilion);outline-off
   </p>
   <div class="table-wrap compact">
     <table style="min-width:560px">
-      <thead><tr><th>词频 \(f\)</th><th>增益因子 \(g(f)\)</th><th>相对第 1 次</th><th>边际增量</th></tr></thead>
+      <thead><tr><th>词频 \(f\)</th><th>增益因子 \(g(f)\)</th><th>相对第 1 次</th><th>单步边际增量 \(g(f)-g(f-1)\)</th></tr></thead>
       <tbody>
         <tr><td>1</td><td>1.000</td><td>1.00×</td><td>—</td></tr>
-        <tr><td>2</td><td>1.375</td><td>1.38×</td><td>+0.375（很值钱）</td></tr>
-        <tr><td>3</td><td>1.571</td><td>1.57×</td><td>+0.196</td></tr>
-        <tr><td>10</td><td>1.964</td><td>1.96×</td><td>+0.047 / 次</td></tr>
-        <tr><td>50</td><td>2.148</td><td>2.15×</td><td>+0.001 / 次</td></tr>
-        <tr><td>100</td><td>2.174</td><td>2.17×</td><td>≈ +0.0005 / 次</td></tr>
+        <tr><td>2</td><td>1.375</td><td>1.38×</td><td>+0.375（1→2，很值钱）</td></tr>
+        <tr><td>3</td><td>1.571</td><td>1.57×</td><td>+0.196（2→3）</td></tr>
+        <tr><td>10</td><td>1.964</td><td>1.96×</td><td>+0.023（9→10）</td></tr>
+        <tr><td>50</td><td>2.148</td><td>2.15×</td><td>+0.0010（49→50）</td></tr>
+        <tr><td>100</td><td>2.174</td><td>2.17×</td><td>+0.00026（99→100）</td></tr>
         <tr><td>∞</td><td>2.200</td><td>2.20×</td><td>0</td></tr>
       </tbody>
     </table>
   </div>
   <p>
-    换句话说，从 1 次到 2 次大约还能多拿 37% 的词项贡献；从 50 次到 51 次只多拿
-    <strong>不到 0.1%</strong>。BM25 并没有“惩罚”堆词，它只是拒绝继续为堆词付钱。
-    真正的惩罚来自后面的质量模型、精排与站点权威信号；这一点一定要分清。
+    换句话说，从 1 次到 2 次还能多拿 37.5% 的词项贡献；到了 49→50 次只多拿 <code>+0.0010</code>（相对第 1 次约 <strong>0.10%</strong>），
+    99→100 次则跌到 <code>+0.00026</code>（约 <strong>0.026%</strong>）。BM25 并没有直接惩罚堆词，它只是让继续堆词的边际回报趋近于零。
+    真正的反垃圾惩罚来自后续的质量模型、精排与站点权威信号，二者分工必须分清。
   </p>
 
   <div class="aside-note">
@@ -1502,7 +1488,7 @@ input[type="range"]:focus-visible{outline:2px solid var(--vermilion);outline-off
     归一化因子 \(\text{norm}=1-b+b\cdot |d|/\text{avgdl}\) 可以这样读：
     \(b=0\) 时 \(\text{norm}=1\)，完全不看长度；\(b=1\) 时 \(\text{norm}=|d|/\text{avgdl}\)，
     长度惩罚拉满；\(b=0.75\) 则把 75% 的惩罚权重交给长度，25% 留给词频本身。
-    它不是“长文档一定差”，而是“长文档里的一次命中，不如短文档里的一次命中可信”。
+    它并非在惩罚长文档本身，而是表达“长文档里的一次命中，不如短文档里的一次命中可信”。
   </p>
   <div class="table-wrap compact">
     <table style="min-width:640px">
@@ -1592,7 +1578,7 @@ input[type="range"]:focus-visible{outline:2px solid var(--vermilion);outline-off
           <div class="insight" id="bm25Insight">
             拖动参数，观察谁会夺冠。
           </div>
-          <noscript><p class="noscript">这个观察站需要 JavaScript；正文与公式不受影响。</p></noscript>
+          <noscript><p class="noscript">这个交互实验需要 JavaScript；正文与公式不受影响。</p></noscript>
         </div>
       </div>
     </div>
@@ -1601,70 +1587,75 @@ input[type="range"]:focus-visible{outline:2px solid var(--vermilion);outline-off
   <h3><span class="num">2.3</span>倒排索引：BM25 为什么能“不算全库”</h3>
   <p>
     BM25 公式再便宜，如果对每篇文档都扫一遍，10<sup>8</sup> 篇仍然不可接受。真正让稀疏检索快起来的，
-    是<strong>倒排索引（inverted index）</strong>：以词项为键，存一份按文档 ID 排序的 posting list。
-    查询时只读取查询词对应的 posting list，而不是遍历所有文档。一个 posting 通常至少包含
+    是<strong>倒排索引（inverted index）</strong>：以词项为键，存一份按文档 ID 递增排列的 posting list。
+    查询时只读取查询词对应的 posting list，而不必遍历全库。一个 posting 通常至少包含
     <code>doc_id</code> 与 <code>tf</code>；需要短语匹配时再存位置，需要字段加权时按字段拆分成多个 posting。
+  </p>
+  <p>
+    在存储侧，倒排表之所以能把百亿级 posting 塞进内存和磁盘缓存，靠的是<strong>差分编码（delta encoding）+ 位打包（bit-packing）</strong>：
+    因为 <code>doc_id</code> 单调递增，相邻文档的差值（gap）远小于原始 ID（例如把 <code>[10012, 10031, 10088]</code> 改存为 <code>[10012, 19, 57]</code>）；
+    常见词的 gap 往往只有个位数，再把每 128 个 gap 打包成固定位宽（如 PForDelta / SIMD-BP128），每个 posting 平均只占不到 1 字节，且解压时能直接走 CPU SIMD 指令。
   </p>
   <figure class="figure">
     <div class="fig-head"><span><b>FIG. 02</b> / 倒排表与 WAND 剪枝</span><span>POSTINGS · SORTED BY DOC ID</span></div>
     <div class="fig-body">
-      <svg viewBox="0 0 1120 300" role="img" aria-label="倒排索引示意：每个词项维护按文档编号排序的 posting list，WAND 利用上界跳过不可能进入 Top-K 的文档">
-        <rect width="1120" height="300" fill="#fffdf8"/>
+      <svg viewBox="0 0 960 308" role="img" aria-label="倒排索引示意：每个词项维护按文档编号排序的 posting list，WAND 利用列表或块内实际最大得分上界跳过不可能进入 Top-K 的文档">
+        <rect width="960" height="308" fill="#fffdf8"/>
         <g font-family="SFMono-Regular,Consolas,monospace">
-          <text x="24" y="30" font-size="8" fill="#68757b">TERM</text>
-          <text x="160" y="30" font-size="8" fill="#68757b">POSTING LIST &nbsp;→ docID : tf</text>
-          <text x="1024" y="30" font-size="8" fill="#68757b" text-anchor="end">UPPER BOUND</text>
-          <line x1="24" y1="40" x2="1096" y2="40" stroke="#d9d2c2"/>
+          <text x="22" y="30" font-size="16" fill="#68757b">TERM</text>
+          <text x="128" y="30" font-size="16" fill="#68757b">POSTING LIST → docID : tf</text>
+          <text x="936" y="30" font-size="16" fill="#68757b" text-anchor="end">LIST MAX UPPER BOUND</text>
+          <line x1="22" y1="42" x2="938" y2="42" stroke="#d9d2c2"/>
         </g>
-        <g font-family="SFMono-Regular,Consolas,monospace" font-size="8">
-          <text x="24" y="70" fill="#0f5c52">向量</text>
+        <g font-family="SFMono-Regular,Consolas,monospace" font-size="16">
+          <text x="22" y="74" fill="#0f5c52">向量</text>
           <g fill="#1c2329">
-            <rect x="112" y="56" width="54" height="18" fill="#e1ede9" stroke="#93b5aa"/><text x="126" y="69">12:5</text>
-            <rect x="173" y="56" width="54" height="18" fill="#e1ede9" stroke="#93b5aa"/><text x="187" y="69">31:4</text>
-            <rect x="234" y="56" width="54" height="18" fill="#e1ede9" stroke="#93b5aa"/><text x="248" y="69">88:1</text>
-            <rect x="295" y="56" width="54" height="18" fill="#e1ede9" stroke="#93b5aa"/><text x="309" y="69">103:9</text>
-            <text x="362" y="69" fill="#929b9d">…</text>
+            <rect x="128" y="56" width="68" height="24" fill="#e1ede9" stroke="#93b5aa"/><text x="162" y="73" text-anchor="middle">12:5</text>
+            <rect x="206" y="56" width="68" height="24" fill="#e1ede9" stroke="#93b5aa"/><text x="240" y="73" text-anchor="middle">31:4</text>
+            <rect x="284" y="56" width="68" height="24" fill="#e1ede9" stroke="#93b5aa"/><text x="318" y="73" text-anchor="middle">88:1</text>
+            <rect x="362" y="56" width="76" height="24" fill="#e1ede9" stroke="#93b5aa"/><text x="400" y="73" text-anchor="middle">103:9</text>
+            <text x="454" y="73" fill="#929b9d">…</text>
           </g>
-          <text x="1036" y="69" fill="#0f5c52" text-anchor="end">idf·(k₁+1)</text>
+          <text x="936" y="73" fill="#0f5c52" text-anchor="end">max_d score(t, d) = 3.12</text>
 
-          <text x="24" y="112" fill="#a8791f">数据库</text>
+          <text x="22" y="116" fill="#a8791f">数据库</text>
           <g fill="#1c2329">
-            <rect x="112" y="98" width="54" height="18" fill="#f3ead4" stroke="#cbb885"/><text x="126" y="111">7:3</text>
-            <rect x="173" y="98" width="54" height="18" fill="#f3ead4" stroke="#cbb885"/><text x="187" y="111">12:2</text>
-            <rect x="234" y="98" width="54" height="18" fill="#f3ead4" stroke="#cbb885"/><text x="248" y="111">88:4</text>
-            <rect x="295" y="98" width="54" height="18" fill="#f3ead4" stroke="#cbb885"/><text x="309" y="111">150:1</text>
-            <text x="362" y="111" fill="#929b9d">…</text>
+            <rect x="128" y="98" width="68" height="24" fill="#f3ead4" stroke="#cbb885"/><text x="162" y="115" text-anchor="middle">7:3</text>
+            <rect x="206" y="98" width="68" height="24" fill="#f3ead4" stroke="#cbb885"/><text x="240" y="115" text-anchor="middle">12:2</text>
+            <rect x="284" y="98" width="68" height="24" fill="#f3ead4" stroke="#cbb885"/><text x="318" y="115" text-anchor="middle">88:4</text>
+            <rect x="362" y="98" width="76" height="24" fill="#f3ead4" stroke="#cbb885"/><text x="400" y="115" text-anchor="middle">150:1</text>
+            <text x="454" y="115" fill="#929b9d">…</text>
           </g>
-          <text x="1036" y="111" fill="#a8791f" text-anchor="end">idf·(k₁+1)</text>
+          <text x="936" y="115" fill="#a8791f" text-anchor="end">max_d score(t, d) = 2.84</text>
 
-          <text x="24" y="154" fill="#bd4526">选型</text>
+          <text x="22" y="158" fill="#bd4526">选型</text>
           <g fill="#1c2329">
-            <rect x="112" y="140" width="54" height="18" fill="#f7e6df" stroke="#d5a493"/><text x="126" y="153">31:1</text>
-            <rect x="173" y="140" width="54" height="18" fill="#f7e6df" stroke="#d5a493"/><text x="187" y="153">64:2</text>
-            <rect x="234" y="140" width="54" height="18" fill="#f7e6df" stroke="#d5a493"/><text x="248" y="153">88:1</text>
-            <text x="295" y="153" fill="#929b9d">…</text>
+            <rect x="128" y="140" width="68" height="24" fill="#f7e6df" stroke="#d5a493"/><text x="162" y="157" text-anchor="middle">31:1</text>
+            <rect x="206" y="140" width="68" height="24" fill="#f7e6df" stroke="#d5a493"/><text x="240" y="157" text-anchor="middle">64:2</text>
+            <rect x="284" y="140" width="68" height="24" fill="#f7e6df" stroke="#d5a493"/><text x="318" y="157" text-anchor="middle">88:1</text>
+            <text x="368" y="157" fill="#929b9d">…</text>
           </g>
-          <text x="1036" y="154" fill="#bd4526" text-anchor="end">idf·(k₁+1)</text>
+          <text x="936" y="157" fill="#bd4526" text-anchor="end">max_d score(t, d) = 4.65</text>
         </g>
 
         <g font-family="SFMono-Regular,Consolas,monospace">
-          <rect x="24" y="188" width="548" height="88" fill="#f7f2e5" stroke="#d9d2c2"/>
-          <text x="40" y="208" font-size="7.4" fill="#a8791f" letter-spacing="1">WAND · WEAK AND</text>
-          <text x="40" y="226" font-size="7.2" fill="#3d484e">把游标按当前 docID 排序，累加上界；一旦上界 &lt; 第 K 名阈值，</text>
-          <text x="40" y="241" font-size="7.2" fill="#3d484e">就跳到下一个候选文档，整段 posting 不必展开。</text>
-          <text x="40" y="262" font-size="6.6" fill="#68757b">BLOCK-MAX WAND 进一步存“每个块的最大贡献”，剪枝更狠。</text>
+          <rect x="22" y="190" width="462" height="104" fill="#f7f2e5" stroke="#d9d2c2"/>
+          <text x="36" y="213" font-size="15.5" fill="#a8791f" letter-spacing=".8">WAND / BLOCK-MAX WAND</text>
+          <text x="36" y="235" font-size="14.8" fill="#3d484e">每个词记录列表最大得分 max_d score(t, d)，</text>
+          <text x="36" y="256" font-size="14.8" fill="#3d484e">累加上界 &lt; 第 K 名阈值时直接跳过整段 posting。</text>
+          <text x="36" y="279" font-size="14.8" fill="#68757b">Block-Max 按块存 max_d∈blk score(t,d)，剪枝更狠。</text>
 
-          <rect x="596" y="188" width="500" height="88" fill="#f7e6df" stroke="#d5a493"/>
-          <text x="612" y="208" font-size="7.4" fill="#bd4526" letter-spacing="1">WHY IT MATTERS</text>
-          <text x="612" y="226" font-size="7.2" fill="#3d484e">10⁸ 篇 × 平均 500 词 ≈ 5×10¹⁰ posting。全扫不可能；</text>
-          <text x="612" y="241" font-size="7.2" fill="#3d484e">WAND 只访问“有机会进入 Top-K”的那一小部分。</text>
-          <text x="612" y="262" font-size="6.6" fill="#68757b">这是“精确 top-k”剪枝，不是近似；正确性由分数上界保证。</text>
+          <rect x="502" y="190" width="436" height="104" fill="#f7e6df" stroke="#d5a493"/>
+          <text x="516" y="213" font-size="15.5" fill="#bd4526" letter-spacing=".8">WHY IT MATTERS</text>
+          <text x="516" y="235" font-size="14.8" fill="#3d484e">10⁸ 篇 × 500 词 ≈ 5×10¹⁰ posting，全扫不可行；</text>
+          <text x="516" y="256" font-size="14.8" fill="#3d484e">WAND 只展开有机会进入 Top-K 的文档区间。</text>
+          <text x="516" y="279" font-size="14.8" fill="#68757b">这是精确 Top-K 剪枝，正确性由得分上界保证。</text>
         </g>
       </svg>
     </div>
     <div class="fig-foot">
-      posting list 的有序性是剪枝的前提：同一词项的文档 ID 单调递增，才能做 skip pointer 与 WAND 的游标跳跃。
-      代价是更新更贵，所以工业系统大量使用不可变段（segment）+ 后台合并。
+      posting list 的有序性是剪枝的前提：同一词项的文档 ID 单调递增，才能做 skip pointer、WAND 游标跳跃与差分压缩。
+      WAND 存的是列表内实际最大得分 \(\max_d \text{score}(t,d)\)，Block-Max WAND 进一步下沉到每个 128-doc 块内的最大得分，剪枝更紧。
     </div>
   </figure>
 
@@ -1734,7 +1725,7 @@ postings = {}
 
 <section class="section reveal" id="s3">
   <header class="section-head">
-    <div class="plate"><span class="no">PLATE 03</span><span class="bar"></span><span class="coord">DENSE ARCHIPELAGO</span></div>
+    <div class="plate"><span class="no">PLATE 03</span><span class="bar"></span><span class="coord">DENSE RETRIEVAL · BI-ENCODER</span></div>
     <h2>稠密检索：把一整篇网页，<br>压成<span class="q">一个点</span>。</h2>
     <p class="sec-dek">
       双塔（Bi-Encoder）用两个独立的编码器，把 query 和 document 各自映射成一个向量，
@@ -1770,61 +1761,64 @@ postings = {}
   <figure class="figure">
     <div class="fig-head"><span><b>FIG. 03</b> / 双塔的信息瓶颈 vs 全交叉精排</span><span>ONE VECTOR · ONE SCALAR CHANNEL</span></div>
     <div class="fig-body">
-      <svg viewBox="0 0 1120 330" role="img" aria-label="左侧双塔分别编码查询和文档，只在最后做一次点积；右侧 Cross-Encoder 把查询和文档拼接后每层全交叉注意力">
-        <rect width="1120" height="330" fill="#fffdf8"/>
+      <svg viewBox="0 0 960 356" role="img" aria-label="左侧双塔分别编码查询和文档，只在最后做一次点积；右侧 Cross-Encoder 把查询和文档拼接后每层全交叉注意力">
+        <defs>
+          <marker id="beArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+            <path d="M0 0L10 5L0 10Z" fill="#68757b"/>
+          </marker>
+        </defs>
+        <rect width="960" height="356" fill="#fffdf8"/>
         <!-- left panel -->
-        <rect x="18" y="16" width="666" height="298" fill="#fbf7ec" stroke="#d9d2c2"/>
-        <text x="36" y="40" font-family="SFMono-Regular,Consolas,monospace" font-size="7.6" letter-spacing="1.2" fill="#26589f">BI-ENCODER / 双塔</text>
-        <text x="36" y="58" font-family="Iowan Old Style,Palatino Linotype,Songti SC,serif" font-size="14" fill="#1c2329">编码时互不相见，只在最后相遇一次</text>
+        <rect x="14" y="14" width="548" height="328" fill="#fbf7ec" stroke="#d9d2c2"/>
+        <text x="30" y="38" font-family="SFMono-Regular,Consolas,monospace" font-size="15.5" letter-spacing="1" fill="#26589f">BI-ENCODER / 双塔</text>
+        <text x="30" y="61" font-family="Iowan Old Style,Palatino Linotype,Songti SC,serif" font-size="18.5" fill="#1c2329">编码时互不相见，只在最后相遇一次</text>
 
         <!-- query tower -->
-        <rect x="36" y="76" width="150" height="42" fill="#e5ebf6" stroke="#9fb3d9"/>
-        <text x="46" y="92" font-family="SFMono-Regular,Consolas,monospace" font-size="6.4" fill="#26589f">QUERY</text>
-        <text x="46" y="107" font-family="Iowan Old Style,Palatino Linotype,Songti SC,serif" font-size="11.5" fill="#1c2329">非 Python 向量库</text>
-        <path d="M186 97H230" stroke="#26589f" stroke-width="1" marker-end="url(#beArrow)"/>
-        <rect x="236" y="80" width="96" height="34" fill="#fff" stroke="#26589f"/>
-        <text x="284" y="101" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="7" fill="#26589f">Query Tower</text>
-        <path d="M332 97H374" stroke="#26589f" stroke-width="1" marker-end="url(#beArrow)"/>
-        <rect x="380" y="84" width="58" height="26" fill="#26589f"/>
-        <text x="409" y="100" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="6.2" fill="#fff">q ∈ R⁷⁶⁸</text>
+        <rect x="30" y="78" width="154" height="48" fill="#e5ebf6" stroke="#9fb3d9"/>
+        <text x="40" y="97" font-family="SFMono-Regular,Consolas,monospace" font-size="14.8" fill="#26589f">QUERY</text>
+        <text x="40" y="117" font-family="Iowan Old Style,Palatino Linotype,Songti SC,serif" font-size="16.5" fill="#1c2329">非 Python 向量库</text>
+        <path d="M184 102H208" stroke="#26589f" stroke-width="1.1" marker-end="url(#beArrow)"/>
+        <rect x="214" y="83" width="102" height="38" fill="#fff" stroke="#26589f"/>
+        <text x="265" y="107" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="14.8" fill="#26589f">Query Tower</text>
+        <path d="M316 102H338" stroke="#26589f" stroke-width="1.1" marker-end="url(#beArrow)"/>
+        <rect x="344" y="86" width="80" height="32" fill="#26589f"/>
+        <text x="384" y="107" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="14.8" fill="#fff">q ∈ R⁷⁶⁸</text>
 
         <!-- doc tower -->
-        <rect x="36" y="150" width="150" height="76" fill="#e1ede9" stroke="#93b5aa"/>
-        <text x="46" y="166" font-family="SFMono-Regular,Consolas,monospace" font-size="6.4" fill="#0f5c52">DOCUMENT · 8000 字</text>
-        <text x="46" y="182" font-family="Iowan Old Style,Palatino Linotype,Songti SC,serif" font-size="10" fill="#1c2329">标题 / 选型 / 部署 / 成本</text>
-        <text x="46" y="196" font-family="Iowan Old Style,Palatino Linotype,Songti SC,serif" font-size="10" fill="#1c2329">召回 / 压测 / 故障排查 …</text>
-        <text x="46" y="212" font-family="SFMono-Regular,Consolas,monospace" font-size="6" fill="#68757b">mean pooling → 一个点</text>
-        <path d="M186 188H230" stroke="#0f5c52" stroke-width="1" marker-end="url(#beArrow)"/>
-        <rect x="236" y="171" width="96" height="34" fill="#fff" stroke="#0f5c52"/>
-        <text x="284" y="192" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="7" fill="#0f5c52">Doc Tower</text>
-        <path d="M332 188H374" stroke="#0f5c52" stroke-width="1" marker-end="url(#beArrow)"/>
-        <rect x="380" y="175" width="58" height="26" fill="#0f5c52"/>
-        <text x="409" y="191" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="6.2" fill="#fff">d ∈ R⁷⁶⁸</text>
+        <rect x="30" y="150" width="154" height="86" fill="#e1ede9" stroke="#93b5aa"/>
+        <text x="40" y="169" font-family="SFMono-Regular,Consolas,monospace" font-size="14.8" fill="#0f5c52">DOC · 8000 字</text>
+        <text x="40" y="189" font-family="Iowan Old Style,Palatino Linotype,Songti SC,serif" font-size="16" fill="#1c2329">选型 / 部署 / 成本</text>
+        <text x="40" y="208" font-family="Iowan Old Style,Palatino Linotype,Songti SC,serif" font-size="16" fill="#1c2329">召回 / 压测 / 排错</text>
+        <text x="40" y="227" font-family="SFMono-Regular,Consolas,monospace" font-size="14.8" fill="#68757b">pooling → 1 点</text>
+        <path d="M184 193H208" stroke="#0f5c52" stroke-width="1.1" marker-end="url(#beArrow)"/>
+        <rect x="214" y="174" width="102" height="38" fill="#fff" stroke="#0f5c52"/>
+        <text x="265" y="198" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="14.8" fill="#0f5c52">Doc Tower</text>
+        <path d="M316 193H338" stroke="#0f5c52" stroke-width="1.1" marker-end="url(#beArrow)"/>
+        <rect x="344" y="177" width="80" height="32" fill="#0f5c52"/>
+        <text x="384" y="198" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="14.8" fill="#fff">d ∈ R⁷⁶⁸</text>
 
         <!-- bottleneck -->
-        <path d="M438 97H486V175H438" fill="none" stroke="#bd4526" stroke-width="1.2"/>
-        <line x1="486" y1="97" x2="486" y2="175" stroke="#bd4526" stroke-dasharray="3 3"/>
-        <circle cx="506" cy="136" r="18" fill="#f7e6df" stroke="#bd4526" stroke-width="1.2"/>
-        <text x="506" y="140" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="8" fill="#bd4526">q·d</text>
-        <text x="536" y="126" font-family="SFMono-Regular,Consolas,monospace" font-size="6.6" fill="#bd4526">唯一的交互通道</text>
-        <text x="536" y="139" font-family="SFMono-Regular,Consolas,monospace" font-size="6.2" fill="#68757b">整篇文档先被压成一个向量</text>
-        <text x="536" y="150" font-family="SFMono-Regular,Consolas,monospace" font-size="6.2" fill="#68757b">细粒度事实、条件、否定会被平均掉</text>
+        <path d="M424 102H454V193H424" fill="none" stroke="#bd4526" stroke-width="1.3"/>
+        <circle cx="486" cy="147" r="22" fill="#f7e6df" stroke="#bd4526" stroke-width="1.3"/>
+        <text x="486" y="153" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="16" fill="#bd4526">q·d</text>
+        <text x="492" y="192" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="14.8" fill="#bd4526">唯一交互通道</text>
+        <text x="492" y="213" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="14.8" fill="#68757b">否定易被平均</text>
 
-        <text x="36" y="260" font-family="SFMono-Regular,Consolas,monospace" font-size="6.6" fill="#68757b">离线：文档向量 → ANN 索引（可反复复用）</text>
-        <text x="36" y="274" font-family="SFMono-Regular,Consolas,monospace" font-size="6.6" fill="#68757b">在线：编码 query → 点积 / 余弦 → Top-K</text>
-        <text x="36" y="294" font-family="SFMono-Regular,Consolas,monospace" font-size="6.4" fill="#26589f">✓ 快 · 可预计算 · 语义泛化</text>
-        <text x="216" y="294" font-family="SFMono-Regular,Consolas,monospace" font-size="6.4" fill="#bd4526">✕ 单向量压缩 · 无词级对齐</text>
+        <text x="30" y="268" font-family="SFMono-Regular,Consolas,monospace" font-size="14.8" fill="#68757b">离线：文档向量 → ANN 索引（反复复用）</text>
+        <text x="30" y="291" font-family="SFMono-Regular,Consolas,monospace" font-size="14.8" fill="#68757b">在线：编码 query → 点积 / 余弦 → Top-K</text>
+        <text x="30" y="320" font-family="SFMono-Regular,Consolas,monospace" font-size="14.8" fill="#26589f">✓ 快 · 可预计算 · 语义泛化</text>
+        <text x="278" y="320" font-family="SFMono-Regular,Consolas,monospace" font-size="14.8" fill="#bd4526">✕ 无词级对齐</text>
 
         <!-- right panel -->
-        <rect x="700" y="16" width="402" height="298" fill="#fbf7ec" stroke="#d9d2c2"/>
-        <text x="718" y="40" font-family="SFMono-Regular,Consolas,monospace" font-size="7.6" letter-spacing="1.2" fill="#bd4526">CROSS-ENCODER / 精排</text>
-        <text x="718" y="58" font-family="Iowan Old Style,Palatino Linotype,Songti SC,serif" font-size="14" fill="#1c2329">拼接后，每一层都全交叉</text>
-        <rect x="718" y="76" width="366" height="36" fill="#fff" stroke="#d5a493"/>
-        <text x="730" y="98" font-family="SFMono-Regular,Consolas,monospace" font-size="6.8" fill="#1c2329">[CLS] 非 Python 向量库 [SEP] 文档全文 … [SEP]</text>
+        <rect x="578" y="14" width="368" height="328" fill="#fbf7ec" stroke="#d9d2c2"/>
+        <text x="596" y="38" font-family="SFMono-Regular,Consolas,monospace" font-size="15.5" letter-spacing="1" fill="#bd4526">CROSS-ENCODER / 精排</text>
+        <text x="596" y="61" font-family="Iowan Old Style,Palatino Linotype,Songti SC,serif" font-size="18.5" fill="#1c2329">拼接后，每一层全交叉交互</text>
+        <rect x="596" y="76" width="332" height="38" fill="#fff" stroke="#d5a493"/>
+        <text x="606" y="100" font-family="SFMono-Regular,Consolas,monospace" font-size="14.8" fill="#1c2329">[CLS] 非Python向量库 [SEP] 文档 [SEP]</text>
 
         <!-- attention grid -->
-        <g transform="translate(730 136)">
-          <text x="-4" y="-8" font-family="SFMono-Regular,Consolas,monospace" font-size="5.8" fill="#929b9d">q tokens × d tokens</text>
+        <g transform="translate(612 146)">
+          <text x="0" y="-10" font-family="SFMono-Regular,Consolas,monospace" font-size="14.8" fill="#929b9d">q tokens × d tokens (Attention)</text>
           <g stroke="#e2d8c6">
             <rect width="300" height="110" fill="#fffdf8"/>
             <g stroke="#e7dfd0">
@@ -1841,15 +1835,9 @@ postings = {}
             <rect x="60" y="0" width="30" height="22"/><rect x="180" y="22" width="30" height="22"/><rect x="90" y="44" width="30" height="22"/><rect x="240" y="66" width="30" height="22"/><rect x="0" y="88" width="30" height="22"/>
           </g>
         </g>
-        <text x="718" y="270" font-family="SFMono-Regular,Consolas,monospace" font-size="6.8" fill="#3d484e">每个 query token 都能“看到”每个 doc token；</text>
-        <text x="718" y="284" font-family="SFMono-Regular,Consolas,monospace" font-size="6.8" fill="#3d484e">否定、条件、数字与实体关系可以逐层对齐。</text>
-        <text x="718" y="304" font-family="SFMono-Regular,Consolas,monospace" font-size="6.4" fill="#0f5c52">精度高，但只能对少量候选做，无法离线缓存。</text>
-
-        <defs>
-          <marker id="beArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse">
-            <path d="M0 0L10 5L0 10Z" fill="#68757b"/>
-          </marker>
-        </defs>
+        <text x="596" y="280" font-family="SFMono-Regular,Consolas,monospace" font-size="14.8" fill="#3d484e">每个 query token attend 到所有 doc token，</text>
+        <text x="596" y="302" font-family="SFMono-Regular,Consolas,monospace" font-size="14.8" fill="#3d484e">否定、条件、数字与实体逐层对齐。</text>
+        <text x="596" y="325" font-family="SFMono-Regular,Consolas,monospace" font-size="14.8" fill="#0f5c52">精度高，但仅限少量候选，无法预计算。</text>
       </svg>
     </div>
     <div class="fig-foot">
@@ -1888,20 +1876,25 @@ postings = {}
   </p>
 
   <div class="codeblock">
-    <div class="code-head"><span><b>infonce.py</b> / 批内 + 难负样本</span><span>NUMPY · TEMPERATURE = 0.05</span></div>
-    <div class="code-body"><pre><code><span class="tok-k">def</span> info_nce(q, d_pos, d_neg, tau=<span class="tok-n">0.05</span>):
-    <span class="tok-c"># q: [B, D]  d_pos: [B, D]  d_neg: [B, K, D] 难负样本</span>
+    <div class="code-head"><span><b>infonce.py</b> / 批内负样本 + 显式难负样本</span><span>NUMPY · TEMPERATURE = 0.05</span></div>
+    <div class="code-body"><pre><code><span class="tok-k">def</span> info_nce(q, d_pos, d_neg=<span class="tok-k">None</span>, tau=<span class="tok-n">0.05</span>):
+    <span class="tok-c"># q: [B, D]  d_pos: [B, D]  d_neg: [B, K, D] 可选显式难负样本</span>
     q = q / (np.linalg.norm(q, axis=-<span class="tok-n">1</span>, keepdims=<span class="tok-k">True</span>) + <span class="tok-n">1e-9</span>)
     d_pos = d_pos / (np.linalg.norm(d_pos, axis=-<span class="tok-n">1</span>, keepdims=<span class="tok-k">True</span>) + <span class="tok-n">1e-9</span>)
-    d_neg = d_neg / (np.linalg.norm(d_neg, axis=-<span class="tok-n">1</span>, keepdims=<span class="tok-k">True</span>) + <span class="tok-n">1e-9</span>)
 
-    logits_pos = np.sum(q * d_pos, axis=-<span class="tok-n">1</span>, keepdims=<span class="tok-k">True</span>) / tau       <span class="tok-c"># [B, 1]</span>
-    logits_neg = np.einsum(<span class="tok-s">"bd,bkd-&gt;bk"</span>, q, d_neg) / tau               <span class="tok-c"># [B, K]</span>
-    logits = np.concatenate([logits_pos, logits_neg], axis=<span class="tok-n">1</span>)
+    <span class="tok-c"># 批内相似度矩阵 [B, B]：对角线 i==j 是正样本，其余 B-1 列是批内负样本</span>
+    logits_inbatch = (q @ d_pos.T) / tau                                  <span class="tok-c"># [B, B]</span>
+    <span class="tok-k">if</span> d_neg <span class="tok-k">is not None</span>:
+        d_neg = d_neg / (np.linalg.norm(d_neg, axis=-<span class="tok-n">1</span>, keepdims=<span class="tok-k">True</span>) + <span class="tok-n">1e-9</span>)
+        logits_hard = np.einsum(<span class="tok-s">"bd,bkd-&gt;bk"</span>, q, d_neg) / tau              <span class="tok-c"># [B, K]</span>
+        logits = np.concatenate([logits_inbatch, logits_hard], axis=<span class="tok-n">1</span>)    <span class="tok-c"># [B, B+K]</span>
+    <span class="tok-k">else</span>:
+        logits = logits_inbatch
 
     logits = logits - logits.max(axis=<span class="tok-n">1</span>, keepdims=<span class="tok-k">True</span>)
     log_probs = logits - np.log(np.exp(logits).sum(axis=<span class="tok-n">1</span>, keepdims=<span class="tok-k">True</span>))
-    <span class="tok-k">return</span> -log_probs[:, <span class="tok-n">0</span>].mean()      <span class="tok-c"># 第 0 列永远是正样本</span>
+    labels = np.arange(q.shape[<span class="tok-n">0</span>])                                        <span class="tok-c"># 第 i 行的正样本在第 i 列</span>
+    <span class="tok-k">return</span> -log_probs[labels, labels].mean()
 </code></pre></div>
   </div>
 
@@ -1924,7 +1917,7 @@ postings = {}
 
   <h3><span class="num">3.3</span>信息瓶颈：为什么“一个点”装不下整篇网页</h3>
   <p>
-    双塔的致命结构性限制，不是点积，而是<strong>在点积之前，query 与 doc 没有任何交互</strong>。
+    双塔的根本结构性限制在于：<strong>在最后一次点积之前，query 与 doc 没有任何交叉交互</strong>。
     文档塔必须独自决定“这篇 8000 字的网页，哪一部分值得被保留进这个 768 维向量”。
     它没有见过 query，只能把整篇文档的中心语义压成一个点。于是：
   </p>
@@ -1952,11 +1945,17 @@ postings = {}
     </div>
   </div>
   <p>
-    这不是“模型不够大”的问题，而是<strong>信息结构</strong>的问题。即便把维度从 768 提到 4096，
-    一个向量仍然是一个有损摘要：它能表达“这篇文档大致在讲什么”，却很难表达“第 37 段第 2 句否定了什么”。
-    所以工业系统通常把长文档切分成 chunk，每个 chunk 一个向量，再做多向量召回；
-    或者用父子块（child chunk 召回、parent chunk 送给 LLM）来兼顾定位与上下文。
+    这源于单向量表示的<strong>信息结构上限</strong>：即便把维度从 768 提到 4096，一个向量仍是对整篇文档的有损摘要，
+    能刻画主题中心，却难以保留“第 37 段第 2 句否定了某个条件”这类局部事实。
   </p>
+  <div class="aside-note">
+    <b>ENGINEERING PRACTICE · CHUNKING &amp; 512-TOKEN TRUNCATION</b><br>
+    大多数主流双塔编码器（如 BGE、E5、GTE 的基础版）与 Cross-Encoder 的有效输入窗口只有 <strong>512 token</strong>（约 300–450 个中文字或 350 个英文词）。
+    直接把 8000 字的网页喂给编码器，超出的后 90% 会被静默截断，召回率直接归零。工程上必须在建索引前切分 chunk：
+    常见配置是按段落/标题边界切成 <strong>256–512 token</strong> 的块、保留 <strong>10%–20% 重叠（overlap）</strong> 防止答案跨边界被劈开，
+    并在每个 chunk 头部拼接文档标题与小节路径（contextual prefix）避免指代丢失；长文档可采用<strong>父子块（Small-to-Big）</strong>——
+    用 256 token 的子块做精细向量召回，命中后把所属的 1024 token 父块送给精排和 LLM。
+  </div>
 
   <h3><span class="num">3.4</span>折中形态：SPLADE 与 ColBERT</h3>
   <p>
@@ -1966,13 +1965,12 @@ postings = {}
     <div class="card rule-top b">
       <h4>SPLADE：学出来的稀疏扩展</h4>
       <p>
-        SPLADE 用 BERT 的 MLM 头给词表里的每个词打分，经过 ReLU 与 max pooling，得到一个
+        SPLADE 用 BERT 的 MLM 头给词表里的每个词打分，经过 \(\log(1+\text{ReLU}(\cdot))\) 与 max pooling，得到一个
         <strong>稀疏但可扩展</strong>的词权重向量：文档里没出现的同义词，也可能因为模型学到了扩展关系而获得非零权重。
         它仍然可以塞进倒排索引，因此兼顾了语义扩展与稀疏检索的效率。
       </p>
       <p class="gutter-note">
-        典型正则项：\(\lambda_1\|\mathbf{w}\|_1+\lambda_2\|\mathbf{w}\|_2^2\)，
-        控制非零词数量与权重幅度；查询侧通常也要做稀疏化。
+        典型稀疏正则：<strong>FLOPS 正则</strong> \(\lambda\sum_j \bar{a}_j^2\)（其中 \(\bar{a}_j\) 是词表维度 \(j\) 在一个 batch 内的平均激活值，迫使非零项均匀分布到不同倒排表以防热词长尾退化），或配合 L1 正则控制文档与查询两侧的非零词数量。
       </p>
     </div>
     <div class="card rule-top b">
@@ -1981,7 +1979,7 @@ postings = {}
         文档不再压成一个向量，而是保留每个 token 的上下文向量；查询也保留 token 向量。
         打分时对每个 query token 取它在文档 token 上的最大相似度，再求和：
       </p>
-      <p class="gutter-note" style="font-size:.8rem">
+      <p class="gutter-note" style="font-size:0.92rem">
         \(S(q,d)=\sum_{i\in q}\max_{j\in d}\mathbf{E}_q[i]^\top\mathbf{E}_d[j]\)
       </p>
       <p>
@@ -2007,13 +2005,13 @@ postings = {}
   </div>
   <p>
     把这张表放在脑子里，很多选型问题就会变得简单：<strong>越靠上，越便宜、越适合大范围召回；
-    越靠下，越贵、越适合小范围精排</strong>。真正的系统不是选一个，而是把几层叠起来。
+    越靠下，越贵、越适合小范围精排</strong>。生产系统通常把多层串联起来各司其职。
   </p>
 </section>
 
 <section class="section reveal" id="s4">
   <header class="section-head">
-    <div class="plate"><span class="no">PLATE 04</span><span class="bar"></span><span class="coord">ANN OCEAN · 10⁸ → TOP-K</span></div>
+    <div class="plate"><span class="no">PLATE 04</span><span class="bar"></span><span class="coord">ANN INDEX · 10⁸ → TOP-K</span></div>
     <h2>ANN：为什么亿级向量，<br>还能<span class="q">毫秒级</span>找回邻居？</h2>
     <p class="sec-dek">
       精确最近邻是 \(O(Nd)\) 的全表扫描；KD-Tree 在高维空间退化成伪装的暴力搜索。
@@ -2026,20 +2024,22 @@ postings = {}
   <p>
     假设有 \(N=10^8\) 个 1024 维 float32 向量。光是存下来就需要
     \(10^8\times1024\times4\approx4.1\times10^{11}\) 字节，即 <strong>410 GB</strong>；
-    一条查询做精确内积需要 \(10^{11}\) 次乘加。即便用一块能跑 2 TFLOP/s 的加速卡，
-    计算本身也要 0.05 秒；算上访存、调度和多查询并发，单机 QPS 会低得无法接受。
-    如果维度升到 3072，或向量数到 10 亿，灾难会按比例放大。
+    一条查询做精确内积需要 \(10^8\times1024\) 次乘加，即 \(2\times10^{11}\) FLOPs（每次乘加包含 1 次乘法与 1 次加法）。
+    即便算力达到 2 TFLOP/s，纯计算也要 <strong>0.10 秒</strong>；更致命的是<strong>内存带宽瓶颈</strong>——
+    要把 410 GB 向量从内存搬进计算单元，即使在 800 GB/s 带宽下仅访存就需要超过 <strong>0.51 秒</strong>，
+    算上调度与多查询并发，单机 QPS 会低得无法接受。
+    如果维度升到 3072，或向量数到 10 亿，延迟与内存会按比例放大。
   </p>
   <div class="formula">
     <div class="formula-label">EXACT KNN · COST</div>
     \[
     \text{RAM}_{\text{fp32}}=N\cdot d\cdot 4\ \text{bytes},
     \qquad
-    \text{FLOPs}_{\text{query}}=N\cdot d\ \text{(multiply-add)}
+    \text{FLOPs}_{\text{query}}=2\cdot N\cdot d\ \text{(1 mul + 1 add per dim)}
     \]
     <p class="formula-note">
-      注意这两项都随 \(N\) 和 \(d\) <strong>线性增长</strong>。ANN 的全部目标，就是让查询成本从
-      \(O(Nd)\) 降到近似 \(O(d\log N)\) 或 \(O(d\cdot\text{常数})\)，同时把 Recall@K 维持在业务可接受的范围。
+      这两项都随 \(N\) 和 \(d\) <strong>线性增长</strong>，且实际瓶颈通常是访存带宽（\(\text{RAM}/\text{Bandwidth}\)）而非峰值算力。
+      ANN 的核心目标，是把单次查询的访问量从 \(O(Nd)\) 降到近似 \(O(d\log N)\) 或 \(O(d\cdot\text{常数})\)，同时把 Recall@K 维持在业务可接受的范围。
     </p>
   </div>
   <p>
@@ -2087,88 +2087,88 @@ postings = {}
   <figure class="figure">
     <div class="fig-head"><span><b>FIG. 04</b> / 分层结构与贪心下降</span><span>EXPRESS LANES → LOCAL STREETS</span></div>
     <div class="fig-body">
-      <svg viewBox="0 0 1120 318" role="img" aria-label="HNSW 分层示意：顶层节点稀疏，逐层下降到底层稠密图，查询沿红色路径贪心移动">
-        <rect width="1120" height="318" fill="#fffdf8"/>
-        <g font-family="SFMono-Regular,Consolas,monospace">
-          <text x="24" y="34" font-size="7.6" letter-spacing="1.2" fill="#bd4526">LAYER 2 · ENTRY</text>
-          <text x="24" y="128" font-size="7.6" letter-spacing="1.2" fill="#a8791f">LAYER 1 · HIGHWAY</text>
-          <text x="24" y="240" font-size="7.6" letter-spacing="1.2" fill="#68757b">LAYER 0 · STREETS</text>
-        </g>
-
-        <!-- layer 2 -->
-        <g stroke="#bd4526" stroke-width="1" opacity=".55">
-          <path d="M110 74H380"/><path d="M380 74H710"/>
-        </g>
-        <g fill="#fbf7ec" stroke="#bd4526" stroke-width="1.4">
-          <circle cx="110" cy="74" r="8"/><circle cx="380" cy="74" r="8"/><circle cx="710" cy="74" r="8"/>
-        </g>
-        <circle cx="710" cy="74" r="3" fill="#bd4526"/>
-        <text x="724" y="70" font-family="SFMono-Regular,Consolas,monospace" font-size="6.4" fill="#bd4526">entry</text>
-
-        <!-- layer 1 -->
-        <g stroke="#a8791f" stroke-width="1" opacity=".6">
-          <path d="M110 168H260"/><path d="M260 168H380"/><path d="M380 168H530"/><path d="M530 168H710"/><path d="M710 168H860"/>
-        </g>
-        <g fill="#fbf7ec" stroke="#a8791f" stroke-width="1.3">
-          <circle cx="110" cy="168" r="6.5"/><circle cx="260" cy="168" r="6.5"/><circle cx="380" cy="168" r="6.5"/>
-          <circle cx="530" cy="168" r="6.5"/><circle cx="710" cy="168" r="6.5"/><circle cx="860" cy="168" r="6.5"/>
-        </g>
-
-        <!-- layer 0 -->
-        <g stroke="#8d8068" stroke-width=".8" opacity=".45">
-          <path d="M110 278H180"/><path d="M180 278H260"/><path d="M260 278H330"/><path d="M330 278H400"/>
-          <path d="M400 278H470"/><path d="M470 278H530"/><path d="M530 278H600"/><path d="M600 278H680"/>
-          <path d="M680 278H760"/><path d="M760 278H860"/><path d="M860 278H930"/>
-        </g>
-        <g fill="#fbf7ec" stroke="#8d8068" stroke-width="1.1">
-          <circle cx="110" cy="278" r="5.2"/><circle cx="180" cy="278" r="5.2"/><circle cx="260" cy="278" r="5.2"/>
-          <circle cx="330" cy="278" r="5.2"/><circle cx="400" cy="278" r="5.2"/><circle cx="470" cy="278" r="5.2"/>
-          <circle cx="530" cy="278" r="5.2"/><circle cx="600" cy="278" r="5.2"/><circle cx="680" cy="278" r="5.2"/>
-          <circle cx="760" cy="278" r="5.2"/><circle cx="860" cy="278" r="5.2"/><circle cx="930" cy="278" r="5.2"/>
-        </g>
-
-        <!-- promotions -->
-        <g stroke="#929b9d" stroke-dasharray="2 4" stroke-width=".8" opacity=".75">
-          <path d="M110 74V278"/><path d="M380 74V278"/><path d="M710 74V278"/>
-          <path d="M260 168V278"/><path d="M530 168V278"/><path d="M860 168V278"/>
-        </g>
-
-        <!-- query -->
-        <line x1="900" y1="50" x2="900" y2="302" stroke="#0f5c52" stroke-dasharray="3 3" opacity=".55"/>
-        <path d="M890 308l10-14 10 14Z" fill="#0f5c52"/>
-        <text x="900" y="320" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="6.6" fill="#0f5c52">query</text>
-
-        <!-- path -->
-        <g stroke="#bd4526" stroke-width="1.8" fill="none">
-          <path d="M710 74C640 64 520 64 390 74" marker-end="url(#hnswArrow)"/>
-          <path d="M380 74V158" stroke-dasharray="3 4" marker-end="url(#hnswArrow)"/>
-          <path d="M380 168H520" marker-end="url(#hnswArrow)"/>
-          <path d="M530 168V268" stroke-dasharray="3 4" marker-end="url(#hnswArrow)"/>
-          <path d="M530 278H760" marker-end="url(#hnswArrow)"/>
-        </g>
-        <g fill="#bd4526" font-family="SFMono-Regular,Consolas,monospace" font-size="6.2">
-          <text x="600" y="58" text-anchor="middle">长边跨越大片区域</text>
-          <text x="548" y="162">短边精确靠近</text>
-          <text x="646" y="270" text-anchor="middle">底层扩展 ef 个候选</text>
-        </g>
-
-        <g font-family="SFMono-Regular,Consolas,monospace" fill="#68757b">
-          <text x="982" y="74" font-size="6.8">P(level ≥ 2) = 1/M²</text>
-          <text x="982" y="168" font-size="6.8">P(level ≥ 1) = 1/M</text>
-          <text x="982" y="278" font-size="6.8">P(level ≥ 0) = 1</text>
-          <text x="982" y="296" font-size="6" fill="#929b9d">M=16 → 1/16, 1/256</text>
-        </g>
-
+      <svg viewBox="0 0 960 356" role="img" aria-label="HNSW 分层示意：从左侧顶层入口出发，沿红色贪心路径单调向右逼近右侧 query，逐层下降到底层稠密图">
         <defs>
-          <marker id="hnswArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+          <marker id="hnswArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
             <path d="M0 0L10 5L0 10Z" fill="#bd4526"/>
           </marker>
         </defs>
+        <rect width="960" height="356" fill="#fffdf8"/>
+        <g font-family="SFMono-Regular,Consolas,monospace">
+          <text x="20" y="32" font-size="15" letter-spacing="1" fill="#bd4526">LAYER 2 · ENTRY</text>
+          <text x="20" y="132" font-size="15" letter-spacing="1" fill="#a8791f">LAYER 1 · HIGHWAY</text>
+          <text x="20" y="246" font-size="15" letter-spacing="1" fill="#68757b">LAYER 0 · STREETS</text>
+        </g>
+
+        <!-- layer 2 -->
+        <g stroke="#bd4526" stroke-width="1.1" opacity=".5">
+          <path d="M90 78H370"/><path d="M370 78H630"/>
+        </g>
+        <g fill="#fbf7ec" stroke="#bd4526" stroke-width="1.5">
+          <circle cx="90" cy="78" r="8"/><circle cx="370" cy="78" r="8"/><circle cx="630" cy="78" r="8"/>
+        </g>
+        <circle cx="90" cy="78" r="3.2" fill="#bd4526"/>
+        <text x="90" y="58" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="15" fill="#bd4526">entry</text>
+
+        <!-- layer 1 -->
+        <g stroke="#a8791f" stroke-width="1.1" opacity=".55">
+          <path d="M90 176H220"/><path d="M220 176H370"/><path d="M370 176H490"/><path d="M490 176H630"/><path d="M630 176H710"/>
+        </g>
+        <g fill="#fbf7ec" stroke="#a8791f" stroke-width="1.4">
+          <circle cx="90" cy="176" r="6.5"/><circle cx="220" cy="176" r="6.5"/><circle cx="370" cy="176" r="6.5"/>
+          <circle cx="490" cy="176" r="6.5"/><circle cx="630" cy="176" r="6.5"/><circle cx="710" cy="176" r="6.5"/>
+        </g>
+
+        <!-- layer 0 -->
+        <g stroke="#8d8068" stroke-width=".9" opacity=".45">
+          <path d="M90 286H155"/><path d="M155 286H220"/><path d="M220 286H295"/><path d="M295 286H370"/>
+          <path d="M370 286H430"/><path d="M430 286H490"/><path d="M490 286H560"/><path d="M560 286H630"/>
+          <path d="M630 286H670"/><path d="M670 286H710"/><path d="M710 286H760"/>
+        </g>
+        <g fill="#fbf7ec" stroke="#8d8068" stroke-width="1.2">
+          <circle cx="90" cy="286" r="5.2"/><circle cx="155" cy="286" r="5.2"/><circle cx="220" cy="286" r="5.2"/>
+          <circle cx="295" cy="286" r="5.2"/><circle cx="370" cy="286" r="5.2"/><circle cx="430" cy="286" r="5.2"/>
+          <circle cx="490" cy="286" r="5.2"/><circle cx="560" cy="286" r="5.2"/><circle cx="630" cy="286" r="5.2"/>
+          <circle cx="670" cy="286" r="5.2"/><circle cx="710" cy="286" r="5.2"/><circle cx="760" cy="286" r="5.2"/>
+        </g>
+
+        <!-- vertical promotions -->
+        <g stroke="#929b9d" stroke-dasharray="2 4" stroke-width=".9" opacity=".7">
+          <path d="M90 78V286"/><path d="M370 78V286"/><path d="M630 78V286"/>
+          <path d="M220 176V286"/><path d="M490 176V286"/><path d="M710 176V286"/>
+        </g>
+
+        <!-- query (plenty of bottom margin in viewBox 356) -->
+        <line x1="744" y1="48" x2="744" y2="310" stroke="#0f5c52" stroke-dasharray="3 3" opacity=".6"/>
+        <path d="M735 322l9-14 9 14Z" fill="#0f5c52"/>
+        <text x="744" y="342" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="15" fill="#0f5c52">query</text>
+
+        <!-- greedy path: strictly approaching query from left (x=90 -> 370 -> 630 -> down -> 710 -> down -> 760) -->
+        <g stroke="#bd4526" stroke-width="2" fill="none">
+          <path d="M98 78C185 60 280 60 360 76" marker-end="url(#hnswArrow)"/>
+          <path d="M378 78C460 60 545 60 620 76" marker-end="url(#hnswArrow)"/>
+          <path d="M630 86V165" stroke-dasharray="3 4" marker-end="url(#hnswArrow)"/>
+          <path d="M638 176H700" marker-end="url(#hnswArrow)"/>
+          <path d="M710 184V276" stroke-dasharray="3 4" marker-end="url(#hnswArrow)"/>
+          <path d="M716 286H752" marker-end="url(#hnswArrow)"/>
+        </g>
+        <g fill="#bd4526" font-family="SFMono-Regular,Consolas,monospace" font-size="14.8">
+          <text x="360" y="54" text-anchor="middle">每跳严格更靠近 query（长边跨越大区域）</text>
+          <text x="674" y="158" text-anchor="middle">短边逼近</text>
+          <text x="612" y="314" text-anchor="middle">底层扩展 ef 个候选</text>
+        </g>
+
+        <g font-family="SFMono-Regular,Consolas,monospace" fill="#68757b">
+          <text x="774" y="82" font-size="14.8">P(level ≥ 2) = 1/M²</text>
+          <text x="774" y="180" font-size="14.8">P(level ≥ 1) = 1/M</text>
+          <text x="774" y="286" font-size="14.8">P(level ≥ 0) = 1</text>
+          <text x="774" y="308" font-size="14.8" fill="#929b9d">M=16 → 1/16, 1/256</text>
+        </g>
       </svg>
     </div>
     <div class="fig-foot">
-      每一步只检查当前节点的邻居，选择距离更近的一个；没有邻居更近时进入下一层。
-      上层节点数按 \(1/M\) 的比例指数衰减，因此顶层只有极少数“枢纽”，搜索代价主要集中在底层的
+      每一步只检查当前节点的邻居，选择离 query 更近的一个（路径单调逼近目标）；没有邻居更近时下降到下一层。
+      上层节点数按 \(1/M\) 的比例指数衰减，因此顶层只有极少数枢纽节点，搜索代价主要集中在底层的
       <code>efSearch</code> 个候选扩展。
     </div>
   </figure>
@@ -2176,7 +2176,8 @@ postings = {}
   <p>
     节点进入哪一层由随机采样决定。常见做法是
     \(l=\lfloor-\ln U\cdot m_L\rfloor\)，其中 \(U\sim\text{Uniform}(0,1)\)，
-    \(m_L=1/\ln M\)。由此可以得到 \(P(l\ge \ell)=e^{-\ell/m_L}=M^{-\ell}\)：
+    \(m_L=1/\ln M\)。对任意整数层 \(\ell\ge 0\)，条件 \(l\ge\ell\) 等价于 \(-\ln U\cdot m_L\ge\ell\)，即
+    \(U\le e^{-\ell/m_L}\)，于是立刻得到 \(P(l\ge \ell)=e^{-\ell/m_L}=e^{-\ell\ln M}=M^{-\ell}\)：
     约 \(1/M\) 的节点会出现在第 1 层以上，约 \(1/M^2\) 会到第 2 层以上。
     这意味着层级越高，节点越少、边越长，查询在上层可以快速跨越很远的距离，而不会在局部小圈子里打转。
   </p>
@@ -2187,11 +2188,15 @@ postings = {}
     cur = entry
     <span class="tok-k">for</span> layer <span class="tok-k">in</span> range(max_layer, <span class="tok-n">0</span>, -<span class="tok-n">1</span>):      <span class="tok-c"># 上层：纯贪心</span>
         <span class="tok-k">while</span> <span class="tok-k">True</span>:
-            best = min(neighbors(cur, layer), key=<span class="tok-k">lambda</span> x: dist(x, q))
+            nbs = neighbors(cur, layer)
+            <span class="tok-k">if not</span> nbs:                         <span class="tok-c"># 防单节点/孤立层触发 ValueError</span>
+                <span class="tok-k">break</span>
+            best = min(nbs, key=<span class="tok-k">lambda</span> x: dist(x, q))
             <span class="tok-k">if</span> dist(best, q) &gt;= dist(cur, q):
                 <span class="tok-k">break</span>
             cur = best
 
+    visited    = {cur}                          <span class="tok-c"># 必须去重，防底层环路死循环</span>
     candidates = {cur}                          <span class="tok-c"># 底层：候选最小堆</span>
     results    = {cur}                          <span class="tok-c"># 结果最大堆，最多 ef 个</span>
     <span class="tok-k">while</span> candidates:
@@ -2199,6 +2204,9 @@ postings = {}
         <span class="tok-k">if</span> len(results) == ef <span class="tok-k">and</span> dist(c, q) &gt; furthest(results):
             <span class="tok-k">break</span>
         <span class="tok-k">for</span> nb <span class="tok-k">in</span> neighbors(c, layer=<span class="tok-n">0</span>):
+            <span class="tok-k">if</span> nb <span class="tok-k">in</span> visited:
+                <span class="tok-k">continue</span>
+            visited.add(nb)
             <span class="tok-k">if</span> len(results) &lt; ef <span class="tok-k">or</span> dist(nb, q) &lt; furthest(results):
                 candidates.add(nb)
                 results.add(nb)
@@ -2226,7 +2234,7 @@ postings = {}
     以 \(M=16\)、底层最多 \(2M=32\) 个邻居、每个邻居 4 字节为例，每个节点的邻接表约
     \(32\times4=128\) 字节（双向边已折算进邻接表；再加表头与对齐通常按 1.1 倍估），比一个 768 维 float16 向量
     （1536 字节）小，但在 1 亿节点上仍是十几 GB 量级。若用 float32 存 768 维向量，
-    向量本体已经约 307 GB——很多时候不是图太大，而是向量本身太大。
+    向量本体已经约 307 GB——内存瓶颈多数时候先出在原始向量本身，而不是图边。
   </p>
 
   <div class="callout v">
@@ -2257,7 +2265,7 @@ postings = {}
     <div class="station-body">
       <p>
         图中有 28 个文档节点，三层结构在视觉上叠加显示：朱砂色大节点在 Layer 2，黄铜色在 Layer 1，
-        其余只在 Layer 0。点击海图任意位置放置 query，算法会从顶层入口出发，逐层贪心下降，
+        其余只在 Layer 0。点击画布任意位置放置 query，算法会从顶层入口出发，逐层贪心下降，
         再在底层扩展候选队列。把 <code>efSearch</code> 调到 1，你会看到它多么容易停在局部最优。
       </p>
       <div class="controls split-wide">
@@ -2293,15 +2301,15 @@ postings = {}
             <div class="metric"><div class="k">TRUE NEAREST</div><div class="v" id="hnswTruth">—</div><div class="s" id="hnswTruthD">d = —</div></div>
           </div>
           <div class="stage-line"><i id="hnswStageLine"></i></div>
-          <p class="station-note" id="hnswStatus">点击海图放置 query，然后点“单步推进”或“自动导航”。</p>
-          <div style="font-family:var(--mono);font-size:.56rem;color:var(--muted);margin-top:10px">
+          <p class="station-note" id="hnswStatus">点击画布放置 query，然后点“单步推进”或“自动导航”。</p>
+          <div style="font-family:var(--mono);font-size:0.78rem;color:var(--muted);margin-top:10px">
             候选队列 · CANDIDATES
           </div>
           <div class="cand-list" id="hnswCands"></div>
           <div class="insight" id="hnswInsight">
             提示：efSearch=1 时只保留一个候选，搜索会在第一个局部最优处停下。
           </div>
-          <noscript><p class="noscript">这个观察站需要 JavaScript。</p></noscript>
+          <noscript><p class="noscript">这个交互实验需要 JavaScript。</p></noscript>
         </div>
       </div>
     </div>
@@ -2383,100 +2391,113 @@ postings = {}
   <figure class="figure">
     <div class="fig-head"><span><b>FIG. 05</b> / IVF 分桶与 PQ 切段编码</span><span>COARSE + PRODUCT QUANTIZATION</span></div>
     <div class="fig-body">
-      <svg viewBox="0 0 1120 330" role="img" aria-label="左侧 IVF 将空间划分为多个 Voronoi 单元并只探访最近几个桶；右侧 PQ 将向量切段后分别编码为 8 bit 码字">
-        <rect width="1120" height="330" fill="#fffdf8"/>
-        <rect x="18" y="16" width="512" height="298" fill="#fbf7ec" stroke="#d9d2c2"/>
-        <rect x="560" y="16" width="542" height="298" fill="#fbf7ec" stroke="#d9d2c2"/>
-        <text x="36" y="40" font-family="SFMono-Regular,Consolas,monospace" font-size="7.6" letter-spacing="1.1" fill="#a8791f">IVF · VORONOI CELLS</text>
-        <text x="578" y="40" font-family="SFMono-Regular,Consolas,monospace" font-size="7.6" letter-spacing="1.1" fill="#26589f">PQ · SUBSPACE CODEBOOKS</text>
-
-        <!-- IVF grid -->
-        <g stroke="#cbb885" fill="none" stroke-dasharray="3 3" opacity=".85">
-          <rect x="40" y="58" width="112" height="66"/><rect x="152" y="58" width="112" height="66"/><rect x="264" y="58" width="112" height="66"/><rect x="376" y="58" width="130" height="66"/>
-          <rect x="40" y="124" width="112" height="66"/><rect x="152" y="124" width="112" height="66"/><rect x="264" y="124" width="112" height="66"/><rect x="376" y="124" width="130" height="66"/>
-          <rect x="40" y="190" width="112" height="66"/><rect x="152" y="190" width="112" height="66"/><rect x="264" y="190" width="112" height="66"/><rect x="376" y="190" width="130" height="66"/>
-        </g>
-        <g fill="#f3ead4" opacity=".8">
-          <rect x="152" y="124" width="112" height="66"/><rect x="264" y="124" width="112" height="66"/><rect x="152" y="190" width="112" height="66"/>
-        </g>
-        <g fill="#a8791f">
-          <circle cx="96" cy="91" r="3"/><circle cx="208" cy="91" r="3"/><circle cx="320" cy="91" r="3"/><circle cx="441" cy="91" r="3"/>
-          <circle cx="96" cy="157" r="3"/><circle cx="208" cy="157" r="4.5"/><circle cx="320" cy="157" r="4"/><circle cx="441" cy="157" r="3"/>
-          <circle cx="96" cy="223" r="3"/><circle cx="208" cy="223" r="3.5"/><circle cx="320" cy="223" r="3"/><circle cx="441" cy="223" r="3"/>
-        </g>
-        <g fill="#68757b" font-family="SFMono-Regular,Consolas,monospace" font-size="5.5">
-          <text x="104" y="94">c0</text><text x="216" y="94">c1</text><text x="328" y="94">c2</text><text x="449" y="94">c3</text>
-          <text x="104" y="160">c4</text><text x="216" y="160">c5</text><text x="328" y="160">c6</text><text x="449" y="160">c7</text>
-          <text x="104" y="226">c8</text><text x="216" y="226">c9</text><text x="328" y="226">c10</text><text x="449" y="226">c11</text>
-        </g>
-        <!-- points -->
-        <g fill="#1c2329">
-          <circle cx="70" cy="112" r="2"/><circle cx="130" cy="80" r="2"/><circle cx="175" cy="106" r="2"/><circle cx="238" cy="140" r="2"/>
-          <circle cx="290" cy="108" r="2"/><circle cx="336" cy="148" r="2"/><circle cx="405" cy="76" r="2"/><circle cx="460" cy="140" r="2"/>
-          <circle cx="70" cy="210" r="2"/><circle cx="180" cy="240" r="2"/><circle cx="300" cy="210" r="2"/><circle cx="420" cy="236" r="2"/>
-        </g>
-        <!-- query -->
-        <path d="M293 178l7-12 7 12Z" fill="#bd4526"/>
-        <circle cx="300" cy="178" r="10" fill="none" stroke="#bd4526" stroke-width="1.4"/>
-        <text x="300" y="202" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="6.4" fill="#bd4526">query</text>
-        <text x="36" y="284" font-family="SFMono-Regular,Consolas,monospace" font-size="6.6" fill="#3d484e">只扫描最近的 nprobe=3 个桶；边界近邻会漏。</text>
-        <text x="36" y="298" font-family="SFMono-Regular,Consolas,monospace" font-size="6.4" fill="#68757b">nlist↑ → 桶更小、扫描更少；但训练与边界风险↑。</text>
-
-        <!-- PQ -->
-        <text x="578" y="60" font-family="SFMono-Regular,Consolas,monospace" font-size="6.6" fill="#68757b">1024-D FLOAT32 VECTOR → M SUBVECTORS</text>
-        <g>
-          <rect x="578" y="70" width="480" height="34" fill="#e5ebf6" stroke="#9fb3d9"/>
-          <g stroke="#9fb3d9">
-            <path d="M638 70V104M698 70V104M758 70V104M818 70V104M878 70V104M938 70V104M998 70V104"/>
-          </g>
-          <g fill="#26589f" font-family="SFMono-Regular,Consolas,monospace" font-size="5.8" text-anchor="middle">
-            <text x="608" y="91">x₁</text><text x="668" y="91">x₂</text><text x="728" y="91">x₃</text><text x="788" y="91">x₄</text>
-            <text x="848" y="91">x₅</text><text x="908" y="91">x₆</text><text x="968" y="91">x₇</text><text x="1028" y="91">x₈</text>
-          </g>
-        </g>
-        <g stroke="#26589f" stroke-width="1">
-          <path d="M608 104V126" marker-end="url(#pqArrow)"/><path d="M668 104V126" marker-end="url(#pqArrow)"/>
-          <path d="M728 104V126" marker-end="url(#pqArrow)"/><path d="M788 104V126" marker-end="url(#pqArrow)"/>
-          <path d="M848 104V126" marker-end="url(#pqArrow)"/><path d="M908 104V126" marker-end="url(#pqArrow)"/>
-          <path d="M968 104V126" marker-end="url(#pqArrow)"/><path d="M1028 104V126" marker-end="url(#pqArrow)"/>
-        </g>
-        <g fill="#fff" stroke="#9fb3d9">
-          <rect x="584" y="128" width="48" height="48"/><rect x="644" y="128" width="48" height="48"/><rect x="704" y="128" width="48" height="48"/><rect x="764" y="128" width="48" height="48"/>
-          <rect x="824" y="128" width="48" height="48"/><rect x="884" y="128" width="48" height="48"/><rect x="944" y="128" width="48" height="48"/><rect x="1004" y="128" width="48" height="48"/>
-        </g>
-        <g fill="#68757b" font-family="SFMono-Regular,Consolas,monospace" font-size="4.6" text-anchor="middle">
-          <text x="608" y="146">C₁ · 256</text><text x="668" y="146">C₂ · 256</text><text x="728" y="146">C₃ · 256</text><text x="788" y="146">C₄ · 256</text>
-          <text x="848" y="146">C₅ · 256</text><text x="908" y="146">C₆ · 256</text><text x="968" y="146">C₇ · 256</text><text x="1028" y="146">C₈ · 256</text>
-          <text x="608" y="163">centroids</text><text x="668" y="163">centroids</text><text x="728" y="163">centroids</text><text x="788" y="163">centroids</text>
-          <text x="848" y="163">centroids</text><text x="908" y="163">centroids</text><text x="968" y="163">centroids</text><text x="1028" y="163">centroids</text>
-        </g>
-        <g stroke="#0f5c52" stroke-width="1">
-          <path d="M608 176V198" marker-end="url(#pqArrowG)"/><path d="M668 176V198" marker-end="url(#pqArrowG)"/>
-          <path d="M728 176V198" marker-end="url(#pqArrowG)"/><path d="M788 176V198" marker-end="url(#pqArrowG)"/>
-          <path d="M848 176V198" marker-end="url(#pqArrowG)"/><path d="M908 176V198" marker-end="url(#pqArrowG)"/>
-          <path d="M968 176V198" marker-end="url(#pqArrowG)"/><path d="M1028 176V198" marker-end="url(#pqArrowG)"/>
-        </g>
-        <g fill="#e1ede9" stroke="#93b5aa">
-          <rect x="584" y="200" width="48" height="22"/><rect x="644" y="200" width="48" height="22"/><rect x="704" y="200" width="48" height="22"/><rect x="764" y="200" width="48" height="22"/>
-          <rect x="824" y="200" width="48" height="22"/><rect x="884" y="200" width="48" height="22"/><rect x="944" y="200" width="48" height="22"/><rect x="1004" y="200" width="48" height="22"/>
-        </g>
-        <g fill="#0f5c52" font-family="SFMono-Regular,Consolas,monospace" font-size="6" text-anchor="middle">
-          <text x="608" y="215">37</text><text x="668" y="215">201</text><text x="728" y="215">9</text><text x="788" y="215">144</text>
-          <text x="848" y="215">88</text><text x="908" y="215">12</text><text x="968" y="215">231</text><text x="1028" y="215">77</text>
-        </g>
-        <text x="578" y="246" font-family="SFMono-Regular,Consolas,monospace" font-size="6.6" fill="#0f5c52">8 段 × 8 bit = 8 字节（此图的 M=8）；M=64 时也只有 64 字节。</text>
-        <rect x="578" y="258" width="480" height="42" fill="#f7f2e5" stroke="#d9d2c2"/>
-        <text x="590" y="274" font-family="SFMono-Regular,Consolas,monospace" font-size="6.2" fill="#3d484e">ADC LUT：先算 q 与每个质心的距离（M×256 次），</text>
-        <text x="590" y="288" font-family="SFMono-Regular,Consolas,monospace" font-size="6.2" fill="#3d484e">之后每个候选只做 M 次查表求和，而不是 1024 次乘加。</text>
-
+      <svg viewBox="0 0 960 344" role="img" aria-label="左侧 IVF 将空间划分为多个 Voronoi 单元并高亮离 query 最近的 3 个桶 c6、c10、c5；右侧 PQ 将向量切段后分别编码为 8 bit 码字">
         <defs>
-          <marker id="pqArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
+          <marker id="pqArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse">
             <path d="M0 0L10 5L0 10Z" fill="#26589f"/>
           </marker>
-          <marker id="pqArrowG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
+          <marker id="pqArrowG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse">
             <path d="M0 0L10 5L0 10Z" fill="#0f5c52"/>
           </marker>
         </defs>
+        <rect width="960" height="344" fill="#fffdf8"/>
+        <rect x="14" y="14" width="446" height="316" fill="#fbf7ec" stroke="#d9d2c2"/>
+        <rect x="478" y="14" width="468" height="316" fill="#fbf7ec" stroke="#d9d2c2"/>
+        <text x="30" y="38" font-family="SFMono-Regular,Consolas,monospace" font-size="15.5" letter-spacing="1" fill="#a8791f">IVF · VORONOI CELLS</text>
+        <text x="494" y="38" font-family="SFMono-Regular,Consolas,monospace" font-size="15.5" letter-spacing="1" fill="#26589f">PQ · SUBSPACE CODEBOOKS</text>
+
+        <!-- IVF 4x3 grid: x = 32, 134, 236, 338 (width 102); y = 56, 122, 188 (height 66) -->
+        <!-- Centroids:
+             row 0 (y=89):  c0(83,89)  c1(185,89)  c2(287,89)  c3(389,89)
+             row 1 (y=155): c4(83,155) c5(185,155) c6(287,155) c7(389,155)
+             row 2 (y=221): c8(83,221) c9(185,221) c10(287,221) c11(389,221)
+             query at (268, 178):
+               d(c6)  = sqrt(19^2 + 23^2) = 29.8 (1st nearest)
+               d(c10) = sqrt(19^2 + 43^2) = 47.0 (2nd nearest)
+               d(c5)  = sqrt(83^2 + 23^2) = 86.1 (3rd nearest)
+               d(c9)  = sqrt(83^2 + 43^2) = 93.5
+               d(c7)  = sqrt(121^2 + 23^2) = 123.2
+             So true 3 nearest cells are c6, c10, c5! -->
+        <g fill="#f3ead4" opacity=".88">
+          <rect x="134" y="122" width="102" height="66"/>
+          <rect x="236" y="122" width="102" height="66"/>
+          <rect x="236" y="188" width="102" height="66"/>
+        </g>
+        <g stroke="#cbb885" fill="none" stroke-dasharray="3 3" opacity=".9">
+          <rect x="32" y="56" width="102" height="66"/><rect x="134" y="56" width="102" height="66"/><rect x="236" y="56" width="102" height="66"/><rect x="338" y="56" width="102" height="66"/>
+          <rect x="32" y="122" width="102" height="66"/><rect x="134" y="122" width="102" height="66"/><rect x="236" y="122" width="102" height="66"/><rect x="338" y="122" width="102" height="66"/>
+          <rect x="32" y="188" width="102" height="66"/><rect x="134" y="188" width="102" height="66"/><rect x="236" y="188" width="102" height="66"/><rect x="338" y="188" width="102" height="66"/>
+        </g>
+        <!-- centroids: highlighted c5, c6, c10 are larger -->
+        <g fill="#a8791f">
+          <circle cx="83" cy="89" r="3"/><circle cx="185" cy="89" r="3"/><circle cx="287" cy="89" r="3"/><circle cx="389" cy="89" r="3"/>
+          <circle cx="83" cy="155" r="3"/><circle cx="185" cy="155" r="4.5"/><circle cx="287" cy="155" r="4.8"/><circle cx="389" cy="155" r="3"/>
+          <circle cx="83" cy="221" r="3"/><circle cx="185" cy="221" r="3"/><circle cx="287" cy="221" r="4.5"/><circle cx="389" cy="221" r="3"/>
+        </g>
+        <g fill="#68757b" font-family="SFMono-Regular,Consolas,monospace" font-size="14.8">
+          <text x="91" y="94">c0</text><text x="193" y="94">c1</text><text x="295" y="94">c2</text><text x="397" y="94">c3</text>
+          <text x="91" y="160">c4</text><text x="193" y="160" fill="#a8791f" font-weight="600">c5</text><text x="295" y="160" fill="#a8791f" font-weight="600">c6</text><text x="397" y="160">c7</text>
+          <text x="91" y="226">c8</text><text x="193" y="226">c9</text><text x="295" y="226" fill="#a8791f" font-weight="600">c10</text><text x="397" y="226">c11</text>
+        </g>
+        <!-- data points -->
+        <g fill="#1c2329">
+          <circle cx="60" cy="108" r="2.2"/><circle cx="116" cy="76" r="2.2"/><circle cx="162" cy="104" r="2.2"/><circle cx="212" cy="138" r="2.2"/>
+          <circle cx="262" cy="102" r="2.2"/><circle cx="312" cy="144" r="2.2"/><circle cx="364" cy="76" r="2.2"/><circle cx="416" cy="140" r="2.2"/>
+          <circle cx="62" cy="208" r="2.2"/><circle cx="164" cy="238" r="2.2"/><circle cx="264" cy="234" r="2.2"/><circle cx="378" cy="234" r="2.2"/>
+        </g>
+        <!-- query -->
+        <path d="M261 182l7-12 7 12Z" fill="#bd4526"/>
+        <circle cx="268" cy="178" r="10" fill="none" stroke="#bd4526" stroke-width="1.4"/>
+        <text x="268" y="205" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="14.8" fill="#bd4526">query</text>
+        <text x="30" y="284" font-family="SFMono-Regular,Consolas,monospace" font-size="14.8" fill="#3d484e">只扫最近 nprobe=3 桶（c6、c10、c5）；</text>
+        <text x="30" y="307" font-family="SFMono-Regular,Consolas,monospace" font-size="14.8" fill="#68757b">nlist↑ 桶更小、扫描更少，边界风险↑。</text>
+
+        <!-- PQ right panel -->
+        <text x="494" y="60" font-family="SFMono-Regular,Consolas,monospace" font-size="14.8" fill="#68757b">1024-D FLOAT32 → M SUBVECTORS</text>
+        <g>
+          <rect x="494" y="72" width="432" height="36" fill="#e5ebf6" stroke="#9fb3d9"/>
+          <g stroke="#9fb3d9">
+            <path d="M548 72V108M602 72V108M656 72V108M710 72V108M764 72V108M818 72V108M872 72V108"/>
+          </g>
+          <g fill="#26589f" font-family="SFMono-Regular,Consolas,monospace" font-size="14.8" text-anchor="middle">
+            <text x="521" y="95">x₁</text><text x="575" y="95">x₂</text><text x="629" y="95">x₃</text><text x="683" y="95">x₄</text>
+            <text x="737" y="95">x₅</text><text x="791" y="95">x₆</text><text x="845" y="95">x₇</text><text x="899" y="95">x₈</text>
+          </g>
+        </g>
+        <g stroke="#26589f" stroke-width="1">
+          <path d="M521 108V128" marker-end="url(#pqArrow)"/><path d="M575 108V128" marker-end="url(#pqArrow)"/>
+          <path d="M629 108V128" marker-end="url(#pqArrow)"/><path d="M683 108V128" marker-end="url(#pqArrow)"/>
+          <path d="M737 108V128" marker-end="url(#pqArrow)"/><path d="M791 108V128" marker-end="url(#pqArrow)"/>
+          <path d="M845 108V128" marker-end="url(#pqArrow)"/><path d="M899 108V128" marker-end="url(#pqArrow)"/>
+        </g>
+        <g fill="#fff" stroke="#9fb3d9">
+          <rect x="498" y="132" width="46" height="46"/><rect x="552" y="132" width="46" height="46"/><rect x="606" y="132" width="46" height="46"/><rect x="660" y="132" width="46" height="46"/>
+          <rect x="714" y="132" width="46" height="46"/><rect x="768" y="132" width="46" height="46"/><rect x="822" y="132" width="46" height="46"/><rect x="876" y="132" width="46" height="46"/>
+        </g>
+        <g fill="#68757b" font-family="SFMono-Regular,Consolas,monospace" font-size="14.8" text-anchor="middle">
+          <text x="521" y="151">C₁</text><text x="575" y="151">C₂</text><text x="629" y="151">C₃</text><text x="683" y="151">C₄</text>
+          <text x="737" y="151">C₅</text><text x="791" y="151">C₆</text><text x="845" y="151">C₇</text><text x="899" y="151">C₈</text>
+          <text x="521" y="170">256</text><text x="575" y="170">256</text><text x="629" y="170">256</text><text x="683" y="170">256</text>
+          <text x="737" y="170">256</text><text x="791" y="170">256</text><text x="845" y="170">256</text><text x="899" y="170">256</text>
+        </g>
+        <g stroke="#0f5c52" stroke-width="1">
+          <path d="M521 178V198" marker-end="url(#pqArrowG)"/><path d="M575 178V198" marker-end="url(#pqArrowG)"/>
+          <path d="M629 178V198" marker-end="url(#pqArrowG)"/><path d="M683 178V198" marker-end="url(#pqArrowG)"/>
+          <path d="M737 178V198" marker-end="url(#pqArrowG)"/><path d="M791 178V198" marker-end="url(#pqArrowG)"/>
+          <path d="M845 178V198" marker-end="url(#pqArrowG)"/><path d="M899 178V198" marker-end="url(#pqArrowG)"/>
+        </g>
+        <g fill="#e1ede9" stroke="#93b5aa">
+          <rect x="498" y="202" width="46" height="24"/><rect x="552" y="202" width="46" height="24"/><rect x="606" y="202" width="46" height="24"/><rect x="660" y="202" width="46" height="24"/>
+          <rect x="714" y="202" width="46" height="24"/><rect x="768" y="202" width="46" height="24"/><rect x="822" y="202" width="46" height="24"/><rect x="876" y="202" width="46" height="24"/>
+        </g>
+        <g fill="#0f5c52" font-family="SFMono-Regular,Consolas,monospace" font-size="14.8" text-anchor="middle">
+          <text x="521" y="219">37</text><text x="575" y="219">201</text><text x="629" y="219">9</text><text x="683" y="219">144</text>
+          <text x="737" y="219">88</text><text x="791" y="219">12</text><text x="845" y="219">231</text><text x="899" y="219">77</text>
+        </g>
+        <text x="494" y="252" font-family="SFMono-Regular,Consolas,monospace" font-size="14.8" fill="#0f5c52">8 段 × 8 bit = 8 B（M=64 时为 64 B）</text>
+        <rect x="494" y="266" width="432" height="54" fill="#f7f2e5" stroke="#d9d2c2"/>
+        <text x="506" y="288" font-family="SFMono-Regular,Consolas,monospace" font-size="14.8" fill="#3d484e">ADC LUT：预算 q 到子质心距离（M×256），</text>
+        <text x="506" y="310" font-family="SFMono-Regular,Consolas,monospace" font-size="14.8" fill="#3d484e">每个候选仅 M 次查表求和，替代 1024 乘加。</text>
       </svg>
     </div>
     <div class="fig-foot">
@@ -2528,10 +2549,10 @@ postings = {}
   <section class="station" id="lab-budget">
     <div class="station-head">
       <div>
-        <div class="station-kicker">Field station 04 · memory &amp; recall budget</div>
+        <div class="station-kicker">Field station 03 · memory &amp; recall budget</div>
         <div class="station-title">IVF-PQ / HNSW 内存与召回预算器</div>
       </div>
-      <div class="station-stamp">FIELD<br>NOTE<br>04</div>
+      <div class="station-stamp">FIELD<br>NOTE<br>03</div>
     </div>
     <div class="station-body">
       <p>
@@ -2580,18 +2601,18 @@ postings = {}
         </table>
       </div>
       <div class="readout">
-        <span>每 GB 约存 <b id="budgetPerGB">—</b> 条</span>
-        <span>IVF-PQ 码本 <b id="budgetCodebook">—</b></span>
-        <span>HNSW 图结构 <b id="budgetGraph">—</b></span>
+        <span>IVF-PQ(M=64) 每 GB 约存 <b id="budgetPerGB">—</b> 条</span>
+        <span>IVF-PQ 码本+质心 <b id="budgetCodebook">—</b></span>
+        <span>HNSW(M=16) 图结构 <b id="budgetGraph">—</b></span>
       </div>
       <div class="insight" id="budgetTake">
         拖动 N 与 d，观察哪一列先突破单机内存。
       </div>
       <p class="station-note" style="margin-top:9px">
-        估算假设：float32 4 B、float16 2 B、PQ 每段 1 B、id 8 B；HNSW 图约每节点 \(2M\cdot4\) B（含少量上层开销）；
-        延迟按 8 线程、有效 2 TFLOP/s 与 800 GB/s 带宽粗估，忽略网络与调度。真实选型必须用你的数据做 benchmark。
+        估算假设：所有方案均统一计入每条 8 B int64 ID；float32 4 B、float16 2 B、PQ 每段 1 B；HNSW 图约每节点 \(2M\cdot4\times1.08\) B（含上层与对齐开销）；
+        延迟按 8 线程、有效 2 TFLOP/s 与 800 GB/s 带宽粗估，HNSW 访问跳数随 \(\log N\) 与维度 \(d\) 缩放，忽略网络与调度。真实选型必须用你的数据做 benchmark。
       </p>
-      <noscript><p class="noscript">这个观察站需要 JavaScript。</p></noscript>
+      <noscript><p class="noscript">这个交互实验需要 JavaScript。</p></noscript>
     </div>
   </section>
 
@@ -2620,7 +2641,7 @@ postings = {}
 
 <section class="section reveal" id="s5">
   <header class="section-head">
-    <div class="plate"><span class="no">PLATE 05</span><span class="bar"></span><span class="coord">FUSION STRAIT</span></div>
+    <div class="plate"><span class="no">PLATE 05</span><span class="bar"></span><span class="coord">FUSION &amp; RERANKING</span></div>
     <h2>两个都对的检索器，<br>分数却<span class="warm">不能直接相加</span>。</h2>
     <p class="sec-dek">
       BM25 给出 18.4，双塔给出 0.72。它们不在同一个坐标系里，直接相加等于让 BM25 单方面决定结果。
@@ -2640,66 +2661,68 @@ postings = {}
   <figure class="figure">
     <div class="fig-head"><span><b>FIG. 06</b> / 两种分数，两个世界</span><span>RANK-BASED FUSION</span></div>
     <div class="fig-body">
-      <svg viewBox="0 0 1120 286" role="img" aria-label="BM25 分数在 0 到 25 之间，余弦分数在 0.6 到 0.95 之间；直接相加不可比，RRF 用名次融合">
-        <rect width="1120" height="286" fill="#fffdf8"/>
-        <text x="24" y="30" font-family="SFMono-Regular,Consolas,monospace" font-size="7.4" fill="#bd4526">BM25 · UNBOUNDED</text>
-        <text x="24" y="128" font-family="SFMono-Regular,Consolas,monospace" font-size="7.4" fill="#26589f">COSINE · NARROW BAND</text>
-        <text x="760" y="30" font-family="SFMono-Regular,Consolas,monospace" font-size="7.4" fill="#0f5c52">RRF · RANK SPACE</text>
+      <svg viewBox="0 0 960 310" role="img" aria-label="BM25 分数在 0 到 25 之间，余弦分数在 0.6 到 0.95 之间；直接相加不可比，RRF 用名次融合">
+        <rect width="960" height="310" fill="#fffdf8"/>
+        <text x="20" y="30" font-family="SFMono-Regular,Consolas,monospace" font-size="15" fill="#bd4526">BM25 · UNBOUNDED</text>
+        <text x="20" y="132" font-family="SFMono-Regular,Consolas,monospace" font-size="15" fill="#26589f">COSINE · NARROW BAND</text>
+        <text x="598" y="30" font-family="SFMono-Regular,Consolas,monospace" font-size="15" fill="#0f5c52">RRF · RANK SPACE</text>
 
         <!-- bm25 axis -->
-        <line x1="40" y1="76" x2="600" y2="76" stroke="#bd4526" stroke-width="1"/>
+        <line x1="32" y1="74" x2="544" y2="74" stroke="#bd4526" stroke-width="1.2"/>
         <g stroke="#bd4526" opacity=".6">
-          <path d="M40 70V82"/><path d="M180 70V82"/><path d="M320 70V82"/><path d="M460 70V82"/><path d="M600 70V82"/>
+          <path d="M32 68V80"/><path d="M160 68V80"/><path d="M288 68V80"/><path d="M416 68V80"/><path d="M544 68V80"/>
         </g>
-        <g font-family="SFMono-Regular,Consolas,monospace" font-size="5.8" fill="#68757b">
-          <text x="40" y="96" text-anchor="middle">0</text><text x="180" y="96" text-anchor="middle">6</text><text x="320" y="96" text-anchor="middle">12</text>
-          <text x="460" y="96" text-anchor="middle">18</text><text x="600" y="96" text-anchor="middle">24</text>
+        <g font-family="SFMono-Regular,Consolas,monospace" font-size="14" fill="#68757b">
+          <text x="32" y="96" text-anchor="middle">0</text><text x="160" y="96" text-anchor="middle">6</text><text x="288" y="96" text-anchor="middle">12</text>
+          <text x="416" y="96" text-anchor="middle">18</text><text x="544" y="96" text-anchor="middle">24</text>
         </g>
         <g>
-          <circle cx="552" cy="76" r="4" fill="#bd4526"/><circle cx="366" cy="76" r="4" fill="#bd4526" opacity=".75"/>
-          <circle cx="258" cy="76" r="4" fill="#bd4526" opacity=".6"/><circle cx="214" cy="76" r="4" fill="#bd4526" opacity=".45"/>
-          <text x="552" y="64" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="5.8" fill="#bd4526">22.8</text>
-          <text x="366" y="64" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="5.8" fill="#bd4526">14.2</text>
+          <circle cx="518" cy="74" r="4.5" fill="#bd4526"/><circle cx="335" cy="74" r="4.5" fill="#bd4526" opacity=".75"/>
+          <circle cx="236" cy="74" r="4.5" fill="#bd4526" opacity=".6"/><circle cx="192" cy="74" r="4.5" fill="#bd4526" opacity=".45"/>
+          <text x="518" y="61" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="14" fill="#bd4526">22.8</text>
+          <text x="335" y="61" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="14" fill="#bd4526">14.2</text>
         </g>
 
         <!-- cosine band -->
-        <rect x="270" y="144" width="300" height="26" fill="#e5ebf6" stroke="#9fb3d9"/>
+        <rect x="236" y="148" width="308" height="28" fill="#e5ebf6" stroke="#9fb3d9"/>
         <g fill="#26589f">
-          <circle cx="548" cy="157" r="3.2"/><circle cx="524" cy="157" r="3.2"/><circle cx="470" cy="157" r="3.2"/><circle cx="440" cy="157" r="3.2"/>
+          <circle cx="520" cy="162" r="3.6"/><circle cx="492" cy="162" r="3.6"/><circle cx="436" cy="162" r="3.6"/><circle cx="404" cy="162" r="3.6"/>
         </g>
-        <g font-family="SFMono-Regular,Consolas,monospace" font-size="5.8" fill="#68757b">
-          <text x="270" y="186" text-anchor="middle">0.6</text><text x="570" y="186" text-anchor="middle">0.95</text>
-          <text x="548" y="151" text-anchor="middle" fill="#26589f">.92</text>
-          <text x="524" y="151" text-anchor="middle" fill="#26589f">.89</text>
+        <g font-family="SFMono-Regular,Consolas,monospace" font-size="14" fill="#68757b">
+          <text x="236" y="194" text-anchor="middle">0.60</text><text x="544" y="194" text-anchor="middle">0.95</text>
+          <text x="520" y="144" text-anchor="middle" fill="#26589f">.92</text>
+          <text x="492" y="144" text-anchor="middle" fill="#26589f">.89</text>
         </g>
 
+        <!-- naive addition callout placed cleanly below cosine axis, zero overlap with RRF panel -->
+        <rect x="20" y="206" width="524" height="52" fill="#faeee9" stroke="#d5a493"/>
         <g font-family="SFMono-Regular,Consolas,monospace">
-          <text x="620" y="80" font-size="12" fill="#bd4526">22.8</text>
-          <text x="672" y="80" font-size="12" fill="#68757b">+</text>
-          <text x="694" y="80" font-size="12" fill="#26589f">0.92</text>
-          <text x="736" y="80" font-size="12" fill="#68757b">=</text>
-          <text x="758" y="80" font-size="12" fill="#68757b">23.72 ?</text>
-          <text x="620" y="98" font-size="6" fill="#bd4526">BM25 完全主导</text>
-          <text x="620" y="112" font-size="6" fill="#68757b">分数不可比，归一化也不稳</text>
+          <text x="36" y="232" font-size="16" fill="#bd4526">22.8</text>
+          <text x="86" y="232" font-size="16" fill="#68757b">+</text>
+          <text x="106" y="232" font-size="16" fill="#26589f">0.92</text>
+          <text x="156" y="232" font-size="16" fill="#68757b">=</text>
+          <text x="176" y="232" font-size="16" fill="#1c2329" font-weight="600">23.72 ?</text>
+          <text x="270" y="226" font-size="13.8" fill="#bd4526">BM25 量纲完全主导</text>
+          <text x="270" y="246" font-size="13.5" fill="#68757b">分数不可比，query 内归一化也不稳</text>
         </g>
 
         <!-- rrf panel -->
-        <rect x="760" y="42" width="330" height="198" fill="#f7f2e5" stroke="#cbb885"/>
-        <g font-family="SFMono-Regular,Consolas,monospace" font-size="6.4" fill="#3d484e">
-          <text x="778" y="64">doc</text><text x="892" y="64" text-anchor="middle">rank_BM25</text><text x="990" y="64" text-anchor="middle">rank_dense</text><text x="1072" y="64" text-anchor="end">RRF</text>
-          <line x1="778" y1="72" x2="1072" y2="72" stroke="#d9d2c2"/>
-          <text x="778" y="90">D1</text><text x="892" y="90" text-anchor="middle">1</text><text x="990" y="90" text-anchor="middle">1</text><text x="1072" y="90" text-anchor="end" fill="#0f5c52">0.0328</text>
-          <text x="778" y="108">D2</text><text x="892" y="108" text-anchor="middle">2</text><text x="990" y="108" text-anchor="middle">2</text><text x="1072" y="108" text-anchor="end" fill="#0f5c52">0.0323</text>
-          <text x="778" y="126">D8</text><text x="892" y="126" text-anchor="middle">4</text><text x="990" y="126" text-anchor="middle">3</text><text x="1072" y="126" text-anchor="end" fill="#0f5c52">0.0315</text>
-          <text x="778" y="144">D3</text><text x="892" y="144" text-anchor="middle">3</text><text x="990" y="144" text-anchor="middle">4</text><text x="1072" y="144" text-anchor="end" fill="#0f5c52">0.0315</text>
-          <text x="778" y="162" fill="#929b9d">…</text>
+        <rect x="598" y="42" width="342" height="216" fill="#f7f2e5" stroke="#cbb885"/>
+        <g font-family="SFMono-Regular,Consolas,monospace" font-size="14" fill="#3d484e">
+          <text x="614" y="66">doc</text><text x="720" y="66" text-anchor="middle">rank_B</text><text x="814" y="66" text-anchor="middle">rank_D</text><text x="924" y="66" text-anchor="end">RRF</text>
+          <line x1="614" y1="76" x2="924" y2="76" stroke="#d9d2c2"/>
+          <text x="614" y="96">D1</text><text x="720" y="96" text-anchor="middle">1</text><text x="814" y="96" text-anchor="middle">1</text><text x="924" y="96" text-anchor="end" fill="#0f5c52">0.0328</text>
+          <text x="614" y="116">D2</text><text x="720" y="116" text-anchor="middle">2</text><text x="814" y="116" text-anchor="middle">2</text><text x="924" y="116" text-anchor="end" fill="#0f5c52">0.0323</text>
+          <text x="614" y="136">D8</text><text x="720" y="136" text-anchor="middle">4</text><text x="814" y="136" text-anchor="middle">3</text><text x="924" y="136" text-anchor="end" fill="#0f5c52">0.0315</text>
+          <text x="614" y="156">D3</text><text x="720" y="156" text-anchor="middle">3</text><text x="814" y="156" text-anchor="middle">4</text><text x="924" y="156" text-anchor="end" fill="#0f5c52">0.0315</text>
+          <text x="614" y="176" fill="#929b9d">…</text>
         </g>
-        <text x="778" y="190" font-family="SFMono-Regular,Consolas,monospace" font-size="6.4" fill="#0f5c52">1/(60+1) + 1/(60+1)</text>
-        <text x="778" y="206" font-family="SFMono-Regular,Consolas,monospace" font-size="6" fill="#68757b">名次差一点，分数差很小；</text>
-        <text x="778" y="220" font-family="SFMono-Regular,Consolas,monospace" font-size="6" fill="#68757b">两路都靠前的文档自然胜出。</text>
+        <text x="614" y="204" font-family="SFMono-Regular,Consolas,monospace" font-size="14" fill="#0f5c52">1/(60+1) + 1/(60+1) = 0.0328</text>
+        <text x="614" y="226" font-family="SFMono-Regular,Consolas,monospace" font-size="13.5" fill="#68757b">名次差一点，分数差很小；</text>
+        <text x="614" y="244" font-family="SFMono-Regular,Consolas,monospace" font-size="13.5" fill="#68757b">两路都靠前的文档自然胜出。</text>
 
-        <text x="24" y="250" font-family="SFMono-Regular,Consolas,monospace" font-size="6.8" fill="#3d484e">RRF 不要求分数可比，只要求每一路能给出一个名次；代价是丢掉了“领先多少”的幅度信息。</text>
-        <text x="24" y="266" font-family="SFMono-Regular,Consolas,monospace" font-size="6.4" fill="#929b9d">若某一路明显更强，可以用加权 RRF 或先做分数校准，再线性融合。</text>
+        <text x="20" y="280" font-family="SFMono-Regular,Consolas,monospace" font-size="14" fill="#3d484e">RRF 不要求分数可比，只要求每一路给出名次；代价是丢掉了“领先多少”的幅度信息。</text>
+        <text x="20" y="300" font-family="SFMono-Regular,Consolas,monospace" font-size="13.8" fill="#929b9d">若某一路明显更强，可使用加权 RRF，或先做分数校准再线性融合。</text>
       </svg>
     </div>
     <div class="fig-foot">
@@ -2746,21 +2769,19 @@ postings = {}
 
   <div class="callout">
     <div class="callout-label">FUSION IS NOT RECALL</div>
-    <p class="callout-title">RRF 只能公平地合并已有候选，不能把没召回的正确文档变出来。</p>
+    <p class="callout-title">RRF 只能重排已有候选，无法补回两路都漏召的文档。</p>
     <p>
-      如果 BM25 和 Dense 都没有把黄金文档放进各自 Top-100，任何融合公式都无能为力。
-      所以排错时要先看<strong>每一路的 Recall@K</strong>，再看融合后的排序。
-      融合解决的是“两路排序不一致”，不是“两路都漏”。
+      两路 Top-100 都没命中的黄金文档，融合公式无从挽救；排错时必须先核对单路 Recall@K，再调融合权重。
     </p>
   </div>
 
-  <h3><span class="num">5.2</span>Cross-Encoder：让 query 和文档在每一层“吵架”</h3>
+  <h3><span class="num">5.2</span>Cross-Encoder：让 query 和文档在每一层全交叉交互</h3>
   <p>
     精排阶段不再需要离线预计算，可以把 query 和候选文档拼成一个序列：
     <code>[CLS] query [SEP] document [SEP]</code>，送进一个 Transformer。
     此时 query 的每个 token 都能在每一层 attend 到文档的每个 token，反之亦然。
-    模型输出一个相关性分数，直接对这个 query-doc 对负责。它看到的不再是“两个向量的夹角”，
-    而是“‘不依赖’这个词与后面的‘Python’是什么关系”“80GB 是否紧跟在错误码后面”。
+    模型输出一个相关性分数，直接对这个 query-doc 对负责：它能直接捕捉
+    “‘不依赖’修饰后面的‘Python’”“80GB 紧跟在错误码后面”这类词级依赖，而不再受单向量夹角的压缩限制。
   </p>
   <p>
     代价也很明确：<strong>无法预计算</strong>。每来一个新 query，所有候选对都要重新跑一遍 Transformer；
@@ -2812,10 +2833,10 @@ top5 = ranked[:<span class="tok-n">5</span>]       <span class="tok-c"># 只把�
   <section class="station" id="lab-hybrid">
     <div class="station-head">
       <div>
-        <div class="station-kicker">Field station 03 · fusion &amp; rerank</div>
+        <div class="station-kicker">Field station 04 · fusion &amp; rerank</div>
         <div class="station-title">稀疏 + 稠密 + RRF + Cross-Encoder 全链路实验室</div>
       </div>
-      <div class="station-stamp">FIELD<br>NOTE<br>03</div>
+      <div class="station-stamp">FIELD<br>NOTE<br>04</div>
     </div>
     <div class="station-body">
       <p>
@@ -2825,7 +2846,7 @@ top5 = ranked[:<span class="tok-n">5</span>]       <span class="tok-c"># 只把�
       </p>
 
       <div style="margin-bottom:12px">
-        <div class="lab" style="font-family:var(--mono);font-size:.6rem;color:var(--muted);margin-bottom:5px">
+        <div class="lab" style="font-family:var(--mono);font-size:0.8rem;color:var(--muted);margin-bottom:5px">
           <span>查询 QUERY</span><span>4 个真实故障样本</span>
         </div>
         <div class="seg" id="hybridQueries" role="group" aria-label="选择查询">
@@ -2838,7 +2859,7 @@ top5 = ranked[:<span class="tok-n">5</span>]       <span class="tok-c"># 只把�
       </div>
 
       <div style="margin-bottom:10px">
-        <div class="lab" style="font-family:var(--mono);font-size:.6rem;color:var(--muted);margin-bottom:5px">
+        <div class="lab" style="font-family:var(--mono);font-size:0.8rem;color:var(--muted);margin-bottom:5px">
           <span>召回 / 排序模式</span><span>点击切换</span>
         </div>
         <div class="seg" id="hybridModes" role="group" aria-label="选择检索模式">
@@ -2863,8 +2884,8 @@ top5 = ranked[:<span class="tok-n">5</span>]       <span class="tok-c"># 只把�
       <div class="metric-grid">
         <div class="metric"><div class="k">RECALL@3</div><div class="v" id="hybridRecall">—</div><div class="s">黄金文档是否进前 3</div></div>
         <div class="metric"><div class="k">MRR</div><div class="v" id="hybridMRR">—</div><div class="s">第一个黄金文档的倒数名次</div></div>
-        <div class="metric"><div class="k">TOP-1</div><div class="v" id="hybridTop1" style="font-size:.98rem">—</div><div class="s" id="hybridTop1Sub">当前第一名</div></div>
-        <div class="metric"><div class="k">GOLD RANK</div><div class="v" id="hybridGold" style="font-size:.98rem">—</div><div class="s" id="hybridGoldSub">黄金文档名次</div></div>
+        <div class="metric"><div class="k">TOP-1</div><div class="v" id="hybridTop1" style="font-size:0.98rem">—</div><div class="s" id="hybridTop1Sub">当前第一名</div></div>
+        <div class="metric"><div class="k">GOLD RANK</div><div class="v" id="hybridGold" style="font-size:0.98rem">—</div><div class="s" id="hybridGoldSub">黄金文档名次</div></div>
       </div>
 
       <div class="lab-two uneven">
@@ -2885,23 +2906,22 @@ top5 = ranked[:<span class="tok-n">5</span>]       <span class="tok-c"># 只把�
           <div class="insight" id="hybridExplain" style="margin-top:0;min-height:150px">
             选择一个模式开始。
           </div>
-          <div style="margin-top:12px;font-family:var(--mono);font-size:.56rem;color:var(--muted);line-height:1.8" id="hybridFusionParams">
+          <div style="margin-top:12px;font-family:var(--mono);font-size:0.78rem;color:var(--muted);line-height:1.8" id="hybridFusionParams">
             RRF(k=60, w_dense=0.55) · 精排候选=RRF Top-5
           </div>
           <div style="margin-top:12px;border-top:1px dashed var(--line);padding-top:10px">
-            <div style="font-family:var(--mono);font-size:.52rem;letter-spacing:.08em;color:var(--faint);margin-bottom:6px">当前 MODE 的分数条 · TOP-3</div>
+            <div style="font-family:var(--mono);font-size:0.78rem;letter-spacing:.08em;color:var(--faint);margin-bottom:6px">当前 MODE 的分数条 · TOP-3</div>
             <div id="hybridTopBars"></div>
           </div>
-          <noscript><p class="noscript">这个观察站需要 JavaScript。</p></noscript>
+          <noscript><p class="noscript">这个交互实验需要 JavaScript。</p></noscript>
         </div>
       </div>
     </div>
   </section>
 
   <p>
-    这个实验室和上面的公式是同一件事的两种呈现：<strong>模式切换</strong>回答“该用谁”，
-    <strong>参数滑动</strong>回答“权重怎么给”。注意观察实验三中，RRF 有时无法纠正某一路的系统性错误——
-    这不是 RRF 的 bug，而是“融合不能创造召回”的直接体现。真正的修复，要么改进召回器，要么加精排。
+    上面这个实验台对应公式的两种操作视角：<strong>模式切换</strong>决定引入哪些阶段，
+    <strong>参数滑动</strong>决定两路权重分配。观察实验四中第 ③ 条查询可以看到：当两路召回都把陷阱文档排在第一时，RRF 无法凭空纠错，必须依赖 Cross-Encoder 的全交叉注意力或召回侧改进。
   </p>
 </section>
 
@@ -2918,7 +2938,7 @@ top5 = ranked[:<span class="tok-n">5</span>]       <span class="tok-c"># 只把�
 
   <h3><span class="num">6.1</span>从 MinHash 到 SemDeDup：字面去重之后，还剩什么？</h3>
   <p>
-    网页语料里最常见的冗余不是逐字复制，而是<strong>换壳</strong>：同一篇新闻换标题、换段落顺序、
+    网页语料里大量冗余属于<strong>语义换壳</strong>：同一篇新闻换标题、调段落顺序、
     同义词替换、机器洗稿、模板化 SEO 伪原创。MinHash 基于 n-gram 的 Jaccard 相似度，
     对“字面几乎一样”的文档非常有效：它把每个文档的 shingle 集合哈希成签名，
     再用 LSH 分带找出候选对。只要改写幅度一大，shingle 重叠率就会迅速下降，MinHash 也就漏掉了。
@@ -3030,7 +3050,7 @@ top5 = ranked[:<span class="tok-n">5</span>]       <span class="tok-c"># 只把�
         代表选择策略可按业务替换（最高质量、最高权威度、最接近簇心等）。二维投影只用于可视化，
         真实 embedding 的余弦关系不能直接从屏幕距离读出。
       </p>
-      <noscript><p class="noscript">这个观察站需要 JavaScript。</p></noscript>
+      <noscript><p class="noscript">这个交互实验需要 JavaScript。</p></noscript>
     </div>
   </section>
 
@@ -3044,76 +3064,72 @@ top5 = ranked[:<span class="tok-n">5</span>]       <span class="tok-c"># 只把�
   <figure class="figure">
     <div class="fig-head"><span><b>FIG. 07</b> / RAG 故障隔离梯</span><span>ISOLATE BEFORE OPTIMIZE</span></div>
     <div class="fig-body">
-      <svg viewBox="0 0 1120 292" role="img" aria-label="RAG 故障树：依次检查查询理解、召回、排序、上下文组装与生成四层">
-        <rect width="1120" height="292" fill="#fffdf8"/>
-        <rect x="24" y="96" width="150" height="74" fill="#1c2329"/>
-        <text x="99" y="122" text-anchor="middle" font-family="Iowan Old Style,Palatino Linotype,Songti SC,serif" font-size="14" fill="#fbf9f3">答案缺失 / 错误</text>
-        <text x="99" y="142" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="5.8" fill="#929b9d">不要直接归咎于 LLM</text>
-        <path d="M174 133H202" stroke="#1c2329" marker-end="url(#faultArrow)"/>
-
-        <!-- Q -->
-        <rect x="210" y="42" width="190" height="182" fill="#fbf7ec" stroke="#cbb885"/>
-        <text x="224" y="62" font-family="SFMono-Regular,Consolas,monospace" font-size="6.2" letter-spacing="1" fill="#a8791f">01 / QUERY</text>
-        <text x="224" y="80" font-family="Iowan Old Style,Palatino Linotype,Songti SC,serif" font-size="12.5" fill="#1c2329">查询本身清楚吗？</text>
-        <text x="224" y="100" font-family="SFMono-Regular,Consolas,monospace" font-size="5.9" fill="#3d484e">• 拼写 / 缩写 / 跨语言</text>
-        <text x="224" y="113" font-family="SFMono-Regular,Consolas,monospace" font-size="5.9" fill="#3d484e">• 需要拆成多个子问题？</text>
-        <text x="224" y="126" font-family="SFMono-Regular,Consolas,monospace" font-size="5.9" fill="#3d484e">• 否定 / 时间 / 条件约束</text>
-        <text x="224" y="146" font-family="SFMono-Regular,Consolas,monospace" font-size="5.6" fill="#a8791f">诊断：query 改写前后 Recall</text>
-        <text x="224" y="159" font-family="SFMono-Regular,Consolas,monospace" font-size="5.6" fill="#a8791f">修复：改写 / 多查询 / 澄清</text>
-        <text x="224" y="182" font-family="SFMono-Regular,Consolas,monospace" font-size="5.5" fill="#929b9d">若这一步就丢了意图，</text>
-        <text x="224" y="194" font-family="SFMono-Regular,Consolas,monospace" font-size="5.5" fill="#929b9d">后面再强也只能答错题。</text>
-
-        <path d="M400 133H424" stroke="#1c2329" marker-end="url(#faultArrow)"/>
-
-        <!-- R -->
-        <rect x="432" y="42" width="190" height="182" fill="#e1ede9" stroke="#93b5aa"/>
-        <text x="446" y="62" font-family="SFMono-Regular,Consolas,monospace" font-size="6.2" letter-spacing="1" fill="#0f5c52">02 / RETRIEVAL</text>
-        <text x="446" y="80" font-family="Iowan Old Style,Palatino Linotype,Songti SC,serif" font-size="12.5" fill="#1c2329">黄金文档召回了吗？</text>
-        <text x="446" y="100" font-family="SFMono-Regular,Consolas,monospace" font-size="5.9" fill="#3d484e">• 分别看 BM25 / Dense Recall@K</text>
-        <text x="446" y="113" font-family="SFMono-Regular,Consolas,monospace" font-size="5.9" fill="#3d484e">• chunk 是否截断了答案？</text>
-        <text x="446" y="126" font-family="SFMono-Regular,Consolas,monospace" font-size="5.9" fill="#3d484e">• metadata filter 是否误杀？</text>
-        <text x="446" y="146" font-family="SFMono-Regular,Consolas,monospace" font-size="5.6" fill="#0f5c52">诊断：Recall@50、候选来源</text>
-        <text x="446" y="159" font-family="SFMono-Regular,Consolas,monospace" font-size="5.6" fill="#0f5c52">修复：补召回 / 改切分 / 加稀疏</text>
-        <text x="446" y="182" font-family="SFMono-Regular,Consolas,monospace" font-size="5.5" fill="#929b9d">Recall=0 时，精排与提示词</text>
-        <text x="446" y="194" font-family="SFMono-Regular,Consolas,monospace" font-size="5.5" fill="#929b9d">都是无效优化。</text>
-
-        <path d="M622 133H646" stroke="#1c2329" marker-end="url(#faultArrow)"/>
-
-        <!-- F -->
-        <rect x="654" y="42" width="190" height="182" fill="#f3ead4" stroke="#cbb885"/>
-        <text x="668" y="62" font-family="SFMono-Regular,Consolas,monospace" font-size="6.2" letter-spacing="1" fill="#a8791f">03 / RANK</text>
-        <text x="668" y="80" font-family="Iowan Old Style,Palatino Linotype,Songti SC,serif" font-size="12.5" fill="#1c2329">排到前几名了？</text>
-        <text x="668" y="100" font-family="SFMono-Regular,Consolas,monospace" font-size="5.9" fill="#3d484e">• MRR / NDCG@10 是否偏低</text>
-        <text x="668" y="113" font-family="SFMono-Regular,Consolas,monospace" font-size="5.9" fill="#3d484e">• 融合是否压掉了某一路</text>
-        <text x="668" y="126" font-family="SFMono-Regular,Consolas,monospace" font-size="5.9" fill="#3d484e">• 精排是否在 Top-5 之外？</text>
-        <text x="668" y="146" font-family="SFMono-Regular,Consolas,monospace" font-size="5.6" fill="#a8791f">诊断：gold rank、逐层名次</text>
-        <text x="668" y="159" font-family="SFMono-Regular,Consolas,monospace" font-size="5.6" fill="#a8791f">修复：RRF 权重 / 加精排</text>
-        <text x="668" y="182" font-family="SFMono-Regular,Consolas,monospace" font-size="5.5" fill="#929b9d">候选里有、排序不对，</text>
-        <text x="668" y="194" font-family="SFMono-Regular,Consolas,monospace" font-size="5.5" fill="#929b9d">是融合与精排的问题。</text>
-
-        <path d="M844 133H868" stroke="#1c2329" marker-end="url(#faultArrow)"/>
-
-        <!-- G -->
-        <rect x="876" y="42" width="220" height="182" fill="#f7e6df" stroke="#d5a493"/>
-        <text x="890" y="62" font-family="SFMono-Regular,Consolas,monospace" font-size="6.2" letter-spacing="1" fill="#bd4526">04 / CONTEXT &amp; LLM</text>
-        <text x="890" y="80" font-family="Iowan Old Style,Palatino Linotype,Songti SC,serif" font-size="12.5" fill="#1c2329">模型看到并会用吗？</text>
-        <text x="890" y="100" font-family="SFMono-Regular,Consolas,monospace" font-size="5.9" fill="#3d484e">• 上下文是否超预算被截断</text>
-        <text x="890" y="113" font-family="SFMono-Regular,Consolas,monospace" font-size="5.9" fill="#3d484e">• 关键证据是否在中间</text>
-        <text x="890" y="126" font-family="SFMono-Regular,Consolas,monospace" font-size="5.9" fill="#3d484e">• 引用是否真正支持结论</text>
-        <text x="890" y="146" font-family="SFMono-Regular,Consolas,monospace" font-size="5.6" fill="#bd4526">诊断：context precision / 忠实度</text>
-        <text x="890" y="159" font-family="SFMono-Regular,Consolas,monospace" font-size="5.6" fill="#bd4526">修复：重排上下文 / 引用约束</text>
-        <text x="890" y="182" font-family="SFMono-Regular,Consolas,monospace" font-size="5.5" fill="#929b9d">证据在却答错，才是</text>
-        <text x="890" y="194" font-family="SFMono-Regular,Consolas,monospace" font-size="5.5" fill="#929b9d">生成与提示词的问题。</text>
-
-        <g font-family="SFMono-Regular,Consolas,monospace" font-size="6" fill="#68757b">
-          <text x="24" y="236">原则：每一层都用一个可离线回放的指标来定位，不要用“感觉”跨层调参。</text>
-          <text x="24" y="254">把 query、两路候选、融合名次、精排名次、最终上下文与答案一起落日志，排错才有证据链。</text>
-        </g>
+      <svg viewBox="0 0 960 326" role="img" aria-label="RAG 故障树：依次检查查询理解、召回、排序、上下文组装与生成四层">
         <defs>
           <marker id="faultArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse">
             <path d="M0 0L10 5L0 10Z" fill="#1c2329"/>
           </marker>
         </defs>
+        <rect width="960" height="326" fill="#fffdf8"/>
+        <rect x="12" y="96" width="114" height="84" fill="#1c2329"/>
+        <text x="69" y="128" text-anchor="middle" font-family="Iowan Old Style,Palatino Linotype,Songti SC,serif" font-size="16.5" fill="#fbf9f3">答案缺失/错</text>
+        <text x="69" y="156" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="14.8" fill="#aeb8b7">按层排查</text>
+        <path d="M126 138H142" stroke="#1c2329" marker-end="url(#faultArrow)"/>
+
+        <!-- Q -->
+        <rect x="148" y="24" width="190" height="222" fill="#fbf7ec" stroke="#cbb885"/>
+        <text x="160" y="48" font-family="SFMono-Regular,Consolas,monospace" font-size="14.8" letter-spacing=".6" fill="#a8791f">01 / QUERY</text>
+        <text x="160" y="72" font-family="Iowan Old Style,Palatino Linotype,Songti SC,serif" font-size="17" fill="#1c2329">查询意图清楚吗？</text>
+        <text x="160" y="98" font-family="SFMono-Regular,Consolas,monospace" font-size="14.8" fill="#3d484e">• 拼写/缩写/跨语</text>
+        <text x="160" y="119" font-family="SFMono-Regular,Consolas,monospace" font-size="14.8" fill="#3d484e">• 需拆多子问题？</text>
+        <text x="160" y="140" font-family="SFMono-Regular,Consolas,monospace" font-size="14.8" fill="#3d484e">• 否定/时间约束</text>
+        <text x="160" y="170" font-family="SFMono-Regular,Consolas,monospace" font-size="14.8" fill="#a8791f">查：改写前后召回</text>
+        <text x="160" y="193" font-family="SFMono-Regular,Consolas,monospace" font-size="14.8" fill="#a8791f">修：改写/多查询</text>
+        <text x="160" y="226" font-family="SFMono-Regular,Consolas,monospace" font-size="14.8" fill="#929b9d">意图错则后续全偏</text>
+
+        <path d="M338 138H352" stroke="#1c2329" marker-end="url(#faultArrow)"/>
+
+        <!-- R -->
+        <rect x="358" y="24" width="190" height="222" fill="#e1ede9" stroke="#93b5aa"/>
+        <text x="370" y="48" font-family="SFMono-Regular,Consolas,monospace" font-size="14.8" letter-spacing=".6" fill="#0f5c52">02 / RETRIEVAL</text>
+        <text x="370" y="72" font-family="Iowan Old Style,Palatino Linotype,Songti SC,serif" font-size="17" fill="#1c2329">黄金文档召回了吗？</text>
+        <text x="370" y="98" font-family="SFMono-Regular,Consolas,monospace" font-size="14.8" fill="#3d484e">• 两路 Recall@K</text>
+        <text x="370" y="119" font-family="SFMono-Regular,Consolas,monospace" font-size="14.8" fill="#3d484e">• chunk 截断？</text>
+        <text x="370" y="140" font-family="SFMono-Regular,Consolas,monospace" font-size="14.8" fill="#3d484e">• filter 误杀？</text>
+        <text x="370" y="170" font-family="SFMono-Regular,Consolas,monospace" font-size="14.8" fill="#0f5c52">查：Recall@50</text>
+        <text x="370" y="193" font-family="SFMono-Regular,Consolas,monospace" font-size="14.8" fill="#0f5c52">修：切分/加稀疏</text>
+        <text x="370" y="226" font-family="SFMono-Regular,Consolas,monospace" font-size="14.8" fill="#929b9d">漏召则精排无效</text>
+
+        <path d="M548 138H562" stroke="#1c2329" marker-end="url(#faultArrow)"/>
+
+        <!-- F -->
+        <rect x="568" y="24" width="182" height="222" fill="#f3ead4" stroke="#cbb885"/>
+        <text x="580" y="48" font-family="SFMono-Regular,Consolas,monospace" font-size="14.8" letter-spacing=".6" fill="#a8791f">03 / RANK</text>
+        <text x="580" y="72" font-family="Iowan Old Style,Palatino Linotype,Songti SC,serif" font-size="17" fill="#1c2329">排进前几名了吗？</text>
+        <text x="580" y="98" font-family="SFMono-Regular,Consolas,monospace" font-size="14.8" fill="#3d484e">• MRR/NDCG</text>
+        <text x="580" y="119" font-family="SFMono-Regular,Consolas,monospace" font-size="14.8" fill="#3d484e">• 融合压掉某路？</text>
+        <text x="580" y="140" font-family="SFMono-Regular,Consolas,monospace" font-size="14.8" fill="#3d484e">• 在 Top-5 外？</text>
+        <text x="580" y="170" font-family="SFMono-Regular,Consolas,monospace" font-size="14.8" fill="#a8791f">查：逐层名次</text>
+        <text x="580" y="193" font-family="SFMono-Regular,Consolas,monospace" font-size="14.8" fill="#a8791f">修：权重/加精排</text>
+        <text x="580" y="226" font-family="SFMono-Regular,Consolas,monospace" font-size="14.8" fill="#929b9d">排后属排序问题</text>
+
+        <path d="M750 138H764" stroke="#1c2329" marker-end="url(#faultArrow)"/>
+
+        <!-- G -->
+        <rect x="770" y="24" width="178" height="222" fill="#f7e6df" stroke="#d5a493"/>
+        <text x="782" y="48" font-family="SFMono-Regular,Consolas,monospace" font-size="14.8" letter-spacing=".5" fill="#bd4526">04 / LLM</text>
+        <text x="782" y="72" font-family="Iowan Old Style,Palatino Linotype,Songti SC,serif" font-size="17" fill="#1c2329">遵循证据了吗？</text>
+        <text x="782" y="98" font-family="SFMono-Regular,Consolas,monospace" font-size="14.8" fill="#3d484e">• 上下文截断？</text>
+        <text x="782" y="119" font-family="SFMono-Regular,Consolas,monospace" font-size="14.8" fill="#3d484e">• 证据在中间？</text>
+        <text x="782" y="140" font-family="SFMono-Regular,Consolas,monospace" font-size="14.8" fill="#3d484e">• 引用支持吗？</text>
+        <text x="782" y="170" font-family="SFMono-Regular,Consolas,monospace" font-size="14.8" fill="#bd4526">查：忠实度核对</text>
+        <text x="782" y="193" font-family="SFMono-Regular,Consolas,monospace" font-size="14.8" fill="#bd4526">修：重排/引用约束</text>
+        <text x="782" y="226" font-family="SFMono-Regular,Consolas,monospace" font-size="14.8" fill="#929b9d">在却错属生成问题</text>
+
+        <g font-family="SFMono-Regular,Consolas,monospace" font-size="14.8" fill="#68757b">
+          <text x="12" y="280">原则：每一层用可离线回放的指标定位，不要跨层盲目调参。</text>
+          <text x="12" y="305">将 query、两路候选、融合名次、精排名次、上下文与答案落同一条日志，排错才有证据链。</text>
+        </g>
       </svg>
     </div>
     <div class="fig-foot">
@@ -3149,21 +3165,16 @@ top5 = ranked[:<span class="tok-n">5</span>]       <span class="tok-c"># 只把�
   </div>
 
   <p>
-    SemDeDup 和 RAG 排错看似一个离线、一个在线，底层却是同一种思维方式：
-    <strong>把系统拆成可测量的层，先定位信息在哪一层丢失，再决定用什么工具补</strong>。
-    去重是“训练数据的召回与排序”，RAG 是“在线知识的召回与排序”；
-    MinHash、BM25、双塔、HNSW、RRF、Cross-Encoder 都是这套语言里的不同词汇。
+    离线的 SemDeDup 与在线的 RAG 排错共享同一套工程方法：按阶段拆解、用指标定位信息丢失点，再选择对应算法补齐。
   </p>
 </section>
 
 <section class="section reveal" id="s7">
   <header class="section-head">
-    <div class="plate"><span class="no">PLATE 07</span><span class="bar"></span><span class="coord">THE WHOLE CHART</span></div>
-    <h2>一页收束：<br>把漏斗、索引与排错<span class="q">压成一张图</span>。</h2>
+    <div class="plate"><span class="no">PLATE 07</span><span class="bar"></span><span class="coord">SUMMARY &amp; SELF-CHECK</span></div>
+    <h2>一页收束：<br>全链路选型速查与<span class="q">自测</span>。</h2>
     <p class="sec-dek">
-      如果明天就要上线一个 RAG 或网页去重管线，你不需要记住所有公式，
-      但需要知道每一层用什么、为什么用、失败时看哪个指标。
-      下面这张表就是整篇文章的压缩版本。
+      上线 RAG 或网页去重管线时，按下面这张速查表核对每一层的默认选型、典型失效模式与核心观测指标。
     </p>
   </header>
 
@@ -3219,30 +3230,11 @@ top5 = ranked[:<span class="tok-n">5</span>]       <span class="tok-c"># 只把�
     </table>
   </div>
 
-  <h3><span class="num">7.1</span>七句话带走</h3>
-  <div class="grid-2">
-    <div class="card rule-top">
-      <ol class="clean" style="padding-left:1.3em">
-        <li><strong>检索是漏斗</strong>：召回决定天花板，精排决定排序，生成决定表达。</li>
-        <li><strong>BM25 惩罚的是边际收益，不是恶意</strong>：饱和 + 长度归一化限制了堆词的回报，但不能替代质量模型。</li>
-        <li><strong>双塔的瓶颈是“一个点”</strong>：它擅长主题相似，不擅长细粒度事实、否定和多条件组合。</li>
-        <li><strong>HNSW 是分层小世界图</strong>：上层贪心找区域，底层 efSearch 决定找多深；图内存和删除成本不能忽略。</li>
-      </ol>
-    </div>
-    <div class="card rule-top v">
-      <ol class="clean v" start="5" style="padding-left:1.3em">
-        <li><strong>IVF-PQ 是两次压缩</strong>：IVF 减少要看的向量数，PQ 减少每个向量的字节数；召回损失要用 nprobe 和精确重排补。</li>
-        <li><strong>RRF 用名次绕开量纲</strong>：它不比较分数，只比较“谁在哪一路更靠前”；但融合不能创造召回。</li>
-        <li><strong>排错按层归因</strong>：先看黄金文档在不在，再看排第几，再看上下文有没有，最后才怪模型。</li>
-      </ol>
-    </div>
-  </div>
-
-  <h3><span class="num">7.2</span>十个自测问题</h3>
+  <h3><span class="num">7.1</span>十个自测问题</h3>
   <div class="quiz">
     <details>
       <summary>为什么 BM25 的分数不会随着词频无限增长？</summary>
-      <p>因为分母里有 \(f(t,d)\)，分子也线性增长；当 \(f\to\infty\) 时，分数趋近 \((k_1+1)\)。第 1 次命中的增益最大，之后边际递减。这让“重复关键词”的收益快速见顶。</p>
+      <p>因为单一项为 \(\text{IDF}(t)\cdot\dfrac{f(t,d)(k_1+1)}{f(t,d)+k_1\cdot\text{norm}}\)，分子分母同时随 \(f(t,d)\) 线性增长；当 \(f\to\infty\) 时，该词项得分趋近于饱和上界 \(\text{IDF}(t)\cdot(k_1+1)\)。第 1 次命中的增益最大，之后边际递减，使重复堆词的收益迅速见顶。</p>
     </details>
     <details>
       <summary>\(b=0\) 与 \(b=1\) 分别意味着什么？</summary>
@@ -3286,10 +3278,9 @@ top5 = ranked[:<span class="tok-n">5</span>]       <span class="tok-c"># 只把�
     <div class="callout-label">LAST CHECK BEFORE YOU SHIP</div>
     <p class="callout-title">先建离线评估集，再调任何参数。</p>
     <p>
-      为你的业务准备 100–300 条带黄金文档的 query，按主题、语言、查询类型切片；
+      为业务准备 100–300 条带黄金文档的 query，按主题、语言、查询类型切片，
       记录 BM25、Dense、融合、精排每一层的 Recall@K、MRR、NDCG 与 p99。
-      没有这套“分层仪表盘”，调 \(k_1\)、\(b\)、efSearch、RRF 权重都只是在黑暗中换灯泡。
-      有了它，你会清楚地看到：是召回漏了、排序压了，还是模型没听话。
+      有了这套分层基线，就能明确区分问题出在召回遗漏、排序滞后，还是生成未遵循上下文。
     </p>
   </div>
 </section>
@@ -3378,8 +3369,8 @@ top5 = ranked[:<span class="tok-n">5</span>]       <span class="tok-c"># 只把�
 
   <hr>
   <p class="gutter-note" style="text-align:center;max-width:680px;margin:0 auto">
-    ATLAS OF RETRIEVAL · SHEET 12 · COMPILED 2026<br>
-    五个观察站均为纯原生 JavaScript，可离线运行。公式使用 KaTeX；断网时回退为 LaTeX 源码，正文与交互不受影响。
+    RETRIEVAL SYSTEMS · PLATE 12 · 2026<br>
+    五个交互实验均为纯原生 JavaScript，可离线运行。公式使用 KaTeX；断网时回退为 LaTeX 源码，正文与交互不受影响。
   </p>
 </section>
 
@@ -3528,7 +3519,7 @@ top5 = ranked[:<span class="tok-n">5</span>]       <span class="tok-c"># 只把�
   }
 
   function renderPlot(v) {
-    var W = 470, H = 238, Lm = 42, Rm = 14, Tm = 16, Bm = 28;
+    var W = 470, H = 258, Lm = 46, Rm = 16, Tm = 18, Bm = 44;
     var maxLog = 6; /* 1 .. 64 */
     var x = function (tf) { return Lm + (tf - 1) / 59 * (W - Lm - Rm); };
     function yy(r) {
@@ -3545,14 +3536,14 @@ top5 = ranked[:<span class="tok-n">5</span>]       <span class="tok-c"># 只把�
     [1, 2, 4, 8, 16, 32, 64].forEach(function (tick) {
       var y = yy(tick);
       p.push('<line x1="' + Lm + '" y1="' + y.toFixed(1) + '" x2="' + (W - Rm) + '" y2="' + y.toFixed(1) + '" stroke="#ece5d6"/>');
-      p.push('<text x="' + (Lm - 6) + '" y="' + (y + 3).toFixed(1) + '" text-anchor="end" font-family="SFMono-Regular,Consolas,monospace" font-size="7" fill="#929b9d">' + tick + '×</text>');
+      p.push('<text x="' + (Lm - 6) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="end" font-family="SFMono-Regular,Consolas,monospace" font-size="13.5" fill="#929b9d">' + tick + '×</text>');
     });
     [1, 10, 20, 30, 40, 50, 60].forEach(function (tick) {
-      p.push('<text x="' + x(tick).toFixed(1) + '" y="' + (H - 9) + '" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="7" fill="#929b9d">' + tick + '</text>');
+      p.push('<text x="' + x(tick).toFixed(1) + '" y="' + (H - Bm + 17) + '" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="13.5" fill="#929b9d">' + tick + '</text>');
     });
     p.push('<line x1="' + Lm + '" y1="' + Tm + '" x2="' + Lm + '" y2="' + (H - Bm) + '" stroke="#d9d2c2"/>');
     p.push('<line x1="' + Lm + '" y1="' + (H - Bm) + '" x2="' + (W - Rm) + '" y2="' + (H - Bm) + '" stroke="#d9d2c2"/>');
-    p.push('<text x="' + (W - Rm) + '" y="' + (H - 3) + '" text-anchor="end" font-family="SFMono-Regular,Consolas,monospace" font-size="6.2" fill="#929b9d">词频 f</text>');
+    p.push('<text x="' + (W - Rm) + '" y="' + (H - 6) + '" text-anchor="end" font-family="SFMono-Regular,Consolas,monospace" font-size="13.5" fill="#929b9d">词频 f</text>');
 
     /* linear tf-idf */
     var lin = [];
@@ -3570,14 +3561,14 @@ top5 = ranked[:<span class="tok-n">5</span>]       <span class="tok-c"># 只把�
     /* ceiling */
     var cy = yy(ceiling);
     p.push('<line x1="' + Lm + '" y1="' + cy.toFixed(1) + '" x2="' + (W - Rm) + '" y2="' + cy.toFixed(1) + '" stroke="#929b9d" stroke-dasharray="2 4"/>');
-    p.push('<text x="' + (W - Rm - 2) + '" y="' + (cy - 4).toFixed(1) + '" text-anchor="end" font-family="SFMono-Regular,Consolas,monospace" font-size="6" fill="#929b9d">k₁+1 天花板</text>');
+    p.push('<text x="' + (W - Rm - 2) + '" y="' + (cy - 5).toFixed(1) + '" text-anchor="end" font-family="SFMono-Regular,Consolas,monospace" font-size="13.5" fill="#929b9d">天花板 ' + ceiling.toFixed(2) + '×</text>');
 
     /* marker */
     var fr = factor(v.f, v.k1, v.b, v.L) / f0;
     var mx = x(v.f), my = yy(fr);
     p.push('<line x1="' + mx.toFixed(1) + '" y1="' + (H - Bm) + '" x2="' + mx.toFixed(1) + '" y2="' + my.toFixed(1) + '" stroke="#bd4526" stroke-dasharray="2 3" opacity=".55"/>');
     p.push('<circle cx="' + mx.toFixed(1) + '" cy="' + my.toFixed(1) + '" r="4" fill="#bd4526" stroke="#fffdf8" stroke-width="1.5"/>');
-    p.push('<text x="' + (mx + (v.f > 46 ? -7 : 7)).toFixed(1) + '" y="' + Math.max(14, my - 8).toFixed(1) + '" text-anchor="' + (v.f > 46 ? "end" : "start") + '" font-family="SFMono-Regular,Consolas,monospace" font-size="7" fill="#bd4526">' + fr.toFixed(2) + '×</text>');
+    p.push('<text x="' + (mx + (v.f > 46 ? -7 : 7)).toFixed(1) + '" y="' + Math.max(15, my - 8).toFixed(1) + '" text-anchor="' + (v.f > 46 ? "end" : "start") + '" font-family="SFMono-Regular,Consolas,monospace" font-size="13.5" fill="#bd4526">' + fr.toFixed(2) + '×</text>');
 
     p.push('</svg>');
     plotEl.innerHTML = p.join("");
@@ -3610,20 +3601,21 @@ top5 = ranked[:<span class="tok-n">5</span>]       <span class="tok-c"># 只把�
     if (f0 <= 1e-9) f0 = 1;
     var gain = factor(v.f, v.k1, v.b, v.L) / f0;
     var marg = (factor(v.f + 1, v.k1, v.b, v.L) - factor(v.f, v.k1, v.b, v.L)) / f0 * 100;
+    var ceilRel = (v.k1 + 1) / f0;
     gainEl.textContent = gain.toFixed(2) + "×";
     margEl.textContent = (marg >= 0 ? "+" : "") + marg.toFixed(2) + "%";
-    ceilEl.textContent = (v.k1 + 1).toFixed(2);
+    ceilEl.textContent = ceilRel.toFixed(2) + "×（绝对上限 " + (v.k1 + 1).toFixed(2) + "）";
 
     var topId = ranked[0].id;
     var text;
     if (topId === "C") {
       text = "<b>SEO 页反超。</b>当前 k₁=" + fmt2(v.k1) + "、b=" + fmt2(v.b) +
-        "：40 次重复虽已接近饱和，但短页几乎不受长度惩罚，且第二个查询词也出现了一次。" +
-        "把 k₁ 调低、把 SEO 页写长，或让第二个词完全缺失，看排名如何变化。";
+        "：词频重复 " + v.f + " 次虽已接近饱和，但短页（" + fmt2(v.L) + "×）受长度惩罚很小，且第二个查询词也命中 1 次。" +
+        "把 k₁ 调低或把 SEO 页长度拉大，观察排名如何反转。";
     } else if (topId === "A") {
-      text = "<b>精炼页守住第一。</b>A 比 C 高 " + Math.abs(gap).toFixed(3) +
-        " 分。第 40 次命中的边际只有 " + marg.toFixed(2) + "%，而 A 同时覆盖两个查询词；" +
-        "这就是“饱和 + 覆盖度”共同作用的结果。";
+      text = "<b>权威指南守住第一。</b>A 比 C 高 " + Math.abs(gap).toFixed(3) +
+        " 分。SEO 页重复 " + v.f + " 次时，再加 1 次（" + v.f + "→" + (v.f + 1) + "）的边际增量仅 " + marg.toFixed(2) + "%，而 A 同时深度覆盖两个查询词；" +
+        "这体现了词频饱和与查询词覆盖度的共同作用。";
     } else {
       text = "<b>长百科暂时领先。</b>在 k₁=" + fmt2(v.k1) + "、b=" + fmt2(v.b) +
         " 下，长度惩罚还不足以抵消它对两个词的高词频覆盖。把 b 调大，长文档的每次命中会被进一步稀释。";
@@ -3946,7 +3938,7 @@ top5 = ranked[:<span class="tok-n">5</span>]       <span class="tok-c"># 只把�
   function renderStage(st) {
     var W = 760, H = 440;
     var parts = [];
-    parts.push('<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="HNSW 分层图，点击海图设置查询点">');
+    parts.push('<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="HNSW 分层图，点击画布设置查询点">');
     parts.push('<rect width="' + W + '" height="' + H + '" fill="#f6f1e5"/>');
     var grid = [];
     for (var gx = 0; gx <= W; gx += 38) grid.push('<path d="M' + gx + ' 0V' + H + '"/>');
@@ -3955,7 +3947,9 @@ top5 = ranked[:<span class="tok-n">5</span>]       <span class="tok-c"># 只把�
 
     CLUSTERS.forEach(function (c) {
       parts.push('<ellipse cx="' + c.x + '" cy="' + c.y + '" rx="' + c.rx + '" ry="' + c.ry + '" fill="rgba(255,253,248,.35)" stroke="#c9bfa8" stroke-dasharray="4 5" stroke-width=".8"/>');
-      parts.push('<text x="' + (c.x - c.rx) + '" y="' + (c.y - c.ry + 14) + '" font-family="SFMono-Regular,Consolas,monospace" font-size="6.4" letter-spacing=".9" fill="#929b9d">' + c.label + '</text>');
+      var ly = c.y - c.ry < 46 ? (c.y - c.ry + 20) : (c.y - c.ry - 6);
+      var lx = c.y - c.ry < 46 ? (c.x - c.rx + 14) : (c.x - c.rx);
+      parts.push('<text x="' + lx + '" y="' + ly + '" font-family="SFMono-Regular,Consolas,monospace" font-size="17.8" letter-spacing=".5" fill="#929b9d">' + c.label + '</text>');
     });
 
     /* edges: inactive layers faint, active layer strong */
@@ -3992,18 +3986,18 @@ top5 = ranked[:<span class="tok-n">5</span>]       <span class="tok-c"># 只把�
         parts.push('<circle cx="' + n.x + '" cy="' + n.y + '" r="' + (r + 3) + '" fill="none" stroke="#a8791f" stroke-width="1.1"/>');
       }
       if (n.level > 0 || isVisited) {
-        parts.push('<text x="' + (n.x + r + 3) + '" y="' + (n.y + 2.5) + '" font-family="SFMono-Regular,Consolas,monospace" font-size="6" fill="' + (isCurrent ? "#bd4526" : "#68757b") + '">n' + n.id + '</text>');
+        parts.push('<text x="' + (n.x + r + 4) + '" y="' + (n.y + 5) + '" font-family="SFMono-Regular,Consolas,monospace" font-size="17.8" fill="' + (isCurrent ? "#bd4526" : "#68757b") + '">n' + n.id + '</text>');
       }
     });
 
     /* query marker */
     parts.push('<circle cx="' + target.x.toFixed(1) + '" cy="' + target.y.toFixed(1) + '" r="10" fill="rgba(189,69,38,.1)" stroke="#bd4526" stroke-width="1.2" stroke-dasharray="2 2"/>');
     parts.push('<path d="M' + (target.x - 6) + ' ' + (target.y - 6) + 'L' + (target.x + 6) + ' ' + (target.y + 6) + 'M' + (target.x + 6) + ' ' + (target.y - 6) + 'L' + (target.x - 6) + ' ' + (target.y + 6) + '" stroke="#bd4526" stroke-width="1.6"/>');
-    parts.push('<text x="' + (target.x + 13) + '" y="' + (target.y - 10) + '" font-family="SFMono-Regular,Consolas,monospace" font-size="6.4" fill="#bd4526">query</text>');
+    parts.push('<text x="' + (target.x + 14) + '" y="' + (target.y - 12) + '" font-family="SFMono-Regular,Consolas,monospace" font-size="17.8" fill="#bd4526">query</text>');
 
-    parts.push('<text x="18" y="24" font-family="SFMono-Regular,Consolas,monospace" font-size="7" letter-spacing="1.4" fill="#3d484e">ACTIVE LAYER ' + st.layer + '</text>');
-    parts.push('<text x="742" y="24" text-anchor="end" font-family="SFMono-Regular,Consolas,monospace" font-size="6.2" fill="#929b9d">点击任意位置放置 query</text>');
-    parts.push('<text x="742" y="424" text-anchor="end" font-family="SFMono-Regular,Consolas,monospace" font-size="5.8" fill="#929b9d">虚线绿圈 = 真实最近邻 · 金圈 = 当前 best</text>');
+    parts.push('<text x="18" y="28" font-family="SFMono-Regular,Consolas,monospace" font-size="17.8" letter-spacing=".8" fill="#3d484e">ACTIVE LAYER ' + st.layer + '</text>');
+    parts.push('<text x="742" y="28" text-anchor="end" font-family="SFMono-Regular,Consolas,monospace" font-size="17.8" fill="#929b9d">点击任意位置放置 query</text>');
+    parts.push('<text x="742" y="424" text-anchor="end" font-family="SFMono-Regular,Consolas,monospace" font-size="17.8" fill="#929b9d">虚线绿圈 = 真实最近邻 · 金圈 = 当前 best</text>');
     parts.push('</svg>');
     stageEl.innerHTML = parts.join("");
   }
@@ -4322,7 +4316,7 @@ top5 = ranked[:<span class="tok-n">5</span>]       <span class="tok-c"># 只把�
         '<div class="doc-card-head">' +
           '<span class="doc-card-id">#' + (pos + 1) + ' · ' + d.id + '</span>' +
           '<span class="doc-card-title">' + (isGold ? '★ ' : '') + d.title + '</span>' +
-          '<span class="score-val" style="margin-left:auto;flex:none;font-size:.62rem">' + formatScore(mode, cur) + '</span>' +
+          '<span class="score-val" style="margin-left:auto;flex:none;font-size:0.81rem">' + formatScore(mode, cur) + '</span>' +
         '</div>' +
         '<div class="doc-card-sub"><span class="pill-note ' + (isGold ? 'p' : '') + '">' + d.tag + '</span>' +
           (isCand ? '<span>精排候选</span>' : '') + '</div>' +
@@ -4345,6 +4339,17 @@ top5 = ranked[:<span class="tok-n">5</span>]       <span class="tok-c"># 只把�
     goldSub.textContent = "gold 集合：" + q.gold.map(function (g) { return DOCS[g].id; }).join(" / ");
 
     var note = q.notes[mode] || "";
+    if (qIndex === 1 && mode === "rrf") {
+      var rrfTopDoc = DOCS[st.order[0]];
+      if (st.order[0] === 5) {
+        note = "<b>两路信号拉扯，当前 Dense 胜出。</b>BM25 偏爱 D7（第 1），Dense 偏爱黄金文档 D6（第 1）；在当前 w_dense=" +
+          st.w.toFixed(2) + " 下，<b>" + rrfTopDoc.id + "</b> 排在第一。将 w_dense 拖到 0.50 以下可观察 D7 反超。";
+      } else {
+        note = "<b>两路信号拉扯，当前 BM25 占优。</b>BM25 把字面陷阱 D7 排第 1，Dense 把黄金文档 D6 排第 1；在当前 w_dense=" +
+          st.w.toFixed(2) + " 下，<b>" + rrfTopDoc.id + "</b> 排在第一（D6 退居第 " + (st.order.indexOf(5) + 1) +
+          "）。调高 w_dense 或进入精排可把 D6 拉回榜首。";
+      }
+    }
     note += '<div class="gutter-note" style="margin-top:7px">黄金文档名次：' +
       q.gold.map(function (g) { return DOCS[g].id + " #" + (st.order.indexOf(g) + 1); }).join(" · ") +
       ' · Recall@3=' + met.recall.toFixed(2) + ' · MRR=' + met.mrr.toFixed(3) + '</div>';
@@ -4459,8 +4464,11 @@ top5 = ranked[:<span class="tok-n">5</span>]       <span class="tok-c"># 只把�
     var ef = parseInt(efEl.value, 10);
     var nprobe = parseInt(npEl.value, 10);
 
-    var fp32 = N * d * 4;
-    var fp16 = N * d * 2;
+    var ids = N * 8;
+    var fp32Vec = N * d * 4;
+    var fp16Vec = N * d * 2;
+    var fp32 = fp32Vec + ids;
+    var fp16 = fp16Vec + ids;
     var graph16 = N * 16 * 2 * 4 * 1.08;
     var graph32 = N * 32 * 2 * 4 * 1.08;
     var hnsw16 = fp32 + graph16;
@@ -4470,19 +4478,20 @@ top5 = ranked[:<span class="tok-n">5</span>]       <span class="tok-c"># 只把�
     nlist = Math.max(256, Math.min(65536, nlist));
     var centroids = nlist * d * 4;
     var codebook = 256 * d * 4;
-    var ids = N * 8;
     var ivf32 = N * 32 + ids + codebook + centroids;
     var ivf64 = N * 64 + ids + codebook + centroids;
 
-    var flat32Ms = Math.max(N * d * 2 / 2e12, fp32 / 8e11) * 1000;
-    var flat16Ms = Math.max(N * d * 2 / 2e12, fp16 / 8e11) * 1000;
-    var visited16 = ef * 16 * 2;
-    var visited32 = ef * 32 * 2;
-    var hnsw16Ms = 0.08 + visited16 * 0.00008;
-    var hnsw32Ms = 0.08 + visited32 * 0.00008;
+    var flat32Ms = Math.max(N * d * 2 / 2e12, fp32Vec / 8e11) * 1000;
+    var flat16Ms = Math.max(N * d * 2 / 2e12, fp16Vec / 8e11) * 1000;
+    var logScale = Math.log2(N) / Math.log2(1e8);
+    var dimScale = d / 1024;
+    var visited16 = (ef * 16 + Math.round(Math.log2(N) * 16)) * logScale;
+    var visited32 = (ef * 32 + Math.round(Math.log2(N) * 32)) * logScale;
+    var hnsw16Ms = 0.08 + visited16 * dimScale * 0.00018;
+    var hnsw32Ms = 0.08 + visited32 * dimScale * 0.00018;
     var cand = Math.ceil(N / nlist) * nprobe;
-    var ivf32Ms = 0.18 + (cand * 32) / 2e12 * 1000 + nprobe * 0.005;
-    var ivf64Ms = 0.18 + (cand * 64) / 2e12 * 1000 + nprobe * 0.005;
+    var ivf32Ms = 0.18 + (nlist * d * 2 + cand * 32) / 2e12 * 1000 + nprobe * 0.005;
+    var ivf64Ms = 0.18 + (nlist * d * 2 + cand * 64) / 2e12 * 1000 + nprobe * 0.005;
 
     var hRecall = 0.88 + 0.11 * (1 - Math.exp(-ef / 50));
     var ivfRecall = 0.80 + 0.14 * (1 - Math.exp(-nprobe / 12));
@@ -4500,12 +4509,12 @@ top5 = ranked[:<span class="tok-n">5</span>]       <span class="tok-c"># 只把�
   function render() {
     var c = compute();
     var configs = [
-      { name: "Flat FP32", bytes: c.fp32, ms: c.flat32Ms, recall: 1, note: "精确 · 内存基准", cls: "" },
-      { name: "Flat FP16", bytes: c.fp16, ms: c.flat16Ms, recall: 0.998, note: "2× 压缩 · 精度几乎无损", cls: "c" },
+      { name: "Flat FP32", bytes: c.fp32, ms: c.flat32Ms, recall: 1, note: "精确 · 内存基准（含 8B ID）", cls: "" },
+      { name: "Flat FP16", bytes: c.fp16, ms: c.flat16Ms, recall: 0.998, note: "约 2× 压缩 · 精度几乎无损", cls: "c" },
       { name: "HNSW M=16", bytes: c.hnsw16, ms: c.hnsw16Ms, recall: c.hRecall, note: "低延迟 · 图占 " + fmtBytes(c.graph16), cls: "p" },
       { name: "HNSW M=32", bytes: c.hnsw32, ms: c.hnsw32Ms, recall: Math.min(0.995, c.hRecall + 0.008), note: "更高召回 · 图内存翻倍", cls: "p" },
-      { name: "IVF-PQ M=32", bytes: c.ivf32, ms: c.ivf32Ms, recall: c.ivfRecall, note: "32 B/向量 · 需重排", cls: "b" },
-      { name: "IVF-PQ M=64", bytes: c.ivf64, ms: c.ivf64Ms, recall: Math.min(0.97, c.ivfRecall + 0.012), note: "64 B/向量 · 压缩极限", cls: "b" }
+      { name: "IVF-PQ M=32", bytes: c.ivf32, ms: c.ivf32Ms, recall: c.ivfRecall, note: "32 B/向量 · 压缩极限，需重排", cls: "b" },
+      { name: "IVF-PQ M=64", bytes: c.ivf64, ms: c.ivf64Ms, recall: Math.min(0.97, c.ivfRecall + 0.012), note: "64 B/向量 · 精度更稳，仍需重排", cls: "b" }
     ];
 
     var maxLog = Math.log10(Math.max(c.fp32, 1e6));
@@ -4520,7 +4529,7 @@ top5 = ranked[:<span class="tok-n">5</span>]       <span class="tok-c"># 只把�
 
     tableEl.innerHTML = configs.map(function (cfg) {
       var comp = c.fp32 / cfg.bytes;
-      return '<tr><td><strong>' + cfg.name + '</strong><br><span class="gutter-note" style="font-size:.54rem">' + cfg.note + '</span></td>' +
+      return '<tr><td><strong>' + cfg.name + '</strong><br><span class="gutter-note" style="font-size:0.78rem">' + cfg.note + '</span></td>' +
         '<td class="num">' + fmtBytes(cfg.bytes) + '</td>' +
         '<td class="num">' + (comp >= 10 ? comp.toFixed(0) : comp.toFixed(2)) + '×</td>' +
         '<td class="num">' + fmtMs(cfg.ms) + '</td>' +
@@ -4627,7 +4636,7 @@ top5 = ranked[:<span class="tok-n">5</span>]       <span class="tok-c"># 只把�
     a5: [134, 146], a6: [226, 199],
     b1: [520, 268], b2: [549, 298], b3: [582, 332], b4: [596, 278],
     b5: [462, 371], b6: [492, 345],
-    c1: [620, 76], c2: [649, 102], c3: [588, 108], c4: [683, 152], c5: [566, 160]
+    c1: [620, 76], c2: [649, 102], c3: [588, 108], c4: [683, 142], c5: [566, 174]
   };
   POINTS.forEach(function (p) {
     var q = POS[p.id];
@@ -4669,11 +4678,12 @@ top5 = ranked[:<span class="tok-n">5</span>]       <span class="tok-c"># 只把�
     var compLost = POINTS.filter(function (p) { return p.cat === "comp" && removed[p.id]; }).length;
     var seoTotal = POINTS.filter(function (p) { return p.cat === "seo"; }).length;
     var seoLost = POINTS.filter(function (p) { return p.cat === "seo" && removed[p.id]; }).length;
+    var seoKept = seoTotal - seoLost;
     return {
       eps: eps, removed: removed, repOf: repOf, simOf: simOf, keptIds: keptIds,
       retained: POINTS.length - Object.keys(removed).length,
       dedupRate: Object.keys(removed).length / POINTS.length,
-      compTotal: compTotal, compLost: compLost, seoTotal: seoTotal, seoLost: seoLost
+      compTotal: compTotal, compLost: compLost, seoTotal: seoTotal, seoLost: seoLost, seoKept: seoKept
     };
   }
 
@@ -4689,7 +4699,7 @@ top5 = ranked[:<span class="tok-n">5</span>]       <span class="tok-c"># 只把�
 
     CLUSTERS.forEach(function (c) {
       p.push('<ellipse cx="' + c.cx + '" cy="' + c.cy + '" rx="' + c.rx + '" ry="' + c.ry + '" fill="rgba(255,253,248,.34)" stroke="#c9bfa8" stroke-dasharray="4 5"/>');
-      p.push('<text x="' + (c.cx - c.rx + 4) + '" y="' + (c.cy - c.ry + 15) + '" font-family="SFMono-Regular,Consolas,monospace" font-size="7.4" letter-spacing=".7" fill="#68757b">CLUSTER ' + c.id + ' · ' + c.name + '</text>');
+      p.push('<text x="' + (c.cx - c.rx + 4) + '" y="' + (c.cy - c.ry + 15) + '" font-family="SFMono-Regular,Consolas,monospace" font-size="12.3" letter-spacing=".7" fill="#68757b">CLUSTER ' + c.id + ' · ' + c.name + '</text>');
     });
 
     /* links from removed to representative */
@@ -4726,19 +4736,19 @@ top5 = ranked[:<span class="tok-n">5</span>]       <span class="tok-c"># 只把�
         var lx = pt.px + (anchor === "end" ? -8 : 8);
         var labelColor = isRem ? "#bd4526" : col;
         var labelOpacity = isRem ? ".9" : "1";
-        p.push('<text x="' + lx.toFixed(1) + '" y="' + (pt.py + 2).toFixed(1) + '" text-anchor="' + anchor + '" opacity="' + labelOpacity + '" font-family="SFMono-Regular,Consolas,monospace" font-size="7" fill="' + labelColor + '" stroke="#f6f1e5" stroke-width="2.2" paint-order="stroke">' + (isRem ? "× " : "") + pt.short + '</text>');
+        p.push('<text x="' + lx.toFixed(1) + '" y="' + (pt.py + 2).toFixed(1) + '" text-anchor="' + anchor + '" opacity="' + labelOpacity + '" font-family="SFMono-Regular,Consolas,monospace" font-size="12.2" fill="' + labelColor + '" stroke="#f6f1e5" stroke-width="2.2" paint-order="stroke">' + (isRem ? "× " : "") + pt.short + '</text>');
       }
     });
 
-    p.push('<text x="18" y="24" font-family="SFMono-Regular,Consolas,monospace" font-size="7" letter-spacing="1.3" fill="#3d484e">SEMDEDUP · ε = ' + ev.eps.toFixed(3) + '</text>');
-    p.push('<text x="742" y="24" text-anchor="end" font-family="SFMono-Regular,Consolas,monospace" font-size="6.2" fill="#929b9d">保留 ' + ev.retained + ' / ' + POINTS.length + '</text>');
-    p.push('<text x="742" y="424" text-anchor="end" font-family="SFMono-Regular,Consolas,monospace" font-size="5.8" fill="#929b9d">叉号 = 被删 · 虚线 = 指向保留代表</text>');
+    p.push('<text x="18" y="24" font-family="SFMono-Regular,Consolas,monospace" font-size="12.2" letter-spacing="1.3" fill="#3d484e">SEMDEDUP · ε = ' + ev.eps.toFixed(3) + '</text>');
+    p.push('<text x="742" y="24" text-anchor="end" font-family="SFMono-Regular,Consolas,monospace" font-size="12" fill="#929b9d">保留 ' + ev.retained + ' / ' + POINTS.length + '</text>');
+    p.push('<text x="742" y="424" text-anchor="end" font-family="SFMono-Regular,Consolas,monospace" font-size="11.9" fill="#929b9d">叉号 = 被删 · 虚线 = 指向保留代表</text>');
     p.push('</svg>');
     stageEl.innerHTML = p.join("");
   }
 
   function renderCurve(ev) {
-    var W = 330, H = 176, Lm = 34, Rm = 10, Tm = 12, Bm = 24;
+    var W = 340, H = 186, Lm = 38, Rm = 18, Tm = 14, Bm = 26;
     var x = function (e) { return Lm + (e - 0.8) / 0.19 * (W - Lm - Rm); };
     var y = function (v) { return Tm + (1 - v) * (H - Tm - Bm); };
     var p = [];
@@ -4746,10 +4756,10 @@ top5 = ranked[:<span class="tok-n">5</span>]       <span class="tok-c"># 只把�
     p.push('<rect width="' + W + '" height="' + H + '" fill="#fffdf8"/>');
     [0, 0.25, 0.5, 0.75, 1].forEach(function (v) {
       p.push('<line x1="' + Lm + '" y1="' + y(v).toFixed(1) + '" x2="' + (W - Rm) + '" y2="' + y(v).toFixed(1) + '" stroke="#ece5d6"/>');
-      p.push('<text x="' + (Lm - 5) + '" y="' + (y(v) + 3).toFixed(1) + '" text-anchor="end" font-family="SFMono-Regular,Consolas,monospace" font-size="6" fill="#929b9d">' + Math.round(v * 100) + '%</text>');
+      p.push('<text x="' + (Lm - 5) + '" y="' + (y(v) + 3).toFixed(1) + '" text-anchor="end" font-family="SFMono-Regular,Consolas,monospace" font-size="11.9" fill="#929b9d">' + Math.round(v * 100) + '%</text>');
     });
     [0.8, 0.85, 0.9, 0.95, 0.99].forEach(function (e) {
-      p.push('<text x="' + x(e).toFixed(1) + '" y="' + (H - 7) + '" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="6" fill="#929b9d">' + e.toFixed(2) + '</text>');
+      p.push('<text x="' + x(e).toFixed(1) + '" y="' + (H - 7) + '" text-anchor="middle" font-family="SFMono-Regular,Consolas,monospace" font-size="11.9" fill="#929b9d">' + e.toFixed(2) + '</text>');
     });
     var dedup = [], comp = [];
     for (var e = 0.8; e <= 0.9901; e += 0.005) {
@@ -4766,8 +4776,8 @@ top5 = ranked[:<span class="tok-n">5</span>]       <span class="tok-c"># 只把�
     p.push('<line x1="' + cx.toFixed(1) + '" y1="' + Tm + '" x2="' + cx.toFixed(1) + '" y2="' + (H - Bm) + '" stroke="#a8791f" stroke-dasharray="2 3"/>');
     p.push('<circle cx="' + cx.toFixed(1) + '" cy="' + y(ev.dedupRate).toFixed(1) + '" r="3.4" fill="#26589f" stroke="#fffdf8" stroke-width="1.2"/>');
     p.push('<circle cx="' + cx.toFixed(1) + '" cy="' + y(ev.compTotal ? ev.compLost / ev.compTotal : 0).toFixed(1) + '" r="3.4" fill="#bd4526" stroke="#fffdf8" stroke-width="1.2"/>');
-    p.push('<text x="' + (W - Rm) + '" y="' + (Tm + 8) + '" text-anchor="end" font-family="SFMono-Regular,Consolas,monospace" font-size="6" fill="#26589f">去重率</text>');
-    p.push('<text x="' + (W - Rm) + '" y="' + (Tm + 18) + '" text-anchor="end" font-family="SFMono-Regular,Consolas,monospace" font-size="6" fill="#bd4526">互补损失</text>');
+    p.push('<text x="' + (W - Rm) + '" y="' + (Tm + 11) + '" text-anchor="end" font-family="SFMono-Regular,Consolas,monospace" font-size="11.9" fill="#26589f">去重率</text>');
+    p.push('<text x="' + (W - Rm) + '" y="' + (Tm + 28) + '" text-anchor="end" font-family="SFMono-Regular,Consolas,monospace" font-size="11.9" fill="#bd4526">互补损失</text>');
     p.push('</svg>');
     curveEl.innerHTML = p.join("");
   }
@@ -4781,7 +4791,7 @@ top5 = ranked[:<span class="tok-n">5</span>]       <span class="tok-c"># 只把�
       return '<div class="sem-item' + (isRem ? " removed" : "") + '">' +
         '<span class="id">' + pt.id + '</span><span class="name">' + pt.name + '</span>' +
         '<span class="tag">' + CAT_NAME[pt.cat] + '</span>' +
-        '<div class="gutter-note" style="font-size:.52rem;margin-top:2px">' + status + '</div>' +
+        '<div class="gutter-note" style="font-size:0.78rem;margin-top:2px">' + status + '</div>' +
       '</div>';
     }).join("");
   }
@@ -4801,7 +4811,7 @@ top5 = ranked[:<span class="tok-n">5</span>]       <span class="tok-c"># 只把�
     var risk, sub;
     if (ev.compLost >= 4) { risk = "高"; sub = "互补文章被大量误删"; }
     else if (ev.compLost >= 2) { risk = "中"; sub = "互补文章开始被吞"; }
-    else if (ev.seoLost > 0) { risk = "偏低"; sub = ev.seoLost + " 篇 SEO 仍保留"; }
+    else if (ev.seoKept > 0) { risk = "偏保守"; sub = ev.seoKept + " 篇 SEO 仍漏网"; }
     else if (ev.dedupRate < 0.22) { risk = "去重不足"; sub = "去重率过低"; }
     else { risk = "低"; sub = "冗余与多样性较平衡"; }
     riskEl.textContent = risk;
@@ -4809,10 +4819,10 @@ top5 = ranked[:<span class="tok-n">5</span>]       <span class="tok-c"># 只把�
 
     var lostComp = POINTS.filter(function (p) { return p.cat === "comp" && ev.removed[p.id]; });
     var text;
-    if (ev.compLost < 2 && ev.seoLost > 0) {
+    if (ev.compLost < 2 && ev.seoKept > 0) {
       text = "<b>阈值偏高，仍有模板 SEO 漏网。</b>当前 ε=" + eps.toFixed(3) + "，去重率 " +
-        (ev.dedupRate * 100).toFixed(0) + "%，但还有 " + ev.seoLost + " 篇模板 SEO 留在训练集里。" +
-        "互补文章虽然保住了，但“去重率高”不代表“脏数据少”；需要同时看类别覆盖。";
+        (ev.dedupRate * 100).toFixed(0) + "%，还有 " + ev.seoKept + " / " + ev.seoTotal + " 篇模板 SEO 留在训练集里。" +
+        "互补文章虽然保住了，但去重过保守会让模板改写残留；可适当下调 ε 或叠加质量过滤。";
     } else if (lostComp.length >= 4) {
       text = "<b>阈值过低，严重误杀。</b>已删除 " + lostComp.length + " 篇同主题互补文章，例如「" +
         lostComp.slice(0, 2).map(function (p) { return p.name; }).join("」「") +
@@ -4823,7 +4833,7 @@ top5 = ranked[:<span class="tok-n">5</span>]       <span class="tok-c"># 只把�
         "」。继续降低阈值前，先看这些文章是否包含别的文档没有的细节。";
     } else {
       text = "<b>当前较平衡。</b>ε=" + eps.toFixed(3) + " 时保留 " + ev.retained + " 篇，去重率 " +
-        (ev.dedupRate * 100).toFixed(0) + "%，互补文章损失 " + ev.compLost + " 篇。" +
+        (ev.dedupRate * 100).toFixed(0) + "%，模板 SEO 全部剔除，互补文章损失 " + ev.compLost + " 篇。" +
         "继续降低阈值，注意曲线左端的多样性拐点。";
     }
     insightEl.innerHTML = text;
