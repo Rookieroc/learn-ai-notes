@@ -1,0 +1,2371 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HBase × LSM-Tree · 海量写入的存储内核</title>
+<meta name="description" content="从 B+Tree 的随机写代价到 HBase 的 LSM-Tree 写读全链路、Compaction 三大放大、分布式 Region 路由与 Flink RocksDB 状态后端。">
+<style>
+:root{
+  --bg:#0b0f14;
+  --panel:#121821;
+  --panel-2:#18212e;
+  --panel-3:#0e141c;
+  --line:rgba(226,232,240,.11);
+  --line-strong:rgba(226,232,240,.18);
+  --text:#e8eef6;
+  --muted:#9aa8b8;
+  --dim:#6d7b8b;
+  --copper:#f08c42;
+  --copper-2:#ffb36e;
+  --copper-soft:rgba(240,140,66,.13);
+  --cyan:#38bdf8;
+  --cyan-soft:rgba(56,189,248,.11);
+  --green:#34d399;
+  --green-soft:rgba(52,211,153,.11);
+  --red:#f43f5e;
+  --red-soft:rgba(244,63,94,.12);
+  --violet:#c084fc;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --radius:16px;
+  --max:1180px;
+  --shadow:0 24px 70px rgba(0,0,0,.38);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:86px}
+body{
+  margin:0;
+  min-width:320px;
+  color:var(--text);
+  background:
+    radial-gradient(1100px 640px at 88% -8%,rgba(240,140,66,.105),transparent 62%),
+    radial-gradient(900px 560px at -8% 18%,rgba(56,189,248,.055),transparent 60%),
+    radial-gradient(700px 500px at 50% 100%,rgba(52,211,153,.035),transparent 65%),
+    var(--bg);
+  font-family:var(--sans);
+  font-size:16px;
+  line-height:1.75;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:0;
+  background-image:
+    linear-gradient(rgba(226,232,240,.02) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(226,232,240,.02) 1px,transparent 1px);
+  background-size:48px 48px;
+  mask-image:linear-gradient(to bottom,rgba(0,0,0,.7),transparent 80%);
+}
+a{color:var(--cyan);text-decoration:none}
+a:hover{text-decoration:underline}
+::selection{background:rgba(240,140,66,.28);color:#fff}
+button,input{font:inherit}
+button{cursor:pointer}
+code,kbd,pre{font-family:var(--mono)}
+code{font-size:.88em;color:#ffd0a8;background:rgba(240,140,66,.08);border:1px solid rgba(240,140,66,.13);border-radius:5px;padding:1px 5px}
+pre{
+  margin:16px 0;
+  padding:18px 20px;
+  overflow:auto;
+  background:#080c11;
+  border:1px solid var(--line);
+  border-radius:12px;
+  color:#c9d6e5;
+  font-size:12.5px;
+  line-height:1.7;
+  tab-size:2;
+}
+pre code{background:none;border:0;padding:0;color:inherit;font-size:inherit}
+.c-kw{color:#f08c42}.c-str{color:#a7e8c2}.c-num{color:#8bd3ff}.c-com{color:#66778a}.c-fn{color:#ffd28f}.c-tag{color:#7dd3fc}
+
+.progress{position:fixed;inset:0 0 auto 0;height:3px;z-index:100;background:rgba(255,255,255,.035)}
+.progress span{display:block;height:100%;width:100%;transform:scaleX(0);transform-origin:0 50%;background:linear-gradient(90deg,var(--copper),#f6b36e 45%,var(--cyan));box-shadow:0 0 18px rgba(240,140,66,.55)}
+.site-nav{
+  position:sticky;top:0;z-index:80;
+  background:rgba(11,15,20,.84);
+  border-bottom:1px solid var(--line);
+  backdrop-filter:blur(16px) saturate(1.2);
+  -webkit-backdrop-filter:blur(16px) saturate(1.2);
+}
+.nav-inner{max-width:var(--max);margin:0 auto;padding:0 24px;height:58px;display:flex;align-items:center;gap:24px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--text);flex:0 0 auto;text-decoration:none}
+.brand:hover{text-decoration:none}
+.brand-mark{
+  width:31px;height:31px;border-radius:9px;display:grid;place-items:center;
+  background:linear-gradient(145deg,rgba(240,140,66,.22),rgba(56,189,248,.09));
+  border:1px solid rgba(240,140,66,.34);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 24px rgba(240,140,66,.1);
+}
+.brand-mark svg{width:18px;height:18px}
+.brand-text{font-family:var(--mono);font-size:11px;letter-spacing:.13em;line-height:1.2;color:#cfdae7}
+.brand-text small{display:block;font-size:8.5px;letter-spacing:.18em;color:var(--dim);margin-top:2px}
+.nav-links{display:flex;align-items:center;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1;justify-content:flex-end}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-links a{
+  color:var(--muted);font-size:12.5px;white-space:nowrap;padding:7px 10px;border-radius:7px;
+  border:1px solid transparent;text-decoration:none;transition:.2s ease;
+}
+.nav-links a:hover{color:var(--text);background:rgba(255,255,255,.035);text-decoration:none}
+.nav-links a.active{color:var(--copper-2);background:var(--copper-soft);border-color:rgba(240,140,66,.18)}
+.nav-status{display:flex;align-items:center;gap:7px;font-family:var(--mono);font-size:10px;color:var(--dim);white-space:nowrap;flex:0 0 auto}
+.status-dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px rgba(52,211,153,.09);animation:pulse 2.8s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.55;transform:scale(.9)}50%{opacity:1;transform:scale(1.1)}}
+
+.wrap{max-width:var(--max);margin:0 auto;padding:0 24px;position:relative;z-index:1}
+.hero{padding:72px 0 34px;position:relative;overflow:hidden}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(340px,.9fr);gap:58px;align-items:center}
+.kicker{display:flex;align-items:center;gap:10px;margin-bottom:20px;font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;color:var(--copper);text-transform:uppercase}
+.kicker::before{content:"";width:28px;height:1px;background:linear-gradient(90deg,var(--copper),transparent)}
+.hero h1{
+  margin:0 0 22px;
+  font-size:clamp(43px,5.6vw,73px);
+  font-weight:740;
+  letter-spacing:-.045em;
+  line-height:1.02;
+  text-wrap:balance;
+}
+.hero h1 .accent{
+  color:transparent;
+  background:linear-gradient(100deg,var(--copper) 8%,#ffd19d 46%,var(--cyan) 96%);
+  -webkit-background-clip:text;background-clip:text;
+}
+.hero h1 .slash{color:var(--dim);font-weight:300;padding:0 .06em}
+.hero-desc{max-width:650px;margin:0 0 26px;color:#b8c5d4;font-size:16.5px;line-height:1.9}
+.hero-desc strong{color:var(--text);font-weight:600}
+.hero-chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.02);font-family:var(--mono);font-size:10.5px;color:var(--muted)}
+.chip i{width:5px;height:5px;border-radius:50%;background:var(--cyan);display:block;font-style:normal}
+.chip.warm i{background:var(--copper)}
+.chip.ok i{background:var(--green)}
+
+.engine-card{
+  position:relative;border:1px solid var(--line-strong);border-radius:22px;
+  background:linear-gradient(155deg,rgba(24,33,46,.96),rgba(12,17,24,.98));
+  box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.045);
+  overflow:hidden;
+}
+.engine-card::after{content:"";position:absolute;width:260px;height:260px;border-radius:50%;right:-100px;top:-130px;background:radial-gradient(circle,rgba(240,140,66,.16),transparent 65%);pointer-events:none}
+.engine-top{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:9.5px;letter-spacing:.13em;color:var(--dim)}
+.engine-lights{display:flex;gap:5px}
+.engine-lights i{width:5px;height:5px;border-radius:50%;background:#334253;display:block}
+.engine-lights i:first-child{background:var(--copper)}
+.engine-body{padding:18px 18px 16px}
+.scope{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:14px}
+.scope-label{font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:var(--dim)}
+.scope-value{font-family:var(--mono);font-size:22px;color:var(--green);letter-spacing:-.04em}
+.scope-sub{font-family:var(--mono);font-size:9px;color:var(--dim);margin-top:2px}
+.mini-stack{display:flex;flex-direction:column;gap:6px}
+.mini-layer{display:grid;grid-template-columns:28px 1fr 42px;align-items:center;gap:8px;font-family:var(--mono);font-size:8.5px;color:var(--dim)}
+.mini-layer b{font-weight:500;color:var(--muted)}
+.bars{height:10px;display:flex;gap:2px;align-items:stretch}
+.bars span{display:block;border-radius:2px;background:rgba(56,189,248,.18);border:1px solid rgba(56,189,248,.13)}
+.mini-layer.hot .bars span{background:rgba(240,140,66,.24);border-color:rgba(240,140,66,.24)}
+.mini-layer.hot .bars span:nth-child(1){background:rgba(240,140,66,.78);box-shadow:0 0 12px rgba(240,140,66,.3)}
+.mini-layer.green .bars span{background:rgba(52,211,153,.24);border-color:rgba(52,211,153,.18)}
+.mini-layer .num{text-align:right;color:var(--dim)}
+.engine-divider{height:1px;background:var(--line);margin:15px 0 12px}
+.engine-foot{display:flex;justify-content:space-between;gap:8px;font-family:var(--mono);font-size:8.5px;color:var(--dim)}
+.engine-foot span{display:flex;align-items:center;gap:5px}
+.engine-foot i{display:block;width:4px;height:4px;border-radius:50%;background:var(--green)}
+.engine-spark{display:flex;align-items:flex-end;gap:3px;height:24px;margin-top:4px}
+.engine-spark span{width:3px;border-radius:1px;background:linear-gradient(to top,rgba(240,140,66,.15),var(--copper));opacity:.82}
+
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:40px}
+.metric{border:1px solid var(--line);background:linear-gradient(160deg,rgba(24,33,46,.68),rgba(18,24,33,.52));border-radius:13px;padding:15px 17px}
+.metric .label{font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:var(--dim);text-transform:uppercase;margin-bottom:7px}
+.metric .value{font-family:var(--mono);font-size:22px;line-height:1;letter-spacing:-.045em;color:var(--text)}
+.metric .value.copper{color:var(--copper-2)}.metric .value.cyan{color:var(--cyan)}.metric .value.green{color:var(--green)}
+.metric .note{font-size:11px;color:var(--dim);margin-top:7px;line-height:1.5}
+
+.section{padding:70px 0;border-top:1px solid var(--line)}
+.section-head{display:grid;grid-template-columns:80px minmax(0,1fr);gap:18px;margin-bottom:34px}
+.section-no{font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--copper);padding-top:11px;border-top:1px solid rgba(240,140,66,.35)}
+.section-head h2{margin:0 0 10px;font-size:clamp(28px,3.3vw,41px);line-height:1.18;letter-spacing:-.035em;font-weight:700;text-wrap:balance}
+.section-head p{margin:0;max-width:790px;color:var(--muted);font-size:14.5px;line-height:1.8}
+.section-head .en{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.16em;color:var(--dim);margin-bottom:9px;text-transform:uppercase}
+h3{font-size:19px;line-height:1.4;margin:0 0 12px;letter-spacing:-.015em;font-weight:640}
+h4{font-size:14px;letter-spacing:.01em;margin:20px 0 8px;color:#d6e1ed}
+p{margin:0 0 14px}
+.lede{font-size:16px;color:#b6c4d4;line-height:1.9}
+.muted{color:var(--muted)}.dim{color:var(--dim)}.mono{font-family:var(--mono)}
+.copper{color:var(--copper-2)}.cyan{color:var(--cyan)}.green{color:var(--green)}.red{color:var(--red)}
+.small{font-size:12.5px}
+.two-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.two-col>*,.three-col>*,.ops-grid>*,.lsm-grid>*,.side-stack>*,.levels-row>*{min-width:0}
+.three-col{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.card{background:linear-gradient(160deg,rgba(24,33,46,.62),rgba(15,21,29,.72));border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+.card.tint-copper{background:linear-gradient(155deg,rgba(240,140,66,.075),rgba(18,24,33,.8));border-color:rgba(240,140,66,.18)}
+.card.tint-cyan{background:linear-gradient(155deg,rgba(56,189,248,.065),rgba(18,24,33,.8));border-color:rgba(56,189,248,.16)}
+.card.tint-red{background:linear-gradient(155deg,rgba(244,63,94,.075),rgba(18,24,33,.8));border-color:rgba(244,63,94,.2)}
+.card.tint-green{background:linear-gradient(155deg,rgba(52,211,153,.065),rgba(18,24,33,.8));border-color:rgba(52,211,153,.16)}
+.card p:last-child{margin-bottom:0}
+.card-kicker{font-family:var(--mono);font-size:9px;letter-spacing:.13em;color:var(--dim);text-transform:uppercase;margin-bottom:9px}
+.card h3{margin-top:0}
+.callout{position:relative;border:1px solid var(--line);border-left:2px solid var(--copper);border-radius:0 11px 11px 0;background:rgba(240,140,66,.055);padding:15px 18px;margin:20px 0;color:#cdd8e5;font-size:14px;line-height:1.75}
+.callout.cyan{border-left-color:var(--cyan);background:rgba(56,189,248,.045)}
+.callout.red{border-left-color:var(--red);background:rgba(244,63,94,.055)}
+.callout.green{border-left-color:var(--green);background:rgba(52,211,153,.045)}
+.callout strong{color:var(--text)}
+.callout .label{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.13em;text-transform:uppercase;color:var(--copper);margin-bottom:3px}
+.callout.cyan .label{color:var(--cyan)}.callout.red .label{color:var(--red)}.callout.green .label{color:var(--green)}
+.quote{font-size:17px;line-height:1.8;color:#dfe8f2;border-left:2px solid var(--copper);padding:2px 0 2px 18px;margin:22px 0}
+.formula{font-family:var(--mono);background:#0a0f15;border:1px solid var(--line);border-radius:10px;padding:13px 16px;margin:14px 0;color:#c9d9ea;font-size:12.5px;line-height:1.8;overflow-x:auto}
+.formula b{color:var(--copper-2);font-weight:500}
+.formula .op{color:var(--dim)}
+.note-line{font-size:11.5px;color:var(--dim);line-height:1.65;margin-top:8px}
+.tag{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:9px;letter-spacing:.04em;padding:3px 7px;border-radius:4px;border:1px solid var(--line);color:var(--muted);background:rgba(255,255,255,.025);vertical-align:2px}
+.tag.copper{color:var(--copper-2);border-color:rgba(240,140,66,.25);background:var(--copper-soft)}
+.tag.cyan{color:var(--cyan);border-color:rgba(56,189,248,.22);background:var(--cyan-soft)}
+.tag.green{color:var(--green);border-color:rgba(52,211,153,.22);background:var(--green-soft)}
+.tag.red{color:#fb7185;border-color:rgba(244,63,94,.24);background:var(--red-soft)}
+.list{list-style:none;padding:0;margin:12px 0;display:flex;flex-direction:column;gap:9px}
+.list li{position:relative;padding-left:19px;color:#bdcad9;font-size:13.5px;line-height:1.7}
+.list li::before{content:"";position:absolute;left:2px;top:.66em;width:5px;height:5px;border-radius:1px;background:var(--copper);transform:rotate(45deg)}
+.list.cyan li::before{background:var(--cyan)}.list.green li::before{background:var(--green)}.list.red li::before{background:var(--red)}
+.list strong{color:var(--text)}
+.table-wrap{margin:18px 0;border:1px solid var(--line);border-radius:12px;overflow-x:auto;background:rgba(10,15,21,.42)}
+table{width:100%;border-collapse:collapse;min-width:640px;font-size:12.5px;line-height:1.6}
+th{text-align:left;font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);font-weight:500;background:rgba(255,255,255,.025);padding:11px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid rgba(226,232,240,.065);color:#b9c7d6;vertical-align:top}
+tr:last-child td{border-bottom:0}
+td strong{color:var(--text)}
+td.num,th.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+tr:hover td{background:rgba(255,255,255,.018)}
+.diagram{margin:22px 0;border:1px solid var(--line);border-radius:15px;background:
+  radial-gradient(700px 300px at 50% -20%,rgba(56,189,248,.055),transparent 70%),
+  linear-gradient(160deg,rgba(20,28,39,.72),rgba(9,13,18,.85));
+  padding:15px 15px 11px;overflow:hidden}
+.diagram svg{width:100%;height:auto;display:block}
+.figcap{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;padding:9px 3px 1px;font-size:11px;line-height:1.55;color:var(--dim);border-top:1px solid rgba(226,232,240,.06);margin-top:10px}
+.figcap b{color:var(--muted);font-weight:500}
+.dg-text{font-family:var(--sans);fill:#c7d4e2}
+.dg-sub{font-family:var(--mono);fill:#718096}
+.dg-mono{font-family:var(--mono);fill:#9fb0c2}
+.dg-copper{fill:#f08c42}.dg-cyan{fill:#38bdf8}.dg-green{fill:#34d399}.dg-red{fill:#f43f5e}
+.dg-box{fill:#151e29;stroke:rgba(226,232,240,.15);stroke-width:1}
+.dg-box-copper{fill:rgba(240,140,66,.09);stroke:rgba(240,140,66,.38);stroke-width:1}
+.dg-box-cyan{fill:rgba(56,189,248,.075);stroke:rgba(56,189,248,.32);stroke-width:1}
+.dg-box-green{fill:rgba(52,211,153,.07);stroke:rgba(52,211,153,.28);stroke-width:1}
+.dg-box-red{fill:rgba(244,63,94,.07);stroke:rgba(244,63,94,.3);stroke-width:1}
+.dg-dash{stroke:rgba(226,232,240,.22);stroke-dasharray:4 5;fill:none}
+.dg-arrow{stroke:#59697b;stroke-width:1.2;fill:none}
+.dg-arrow-hot{stroke:#f08c42;stroke-width:1.4;fill:none}
+.dg-arrow-cool{stroke:#38bdf8;stroke-width:1.3;fill:none}
+.kv{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px dashed rgba(226,232,240,.08);font-size:12.5px}
+.kv:last-child{border-bottom:0}
+.kv span{color:var(--muted)}.kv b{font-family:var(--mono);font-weight:500;color:var(--text);text-align:right}
+.big-mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.tradeoff{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.tradeoff>div{background:rgba(255,255,255,.02);border:1px solid var(--line);border-radius:10px;padding:12px}
+.tradeoff .t{font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:var(--dim);text-transform:uppercase}
+.tradeoff .v{font-family:var(--mono);font-size:18px;color:var(--copper-2);margin:4px 0 3px}
+.tradeoff .d{font-size:11px;color:var(--muted);line-height:1.55}
+.divider{height:1px;background:var(--line);margin:36px 0}
+.aside-note{font-size:11.5px;color:var(--dim);padding-left:12px;border-left:1px solid var(--line);line-height:1.7}
+.hl{color:#f6c28f}
+footer{padding:34px 0 46px;border-top:1px solid var(--line);color:var(--dim);font-size:11.5px}
+.footer-inner{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;flex-wrap:wrap}
+.footer-brand{font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--muted)}
+.footer-note{max-width:500px;line-height:1.7}
+
+/* interactive labs */
+.lab{border:1px solid var(--line);border-radius:18px;background:linear-gradient(160deg,rgba(24,33,46,.8),rgba(11,16,22,.94));box-shadow:0 18px 50px rgba(0,0,0,.22);overflow:hidden;margin-top:20px}
+.lab-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:18px 20px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.016)}
+.lab-head h3{margin:0 0 4px;font-size:17px}
+.lab-head p{margin:0;color:var(--dim);font-size:11.5px;line-height:1.55}
+.lab-id{font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:var(--copper);border:1px solid rgba(240,140,66,.22);background:var(--copper-soft);border-radius:5px;padding:4px 7px;white-space:nowrap}
+.lab-body{padding:16px 20px 18px}
+.lab-toolbar{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+.btn{
+  appearance:none;border:1px solid var(--line-strong);background:rgba(255,255,255,.035);color:#cbd7e4;
+  border-radius:7px;padding:7px 11px;font-size:11.5px;line-height:1.2;transition:.18s ease;white-space:nowrap;
+}
+.btn:hover{background:rgba(255,255,255,.07);border-color:rgba(226,232,240,.3);color:#fff}
+.btn:active{transform:translateY(1px)}
+.btn.primary{border-color:rgba(240,140,66,.42);background:rgba(240,140,66,.13);color:#ffc48f}
+.btn.primary:hover{background:rgba(240,140,66,.21)}
+.btn.cool{border-color:rgba(56,189,248,.32);background:rgba(56,189,248,.08);color:#a8e3ff}
+.btn.cool:hover{background:rgba(56,189,248,.15)}
+.btn.danger{border-color:rgba(244,63,94,.34);background:rgba(244,63,94,.09);color:#ffadba}
+.btn.danger:hover{background:rgba(244,63,94,.17)}
+.btn:focus-visible,.query-input:focus-visible,input[type=range]:focus-visible{outline:2px solid var(--copper);outline-offset:2px}
+.lsm-grid{display:grid;grid-template-columns:minmax(0,1.48fr) minmax(270px,.82fr);gap:14px}
+.storage-stack{display:flex;flex-direction:column;gap:10px;min-width:0}
+.storage-block{border:1px solid var(--line);border-radius:10px;background:rgba(8,12,17,.52);padding:10px 11px;min-width:0}
+.storage-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:7px;font-family:var(--mono);font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.storage-title b{font-weight:500;color:var(--muted)}
+.storage-title .count{color:var(--copper-2);font-variant-numeric:tabular-nums}
+.wal-list{display:flex;flex-direction:column;gap:4px;max-height:116px;overflow:auto}
+.wal-entry{display:grid;grid-template-columns:45px 1fr auto;gap:8px;align-items:center;padding:4px 6px;border-radius:4px;background:rgba(240,140,66,.045);border-left:1px solid rgba(240,140,66,.28);font-family:var(--mono);font-size:9.5px;color:#b9c6d5}
+.wal-entry .seq{color:var(--dim);font-size:8.5px}
+.wal-entry .val{color:#8fa3b8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right;max-width:120px}
+.wal-entry.tomb{background:rgba(244,63,94,.05);border-left-color:rgba(244,63,94,.36)}
+.empty-mini{font-family:var(--mono);font-size:9px;color:#4e5c6d;padding:6px 2px}
+.mem-wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start}
+.rec-table{display:flex;flex-direction:column;gap:3px;max-height:150px;overflow:auto}
+.rec{display:grid;grid-template-columns:38px minmax(72px,1fr) minmax(60px,auto);gap:7px;align-items:center;padding:3px 6px;border-radius:4px;background:rgba(56,189,248,.035);font-family:var(--mono);font-size:9.5px;color:#b4c5d7}
+.rec .seq{font-size:8px;color:#5c6d80}
+.rec .key{color:#d9e6f4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rec .val{color:#7f96ab;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:110px}
+.rec.tomb{background:rgba(244,63,94,.055);color:#ffa8b6}
+.rec.tomb .val{color:#f17687}
+.mem-badge{font-family:var(--mono);font-size:8px;line-height:1.4;color:var(--cyan);border:1px solid rgba(56,189,248,.18);border-radius:4px;padding:4px 5px;text-align:center;min-width:44px}
+.mem-badge b{display:block;color:#d9f3ff;font-size:9px}
+.levels-row{display:grid;grid-template-columns:1fr 1fr;gap:9px;min-height:156px}
+.level-col{min-width:0}
+.level-head{display:flex;justify-content:space-between;gap:6px;margin-bottom:6px;font-family:var(--mono);font-size:8.5px;color:var(--dim);letter-spacing:.06em}
+.level-head b{color:var(--muted);font-weight:500}
+.sst-list{display:flex;flex-direction:column;gap:5px;max-height:210px;overflow:auto}
+.sst-card{border:1px solid rgba(226,232,240,.1);border-left:2px solid var(--cyan);border-radius:6px;background:rgba(56,189,248,.035);padding:6px 7px;min-width:0}
+.sst-card.l1{border-left-color:var(--green);background:rgba(52,211,153,.03)}
+.sst-top{display:flex;justify-content:space-between;gap:6px;font-family:var(--mono);font-size:8.5px;color:#a9c5da;margin-bottom:4px}
+.sst-top .k{color:var(--dim)}
+.sst-top .badge{color:var(--dim);white-space:nowrap}
+.sst-records{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:5px}
+.sst-records span{font-family:var(--mono);font-size:8px;color:#8fa8bc;background:rgba(255,255,255,.025);border-radius:3px;padding:1px 4px}
+.sst-records span.tomb{color:#fb8b9c;background:rgba(244,63,94,.07)}
+.bloom{display:flex;align-items:center;gap:2px}
+.bloom .blabel{font-family:var(--mono);font-size:7px;color:#546476;margin-right:2px;letter-spacing:.03em}
+.bit{width:6px;height:6px;border-radius:1px;background:rgba(148,163,184,.16);flex:0 0 auto}
+.bit.on{background:rgba(56,189,248,.8);box-shadow:0 0 4px rgba(56,189,248,.4)}
+.bit.hot{background:rgba(240,140,66,.9);box-shadow:0 0 5px rgba(240,140,66,.5)}
+.side-stack{display:flex;flex-direction:column;gap:10px;min-width:0}
+.lab-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.lab-metric{border:1px solid var(--line);border-radius:8px;padding:8px 9px;background:rgba(255,255,255,.02)}
+.lab-metric .t{font-family:var(--mono);font-size:7.5px;letter-spacing:.08em;color:var(--dim);text-transform:uppercase}
+.lab-metric .v{font-family:var(--mono);font-size:16px;line-height:1.3;color:var(--copper-2);margin-top:2px;font-variant-numeric:tabular-nums}
+.lab-metric .s{font-size:8px;color:var(--dim);line-height:1.35;margin-top:1px}
+.query-box{border:1px solid var(--line);border-radius:9px;padding:9px;background:rgba(255,255,255,.02)}
+.query-label{font-family:var(--mono);font-size:8px;letter-spacing:.08em;color:var(--dim);text-transform:uppercase;margin-bottom:5px}
+.query-row{display:flex;gap:5px}
+.query-input{min-width:0;flex:1;background:#080d12;border:1px solid var(--line-strong);border-radius:5px;color:#d8e7f5;padding:5px 7px;font-family:var(--mono);font-size:10px}
+.query-input::placeholder{color:#536273}
+.trace{display:flex;flex-direction:column;gap:3px;max-height:178px;overflow:auto;font-family:var(--mono);font-size:9px;line-height:1.5}
+.trace-empty{color:#526173;padding:3px 0}
+.trace-row{padding:3px 6px;border-radius:4px;border-left:1px solid rgba(226,232,240,.12);background:rgba(255,255,255,.018);color:#a7b6c7}
+.trace-row b{font-weight:500;color:#dce8f5}
+.trace-row.miss{border-left-color:rgba(56,189,248,.38);background:rgba(56,189,248,.04);color:#8fcde7}
+.trace-row.hit{border-left-color:var(--green);background:rgba(52,211,153,.055);color:#9de9c9}
+.trace-row.tomb{border-left-color:var(--red);background:rgba(244,63,94,.06);color:#f9a2af}
+.trace-row.result{border-left-color:var(--copper);background:rgba(240,140,66,.07);color:#ffd0a4}
+.trace-row.skip{opacity:.62}
+.lab-note{font-size:10.5px;color:var(--dim);line-height:1.6;margin:12px 0 0}
+.lab-note strong{color:var(--muted);font-weight:500}
+.result-strip{min-height:22px;font-family:var(--mono);font-size:9.5px;color:var(--dim);margin-top:7px;line-height:1.5}
+.result-strip b{color:var(--copper-2);font-weight:500}
+
+.range-controls{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:14px}
+.range-control{border:1px solid var(--line);border-radius:9px;padding:10px 11px;background:rgba(255,255,255,.018)}
+.range-control label{display:flex;justify-content:space-between;gap:8px;font-family:var(--mono);font-size:8.5px;color:var(--muted);margin-bottom:7px}
+.range-control output{color:var(--copper-2);font-size:10px}
+input[type=range]{width:100%;height:3px;appearance:none;background:rgba(226,232,240,.13);border-radius:99px;outline-offset:5px;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:12px;height:12px;border-radius:50%;background:var(--copper);border:2px solid #1a2430;box-shadow:0 0 0 1px var(--copper),0 0 10px rgba(240,140,66,.3)}
+input[type=range]::-moz-range-thumb{width:10px;height:10px;border-radius:50%;background:var(--copper);border:2px solid #1a2430;box-shadow:0 0 0 1px var(--copper)}
+.compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.compare-card{border:1px solid var(--line);border-radius:10px;padding:13px;background:rgba(255,255,255,.018);min-width:0}
+.compare-card.stcs{border-top:2px solid var(--copper)}
+.compare-card.lcs{border-top:2px solid var(--cyan)}
+.compare-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:10px}
+.compare-head h4{margin:0;font-size:13px}
+.compare-head span{font-family:var(--mono);font-size:8px;color:var(--dim);white-space:nowrap}
+.metric-line{margin-bottom:9px}
+.metric-line-top{display:flex;justify-content:space-between;gap:8px;font-family:var(--mono);font-size:9px;color:var(--muted);margin-bottom:3px}
+.metric-line-top b{color:var(--text);font-weight:500}
+.bar-track{height:4px;background:rgba(226,232,240,.09);border-radius:99px;overflow:hidden}
+.bar-fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--copper),#ffc07c);transition:width .35s ease}
+.lcs .bar-fill,.cyan-fill{background:linear-gradient(90deg,#0ea5e9,var(--cyan))}
+.metric-line .desc{font-size:8.5px;color:var(--dim);margin-top:2px;line-height:1.4}
+.calc-foot{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.calc-box{border:1px dashed rgba(226,232,240,.13);border-radius:7px;padding:8px 9px;background:rgba(0,0,0,.12)}
+.calc-box .t{font-family:var(--mono);font-size:7.5px;color:var(--dim);text-transform:uppercase;letter-spacing:.06em}
+.calc-box .v{font-family:var(--mono);font-size:13px;color:#dfeaf6;margin-top:2px}
+.calc-box .v small{font-size:8px;color:var(--dim)}
+.verdict{display:flex;gap:8px;align-items:flex-start;margin-top:10px;padding:8px 10px;border-radius:7px;background:rgba(52,211,153,.045);border:1px solid rgba(52,211,153,.13);font-size:10px;color:#a9c7bd;line-height:1.5}
+.verdict b{color:var(--green);font-weight:500}
+.stall-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:22px;align-items:center}
+
+.strategy-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:13px}
+.strategy-btn{font-size:11px;padding:6px 10px;border-radius:6px;border:1px solid var(--line);background:rgba(255,255,255,.025);color:var(--muted)}
+.strategy-btn:hover{border-color:var(--line-strong);color:var(--text)}
+.strategy-btn.active{border-color:rgba(240,140,66,.42);background:rgba(240,140,66,.12);color:var(--copper-2)}
+.region-chart{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;align-items:end;height:155px;padding:10px 8px 0;border:1px solid var(--line);border-radius:10px;background:
+  repeating-linear-gradient(to top,rgba(226,232,240,.075) 0,rgba(226,232,240,.075) 1px,transparent 1px,transparent 30px),
+  rgba(6,10,14,.38);margin-bottom:10px}
+.region-col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;min-width:0}
+.region-bar{width:100%;max-width:43px;border-radius:4px 4px 1px 1px;background:linear-gradient(to top,rgba(56,189,248,.3),rgba(56,189,248,.75));border:1px solid rgba(56,189,248,.25);transition:height .4s ease,background .2s;position:relative;min-height:2px}
+.region-bar.over{background:linear-gradient(to top,rgba(244,63,94,.36),rgba(244,63,94,.9));border-color:rgba(244,63,94,.5);box-shadow:0 0 16px rgba(244,63,94,.14)}
+.region-count{font-family:var(--mono);font-size:8px;color:var(--muted);line-height:1;white-space:nowrap}
+.region-name{font-family:var(--mono);font-size:7.5px;color:var(--dim);line-height:1.2}
+.region-col.over .region-count{color:#fb8fa0}
+.region-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:10px}
+.region-summary>div{border:1px solid var(--line);border-radius:7px;padding:7px 9px;background:rgba(255,255,255,.018)}
+.region-summary .t{font-family:var(--mono);font-size:7.5px;color:var(--dim);letter-spacing:.05em;text-transform:uppercase}
+.region-summary .v{font-family:var(--mono);font-size:14px;color:var(--text);margin-top:1px}
+.region-summary .v.bad{color:var(--red)}.region-summary .v.ok{color:var(--green)}
+.rowkey-example{display:grid;grid-template-columns:88px 1fr;gap:8px;align-items:baseline;padding:5px 0;border-bottom:1px dashed rgba(226,232,240,.08);font-size:10.5px}
+.rowkey-example:last-child{border-bottom:0}
+.rowkey-example span{font-family:var(--mono);font-size:8px;color:var(--dim);letter-spacing:.04em;text-transform:uppercase}
+.rowkey-example code{font-size:9.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.scan-row{display:flex;align-items:center;gap:7px;padding:5px 0;font-size:10px;color:var(--muted)}
+.scan-row .scan-name{width:72px;flex:0 0 auto;font-family:var(--mono);font-size:8px;color:var(--dim)}
+.scan-meter{display:flex;gap:2px;flex:1}
+.scan-meter i{height:5px;flex:1;border-radius:1px;background:rgba(226,232,240,.1);display:block}
+.scan-meter i.on{background:var(--green)}
+.scan-meter i.on.warn{background:var(--copper)}
+.scan-row .scan-note{width:62px;text-align:right;font-family:var(--mono);font-size:8px;color:var(--dim);flex:0 0 auto}
+.hotspot-key{font-family:var(--mono);font-size:9px;line-height:1.7;color:#9fb3c6;word-break:break-all;min-height:34px}
+.hotspot-key b{color:var(--copper-2);font-weight:500}
+
+.ops-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ops-card{border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.016);padding:16px 17px}
+.ops-card .n{font-family:var(--mono);font-size:9px;color:var(--red);letter-spacing:.1em;margin-bottom:5px}
+.ops-card h4{margin:0 0 5px;font-size:13.5px}
+.ops-card p{margin:0;font-size:11.5px;line-height:1.65;color:var(--muted)}
+.ops-card code{font-size:9.5px}
+.checklist{display:flex;flex-direction:column;gap:0}
+.check{display:grid;grid-template-columns:19px 1fr;gap:9px;padding:10px 0;border-bottom:1px dashed rgba(226,232,240,.08);font-size:12px;color:var(--muted);line-height:1.6}
+.check:last-child{border-bottom:0}
+.check i{width:14px;height:14px;border:1px solid rgba(52,211,153,.35);border-radius:4px;position:relative;margin-top:4px;background:rgba(52,211,153,.06)}
+.check i::after{content:"";position:absolute;left:3px;top:1px;width:5px;height:8px;border:solid var(--green);border-width:0 1.5px 1.5px 0;transform:rotate(42deg)}
+.check b{color:#d6e2ee;font-weight:500}
+@media (max-width:980px){
+  .hero-grid{grid-template-columns:1fr;gap:34px}
+  .hero{padding-top:52px}
+  .engine-card{max-width:560px}
+  .metrics{grid-template-columns:repeat(2,1fr)}
+  .lsm-grid{grid-template-columns:1fr}
+  .range-controls{grid-template-columns:repeat(2,1fr)}
+  .two-col,.ops-grid{grid-template-columns:1fr}
+  .section-head{grid-template-columns:62px minmax(0,1fr);gap:12px}
+  .nav-status{display:none}
+}
+@media (max-width:680px){
+  .wrap,.nav-inner{padding-left:16px;padding-right:16px}
+  .nav-inner{height:53px;gap:12px}
+  .brand-text{display:none}
+  .nav-links{justify-content:flex-start}
+  .nav-links a{font-size:11px;padding:6px 8px}
+  .hero h1{font-size:39px}
+  .hero-desc{font-size:14.5px}
+  .metrics{grid-template-columns:1fr 1fr;gap:8px}
+  .metric{padding:12px}
+  .metric .value{font-size:18px}
+  .section{padding:50px 0}
+  .section-head{grid-template-columns:1fr;gap:5px}
+  .section-no{border-top:0;padding-top:0}
+  .three-col,.tradeoff{grid-template-columns:1fr}
+  .calc-foot{grid-template-columns:repeat(3,1fr)}
+  .lab-body{padding:12px}
+  .lab-head{padding:14px}
+  .levels-row{grid-template-columns:1fr}
+  .region-summary{grid-template-columns:1fr 1fr}
+  .region-chart{gap:3px;padding-left:3px;padding-right:3px}
+  .region-name{font-size:6.5px}
+  .rowkey-example{grid-template-columns:74px 1fr}
+}
+@media (max-width:980px){.stall-grid{grid-template-columns:1fr}.compare-grid{grid-template-columns:1fr}}
+@media (max-width:680px){.lab-head{flex-direction:column;gap:8px}.range-controls{grid-template-columns:1fr 1fr}.region-chart{height:132px}.region-bar{max-width:100%}}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+}
+</style>
+</head>
+<body>
+<div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+
+<nav class="site-nav" aria-label="章节导航">
+  <div class="nav-inner">
+    <a class="brand" href="#top" aria-label="回到顶部">
+      <span class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M4 6.5 12 3l8 3.5L12 10 4 6.5Z" stroke="#f08c42" stroke-width="1.3"/>
+          <path d="M4 11.8 12 15.3l8-3.5M4 17.1l8 3.5 8-3.5" stroke="#38bdf8" stroke-width="1.3" stroke-linecap="round" opacity=".85"/>
+        </svg>
+      </span>
+      <span class="brand-text">STORAGE//LSM<small>HBASE INTERNALS</small></span>
+    </a>
+    <div class="nav-links" id="navLinks">
+      <a href="#why">物理直觉</a>
+      <a href="#pipeline">写读链路</a>
+      <a href="#hfile">HFile 解剖</a>
+      <a href="#compaction">Compaction</a>
+      <a href="#hbase">HBase 架构</a>
+      <a href="#rowkey">RowKey</a>
+      <a href="#flink">Flink × RocksDB</a>
+      <a href="#lab">互动实验</a>
+      <a href="#ops">生产排障</a>
+    </div>
+    <div class="nav-status"><span class="status-dot"></span>READY</div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <div class="kicker">Big Data Notes / 04 · Storage Engine</div>
+        <h1>把随机写<br>折叠成<span class="accent">顺序流</span><span class="slash">/</span><br>HBase × LSM-Tree</h1>
+        <p class="hero-desc">
+          海量写入的秘密不是“写得快”，而是<strong>拒绝在原地改数据</strong>。WAL 顺序追加、MemTable 内存有序、SSTable/HFile 不可变、后台 Compaction 归并——用可控的读放大与空间放大，换取前台近乎无限的写吞吐。
+        </p>
+        <div class="hero-chips">
+          <span class="chip warm"><i></i>WAL / MemTable / HFile</span>
+          <span class="chip"><i></i>WA / RA / SA 账本</span>
+          <span class="chip ok"><i></i>Region / RowKey / Bloom</span>
+          <span class="chip"><i></i>Flink RocksDB State</span>
+        </div>
+      </div>
+      <aside class="engine-card" aria-label="LSM 写入遥测示意">
+        <div class="engine-top">
+          <span>ENGINE TELEMETRY · WRITE PATH</span>
+          <span class="engine-lights"><i></i><i></i><i></i></span>
+        </div>
+        <div class="engine-body">
+          <div class="scope">
+            <div>
+              <div class="scope-label">FRONT-END INGEST</div>
+              <div class="scope-value">1.82 <span style="font-size:11px;color:var(--muted)">GB/s</span></div>
+              <div class="scope-sub">sequential append · NVMe</div>
+            </div>
+            <div class="engine-spark" aria-hidden="true">
+              <span style="height:31%"></span><span style="height:48%"></span><span style="height:39%"></span><span style="height:61%"></span><span style="height:56%"></span><span style="height:74%"></span><span style="height:69%"></span><span style="height:88%"></span><span style="height:79%"></span><span style="height:96%"></span><span style="height:91%"></span><span style="height:82%"></span>
+            </div>
+          </div>
+          <div class="mini-stack">
+            <div class="mini-layer hot">
+              <b>WAL</b><div class="bars"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div><div class="num">append</div>
+            </div>
+            <div class="mini-layer hot">
+              <b>MEM</b><div class="bars"><span></span><span></span><span></span><span></span><span></span><span></span></div><div class="num">skiplist</div>
+            </div>
+            <div class="mini-layer green">
+              <b>L0</b><div class="bars"><span></span><span></span><span></span><span></span><span></span></div><div class="num">5 files</div>
+            </div>
+            <div class="mini-layer">
+              <b>L1</b><div class="bars"><span></span><span></span><span></span><span></span></div><div class="num">12 GB</div>
+            </div>
+            <div class="mini-layer">
+              <b>L2</b><div class="bars"><span></span><span></span><span></span></div><div class="num">120 GB</div>
+            </div>
+          </div>
+          <div class="engine-divider"></div>
+          <div class="engine-foot">
+            <span><i></i>COMPACTION HEALTHY</span>
+            <span>BLOOM 0.8% FP</span>
+            <span>WA 3.4×</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+    <div class="metrics" aria-label="核心量化指标">
+      <div class="metric"><div class="label">Sequential ingest</div><div class="value copper">0.5–2 GB/s</div><div class="note">NVMe 顺序写；相比 4K 随机写可高一个数量级</div></div>
+      <div class="metric"><div class="label">LCS space amp</div><div class="value cyan">≈1.11×</div><div class="note">T=10、层间容量倍率理想值；L0 与临时空间另计</div></div>
+      <div class="metric"><div class="label">Bloom filter</div><div class="value green">99%+</div><div class="note">10 bits/key 时假阳性约 0.8%，拦截大部分无效文件探测</div></div>
+      <div class="metric"><div class="label">Flink state</div><div class="value">TB 级</div><div class="note">RocksDB 堆外状态 + 增量 Checkpoint，不依赖 JVM 堆</div></div>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="section" id="why">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="section-no">01 / PHYSICS</div>
+      <div>
+        <span class="en">Why not B+Tree?</span>
+        <h2>写吞吐的第一性原理：别在磁盘上“原地改”</h2>
+        <p>数据库的写路径最终都要落到页和块。B+Tree 为“读得少”优化，LSM-Tree 为“写得快”优化。理解两者，先别看树，先看一次 4KB 更新到底会让硬件做什么。</p>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div>
+        <p class="lede">B+Tree 的更新是<strong>就地修改</strong>：定位叶子页、改记录、写 WAL、标脏页；页满时分裂并级联更新父节点。机械盘要为一次 4KB 更新付出寻道与旋转；SSD 虽然省掉寻道，却仍要面对页映射、垃圾回收和写放大。随机写不是“慢一点”，而是会破坏顺序带宽。</p>
+        <p>LSM-Tree 换了一条路：先写 WAL 保证崩溃可恢复，再把记录插入内存中的有序结构 MemTable；MemTable 达到阈值后冻结，由后台顺序刷成一个不可变文件。前台从不回头改旧文件，所有修改都是<strong>新版本追加</strong>，旧版本交给后台 Compaction 合并。</p>
+        <div class="callout">
+          <span class="label">核心交易 / THE TRADE</span>
+          用<strong>后台 Compaction 的持续成本 + 读路径的多版本归并</strong>，换前台<strong>近似顺序写的稳定吞吐</strong>。LSM 不是消除写放大，而是把放大从“每次前台随机写”挪到“后台批量顺序重写”，并让成本可调度。
+        </div>
+      </div>
+      <div>
+        <div class="card tint-copper">
+          <div class="card-kicker">Back-of-envelope · 4K 更新</div>
+          <div class="kv"><span>HDD 随机 4K IOPS</span><b>100–200</b></div>
+          <div class="kv"><span>HDD 单次寻道 + 旋转</span><b>5–10 ms</b></div>
+          <div class="kv"><span>NVMe 随机 4K IOPS</span><b>0.1–0.5 M</b></div>
+          <div class="kv"><span>NVMe 顺序写带宽</span><b>0.5–2 GB/s+</b></div>
+          <div class="kv"><span>B+Tree 更新脏页 + WAL</span><b>≥2 次写</b></div>
+          <div class="kv"><span>LSM 前台写</span><b>WAL 顺序 + 内存</b></div>
+          <p class="note-line">数量级随硬件、文件系统、负载与配置变化；重点是“随机小块”和“顺序大块”之间往往相差一个数量级。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="diagram" role="img" aria-label="B+Tree 随机就地更新与 LSM-Tree 顺序追加的对比示意图">
+      <svg viewBox="0 0 1080 356" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arr1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#6b7c8e"/></marker>
+          <marker id="arrHot" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#f08c42"/></marker>
+          <marker id="arrCool" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#38bdf8"/></marker>
+        </defs>
+        <text x="28" y="28" class="dg-mono" font-size="10" letter-spacing="1.6" fill="#f08c42">B+TREE · IN-PLACE UPDATE</text>
+        <text x="586" y="28" class="dg-mono" font-size="10" letter-spacing="1.6" fill="#38bdf8">LSM-TREE · APPEND + MERGE</text>
+        <line x1="548" y1="16" x2="548" y2="334" stroke="rgba(226,232,240,.08)"/>
+
+        <rect x="28" y="44" width="470" height="272" rx="10" fill="rgba(255,255,255,.012)" stroke="rgba(226,232,240,.07)"/>
+        <rect x="176" y="68" width="154" height="36" rx="5" class="dg-box"/>
+        <text x="253" y="90" text-anchor="middle" class="dg-text" font-size="11">root page</text>
+        <line x1="215" y1="104" x2="122" y2="135" class="dg-arrow" marker-end="url(#arr1)"/>
+        <line x1="291" y1="104" x2="384" y2="135" class="dg-arrow" marker-end="url(#arr1)"/>
+        <rect x="54" y="138" width="136" height="34" rx="5" class="dg-box"/>
+        <rect x="316" y="138" width="136" height="34" rx="5" class="dg-box"/>
+        <text x="122" y="159" text-anchor="middle" class="dg-sub" font-size="9.5">internal</text>
+        <text x="384" y="159" text-anchor="middle" class="dg-sub" font-size="9.5">internal</text>
+        <line x1="92" y1="172" x2="79" y2="206" class="dg-arrow" marker-end="url(#arr1)"/>
+        <line x1="152" y1="172" x2="168" y2="206" class="dg-arrow" marker-end="url(#arr1)"/>
+        <line x1="354" y1="172" x2="341" y2="206" class="dg-arrow" marker-end="url(#arr1)"/>
+        <line x1="414" y1="172" x2="430" y2="206" class="dg-arrow" marker-end="url(#arr1)"/>
+        <rect x="30" y="209" width="96" height="38" rx="5" class="dg-box"/>
+        <rect x="140" y="209" width="96" height="38" rx="5" class="dg-box-red"/>
+        <rect x="280" y="209" width="96" height="38" rx="5" class="dg-box"/>
+        <rect x="390" y="209" width="96" height="38" rx="5" class="dg-box"/>
+        <text x="78" y="232" text-anchor="middle" class="dg-sub" font-size="9">leaf</text>
+        <text x="188" y="232" text-anchor="middle" class="dg-red" font-size="9">leaf · dirty</text>
+        <text x="328" y="232" text-anchor="middle" class="dg-sub" font-size="9">leaf</text>
+        <text x="438" y="232" text-anchor="middle" class="dg-sub" font-size="9">leaf</text>
+        <rect x="146" y="251" width="84" height="18" rx="3" fill="rgba(244,63,94,.08)" stroke="rgba(244,63,94,.22)"/>
+        <text x="188" y="264" text-anchor="middle" class="dg-red" font-size="8">split when full</text>
+        <path d="M224 258 C265 286 293 279 319 263" class="dg-arrow" marker-end="url(#arr1)" stroke="rgba(244,63,94,.5)"/>
+        <text x="48" y="296" class="dg-sub" font-size="8.5">write path: locate → mutate page → WAL → dirty page → flush</text>
+        <text x="48" y="309" class="dg-sub" font-size="8.5">cost: random 4K IO · page split · write amplification · tail latency</text>
+
+        <rect x="586" y="44" width="466" height="272" rx="10" fill="rgba(255,255,255,.012)" stroke="rgba(226,232,240,.07)"/>
+        <rect x="606" y="65" width="92" height="30" rx="5" class="dg-box-copper"/>
+        <rect x="712" y="65" width="112" height="30" rx="5" class="dg-box-copper"/>
+        <rect x="838" y="65" width="92" height="30" rx="5" class="dg-box-copper"/>
+        <rect x="944" y="65" width="88" height="30" rx="5" class="dg-box-copper"/>
+        <text x="652" y="84" text-anchor="middle" class="dg-copper" font-size="9">append WAL</text>
+        <text x="768" y="84" text-anchor="middle" class="dg-copper" font-size="9">append WAL</text>
+        <text x="884" y="84" text-anchor="middle" class="dg-copper" font-size="9">append WAL</text>
+        <text x="988" y="84" text-anchor="middle" class="dg-copper" font-size="9">…</text>
+        <line x1="750" y1="95" x2="750" y2="118" class="dg-arrow-hot" marker-end="url(#arrHot)"/>
+        <rect x="638" y="121" width="224" height="43" rx="6" class="dg-box-cyan"/>
+        <text x="750" y="139" text-anchor="middle" class="dg-cyan" font-size="10">Active MemTable · skiplist</text>
+        <text x="750" y="153" text-anchor="middle" class="dg-sub" font-size="8.5">sorted in memory · O(log n) random write</text>
+        <line x1="750" y1="164" x2="750" y2="186" class="dg-arrow-cool" marker-end="url(#arrCool)"/>
+        <rect x="621" y="189" width="258" height="30" rx="5" class="dg-box" stroke="rgba(56,189,248,.28)"/>
+        <text x="750" y="208" text-anchor="middle" class="dg-text" font-size="9.5">immutable MemTable</text>
+        <line x1="750" y1="219" x2="750" y2="237" class="dg-arrow-cool" marker-end="url(#arrCool)"/>
+        <rect x="611" y="240" width="87" height="29" rx="4" class="dg-box-cyan"/>
+        <rect x="708" y="240" width="87" height="29" rx="4" class="dg-box-cyan"/>
+        <rect x="805" y="240" width="87" height="29" rx="4" class="dg-box-cyan"/>
+        <rect x="902" y="240" width="130" height="29" rx="4" class="dg-box-green"/>
+        <text x="654" y="258" text-anchor="middle" class="dg-cyan" font-size="8.5">L0 file</text>
+        <text x="751" y="258" text-anchor="middle" class="dg-cyan" font-size="8.5">L0 file</text>
+        <text x="848" y="258" text-anchor="middle" class="dg-cyan" font-size="8.5">L0 file</text>
+        <text x="967" y="258" text-anchor="middle" class="dg-green" font-size="8.5">L1 · sorted runs</text>
+        <path d="M870 270 C892 283 918 283 948 271" class="dg-arrow" marker-end="url(#arrCool)"/>
+        <text x="608" y="298" class="dg-sub" font-size="8.5">foreground: sequential log + memory insert — no return to old files</text>
+        <text x="608" y="311" class="dg-sub" font-size="8.5">background: flush + compaction — batch, sequential, schedulable</text>
+      </svg>
+      <div class="figcap"><span><b>图 1</b> · B+Tree 的“原地修改”把随机性暴露给存储设备；LSM 把随机性收进内存，把磁盘写入变成追加与批量归并。</span><span class="mono">random → sorted → sequential</span></div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>维度</th><th>B+Tree（InnoDB / 传统关系库）</th><th>LSM-Tree（HBase / RocksDB）</th><th>关键差异</th></tr></thead>
+        <tbody>
+          <tr><td><strong>前台写形态</strong></td><td>随机页更新 + WAL + 脏页回写</td><td>WAL 顺序追加 + MemTable 内存插入</td><td>LSM 不在前台碰旧页</td></tr>
+          <tr><td><strong>HDD 写入</strong></td><td class="num">约 100–200 IOPS</td><td class="num">顺序 50–200 MB/s</td><td>寻道 vs 磁头连续</td></tr>
+          <tr><td><strong>NVMe 写入</strong></td><td class="num">约 0.1–0.5 M IOPS</td><td class="num">约 0.5–2 GB/s+</td><td>随机写仍受 GC/FTL 影响</td></tr>
+          <tr><td><strong>点查路径</strong></td><td>树高约 3–4 次页访问</td><td>MemTable + 多层 run；Bloom 拦截</td><td>LSM 的读更依赖缓存与过滤</td></tr>
+          <tr><td><strong>范围扫描</strong></td><td>叶子链表，天然连续</td><td>需归并多个有序 run</td><td>STCS 下扫描放大更明显</td></tr>
+          <tr><td><strong>空间占用</strong></td><td>页填充率约 50–70%，碎片化</td><td>SA 约 1.1×（LCS）至 2×（STCS 峰值）</td><td>旧版本与墓碑需回收</td></tr>
+          <tr><td><strong>尾延迟来源</strong></td><td>页分裂、脏页刷盘、锁竞争</td><td>Compaction、Write Stall、墓碑堆积</td><td>把随机成本转移成后台成本</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout cyan">
+      <span class="label">适用边界</span>
+      LSM 不是“所有场景都优于 B+Tree”。如果负载以短事务、强一致多行更新、范围报表为主，B+Tree 仍然优雅；LSM 的甜区是<strong>高吞吐追加、宽表稀疏、按 key 点查、可容忍最终整理</strong>。HBase 和 Flink 状态后端都站在这条甜区里。
+    </div>
+  </div>
+</section>
+
+<section class="section" id="pipeline">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="section-no">02 / WRITE PATH</div>
+      <div>
+        <span class="en">WAL → MemTable → Flush → SSTable</span>
+        <h2>一次写入的完整旅程：先保命，再排序，最后落成不可变文件</h2>
+        <p>写入路径的每个组件都在回答两个问题：宕机了怎么恢复？内存放不下怎么办？答案分别是 WAL 和 Flush；而“更新”与“删除”之所以昂贵，是因为它们在这个模型里都只是追加新事实。</p>
+      </div>
+    </div>
+
+    <div class="diagram" role="img" aria-label="LSM 写入路径 WAL、MemTable、Immutable MemTable、Flush 到 L0，再 Compaction 到 L1 的流程图">
+      <svg viewBox="0 0 1080 326" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arrP" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#f08c42"/></marker>
+          <marker id="arrC" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#38bdf8"/></marker>
+        </defs>
+        <text x="30" y="28" class="dg-mono" font-size="10" letter-spacing="1.4" fill="#9fb0c2">FOREGROUND · 前台只做顺序追加</text>
+        <text x="30" y="44" class="dg-sub" font-size="8.5">client 写入请求进入 RegionServer</text>
+        <rect x="30" y="64" width="122" height="68" rx="7" class="dg-box-copper"/>
+        <text x="91" y="88" text-anchor="middle" class="dg-copper" font-size="11">Client / Region</text>
+        <text x="91" y="104" text-anchor="middle" class="dg-sub" font-size="8">put / delete / incr</text>
+        <text x="91" y="119" text-anchor="middle" class="dg-sub" font-size="8">RowKey + CF + TS</text>
+        <line x1="152" y1="98" x2="194" y2="98" class="dg-arrow-hot" marker-end="url(#arrP)"/>
+        <rect x="197" y="64" width="152" height="68" rx="7" class="dg-box-copper"/>
+        <text x="273" y="84" text-anchor="middle" class="dg-copper" font-size="10.5">WAL · append</text>
+        <text x="273" y="99" text-anchor="middle" class="dg-sub" font-size="8">顺序写日志 · 崩溃恢复</text>
+        <text x="273" y="113" text-anchor="middle" class="dg-sub" font-size="8">一个 RS 共享 · group commit</text>
+        <text x="273" y="126" text-anchor="middle" class="dg-sub" font-size="8">Sync 可选（延迟/耐久权衡）</text>
+        <line x1="349" y1="98" x2="391" y2="98" class="dg-arrow-hot" marker-end="url(#arrP)"/>
+        <rect x="394" y="64" width="166" height="68" rx="7" class="dg-box-cyan"/>
+        <text x="477" y="84" text-anchor="middle" class="dg-cyan" font-size="10.5">Active MemTable</text>
+        <text x="477" y="99" text-anchor="middle" class="dg-sub" font-size="8">skiplist · 有序 · MVCC</text>
+        <text x="477" y="113" text-anchor="middle" class="dg-sub" font-size="8">写即排序，范围遍历局部性好</text>
+        <text x="477" y="126" text-anchor="middle" class="dg-sub" font-size="8">达到阈值 → 冻结</text>
+        <line x1="560" y1="98" x2="602" y2="98" class="dg-arrow-cool" marker-end="url(#arrC)"/>
+        <rect x="605" y="64" width="162" height="68" rx="7" class="dg-box"/>
+        <text x="686" y="84" text-anchor="middle" class="dg-text" font-size="10.5">Immutable MemTable</text>
+        <text x="686" y="99" text-anchor="middle" class="dg-sub" font-size="8">只读，不再接受写入</text>
+        <text x="686" y="113" text-anchor="middle" class="dg-sub" font-size="8">仍参与读合并</text>
+        <text x="686" y="126" text-anchor="middle" class="dg-sub" font-size="8">等待后台 Flush</text>
+        <line x1="767" y1="98" x2="809" y2="98" class="dg-arrow-cool" marker-end="url(#arrC)"/>
+        <rect x="812" y="64" width="142" height="68" rx="7" class="dg-box-green"/>
+        <text x="883" y="84" text-anchor="middle" class="dg-green" font-size="10.5">Flush → L0</text>
+        <text x="883" y="99" text-anchor="middle" class="dg-sub" font-size="8">生成不可变 SSTable</text>
+        <text x="883" y="113" text-anchor="middle" class="dg-sub" font-size="8">顺序写 · 带索引/Bloom</text>
+        <text x="883" y="126" text-anchor="middle" class="dg-sub" font-size="8">WAL 可截断</text>
+        <line x1="954" y1="98" x2="1008" y2="98" class="dg-arrow" marker-end="url(#arrC)"/>
+        <text x="1005" y="91" class="dg-sub" font-size="8">持久化</text>
+
+        <line x1="30" y1="158" x2="1050" y2="158" stroke="rgba(226,232,240,.08)"/>
+        <text x="30" y="181" class="dg-mono" font-size="9" letter-spacing="1.2" fill="#f08c42">BACKGROUND · 后台负责空间与顺序</text>
+
+        <rect x="464" y="194" width="176" height="45" rx="6" class="dg-box-cyan"/>
+        <text x="552" y="213" text-anchor="middle" class="dg-cyan" font-size="10">L0 · 多个文件</text>
+        <text x="552" y="227" text-anchor="middle" class="dg-sub" font-size="8">key 区间重叠，点查需逐个探测</text>
+        <line x1="640" y1="216" x2="698" y2="216" class="dg-arrow-hot" marker-end="url(#arrP)"/>
+        <rect x="701" y="194" width="164" height="45" rx="6" class="dg-box-green"/>
+        <text x="783" y="213" text-anchor="middle" class="dg-green" font-size="10">Compaction → L1</text>
+        <text x="783" y="227" text-anchor="middle" class="dg-sub" font-size="8">归并排序 · 丢弃旧版本/墓碑</text>
+        <line x1="865" y1="216" x2="923" y2="216" class="dg-arrow-hot" marker-end="url(#arrP)"/>
+        <rect x="926" y="194" width="122" height="45" rx="6" class="dg-box-green"/>
+        <text x="987" y="213" text-anchor="middle" class="dg-green" font-size="10">L2 … Ln</text>
+        <text x="987" y="227" text-anchor="middle" class="dg-sub" font-size="8">层内区间互斥</text>
+        <path d="M552 239 C552 268 685 278 783 241" class="dg-dash"/>
+        <text x="630" y="290" class="dg-sub" font-size="8.5">Compaction 是持续的后台税：重写数据、消耗 CPU/IOPS、产生写放大</text>
+        <text x="30" y="272" class="dg-sub" font-size="8.5">读路径</text>
+        <path d="M90 262 C160 244 230 244 330 256" class="dg-arrow-cool" marker-end="url(#arrC)"/>
+        <text x="30" y="289" class="dg-sub" font-size="8.5">MemTable → Immutable → L0 → L1…Ln</text>
+        <text x="30" y="303" class="dg-sub" font-size="8.5">按 SeqNo 合并，取最新可见版本</text>
+      </svg>
+      <div class="figcap"><span><b>图 2</b> · 完整写路径。WAL 保证“写不丢”，MemTable 把随机性变成内存有序结构，Flush 与 Compaction 把有序结构变成磁盘上可批量合并的 run。</span><span class="mono">durability → order → immutability</span></div>
+    </div>
+
+    <div class="two-col">
+      <div>
+        <h3>为什么 MemTable 常用 SkipList，而不是红黑树？</h3>
+        <p>MemTable 不只是“插入有序”，它还要支持<strong>并发写、并发读、范围遍历</strong>。Java 的 <code>ConcurrentSkipListMap</code> 用多层链表实现有序映射，插入通过 CAS 修改指针，读者通常无需加锁；范围扫描沿底层链表前行，缓存局部性友好。</p>
+        <div class="table-wrap" style="margin-top:12px">
+          <table style="min-width:480px">
+            <thead><tr><th>结构</th><th>并发插入</th><th>范围遍历</th><th>MemTable 适配</th></tr></thead>
+            <tbody>
+              <tr><td>红黑树</td><td>旋转与重平衡难无锁化</td><td>中序递归，局部性一般</td><td>实现简单，但并发成本高</td></tr>
+              <tr><td>SkipList</td><td>指针 CAS，读写并发友好</td><td>底层链表顺序前行</td><td><strong>HBase / RocksDB 选择</strong></td></tr>
+              <tr><td>B+Tree（内存版）</td><td>页内分裂、锁粒度复杂</td><td>叶子链表好</td><td>更像磁盘结构，非首选</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <div class="diagram" style="margin-top:0" role="img" aria-label="SkipList 多层索引与底层有序链表示意图">
+          <svg viewBox="0 0 520 232" xmlns="http://www.w3.org/2000/svg">
+            <text x="18" y="26" class="dg-mono" font-size="9" fill="#38bdf8" letter-spacing="1.2">SKIPLIST · PROBABILISTIC INDEX</text>
+            <g font-size="8" class="dg-sub" text-anchor="end">
+              <text x="44" y="61">L3</text><text x="44" y="97">L2</text><text x="44" y="133">L1</text><text x="44" y="169">L0</text>
+            </g>
+            <g stroke="rgba(226,232,240,.16)" stroke-width="1">
+              <line x1="58" y1="57" x2="490" y2="57"/><line x1="58" y1="93" x2="490" y2="93"/><line x1="58" y1="129" x2="490" y2="129"/><line x1="58" y1="165" x2="490" y2="165"/>
+            </g>
+            <g>
+              <rect x="58" y="47" width="14" height="20" rx="2" class="dg-box-cyan"/>
+              <rect x="238" y="47" width="14" height="20" rx="2" class="dg-box-cyan"/>
+              <rect x="414" y="47" width="14" height="20" rx="2" class="dg-box-cyan"/>
+              <rect x="58" y="83" width="14" height="20" rx="2" class="dg-box-cyan"/>
+              <rect x="166" y="83" width="14" height="20" rx="2" class="dg-box-cyan"/>
+              <rect x="310" y="83" width="14" height="20" rx="2" class="dg-box-cyan"/>
+              <rect x="414" y="83" width="14" height="20" rx="2" class="dg-box-cyan"/>
+              <rect x="58" y="119" width="14" height="20" rx="2" class="dg-box"/>
+              <rect x="128" y="119" width="14" height="20" rx="2" class="dg-box"/>
+              <rect x="202" y="119" width="14" height="20" rx="2" class="dg-box"/>
+              <rect x="310" y="119" width="14" height="20" rx="2" class="dg-box"/>
+              <rect x="414" y="119" width="14" height="20" rx="2" class="dg-box"/>
+              <rect x="58" y="155" width="14" height="20" rx="2" class="dg-box"/>
+              <rect x="93" y="155" width="14" height="20" rx="2" class="dg-box"/>
+              <rect x="128" y="155" width="14" height="20" rx="2" class="dg-box"/>
+              <rect x="163" y="155" width="14" height="20" rx="2" class="dg-box"/>
+              <rect x="198" y="155" width="14" height="20" rx="2" class="dg-box"/>
+              <rect x="233" y="155" width="14" height="20" rx="2" class="dg-box"/>
+              <rect x="268" y="155" width="14" height="20" rx="2" class="dg-box"/>
+              <rect x="303" y="155" width="14" height="20" rx="2" class="dg-box"/>
+              <rect x="338" y="155" width="14" height="20" rx="2" class="dg-box"/>
+              <rect x="373" y="155" width="14" height="20" rx="2" class="dg-box"/>
+              <rect x="408" y="155" width="14" height="20" rx="2" class="dg-box"/>
+              <rect x="443" y="155" width="14" height="20" rx="2" class="dg-box"/>
+            </g>
+            <path d="M65 57 238 57 414 57" stroke="#38bdf8" stroke-width="1" opacity=".6" fill="none"/>
+            <path d="M65 93 166 93 310 93 414 93" stroke="#38bdf8" stroke-width="1" opacity=".5" fill="none"/>
+            <path d="M65 129 128 129 202 129 310 129 414 129" stroke="#38bdf8" stroke-width="1" opacity=".4" fill="none"/>
+            <path d="M65 165 93 165 128 165 163 165 198 165 233 165 268 165 303 165 338 165 373 165 408 165 443 165" stroke="#f08c42" stroke-width="1.2" opacity=".65" fill="none"/>
+            <text x="128" y="206" class="dg-sub" font-size="8">leaf scan →</text>
+            <text x="340" y="123" class="dg-sub" font-size="8">search O(log n)</text>
+            <text x="340" y="61" class="dg-sub" font-size="8">fewer hops</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <h3 style="margin-top:34px">更新与删除的真相：不可变世界里的“新事实”</h3>
+    <p>LSM 不提供“覆盖原字节”。一条 <code>Put(K, V2)</code> 会写入一条带更高 SequenceId/Timestamp 的新记录；一条 <code>Delete(K)</code> 则写入一条特殊的<strong>墓碑记录（Tombstone）</strong>。读取时按版本从新到旧扫描，最先遇到的有效版本获胜；墓碑表示“这个 key 在此版本之后不存在”。旧值不会立刻消失，直到 Compaction 确认没有任何更老层可能包含它。</p>
+
+    <div class="two-col">
+      <div class="card tint-cyan">
+        <div class="card-kicker">Example · MVCC 版本链</div>
+        <div class="formula" style="margin-top:0">
+K = user:1001, CF = info<br>
+<span class="op">seq=101</span>  name=Alice<br>
+<span class="op">seq=205</span>  name=Bob     <span class="op">← 当前可见</span><br>
+<span class="op">seq=310</span>  &lt;TOMBSTONE&gt;  <span class="op">← 逻辑删除</span>
+        </div>
+        <p class="note-line">物理上仍可能同时存在 3 条记录。只有当 Compaction 到达包含更老数据的底层，并且确认没有快照/时间戳需要保留时，墓碑与其覆盖的旧版本才会被清理。</p>
+      </div>
+      <div class="card tint-red">
+        <div class="card-kicker">经典线上坑 · Tombstone Storm</div>
+        <h3 style="font-size:15px;color:#ffb3bd">“删了 10 亿行，为什么反而更慢了？”</h3>
+        <p class="small">批量删除产生海量墓碑，它们和正常数据一起进入 MemTable、Flush、BlockCache。每次 Range Scan 都要跨文件合并墓碑；小文件越多，扫描路径越长。更糟的是，大 Major Compaction 会同时占用磁盘带宽、触发 L0 堆积与 Write Stall。</p>
+        <ul class="list red small" style="margin-bottom:0">
+          <li>删除 ≠ 立即释放空间，只是追加墓碑</li>
+          <li>大量墓碑会污染缓存与读路径，放大 P99</li>
+          <li>Major Compaction 期间临时空间可接近翻倍</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout red" style="margin-top:18px">
+      <span class="label">工程动作</span>
+      大批量清理优先使用 <strong>TTL / 列族级过期</strong>，把删除窗口切成小批并错峰；用 <code>major_compact</code> 在业务低峰执行，而不是让系统在高峰期自行触发；监控 <code>storefileCount</code>、<code>compactionQueueSize</code>、<code>blockedFlushes</code> 与 compaction 临时空间，先把“墓碑堆积”变成可观测指标。
+    </div>
+  </div>
+</section>
+
+<section class="section" id="hfile">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="section-no">03 / SSTABLE</div>
+      <div>
+        <span class="en">Anatomy of an immutable file</span>
+        <h2>HFile 内部：有序数据块、稀疏索引与 Bloom 过滤器</h2>
+        <p>磁盘上的 SSTable/HFile 是一个自描述、不可变的有序文件。它把“如何快速定位”做成了空间换时间：数据块 + 块内二分，稀疏索引 + 块级二分，Bloom + 概率性跳读。</p>
+      </div>
+    </div>
+
+    <div class="diagram" role="img" aria-label="HFile 内部结构：Data Block、Bloom Filter Block、Index Block 与 Footer">
+      <svg viewBox="0 0 1080 380" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arrH" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#38bdf8"/></marker>
+          <marker id="arrH2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#f08c42"/></marker>
+        </defs>
+        <text x="28" y="27" class="dg-mono" font-size="10" letter-spacing="1.4" fill="#38bdf8">HFILE / SSTABLE · IMMUTABLE ON DISK</text>
+        <text x="28" y="44" class="dg-sub" font-size="8.5">keys are sorted by (row, column family, qualifier, timestamp desc)</text>
+
+        <rect x="28" y="68" width="470" height="102" rx="7" class="dg-box-cyan"/>
+        <text x="46" y="88" class="dg-cyan" font-size="9">DATA BLOCK 0 · 64 KB</text>
+        <rect x="46" y="98" width="126" height="20" rx="3" fill="rgba(56,189,248,.07)" stroke="rgba(56,189,248,.16)"/>
+        <rect x="180" y="98" width="126" height="20" rx="3" fill="rgba(56,189,248,.07)" stroke="rgba(56,189,248,.16)"/>
+        <rect x="314" y="98" width="126" height="20" rx="3" fill="rgba(56,189,248,.07)" stroke="rgba(56,189,248,.16)"/>
+        <text x="109" y="112" text-anchor="middle" class="dg-sub" font-size="8">row A · q1 · ts</text>
+        <text x="243" y="112" text-anchor="middle" class="dg-sub" font-size="8">row B · q1 · ts</text>
+        <text x="377" y="112" text-anchor="middle" class="dg-sub" font-size="8">row C · q1 · ts</text>
+        <text x="46" y="139" class="dg-sub" font-size="8">prefix-compressed key/value entries · checksum per block</text>
+        <text x="46" y="154" class="dg-sub" font-size="8">compression (Snappy / ZSTD) applied per block</text>
+
+        <rect x="28" y="180" width="470" height="58" rx="7" class="dg-box-cyan"/>
+        <text x="46" y="200" class="dg-cyan" font-size="9">DATA BLOCK 1..N</text>
+        <text x="46" y="217" class="dg-sub" font-size="8">ordered blocks · 64 KB typical · each block is independently compressed</text>
+        <text x="46" y="230" class="dg-sub" font-size="8">a block read is the unit of cache and checksum verification</text>
+
+        <rect x="28" y="250" width="470" height="58" rx="7" class="dg-box-green"/>
+        <text x="46" y="270" class="dg-green" font-size="9">BLOOM FILTER BLOCK</text>
+        <text x="46" y="287" class="dg-sub" font-size="8">hash each row key into bit array · ROW / ROWCOL bloom</text>
+        <text x="46" y="300" class="dg-sub" font-size="8">"definitely absent" can skip the entire HFile</text>
+
+        <rect x="28" y="320" width="470" height="42" rx="7" class="dg-box"/>
+        <text x="46" y="338" class="dg-mono" font-size="9" fill="#c7d4e2">INDEX BLOCK · sparse index</text>
+        <text x="46" y="353" class="dg-sub" font-size="8">one index entry per data block — block key = last key in block</text>
+
+        <rect x="560" y="68" width="490" height="126" rx="7" class="dg-box"/>
+        <text x="580" y="89" class="dg-mono" font-size="9" fill="#c7d4e2">READ PATH · point lookup</text>
+        <rect x="580" y="103" width="136" height="30" rx="4" class="dg-box-cyan"/>
+        <text x="648" y="122" text-anchor="middle" class="dg-cyan" font-size="9">binary search index</text>
+        <line x1="716" y1="118" x2="748" y2="118" class="dg-arrow-cool" marker-end="url(#arrH)"/>
+        <rect x="751" y="103" width="116" height="30" rx="4" class="dg-box"/>
+        <text x="809" y="122" text-anchor="middle" class="dg-text" font-size="9">candidate block</text>
+        <line x1="867" y1="118" x2="899" y2="118" class="dg-arrow-cool" marker-end="url(#arrH)"/>
+        <rect x="902" y="103" width="128" height="30" rx="4" class="dg-box-green"/>
+        <text x="966" y="122" text-anchor="middle" class="dg-green" font-size="9">block cache / disk</text>
+        <text x="580" y="153" class="dg-sub" font-size="8.5">1) compare target with sparse index entry</text>
+        <text x="580" y="168" class="dg-sub" font-size="8.5">2) read one block (maybe multi-level index) 3) binary search inside block</text>
+
+        <rect x="560" y="210" width="490" height="100" rx="7" class="dg-box-green"/>
+        <text x="580" y="231" class="dg-green" font-size="9">BLOOM · MATH</text>
+        <text x="580" y="252" class="dg-mono" font-size="11" fill="#d7e6f3">p ≈ (1 − e^(−kn/m))^k</text>
+        <text x="580" y="271" class="dg-sub" font-size="8.5">m bits · n keys · k hash functions · optimal k = (m/n) ln 2</text>
+        <text x="580" y="287" class="dg-sub" font-size="8.5">10 bits/key, k≈7: p≈0.8% → 99.2% of absent-key probes skipped</text>
+        <text x="580" y="301" class="dg-sub" font-size="8.5">Bloom answers "maybe" or "no"; it never answers "yes, definitely".</text>
+
+        <rect x="560" y="320" width="490" height="42" rx="7" class="dg-box"/>
+        <text x="580" y="338" class="dg-mono" font-size="9" fill="#c7d4e2">FOOTER / TRAILER</text>
+        <text x="580" y="353" class="dg-sub" font-size="8">magic · version · offsets of index / bloom / meta · load-on-open metadata</text>
+      </svg>
+      <div class="figcap"><span><b>图 3</b> · HFile 是“数据块 + 过滤器 + 索引 + 页脚”的组合。块是 I/O、压缩、校验和缓存的基本单位；索引与 Bloom 让一次点查通常只碰极少数块。</span><span class="mono">block → filter → index → cache</span></div>
+    <p class="note-line">块大小是读写粒度的关键旋钮：RocksDB/LevelDB 常见 data block 约 4 KB，HBase HFile 默认 block 约 64 KB；更大的块提升顺序扫描与压缩率，但会放大单次读的无效 I/O 和缓存占用。</p>
+    </div>
+
+    <div class="two-col">
+      <div>
+        <h3>读路径：一次 Get 到底碰了哪些文件？</h3>
+        <ol class="list cyan">
+          <li><strong>Region 路由：</strong>客户端先读 ZooKeeper 拿 <code>hbase:meta</code> 位置，再从 meta 查目标 RowKey 所在的 RegionServer，缓存路由。</li>
+          <li><strong>MemTable：</strong>先查 Active MemTable，再查 Immutable MemTable；按 MVCC 可见性与最新 SequenceId 选择版本。</li>
+          <li><strong>BlockCache：</strong>索引块、Bloom 块、数据块都可能被缓存。缓存命中时不需要真正读盘。</li>
+          <li><strong>L0：</strong>文件区间可能重叠，必须按从新到旧逐个探测；Bloom 可以提前跳过明确不包含该 key 的文件。</li>
+          <li><strong>L1..Ln：</strong>层内 key 区间互斥，每层最多只需要二分定位一个文件；Bloom 继续过滤。</li>
+          <li><strong>归并：</strong>找到候选版本后，按版本号/墓碑合并，返回对当前读快照可见的最新值。</li>
+        </ol>
+      </div>
+      <div>
+        <div class="card tint-cyan">
+          <div class="card-kicker">读放大账本 · 一次点查</div>
+          <div class="kv"><span>MemTable + Immutable</span><b>0 次磁盘 I/O</b></div>
+          <div class="kv"><span>L0（6 个重叠文件）</span><b>最坏 6 次文件探测</b></div>
+          <div class="kv"><span>L1..L4（区间互斥）</span><b>每层 1 个候选文件</b></div>
+          <div class="kv"><span>无 Bloom 的最坏文件探测</span><b>约 10 次</b></div>
+          <div class="kv"><span>1% 假阳性下的期望探测</span><b>约 1.1 次 + 1 次真实读</b></div>
+          <p class="note-line">Bloom 的收益取决于“不存在”的查询比例、过滤器是否常驻缓存，以及 SSTable 数量。它不是免费的：过滤器本身也占空间，也可能被读入缓存。</p>
+        </div>
+        <div class="callout green">
+          <span class="label">设计要点</span>
+          点查多、Key 空间大且查询经常 miss 的场景，<strong>ROW Bloom</strong> 的收益最大；如果查询总是命中，Bloom 更多是在为错误路径兜底。列族/列限定符很多时，<code>ROWCOL</code> Bloom 更精确，但占用更大。
+        </div>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Bloom bits/key</th><th>最优哈希数 k</th><th>假阳性率（理论）</th><th>无效探测拦截率</th><th>经验</th></tr></thead>
+        <tbody>
+          <tr><td class="num">6</td><td class="num">4</td><td class="num">≈ 5.6%</td><td class="num">≈ 94.4%</td><td>空间敏感，可接受更多误判</td></tr>
+          <tr><td class="num">10</td><td class="num">7</td><td class="num">≈ 0.8%</td><td class="num">≈ 99.2%</td><td>常用甜点，HBase 默认量级</td></tr>
+          <tr><td class="num">12</td><td class="num">8</td><td class="num">≈ 0.3%</td><td class="num">≈ 99.7%</td><td>读多写少、文件多时值得</td></tr>
+          <tr><td class="num">16</td><td class="num">11</td><td class="num">≈ 0.04%</td><td class="num">≈ 99.96%</td><td>过滤器内存和 CPU 成本上升</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+<section class="section" id="compaction">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="section-no">04 / COMPACTION</div>
+      <div>
+        <span class="en">Three amplifications, one bill</span>
+        <h2>Compaction：把写放大变成可调度的后台账单</h2>
+        <p>LSM 的写入从来没有“免费”过。WAL、Flush、Compaction 都会重复搬运字节；读路径要合并多个 run；旧版本和墓碑占着空间。工程上真正要做的，是在 WA、RA、SA 之间选一个适合业务的平衡点。</p>
+      </div>
+    </div>
+
+    <div class="three-col">
+      <div class="card tint-copper">
+        <div class="card-kicker">Write Amplification</div>
+        <div class="big-mono copper" style="font-size:29px;line-height:1.1">WA</div>
+        <p class="small muted" style="margin-top:8px">写入磁盘的总字节数 ÷ 用户逻辑写入字节数。WAL、Flush、每次 Compaction 重写都计入。</p>
+        <div class="formula" style="font-size:11px;margin-bottom:0">WA = physical_bytes_written<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/ logical_bytes_ingested</div>
+      </div>
+      <div class="card tint-cyan">
+        <div class="card-kicker">Read Amplification</div>
+        <div class="big-mono cyan" style="font-size:29px;line-height:1.1">RA</div>
+        <p class="small muted" style="margin-top:8px">一次逻辑读取需要探测的文件/块数量，或读取字节数 ÷ 返回字节数。Bloom 与 BlockCache 直接决定它。</p>
+        <div class="formula" style="font-size:11px;margin-bottom:0">RA = storage_reads<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/ logical_read</div>
+      </div>
+      <div class="card tint-green">
+        <div class="card-kicker">Space Amplification</div>
+        <div class="big-mono green" style="font-size:29px;line-height:1.1">SA</div>
+        <p class="small muted" style="margin-top:8px">物理占用 ÷ 当前有效逻辑数据。旧版本、墓碑、未合并的 run、临时输出都在推高它。</p>
+        <div class="formula" style="font-size:11px;margin-bottom:0">SA = physical_bytes<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/ live_logical_bytes</div>
+      </div>
+    </div>
+
+    <div class="diagram" role="img" aria-label="Size-Tiered 与 Leveled Compaction 结构对比示意图">
+      <svg viewBox="0 0 1080 400" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arrS" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#f08c42"/></marker>
+          <marker id="arrL" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#38bdf8"/></marker>
+        </defs>
+        <line x1="540" y1="20" x2="540" y2="372" stroke="rgba(226,232,240,.09)"/>
+        <text x="28" y="30" class="dg-mono" font-size="10" letter-spacing="1.5" fill="#f08c42">SIZE-TIERED · STCS</text>
+        <text x="28" y="47" class="dg-sub" font-size="8.5">把大小相近的 run 合成更大的 run；HBase 经典风格</text>
+        <text x="570" y="30" class="dg-mono" font-size="10" letter-spacing="1.5" fill="#38bdf8">LEVELED · LCS</text>
+        <text x="570" y="47" class="dg-sub" font-size="8.5">L1+ 层内 key 区间互斥，层容量按 T 倍增长</text>
+
+        <g>
+          <rect x="28" y="70" width="72" height="26" rx="4" class="dg-box-copper"/><text x="64" y="87" text-anchor="middle" class="dg-copper" font-size="8">run 1</text>
+          <rect x="108" y="70" width="72" height="26" rx="4" class="dg-box-copper"/><text x="144" y="87" text-anchor="middle" class="dg-copper" font-size="8">run 2</text>
+          <rect x="188" y="70" width="72" height="26" rx="4" class="dg-box-copper"/><text x="224" y="87" text-anchor="middle" class="dg-copper" font-size="8">run 3</text>
+          <rect x="268" y="70" width="72" height="26" rx="4" class="dg-box-copper"/><text x="304" y="87" text-anchor="middle" class="dg-copper" font-size="8">run 4</text>
+          <text x="28" y="57" class="dg-sub" font-size="8">each run ≈ 100 MB</text>
+          <line x1="352" y1="83" x2="403" y2="83" class="dg-arrow-hot" marker-end="url(#arrS)"/>
+          <rect x="406" y="63" width="110" height="40" rx="5" class="dg-box-green"/>
+          <text x="461" y="80" text-anchor="middle" class="dg-green" font-size="9">400 MB run</text>
+          <text x="461" y="94" text-anchor="middle" class="dg-sub" font-size="8">tier 2</text>
+          <rect x="28" y="118" width="72" height="31" rx="4" class="dg-box"/><text x="64" y="137" text-anchor="middle" class="dg-sub" font-size="8">400 MB</text>
+          <rect x="108" y="118" width="72" height="31" rx="4" class="dg-box"/><text x="144" y="137" text-anchor="middle" class="dg-sub" font-size="8">400 MB</text>
+          <rect x="188" y="118" width="72" height="31" rx="4" class="dg-box"/><text x="224" y="137" text-anchor="middle" class="dg-sub" font-size="8">400 MB</text>
+          <rect x="268" y="118" width="72" height="31" rx="4" class="dg-box"/><text x="304" y="137" text-anchor="middle" class="dg-sub" font-size="8">400 MB</text>
+          <line x1="352" y1="133" x2="403" y2="133" class="dg-arrow-hot" marker-end="url(#arrS)"/>
+          <rect x="406" y="112" width="110" height="44" rx="5" class="dg-box-green"/>
+          <text x="461" y="130" text-anchor="middle" class="dg-green" font-size="9">1.6 GB run</text>
+          <text x="461" y="144" text-anchor="middle" class="dg-sub" font-size="8">tier 3</text>
+          <text x="28" y="178" class="dg-text" font-size="9.5">峰值空间：输入 4 份 + 输出 1 份 ≈ 2× 稳态数据</text>
+          <text x="28" y="195" class="dg-sub" font-size="8.5">点查：可能检查每一层的多个 run；Bloom 越重要</text>
+          <text x="28" y="211" class="dg-sub" font-size="8.5">优势：写放大低、顺序合并大块；适合写密集与冷数据</text>
+          <text x="28" y="227" class="dg-sub" font-size="8.5">风险：空间峰值高、run 多时读放大与扫描成本上升</text>
+        </g>
+
+        <g>
+          <rect x="570" y="64" width="92" height="26" rx="4" class="dg-box-copper"/><text x="616" y="81" text-anchor="middle" class="dg-copper" font-size="8">L0 files</text>
+          <rect x="670" y="64" width="92" height="26" rx="4" class="dg-box-copper"/><text x="716" y="81" text-anchor="middle" class="dg-copper" font-size="8">L0 files</text>
+          <rect x="770" y="64" width="92" height="26" rx="4" class="dg-box-copper"/><text x="816" y="81" text-anchor="middle" class="dg-copper" font-size="8">L0 files</text>
+          <line x1="856" y1="77" x2="888" y2="100" class="dg-arrow-cool" marker-end="url(#arrL)"/>
+          <rect x="570" y="112" width="292" height="32" rx="4" class="dg-box-cyan"/>
+          <text x="716" y="132" text-anchor="middle" class="dg-cyan" font-size="9">L1 · overlap-free · capacity 1×</text>
+          <line x1="862" y1="128" x2="890" y2="154" class="dg-arrow-cool" marker-end="url(#arrL)"/>
+          <rect x="570" y="168" width="292" height="34" rx="4" class="dg-box-cyan"/>
+          <text x="716" y="189" text-anchor="middle" class="dg-cyan" font-size="9">L2 · capacity T×</text>
+          <line x1="862" y1="185" x2="890" y2="212" class="dg-arrow-cool" marker-end="url(#arrL)"/>
+          <rect x="570" y="226" width="292" height="34" rx="4" class="dg-box-cyan"/>
+          <text x="716" y="247" text-anchor="middle" class="dg-cyan" font-size="9">L3 · capacity T² ×</text>
+          <line x1="862" y1="243" x2="890" y2="270" class="dg-arrow-cool" marker-end="url(#arrL)"/>
+          <rect x="570" y="284" width="292" height="34" rx="4" class="dg-box-cyan"/>
+          <text x="716" y="305" text-anchor="middle" class="dg-cyan" font-size="9">L4 · capacity T³ ×</text>
+          <text x="884" y="140" class="dg-sub" font-size="8">T = 10</text>
+          <text x="570" y="344" class="dg-text" font-size="9.5">点查：L0 逐文件 + 每层 1 个文件 → RA 低</text>
+          <text x="570" y="360" class="dg-sub" font-size="8.5">空间：稳态 ≈ 1 + 1/(T−1) ≈ 1.11×（T=10，忽略 L0）</text>
+          <text x="570" y="376" class="dg-sub" font-size="8.5">代价：每次数据下沉都可能重写一层 → WA 高，通常 10–30×</text>
+        </g>
+      </svg>
+      <div class="figcap"><span><b>图 4</b> · STCS 像“俄罗斯方块按大小合并”，写少但 run 多；LCS 像“分层文件柜”，读快、空间稳，但每一层下沉都要重写。</span><span class="mono">write-friendly ↔ read-friendly</span></div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>指标（简化模型）</th><th>Size-Tiered / STCS</th><th>Leveled / LCS</th><th>直觉</th></tr></thead>
+        <tbody>
+          <tr><td><strong>层/run 结构</strong></td><td>大小相近的 run 合并，层数少</td><td>L0 之后每层区间互斥、容量 ×T</td><td>STCS 以 run 为单位，LCS 以层为单位</td></tr>
+          <tr><td><strong>写放大 WA</strong></td><td class="num green">低（约 1×–4×）</td><td class="num red">高（约 10×–30×）</td><td>LCS 数据可能被反复下沉</td></tr>
+          <tr><td><strong>读放大 RA</strong></td><td class="num red">高；run 越多越差</td><td class="num green">低；每层最多一个文件</td><td>Bloom 对两者都关键，但 LCS 更可预测</td></tr>
+          <tr><td><strong>空间放大 SA</strong></td><td class="num red">平均约 1.5×，峰值约 2×</td><td class="num green">≈ 1 + 1/(T−1)；T=10 时 ≈1.11×</td><td>STCS 需要暂存“输入 + 输出”</td></tr>
+          <tr><td><strong>临时空间峰值</strong></td><td>约 2× 数据量</td><td>约 1.1×–1.2×，取决于层大小</td><td>盘容量规划必须把峰值算进去</td></tr>
+          <tr><td><strong>适用负载</strong></td><td>写密集、冷数据、可接受扫描抖动</td><td>读密集、点查多、空间敏感</td><td>没有绝对赢家，只有成本搬家</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="two-col" style="margin-top:22px">
+      <div class="card">
+        <div class="card-kicker">Formula · Leveled</div>
+        <div class="formula">
+          层容量：L<sub>i</sub> ≈ M · T<sup>i−1</sup><br>
+          空间放大：SA ≈ <b>1 + 1/(T−1)</b><br>
+          写放大：WA ≈ <b>T × (层数 − 1)</b> <span class="op">（上界近似）</span><br>
+          点查：<b>O(L0 files) + O(levels)</b>，Bloom 再过滤
+        </div>
+        <p class="note-line">T=10 时，SA 下限约 1.11×；但 WA 可达数十倍。真实系统会通过动态 leveling、分层压缩、blob 分离、压缩算法和更激进的缓存把数字拉回可接受范围。</p>
+      </div>
+      <div class="card">
+        <div class="card-kicker">Formula · Size-Tiered</div>
+        <div class="formula">
+          合并因子：F（常取 4）<br>
+          层数：L ≈ log<sub>F</sub>(N / M)<br>
+          写放大：WA ≈ <b>L</b> <span class="op">（每层重写一次）</span><br>
+          峰值空间：<b>≈ 2×</b> 稳态数据<br>
+          读放大：<b>≈ F × L</b> 个 run 的探测
+        </div>
+        <p class="note-line">STCS 的合并 IO 非常“整块”，适合顺序带宽高的存储；但 run 数量上升后，点查必须依赖 Bloom 与 BlockCache，否则延迟会明显抖动。</p>
+      </div>
+    </div>
+
+    <div class="card tint-red" style="margin-top:18px">
+      <div class="card-kicker">Write Stall · 前台被后台追上时</div>
+      <div class="stall-grid">
+        <div>
+          <h3 style="color:#ffb4bf">P99 毛刺的常见根因不是“磁盘满了”，而是 Compaction 追不上</h3>
+          <p class="small">写入速度超过 Flush/Compaction 消化速度时，L0 文件数或待压缩字节数持续上涨。系统为了保护读延迟与内存，会先<strong>减速</strong>，再<strong>停写</strong>。在 HBase 中表现为 <code>blockingStoreFiles</code>、<code>blockedFlushes</code>；在 RocksDB 中表现为 <code>level0_slowdown_writes_trigger</code> 与 <code>level0_stop_writes_trigger</code>。</p>
+          <div class="formula" style="font-size:11px">
+            HBase 默认量级：blockingStoreFiles ≈ <b>16</b>，blockingWaitTime ≈ <b>90s</b><br>
+            RocksDB 常见起点：L0 slowdown ≈ <b>20</b>，stop ≈ <b>36</b><br>
+            软/硬 pending compaction bytes：<b>64 GB / 256 GB</b>
+          </div>
+        </div>
+        <div>
+          <svg viewBox="0 0 360 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="L0 文件数增长触发减速和停写的仪表">
+            <rect x="14" y="18" width="332" height="64" rx="7" fill="rgba(56,189,248,.05)" stroke="rgba(56,189,248,.18)"/>
+            <text x="28" y="39" class="dg-mono" font-size="8.5" fill="#38bdf8">HEALTHY</text>
+            <text x="28" y="57" class="dg-sub" font-size="8">L0 &lt; slowdown trigger · full speed</text>
+            <text x="28" y="71" class="dg-sub" font-size="8">compaction debt stays bounded</text>
+            <rect x="14" y="90" width="332" height="38" rx="7" fill="rgba(240,140,66,.055)" stroke="rgba(240,140,66,.22)"/>
+            <text x="28" y="108" class="dg-mono" font-size="8.5" fill="#f08c42">SLOWDOWN</text>
+            <text x="28" y="122" class="dg-sub" font-size="8">inject delay / rate limit · P99 开始抬升</text>
+            <rect x="14" y="136" width="332" height="38" rx="7" fill="rgba(244,63,94,.07)" stroke="rgba(244,63,94,.28)"/>
+            <text x="28" y="154" class="dg-mono" font-size="8.5" fill="#f43f5e">STOP / BLOCK</text>
+            <text x="28" y="168" class="dg-sub" font-size="8">writes park until flush/compaction drains</text>
+            <path d="M16 82 344 82" stroke="rgba(226,232,240,.09)"/>
+            <path d="M293 34 293 122" stroke="#f08c42" stroke-width="1.2" stroke-dasharray="3 4"/>
+            <path d="M328 34 328 170" stroke="#f43f5e" stroke-width="1.2" stroke-dasharray="3 4"/>
+            <text x="293" y="30" text-anchor="middle" class="dg-sub" font-size="7">soft</text>
+            <text x="328" y="30" text-anchor="middle" class="dg-sub" font-size="7">hard</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+    <p class="note-line">诊断顺序：先确认是“写入真的超载”还是“Compaction 被限流/卡住”；再看磁盘 IOPS、CPU、压缩队列、Region 分布与热点；最后才考虑截流或扩容。单纯把 stop trigger 调大，通常只是把故障推迟到下一次。</p>
+  </div>
+</section>
+
+<section class="section" id="hbase">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="section-no">05 / HBASE</div>
+      <div>
+        <span class="en">Distributed sorted map</span>
+        <h2>HBase：把 LSM 做成一张可水平扩展的稀疏宽表</h2>
+        <p>HBase 的数据模型可以压缩成一句：<strong>按 RowKey 全局有序、按 Column Family 分 Store、按 Timestamp 保留多版本</strong>。它的分布式复杂度，几乎都来自“如何把有序键空间切成 Region，并在机器故障后继续接客”。</p>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="card tint-copper">
+        <div class="card-kicker">Logical model</div>
+        <div class="formula" style="font-size:13px;margin-top:0">
+(rowkey, columnFamily:qualifier, timestamp)<br>
+&nbsp;&nbsp;→ value <span class="op">(cell，多版本)</span>
+        </div>
+        <p class="small">同一张表可以有不同的列，空 cell 不占存储；RowKey 按字节字典序排序，同一 RowKey 对应多行逻辑 cell。它更像“无限稀疏的嵌套有序 Map”，而不是传统二维表。</p>
+        <div class="formula" style="font-size:11px">
+row = <b>user:1001</b><br>
+info:name → Bob @ ts=205<br>
+info:age&nbsp; → 31&nbsp; @ ts=180<br>
+<span class="op">profile:city 不存在 → 不占字节</span>
+        </div>
+      </div>
+      <div class="card tint-cyan">
+        <div class="card-kicker">为什么 CF 最好控制在 2–3 个</div>
+        <p class="small">每个 Column Family 在 Region 内对应一个 Store（MemStore + HFile 集合）。CF 越多：</p>
+        <ul class="list cyan small" style="margin-bottom:0">
+          <li>每个 Region 的 MemStore 数量与内存开销成倍增加，Flush 更频繁、更碎片化；</li>
+          <li>同一行的不同 CF 会被拆到不同 Store，点查需要跨多个 MemStore/HFile 合并；</li>
+          <li>Compaction 与 Bloom 过滤器按 CF 独立维护，文件数和读放大上升；</li>
+          <li>不同访问模式应拆表，而不是把表拆成一堆“列族”；</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="diagram" role="img" aria-label="HBase 架构：Client、ZooKeeper、HMaster、RegionServer、HDFS 的关系">
+      <svg viewBox="0 0 1080 436" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arrA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#728396"/></marker>
+          <marker id="arrAz" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#f08c42"/></marker>
+          <marker id="arrAc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#38bdf8"/></marker>
+        </defs>
+        <text x="28" y="26" class="dg-mono" font-size="10" letter-spacing="1.4" fill="#9fb0c2">HBASE CLUSTER · CONTROL PLANE VS DATA PLANE</text>
+
+        <rect x="28" y="52" width="138" height="62" rx="7" class="dg-box-cyan"/>
+        <text x="97" y="75" text-anchor="middle" class="dg-cyan" font-size="10">Client</text>
+        <text x="97" y="91" text-anchor="middle" class="dg-sub" font-size="8">route cache · retries</text>
+        <text x="97" y="104" text-anchor="middle" class="dg-sub" font-size="8">Get / Scan / Put</text>
+        <line x1="97" y1="114" x2="97" y2="148" class="dg-arrow-cool" marker-end="url(#arrAc)"/>
+
+        <rect x="28" y="151" width="138" height="64" rx="7" class="dg-box-copper"/>
+        <text x="97" y="173" text-anchor="middle" class="dg-copper" font-size="10">ZooKeeper</text>
+        <text x="97" y="188" text-anchor="middle" class="dg-sub" font-size="8">hbase:meta 位置</text>
+        <text x="97" y="201" text-anchor="middle" class="dg-sub" font-size="8">master / RS 存活</text>
+
+        <rect x="28" y="250" width="138" height="62" rx="7" class="dg-box"/>
+        <text x="97" y="272" text-anchor="middle" class="dg-text" font-size="10">Client → meta</text>
+        <text x="97" y="288" text-anchor="middle" class="dg-sub" font-size="8">查 RegionServer</text>
+        <text x="97" y="301" text-anchor="middle" class="dg-sub" font-size="8">缓存 (table, range)</text>
+        <line x1="166" y1="281" x2="258" y2="281" class="dg-arrow" marker-end="url(#arrA)"/>
+
+        <rect x="261" y="250" width="226" height="128" rx="8" class="dg-box-green"/>
+        <text x="374" y="272" text-anchor="middle" class="dg-green" font-size="10">HMaster · control plane</text>
+        <text x="374" y="290" text-anchor="middle" class="dg-sub" font-size="8">DDL · region assignment · balance</text>
+        <text x="374" y="305" text-anchor="middle" class="dg-sub" font-size="8">split / merge 协调 · schema</text>
+        <text x="374" y="320" text-anchor="middle" class="dg-sub" font-size="8">故障恢复 / WAL split 协调</text>
+        <text x="374" y="340" text-anchor="middle" class="dg-sub" font-size="8">不承载业务数据读写</text>
+        <text x="374" y="360" text-anchor="middle" class="dg-sub" font-size="8">Active / Backup</text>
+
+        <rect x="28" y="398" width="138" height="22" rx="4" fill="rgba(255,255,255,.02)" stroke="rgba(226,232,240,.08)"/>
+        <text x="97" y="413" text-anchor="middle" class="dg-sub" font-size="8">control plane ↑</text>
+
+        <rect x="540" y="52" width="504" height="360" rx="10" fill="rgba(56,189,248,.018)" stroke="rgba(56,189,248,.18)"/>
+        <text x="560" y="75" class="dg-mono" font-size="9.5" fill="#38bdf8">REGIONSERVER · DATA PLANE</text>
+        <text x="560" y="91" class="dg-sub" font-size="8">一台 RS 承载多个 Region；WAL 由整台 RS 共享</text>
+
+        <rect x="558" y="108" width="172" height="130" rx="6" class="dg-box"/>
+        <text x="574" y="127" class="dg-cyan" font-size="8.5">WAL (append-only)</text>
+        <rect x="574" y="138" width="140" height="17" rx="2" fill="rgba(240,140,66,.1)" stroke="rgba(240,140,66,.2)"/>
+        <text x="644" y="150" text-anchor="middle" class="dg-sub" font-size="7.5">region A edit</text>
+        <rect x="574" y="159" width="140" height="17" rx="2" fill="rgba(240,140,66,.1)" stroke="rgba(240,140,66,.2)"/>
+        <text x="644" y="171" text-anchor="middle" class="dg-sub" font-size="7.5">region B edit</text>
+        <rect x="574" y="180" width="140" height="17" rx="2" fill="rgba(240,140,66,.1)" stroke="rgba(240,140,66,.2)"/>
+        <text x="644" y="192" text-anchor="middle" class="dg-sub" font-size="7.5">region A edit</text>
+        <text x="574" y="216" class="dg-sub" font-size="7.5">group commit · sync 可配</text>
+        <text x="574" y="229" class="dg-sub" font-size="7.5">故障后 replay / split</text>
+
+        <rect x="746" y="108" width="280" height="130" rx="6" class="dg-box-cyan"/>
+        <text x="762" y="127" class="dg-cyan" font-size="8.5">Region A</text>
+        <rect x="762" y="138" width="120" height="28" rx="3" class="dg-box-copper"/>
+        <text x="822" y="156" text-anchor="middle" class="dg-copper" font-size="7.5">MemStore · active</text>
+        <rect x="890" y="138" width="118" height="28" rx="3" class="dg-box"/>
+        <text x="949" y="156" text-anchor="middle" class="dg-sub" font-size="7.5">Immutable</text>
+        <rect x="762" y="176" width="246" height="24" rx="3" class="dg-box-green"/>
+        <text x="885" y="192" text-anchor="middle" class="dg-green" font-size="7.5">HFile / L0..Ln on HDFS</text>
+        <text x="762" y="218" class="dg-sub" font-size="7.5">BlockCache（读缓存，RS 级共享）</text>
+        <text x="762" y="231" class="dg-sub" font-size="7.5">每个 CF 一套 Store；多 Region 共享 WAL 与缓存</text>
+
+        <rect x="558" y="252" width="468" height="56" rx="6" class="dg-box-green"/>
+        <text x="574" y="272" class="dg-text" font-size="9">Region B · Region C · …</text>
+        <text x="574" y="289" text-anchor="start" class="dg-sub" font-size="8">每个 Region 负责一段连续 RowKey 区间；Region 是分裂与迁移的单位</text>
+        <text x="574" y="302" class="dg-sub" font-size="8">RS 宕机：Master 重新分配 Region，HDFS 数据仍在，回放 WAL 补齐内存写入</text>
+
+        <rect x="558" y="324" width="468" height="70" rx="6" class="dg-box"/>
+        <text x="574" y="344" class="dg-mono" font-size="8.5" fill="#c7d4e2">HDFS · durable storage layer</text>
+        <rect x="574" y="352" width="126" height="28" rx="3" class="dg-box"/>
+        <rect x="710" y="352" width="126" height="28" rx="3" class="dg-box"/>
+        <rect x="846" y="352" width="126" height="28" rx="3" class="dg-box"/>
+        <text x="637" y="370" text-anchor="middle" class="dg-sub" font-size="7.5">DataNode</text>
+        <text x="773" y="370" text-anchor="middle" class="dg-sub" font-size="7.5">DataNode</text>
+        <text x="909" y="370" text-anchor="middle" class="dg-sub" font-size="7.5">DataNode</text>
+        <text x="574" y="394" class="dg-sub" font-size="7.5">HFile block + WAL 复制；RS 无需在本地持久化整份数据</text>
+        <line x1="828" y1="238" x2="828" y2="321" class="dg-arrow" marker-end="url(#arrA)"/>
+        <text x="836" y="278" class="dg-sub" font-size="7">HDFS I/O</text>
+      </svg>
+      <div class="figcap"><span><b>图 5</b> · 控制面与数据面分离：Master 管 Region 的“户口”，RegionServer 管读写与本地缓存，HDFS 管数据复制与持久化，ZooKeeper 管元数据入口与存活。</span><span class="mono">meta → region → store → hfile</span></div>
+    </div>
+
+    <div class="three-col">
+      <div class="card">
+        <div class="card-kicker">Route layer 1</div>
+        <h4>ZooKeeper 找 meta</h4>
+        <p class="small">客户端从 ZooKeeper 获取 <code>hbase:meta</code> 所在 RS，避免每次请求都问 Master。ZK 还保存集群状态与 RS 租约。</p>
+      </div>
+      <div class="card">
+        <div class="card-kicker">Route layer 2</div>
+        <h4>meta 表定位 Region</h4>
+        <p class="small"><code>hbase:meta</code> 的 RowKey 形如 <code>table,startRow,regionId</code>。按目标 RowKey 的前缀查找，找到负责该区间的 RegionServer。</p>
+      </div>
+      <div class="card">
+        <div class="card-kicker">Route layer 3</div>
+        <h4>Region 内查 Store</h4>
+        <p class="small">到达 RS 后，按 RowKey 进入 Region，再按 Column Family 进入 Store；之后才是 MemStore/HFile/Bloom/BlockCache 的读路径。</p>
+      </div>
+    </div>
+
+    <div class="two-col" style="margin-top:18px">
+      <div>
+        <h3>Region Split：有序键空间的分区单位</h3>
+        <p class="small">Region 覆盖一段连续的 RowKey 区间。数据增长到阈值（<code>hbase.hregion.max.filesize</code> 等策略）后，Region 在某个 RowKey 处分裂成两个子 Region；Master 再把它们分配到 RS。分裂本身是元数据与文件引用操作，真正的数据重写由 Compaction 完成。</p>
+        <ul class="list small">
+          <li><strong>预分区：</strong>建表时按业务键空间切好 Region，避免“先挤在一个 Region，再连续分裂”。</li>
+          <li><strong>分裂热点：</strong>如果所有写入都落在同一个 Region，分裂只会把一个热点变成短暂的两个热点，RowKey 设计才是根因。</li>
+          <li><strong>Region 过多：</strong>Master 管理成本、WAL 回放、内存与 RPC 开销都会上升，预分区不是越多越好。</li>
+        </ul>
+      </div>
+      <div class="card tint-green">
+        <div class="card-kicker">Storage-compute view</div>
+        <h3 style="font-size:15px">RS 挂了，为什么通常不用“拷全量数据”？</h3>
+        <p class="small">HBase 的数据块和 WAL 写在 HDFS 上，由 DataNode 复制。RegionServer 更像“有本地缓存的计算节点”：MemStore/BlockCache 在本地，持久数据在 HDFS。RS 故障后，Master 重新分配 Region；新的 RS 从 HDFS 打开 HFile，并回放属于这些 Region 的 WAL 片段，补齐尚未 Flush 的写入。</p>
+        <div class="kv"><span>持久化</span><b>HDFS 多副本</b></div>
+        <div class="kv"><span>故障恢复</span><b>Region 重分配 + WAL 回放</b></div>
+        <div class="kv"><span>本地状态</span><b>BlockCache / MemStore（可丢/可重建）</b></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="rowkey">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="section-no">06 / ROWKEY</div>
+      <div>
+        <span class="en">Design the key, not the cluster</span>
+        <h2>RowKey 设计：决定 HBase 是并行引擎还是单点瓶颈</h2>
+        <p>RowKey 按字节字典序排列，这既是范围扫描的礼物，也是热点问题的根源。单调递增的时间戳、带固定域名前缀的 URL，会把几乎所有写入压到最后一个或少数几个 Region。</p>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="card tint-red">
+        <div class="card-kicker">Hotspot · 症状</div>
+        <h3 style="font-size:15px">不是集群不够，而是“所有请求都在同一个 Region”</h3>
+        <p class="small">单 Region 只能由一个 RegionServer 服务；即使有 20 台 RS，写入仍会集中到一台机器的 WAL、MemStore 和 Compaction 上。表现是单机 CPU/IO 打满、其他机器空闲、P99 抬高、L0 文件堆积，最后触发 Write Stall。</p>
+        <div class="hotspot-key" id="hotspotKey">单调时间戳：<b>20261202T235959_0001</b><br>原始 URL：<b>https://www.example.com/news/…</b></div>
+      </div>
+      <div class="card tint-green">
+        <div class="card-kicker">Pre-splitting · 先划好跑道</div>
+        <p class="small">建表时把键空间切成多个 Region，避免冷启动时所有流量挤在一个 Region。预分区边界要与 RowKey 的真实分布匹配；否则只是把“一个热点”切成“多个空区 + 一个热点”。</p>
+        <div class="formula" style="font-size:11px">
+create 't', {SPLITS =&gt; ['2','4','6','8','a','c','e']}<br>
+<span class="op"># 或 RegionSplitter 按 hex / 业务前缀切分</span>
+        </div>
+        <p class="note-line">Region 数量从吞吐、Region 大小、恢复时间共同反推；一般让单 Region 控制在数 GB 到十余 GB 量级，而不是盲目 1000 个分区。</p>
+      </div>
+    </div>
+
+    <h3 style="margin-top:30px">四种策略：打散写入 vs 保留扫描语义</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>策略</th><th>RowKey 形态示例</th><th>写入分布</th><th>范围扫描</th><th>代价</th></tr></thead>
+        <tbody>
+          <tr><td><strong>原始键</strong></td><td><code>20261202T235959_user1001</code><br><code>https://www.example.com/a</code></td><td class="red">极热：相同前缀集中</td><td class="green">时间/同站前缀扫描友好</td><td>单 Region 过载，扩容无效</td></tr>
+          <tr><td><strong>Salting 加盐</strong></td><td><code>0_20261202T235959</code><br><code>7_https://…</code></td><td class="green">良好：固定桶数分散</td><td class="red">需按所有盐值分别 Scan</td><td>查询要改写，范围语义被打散</td></tr>
+          <tr><td><strong>Hash 前缀</strong></td><td><code>a3f9_com.example.www/a</code></td><td class="green">高：哈希空间均匀</td><td class="red">通常只能点查</td><td>无法按原 key 顺序扫描，需二级索引</td></tr>
+          <tr><td><strong>域名反转 Reversing</strong></td><td><code>com.example.www/path</code></td><td class="green">跨站点较好</td><td class="green">同站点前缀 Scan 友好</td><td>单域名仍可能热；时间序丢失</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="two-col">
+      <div class="card tint-copper">
+        <div class="card-kicker">URL 去重表 · 一个自然的折中</div>
+        <p class="small">把 <code>https://www.example.com/news/a</code> 反转成 <code>com.example.www/news/a</code>：</p>
+        <div class="formula" style="font-size:11px;margin-bottom:10px">
+原始：https://www.example.com/news/a<br>
+反转：<b>com.example.www/news/a</b><br>
+同站扫描：prefix = com.example.www/
+        </div>
+        <p class="small">反转后，不同站点不会都以 <code>www.</code> / <code>https://</code> 开头，域名层级也变成可排序前缀；同一站点仍能用一个前缀做 Scan。若单一域名仍然过热，继续在反转键前加盐或哈希前缀，但要接受“跨盐值扫描”的代价。</p>
+        <div class="callout green">
+          <span class="label">关键决策</span>
+          点查优先：<strong>哈希/加盐</strong>；同站范围扫描优先：<strong>域名反转</strong>；时间序报表优先：<strong>时间分桶 + 业务键</strong>。不要试图用一个 RowKey 同时满足所有访问模式。<br><br>注意：同一个具体 RowKey 无论加什么前缀都只属于一个 Region。单行级超热点不能靠分区解决，只能拆列、缓存、预聚合或改写业务模型。
+        </div>
+      </div>
+      <div>
+        <div class="diagram" style="margin-top:0" role="img" aria-label="单调 RowKey 与加盐 RowKey 在多个 Region 上的分布对比">
+          <svg viewBox="0 0 520 270" xmlns="http://www.w3.org/2000/svg">
+            <text x="18" y="24" class="dg-mono" font-size="9" fill="#f43f5e" letter-spacing="1">MONOTONIC TS · HOT</text>
+            <g>
+              <rect x="18" y="42" width="58" height="37" rx="4" class="dg-box-red"/><text x="47" y="65" text-anchor="middle" class="dg-red" font-size="8">R0</text>
+              <rect x="84" y="42" width="58" height="37" rx="4" class="dg-box"/><text x="113" y="65" text-anchor="middle" class="dg-sub" font-size="8">R1</text>
+              <rect x="150" y="42" width="58" height="37" rx="4" class="dg-box"/><text x="179" y="65" text-anchor="middle" class="dg-sub" font-size="8">R2</text>
+              <rect x="216" y="42" width="58" height="37" rx="4" class="dg-box"/><text x="245" y="65" text-anchor="middle" class="dg-sub" font-size="8">R3</text>
+              <rect x="282" y="42" width="58" height="37" rx="4" class="dg-box"/><text x="311" y="65" text-anchor="middle" class="dg-sub" font-size="8">R4</text>
+              <rect x="348" y="42" width="58" height="37" rx="4" class="dg-box"/><text x="377" y="65" text-anchor="middle" class="dg-sub" font-size="8">R5</text>
+              <rect x="414" y="42" width="58" height="37" rx="4" class="dg-box"/><text x="443" y="65" text-anchor="middle" class="dg-sub" font-size="8">R6</text>
+              <rect x="480" y="42" width="24" height="37" rx="4" class="dg-box-red" opacity=".4"/>
+            </g>
+            <text x="18" y="101" class="dg-sub" font-size="8">all writes → first / last region · one RS saturated</text>
+            <text x="18" y="132" class="dg-mono" font-size="9" fill="#34d399" letter-spacing="1">SALTED / HASHED · BALANCED</text>
+            <g>
+              <rect x="18" y="150" width="58" height="37" rx="4" class="dg-box-green"/><text x="47" y="173" text-anchor="middle" class="dg-green" font-size="8">R0</text>
+              <rect x="84" y="150" width="58" height="37" rx="4" class="dg-box-green"/><text x="113" y="173" text-anchor="middle" class="dg-green" font-size="8">R1</text>
+              <rect x="150" y="150" width="58" height="37" rx="4" class="dg-box-green"/><text x="179" y="173" text-anchor="middle" class="dg-green" font-size="8">R2</text>
+              <rect x="216" y="150" width="58" height="37" rx="4" class="dg-box-green"/><text x="245" y="173" text-anchor="middle" class="dg-green" font-size="8">R3</text>
+              <rect x="282" y="150" width="58" height="37" rx="4" class="dg-box-green"/><text x="311" y="173" text-anchor="middle" class="dg-green" font-size="8">R4</text>
+              <rect x="348" y="150" width="58" height="37" rx="4" class="dg-box-green"/><text x="377" y="173" text-anchor="middle" class="dg-green" font-size="8">R5</text>
+              <rect x="414" y="150" width="58" height="37" rx="4" class="dg-box-green"/><text x="443" y="173" text-anchor="middle" class="dg-green" font-size="8">R6</text>
+              <rect x="480" y="150" width="24" height="37" rx="4" class="dg-box-green" opacity=".65"/>
+            </g>
+            <text x="18" y="209" class="dg-sub" font-size="8">uniform salt / hash prefix · parallelism recovered</text>
+            <path d="M18 232 504 232" stroke="rgba(226,232,240,.08)"/>
+            <text x="18" y="250" class="dg-text" font-size="8.5">Range scan is a design decision: salt preserves throughput,</text>
+            <text x="18" y="263" class="dg-sub" font-size="8">but scatter-gathers scans; reverse domain preserves site prefixes.</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout cyan">
+      <span class="label">与 Bloom / Scan 的关系</span>
+      Bloom 只能过滤“这个文件中是否可能有这个 RowKey”，不能加速前缀范围扫描；扫描的代价取决于 Region 数、每层文件数、版本数与墓碑。RowKey 设计决定数据是否均匀，Bloom 与缓存决定**均匀之后每次点查是否够快**，两者解决的是不同问题。
+    </div>
+  </div>
+</section>
+
+<section class="section" id="flink">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="section-no">07 / STATE</div>
+      <div>
+        <span class="en">Flink × RocksDB</span>
+        <h2>为什么 Flink 的超大规模状态选择了嵌入式 LSM-Tree</h2>
+        <p>流计算的状态不是缓存，而是“必须能 checkpoint、能恢复、能持续增长”的数据库。JVM 堆内的 HashMap 优雅但有限；RocksDB 把 LSM 的内核塞进 TaskManager，用本地盘和增量快照撑起 TB 级状态。</p>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="card tint-red">
+        <div class="card-kicker">HashMapStateBackend</div>
+        <h3 style="font-size:15px">快，但被 JVM 堆和 Full GC 锁死</h3>
+        <ul class="list red small">
+          <li>状态以 Java 对象存在堆内，对象头、指针、包装类型带来约 <strong>3–5× 内存膨胀</strong>；</li>
+          <li>大堆下 Full GC 可能停顿数秒到数十秒，直接表现为 Checkpoint 超时、反压和作业抖动；</li>
+          <li>状态上限受 TaskManager heap 限制，扩状态往往只能加内存或拆作业；</li>
+          <li>Checkpoint 需要把状态物化/上传，规模大时全量快照的时间和带宽成本高。</li>
+        </ul>
+        <p class="note-line">适合状态小（GB 级以内）、延迟极敏感、对象复用充分的场景。</p>
+      </div>
+      <div class="card tint-green">
+        <div class="card-kicker">EmbeddedRocksDBStateBackend</div>
+        <h3 style="font-size:15px">重，但把状态推向堆外与本地盘</h3>
+        <ul class="list green small">
+          <li>JNI 调用嵌入式 C++ RocksDB，状态存于<strong>堆外内存 + 本地 SSD</strong>，不进入 JVM 老年代；</li>
+          <li>LSM 的 L0/L1/…/Ln 分层、Bloom、BlockCache、Compaction 直接复用成熟存储内核；</li>
+          <li>单 TaskManager 可承载数百 GB 到 TB 级状态，容量由本地盘与内存共同决定；</li>
+          <li>Checkpoint 与 LSM 的不可变 SSTable 天然契合：<strong>增量上传新文件</strong>，而不是每次重传全量。</li>
+        </ul>
+        <p class="note-line">适合大状态、长窗口、宽表去重与 join；代价是序列化 CPU、本地盘 IOPS 与 Compaction 竞争。</p>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>维度</th><th>HashMapStateBackend</th><th>EmbeddedRocksDBStateBackend</th></tr></thead>
+        <tbody>
+          <tr><td><strong>状态位置</strong></td><td>JVM 堆内对象</td><td>堆外内存 + 本地磁盘（LSM）</td></tr>
+          <tr><td><strong>容量上限</strong></td><td>受 heap / GC 限制，通常 GB 级</td><td>受本地盘与内存限制，可达 TB 级</td></tr>
+          <tr><td><strong>访问延迟</strong></td><td>纳秒到微秒，对象访问极快</td><td>内存命中微秒；落盘时受 IOPS 影响</td></tr>
+          <tr><td><strong>GC 影响</strong></td><td>大堆 Full GC 风险高</td><td>状态主体不在堆，显著降低 GC 压力</td></tr>
+          <tr><td><strong>Checkpoint</strong></td><td>通常全量快照，规模大时慢</td><td>增量 SSTable 上传；大状态也能缩短快照窗口</td></tr>
+          <tr><td><strong>运维复杂度</strong></td><td>低</td><td>需要本地盘、RocksDB 调优、序列化与文件句柄管理</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="diagram" role="img" aria-label="Flink RocksDB 增量 checkpoint 只上传新 SSTable 的示意图">
+      <svg viewBox="0 0 1080 268" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arrF" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#34d399"/></marker>
+          <marker id="arrF2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#f08c42"/></marker>
+        </defs>
+        <text x="28" y="27" class="dg-mono" font-size="10" letter-spacing="1.3" fill="#34d399">INCREMENTAL CHECKPOINT · WHAT GETS UPLOADED</text>
+        <rect x="28" y="52" width="332" height="168" rx="8" fill="rgba(56,189,248,.025)" stroke="rgba(56,189,248,.2)"/>
+        <text x="46" y="73" class="dg-cyan" font-size="9">LOCAL ROCKSDB · checkpoint N</text>
+        <rect x="46" y="88" width="138" height="29" rx="4" class="dg-box-green"/><text x="115" y="107" text-anchor="middle" class="dg-green" font-size="8.5">L1 · 12 SST</text>
+        <rect x="192" y="88" width="150" height="29" rx="4" class="dg-box-green"/><text x="267" y="107" text-anchor="middle" class="dg-green" font-size="8.5">L2 · 120 SST</text>
+        <rect x="46" y="126" width="296" height="29" rx="4" class="dg-box"/><text x="194" y="145" text-anchor="middle" class="dg-sub" font-size="8.5">L3 · immutable SST · local SSD</text>
+        <rect x="46" y="164" width="296" height="36" rx="4" fill="rgba(240,140,66,.07)" stroke="rgba(240,140,66,.25)"/>
+        <text x="194" y="179" text-anchor="middle" class="dg-copper" font-size="8.5">new: 3 SSTables produced since N−1</text>
+        <text x="194" y="192" text-anchor="middle" class="dg-sub" font-size="8">only these need to be uploaded</text>
+        <text x="46" y="234" class="dg-sub" font-size="8.5">Checkpoint = manifest + referenced SSTable set</text>
+        <text x="46" y="248" class="dg-sub" font-size="8.5">旧文件由之前 checkpoint 引用，不重复上传</text>
+
+        <path d="M378 151 438 151" class="dg-arrow" marker-end="url(#arrF)" stroke="#34d399"/>
+        <text x="384" y="140" class="dg-sub" font-size="8">delta</text>
+
+        <rect x="456" y="52" width="284" height="168" rx="8" fill="rgba(52,211,153,.025)" stroke="rgba(52,211,153,.22)"/>
+        <text x="474" y="73" class="dg-green" font-size="9">REMOTE STORAGE · HDFS / S3</text>
+        <rect x="474" y="88" width="112" height="29" rx="4" class="dg-box-green"/><text x="530" y="107" text-anchor="middle" class="dg-green" font-size="8">L1 SST</text>
+        <rect x="598" y="88" width="122" height="29" rx="4" class="dg-box-green"/><text x="659" y="107" text-anchor="middle" class="dg-green" font-size="8">L2 SST</text>
+        <rect x="474" y="126" width="246" height="29" rx="4" class="dg-box-green"/><text x="597" y="145" text-anchor="middle" class="dg-green" font-size="8">checkpoint N−1 shared files</text>
+        <rect x="474" y="164" width="246" height="36" rx="4" class="dg-box-copper"/>
+        <text x="597" y="179" text-anchor="middle" class="dg-copper" font-size="8.5">upload 3 new SSTables</text>
+        <text x="597" y="192" text-anchor="middle" class="dg-sub" font-size="8">bytes ∝ new data, not total state</text>
+        <text x="474" y="234" class="dg-sub" font-size="8.5">秒级 snapshot window for hundreds of GB</text>
+
+        <path d="M766 151 826 151" class="dg-arrow" marker-end="url(#arrF2)" stroke="#f08c42"/>
+        <rect x="844" y="72" width="208" height="128" rx="8" class="dg-box"/>
+        <text x="864" y="95" class="dg-text" font-size="9.5">Checkpoint barrier + state handle</text>
+        <text x="864" y="115" class="dg-sub" font-size="8.5">1. inject barrier across topology</text>
+        <text x="864" y="133" class="dg-sub" font-size="8.5">2. flush / snapshot local RocksDB</text>
+        <text x="864" y="151" class="dg-sub" font-size="8.5">3. upload new immutable SSTables</text>
+        <text x="864" y="169" class="dg-sub" font-size="8.5">4. ack completion to JM</text>
+        <text x="864" y="188" class="dg-sub" font-size="8.5">5. restore: local first, remote fallback</text>
+      </svg>
+      <div class="figcap"><span><b>图 6</b> · 不可变文件是增量快照的天然单位：RocksDB 的 SSTable 一旦落盘就不再修改，Checkpoint 只需登记新文件并把它们上传到远端。</span><span class="mono">immutable files → incremental upload</span></div>
+    </div>
+
+    <div class="three-col">
+      <div class="card">
+        <div class="card-kicker">Killer feature</div>
+        <h4>增量快照不是“差量重传”</h4>
+        <p class="small">RocksDB 的 Checkpoint 先做硬链接式快照，再增量上传尚未被引用的 SST/日志文件；旧文件被之前的 Checkpoint 共享。状态越大，收益越明显。</p>
+      </div>
+      <div class="card">
+        <div class="card-kicker">Cost 1</div>
+        <h4>JNI 与序列化</h4>
+        <p class="small">每次状态读写都要跨越 JVM ↔ native 边界并做字节序列化；热点 key 的访问成本高于堆内对象，需要合理设置 state TTL、预聚合与缓存。</p>
+      </div>
+      <div class="card">
+        <div class="card-kicker">Cost 2</div>
+        <h4>本地盘与 Compaction</h4>
+        <p class="small">RocksDB 的 Flush/Compaction 与任务线程争抢本地盘 IOPS。盘容量、IOPS、文件句柄和 managed memory 都要按状态量规划。</p>
+      </div>
+    </div>
+    <div class="callout green">
+      <span class="label">一句话归纳</span>
+      HBase 把 LSM 放在<strong>分布式共享存储</strong>之上服务随机读写；Flink 把同一个 LSM 内核放在<strong>每个 TaskManager 的本地盘</strong>上服务流式状态。两者的共同底层哲学一致：<strong>不可变文件 + 后台合并 + 增量持久化</strong>。
+    </div>
+  </div>
+</section>
+
+<section class="section" id="lab">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="section-no">08 / LAB</div>
+      <div>
+        <span class="en">Touch the storage engine</span>
+        <h2>三个可交互实验：把 LSM 和 RowKey 的直觉跑出来</h2>
+        <p>不依赖后端。实验数据只存在浏览器内存中，刷新即重置。建议先做实验 1 感受“墓碑何时真正消失”，再看实验 2 的放大账本，最后用实验 3 观察热点如何被 RowKey 打散。</p>
+      </div>
+    </div>
+
+    <div class="lab" id="lsmLab">
+      <div class="lab-head">
+        <div><h3>实验 1 · LSM-Tree 读写与 Compaction 动态沙箱</h3><p>随机写入、覆盖、删除、Flush、L0→L1 合并、点查与 Bloom 拦截。每次操作都会重算 WA / RA / SA。</p></div>
+        <span class="lab-id">LAB_01 · WRITE PATH</span>
+      </div>
+      <div class="lab-body">
+        <div class="lab-toolbar">
+          <button type="button" class="btn primary" id="lsmPut">随机 Put</button>
+          <button type="button" class="btn" id="lsmUpdate">覆盖更新</button>
+          <button type="button" class="btn danger" id="lsmDelete">删除（写墓碑）</button>
+          <button type="button" class="btn cool" id="lsmFlush">Freeze → Flush L0</button>
+          <button type="button" class="btn cool" id="lsmCompact">L0 → L1 Compaction</button>
+          <button type="button" class="btn" id="lsmReset">重置</button>
+        </div>
+        <div class="lsm-grid">
+          <div class="storage-stack">
+            <div class="storage-block">
+              <div class="storage-title"><b>WAL · append-only</b><span>durability <span class="count" id="walBytes">0 B</span></span></div>
+              <div class="wal-list" id="walList"><div class="empty-mini">等待第一条写入…</div></div>
+            </div>
+            <div class="storage-block">
+              <div class="storage-title"><b>Active MemTable · skiplist</b><span><span class="count" id="memCount">0</span> keys</span></div>
+              <div class="mem-wrap">
+                <div class="rec-table" id="memTable"><div class="empty-mini">内存有序表为空</div></div>
+                <div class="mem-badge"><b id="memBytes">0</b>B<br>MEM</div>
+              </div>
+            </div>
+            <div class="levels-row">
+              <div class="level-col">
+                <div class="level-head"><b>L0 · overlapping</b><span id="l0Meta">0 files</span></div>
+                <div class="sst-list" id="l0List"><div class="empty-mini">点 Flush 生成 L0</div></div>
+              </div>
+              <div class="level-col">
+                <div class="level-head"><b>L1 · compacted</b><span id="l1Meta">0 keys</span></div>
+                <div class="sst-list" id="l1List"><div class="empty-mini">点 Compaction 合并</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="side-stack">
+            <div class="lab-metrics">
+              <div class="lab-metric"><div class="t">Write Amp</div><div class="v" id="waVal">—</div><div class="s">物理写 / 逻辑写</div></div>
+              <div class="lab-metric"><div class="t">Read Amp</div><div class="v" id="raVal">—</div><div class="s">上次 GET 文件探测</div></div>
+              <div class="lab-metric"><div class="t">Space Amp</div><div class="v" id="saVal">—</div><div class="s">磁盘 / 活跃数据</div></div>
+            </div>
+            <div class="query-box">
+              <div class="query-label">Point Get · 查询路径追踪</div>
+              <div class="query-row">
+                <input class="query-input" id="queryKey" value="user:1007" aria-label="输入要查询的 RowKey" spellcheck="false">
+                <button type="button" class="btn primary" id="lsmGet" style="padding:5px 9px">GET</button>
+              </div>
+              <div class="result-strip" id="lsmResult">输入一个 key，观察 MemTable / L0 / L1 的探测顺序。</div>
+            </div>
+            <div class="trace" id="traceBox"><div class="trace-empty">尚无查询。插入几条数据、Flush 两次后再 GET。</div></div>
+            <p class="lab-note"><strong>提示：</strong>L0 内 key 区间重叠，必须逐个探测；L1 只有一个已合并文件。删除后立即 Flush，再 GET 仍会看到墓碑；执行 Compaction 后墓碑才会被回收。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="lab" id="ampLab">
+      <div class="lab-head">
+        <div><h3>实验 2 · STCS vs Leveled 放大账本计算器</h3><p>拖动参数，实时比较层数、写放大、读放大、空间放大与 Bloom 假阳性率。模型为教学简化，不代表具体版本实现。</p></div>
+        <span class="lab-id">LAB_02 · AMPLIFICATION</span>
+      </div>
+      <div class="lab-body">
+        <div class="range-controls">
+          <div class="range-control"><label>总数据量 <output id="totalOut">1000 GB</output></label><input type="range" id="totalData" min="50" max="5000" step="50" value="1000" aria-label="总数据量，单位 GB"></div>
+          <div class="range-control"><label>层间倍率 T <output id="tOut">10</output></label><input type="range" id="levelT" min="2" max="20" step="1" value="10" aria-label="层间容量倍率 T"></div>
+          <div class="range-control"><label>MemTable 大小 <output id="memOut">64 MB</output></label><input type="range" id="ampMem" min="8" max="512" step="8" value="64" aria-label="MemTable 大小，单位 MB"></div>
+          <div class="range-control"><label>Bloom bits/key <output id="bloomOut">10</output></label><input type="range" id="bloomBits" min="4" max="20" step="1" value="10" aria-label="Bloom Filter bits per key"></div>
+        </div>
+        <div class="compare-grid">
+          <div class="compare-card stcs">
+            <div class="compare-head"><h4>Size-Tiered · STCS</h4><span>写友好</span></div>
+            <div class="metric-line">
+              <div class="metric-line-top"><span>写放大 WA</span><b id="stcsWa">—</b></div>
+              <div class="bar-track"><div class="bar-fill" id="stcsWaBar" style="background:linear-gradient(90deg,#d97736,#f08c42)"></div></div>
+              <div class="desc">合并因子 F=4；每层重写一次，run 越大越少</div>
+            </div>
+            <div class="metric-line">
+              <div class="metric-line-top"><span>读放大 RA（候选文件）</span><b id="stcsRa">—</b></div>
+              <div class="bar-track"><div class="bar-fill" id="stcsRaBar" style="background:linear-gradient(90deg,#d97736,#f08c42)"></div></div>
+              <div class="desc">run 数 × 假阳性率 + 1 次真实命中读</div>
+            </div>
+            <div class="metric-line">
+              <div class="metric-line-top"><span>空间放大 SA</span><b id="stcsSa">—</b></div>
+              <div class="bar-track"><div class="bar-fill" id="stcsSaBar" style="background:linear-gradient(90deg,#d97736,#f08c42)"></div></div>
+              <div class="desc">稳态约 1.5×，Compaction 峰值约 2×</div>
+            </div>
+            <div class="calc-foot">
+              <div class="calc-box"><div class="t">层数 / runs</div><div class="v" id="stcsLevels">—</div></div>
+              <div class="calc-box"><div class="t">峰值空间</div><div class="v" id="stcsPeak">—</div></div>
+              <div class="calc-box"><div class="t">Bloom FPR</div><div class="v" id="stcsFpr">—</div></div>
+            </div>
+          </div>
+          <div class="compare-card lcs">
+            <div class="compare-head"><h4>Leveled · LCS</h4><span>读友好</span></div>
+            <div class="metric-line">
+              <div class="metric-line-top"><span>写放大 WA</span><b id="lcsWa">—</b></div>
+              <div class="bar-track"><div class="bar-fill" id="lcsWaBar"></div></div>
+              <div class="desc">T × (层数−1) 的上界近似；T 越大 WA 越高</div>
+            </div>
+            <div class="metric-line">
+              <div class="metric-line-top"><span>读放大 RA（候选文件）</span><b id="lcsRa">—</b></div>
+              <div class="bar-track"><div class="bar-fill" id="lcsRaBar"></div></div>
+              <div class="desc">L0 文件 + 每层 1 个候选文件，再经 Bloom 过滤</div>
+            </div>
+            <div class="metric-line">
+              <div class="metric-line-top"><span>空间放大 SA</span><b id="lcsSa">—</b></div>
+              <div class="bar-track"><div class="bar-fill" id="lcsSaBar"></div></div>
+              <div class="desc">≈ 1 + 1/(T−1)；T=10 时约 1.11×</div>
+            </div>
+            <div class="calc-foot">
+              <div class="calc-box"><div class="t">层数</div><div class="v" id="lcsLevels">—</div></div>
+              <div class="calc-box"><div class="t">临时空间峰值</div><div class="v" id="lcsPeak">—</div></div>
+              <div class="calc-box"><div class="t">Bloom FPR</div><div class="v" id="lcsFpr">—</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="verdict" id="ampVerdict"><b>等待计算</b><span>调节上方参数，观察两种策略的取舍。</span></div>
+        <p class="lab-note"><strong>模型说明：</strong>STCS 层数 ≈ log<sub>4</sub>(总量 / MemTable)，读放大只统计 Bloom 过滤后的期望文件探测；LCS 层数 ≈ log<sub>T</sub>(总量 / MemTable)，WA 采用 T×(层数−1) 的简化上界。实际系统还受压缩、缓存、动态 leveling、L0 限流影响。</p>
+      </div>
+    </div>
+
+    <div class="lab" id="rowkeyLab">
+      <div class="lab-head">
+        <div><h3>实验 3 · HBase RowKey 热点与分布模拟器</h3><p>生成 1000 条写入，切换到 8 个预分区上的分布。倾斜比 = Max / Avg；超过 1.5× 的 Region 标红。下方同时比较范围扫描友好度。</p></div>
+        <span class="lab-id">LAB_03 · ROWKEY</span>
+      </div>
+      <div class="lab-body">
+        <div class="strategy-row" role="group" aria-label="选择 RowKey 策略">
+          <button type="button" class="strategy-btn active" data-strategy="timestamp">单调时间戳</button>
+          <button type="button" class="strategy-btn" data-strategy="rawurl">原始 URL</button>
+          <button type="button" class="strategy-btn" data-strategy="reverse">反转域名 URL</button>
+          <button type="button" class="strategy-btn" data-strategy="salt">MD5 前缀加盐</button>
+          <button type="button" class="btn" id="rowkeyReroll" style="margin-left:auto">重新采样</button>
+        </div>
+        <div class="region-summary">
+          <div><div class="t">写入总量</div><div class="v">1,000</div></div>
+          <div><div class="t">倾斜比 Max/Avg</div><div class="v" id="skewVal">—</div></div>
+          <div><div class="t">最热 Region</div><div class="v" id="hotVal">—</div></div>
+          <div><div class="t">过载 Region</div><div class="v" id="overVal">—</div></div>
+        </div>
+        <div class="region-chart" id="regionChart" role="img" aria-label="8 个 Region 的写入数量柱状图"></div>
+        <div class="two-col" style="gap:12px">
+          <div>
+            <div class="query-label" style="margin-bottom:5px">RowKey 样例</div>
+            <div class="hotspot-key" id="rowkeySamples"></div>
+            <div id="strategyExplain" class="lab-note" style="margin-top:7px"></div>
+          </div>
+          <div>
+            <div class="query-label" style="margin-bottom:5px">范围扫描友好度</div>
+            <div class="scan-row"><span class="scan-name">同站前缀</span><div class="scan-meter" id="siteScan"></div><span class="scan-note" id="siteScanText">—</span></div>
+            <div class="scan-row"><span class="scan-name">时间范围</span><div class="scan-meter" id="timeScan"></div><span class="scan-note" id="timeScanText">—</span></div>
+            <div class="scan-row"><span class="scan-name">全量顺序</span><div class="scan-meter" id="fullScan"></div><span class="scan-note" id="fullScanText">—</span></div>
+            <div class="scan-row"><span class="scan-name">点查定位</span><div class="scan-meter" id="pointScan"></div><span class="scan-note" id="pointScanText">—</span></div>
+          </div>
+        </div>
+        <p class="lab-note"><strong>模拟口径：</strong>8 个预分区用确定性前缀路由把 RowKey 映射到 Region；真实 HBase 按 RowKey 字节字典序范围路由，预分区边界需按业务键空间设计。Hash 前缀使用 MD5 前 8 位十六进制；反转域名保留同站点前缀，但单一超热域名仍需继续加盐。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="ops">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="section-no">09 / OPERATIONS</div>
+      <div>
+        <span class="en">Configs & field notes</span>
+        <h2>生产配置与排障：把“存储原理”翻译成可执行动作</h2>
+        <p>下面只放关键旋钮，不作为通用模板。HBase 与 Flink 的版本差异很大，任何参数变更都应该先在压测环境验证，并同时观察写放大、读延迟、Compaction 队列和磁盘余量。</p>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div>
+        <div class="card" style="padding-bottom:10px">
+          <div class="card-kicker">HBase Shell · 建表起点</div>
+          <pre><code><span class="c-com"># 8 个预分区；真实切分点应按 RowKey 分布设计</span>
+create <span class="c-str">'crawl:url'</span>,
+  { NAME =&gt; <span class="c-str">'f'</span>,
+    VERSIONS =&gt; <span class="c-num">1</span>,
+    BLOOMFILTER =&gt; <span class="c-str">'ROW'</span>,
+    COMPRESSION =&gt; <span class="c-str">'ZSTD'</span>,
+    BLOCKSIZE =&gt; <span class="c-num">65536</span>,
+    BLOCKCACHE =&gt; <span class="c-str">'true'</span>,
+    TTL =&gt; <span class="c-num">2592000</span> },
+  { SPLITS =&gt; [<span class="c-str">'2'</span>,<span class="c-str">'4'</span>,<span class="c-str">'6'</span>,<span class="c-str">'8'</span>,<span class="c-str">'a'</span>,<span class="c-str">'c'</span>,<span class="c-str">'e'</span>] }
+
+<span class="c-com"># 关键观测</span>
+status <span class="c-str">'detailed'</span>
+scan <span class="c-str">'hbase:metrics'</span>, { LIMIT =&gt; <span class="c-num">20</span> }</code></pre>
+        </div>
+        <div class="card" style="margin-top:12px">
+          <div class="card-kicker">hbase-site.xml · 写路径保护</div>
+          <pre><code><span class="c-tag">&lt;property&gt;</span>
+  <span class="c-tag">&lt;name&gt;</span>hbase.hstore.blockingStoreFiles<span class="c-tag">&lt;/name&gt;</span>
+  <span class="c-tag">&lt;value&gt;</span>16<span class="c-tag">&lt;/value&gt;</span>
+<span class="c-tag">&lt;/property&gt;</span>
+<span class="c-tag">&lt;property&gt;</span>
+  <span class="c-tag">&lt;name&gt;</span>hbase.hregion.majorcompaction<span class="c-tag">&lt;/name&gt;</span>
+  <span class="c-tag">&lt;value&gt;</span>0<span class="c-tag">&lt;/value&gt;</span> <span class="c-com">&lt;!-- 关闭自动，改定时 --&gt;</span>
+<span class="c-tag">&lt;/property&gt;</span>
+<span class="c-tag">&lt;property&gt;</span>
+  <span class="c-tag">&lt;name&gt;</span>hbase.hregion.memstore.flush.size<span class="c-tag">&lt;/name&gt;</span>
+  <span class="c-tag">&lt;value&gt;</span>134217728<span class="c-tag">&lt;/value&gt;</span>
+<span class="c-tag">&lt;/property&gt;</span></code></pre>
+          <p class="note-line">Major Compaction 关闭自动后，必须用 Cron / 平台任务在低峰执行；否则旧版本与墓碑永远不回收。</p>
+        </div>
+      </div>
+      <div>
+        <div class="card" style="padding-bottom:10px">
+          <div class="card-kicker">Flink · RocksDB 增量 Checkpoint</div>
+          <pre><code><span class="c-com"># flink-conf.yaml / 作业级配置</span>
+state.backend: <span class="c-str">rocksdb</span>
+state.backend.incremental: <span class="c-str">true</span>
+state.checkpoints.dir: <span class="c-str">hdfs:///flink/checkpoints</span>
+state.backend.rocksdb.localdir: <span class="c-str">/data1/rocksdb,/data2/rocksdb</span>
+state.backend.rocksdb.memory.managed: <span class="c-str">true</span>
+execution.checkpointing.interval: <span class="c-str">60s</span>
+execution.checkpointing.timeout: <span class="c-str">10min</span>
+execution.checkpointing.min-pause: <span class="c-str">30s</span>
+
+<span class="c-com"># 状态 TTL：控制无限增长与读放大</span>
+StateTtlConfig ttl = StateTtlConfig
+  .newBuilder(Time.days(<span class="c-num">7</span>))
+  .setUpdateType(OnCreateAndWrite)
+  .cleanupInRocksdbCompactFilter(<span class="c-num">1000</span>)
+  .build();</code></pre>
+        </div>
+        <div class="card tint-red" style="margin-top:12px">
+          <div class="card-kicker">容量红线</div>
+          <p class="small" style="margin-bottom:0">RocksDB 本地盘必须为 <strong>Compaction 临时空间</strong>留余量；HBase DataNode 必须为 <strong>Major Compaction 峰值</strong>留余量。两者都把“可用空间”当成性能参数，而不是只当成存储上限。</p>
+        </div>
+      </div>
+    </div>
+
+    <h3 style="margin-top:30px">5 条高发线上排障套路</h3>
+    <div class="ops-grid">
+      <div class="ops-card">
+        <div class="n">CASE 01 · HOTSPOT</div>
+        <h4>单 Region 写入打满，其他 RS 空闲</h4>
+        <p><b>先看：</b>Region 级写入 QPS、每台 RS 的 WAL/Compaction、RowKey 前缀分布。<br><b>动作：</b>加盐/哈希前缀/反转域名，必要时按新 RowKey 重建或双写迁移；预分区只解决初始分布，不解决持续热点。</p>
+      </div>
+      <div class="ops-card">
+        <div class="n">CASE 02 · COMPACTION STORM</div>
+        <h4>磁盘 IO 被打满，P99 周期性毛刺</h4>
+        <p><b>先看：</b>Compaction 队列、大文件与 major 触发时间、DataNode 带宽。<br><b>动作：</b>错峰 major、限制 compaction 带宽/线程、检查 region 是否过大、冷热数据分表或 TTL；不要盲目调大文件数阈值。</p>
+      </div>
+      <div class="ops-card">
+        <div class="n">CASE 03 · TOMBSTONE</div>
+        <h4>批量删除后 Scan 越来越慢</h4>
+        <p><b>先看：</b>每 HFile 的 tombstone 比例、扫描返回行数/读取字节数、BlockCache 命中率。<br><b>动作：</b>改用 TTL、分批删除、低峰执行 major compact；限制大范围 Scan，使用时间/前缀边界。</p>
+      </div>
+      <div class="ops-card">
+        <div class="n">CASE 04 · WRITE STALL</div>
+        <h4>Put 超时，日志出现 blockingStoreFiles</h4>
+        <p><b>先看：</b>L0 文件数、flush 队列、MemStore 总量、磁盘是否打满或 compaction 线程被卡。<br><b>动作：</b>先排障 compaction/flush 的真实瓶颈，再考虑扩容或削峰；增大 stop 阈值只会延长故障窗口。</p>
+      </div>
+      <div class="ops-card">
+        <div class="n">CASE 05 · MEMORY</div>
+        <h4>RS OOM 或 BlockCache 频繁淘汰</h4>
+        <p><b>先看：</b>MemStore 与 BlockCache 的堆内占比、Region 数、CF 数、写缓冲与读缓存命中率。<br><b>动作：</b>控制单 RS Region/CF 数量，按读多写少或写多读少调整配比；HBase 2.x 还要关注 combined eviction 与 offheap 配置。</p>
+      </div>
+      <div class="ops-card" style="border-color:rgba(52,211,153,.16)">
+        <div class="n" style="color:var(--green)">CHECKLIST · BEFORE SCALE</div>
+        <div class="checklist">
+          <div class="check"><i></i><span><b>写放大预算</b>：预估 WA × 日增数据 &lt; 磁盘带宽与 Compaction 能力。</span></div>
+          <div class="check"><i></i><span><b>读路径预算</b>：点查 P99 是否依赖 Bloom 与 BlockCache；Scan 是否有界。</span></div>
+          <div class="check"><i></i><span><b>空间余量</b>：Compaction / Checkpoint 峰值空间至少预留 30%–50%。</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout" style="margin-top:24px">
+      <span class="label">最后一句话</span>
+      LSM 的复杂度不会消失，只会转移：从“每次前台随机写”转移到“后台 Compaction 的调度”、从“单机 B+Tree”转移到“Region/RowKey 的分布”、从“堆内状态”转移到“本地盘与增量快照”。能观测、能预算、能错峰，才算真正掌握了它。
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap footer-inner">
+    <div>
+      <div class="footer-brand">BIG DATA NOTES / 04 · HBASE × LSM-TREE</div>
+      <div style="margin-top:6px">深色存储内核仪表台 · 零外部依赖 · 离线可读</div>
+    </div>
+    <div class="footer-note">本文中的性能数字为数量级参考，取决于硬件、版本、压缩算法、缓存命中与业务访问模式。互动实验用于建立直觉，不替代生产压测。</div>
+  </div>
+</footer>
+<script>
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fmtBytes = (n) => n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : n >= 1024 ? (n / 1024).toFixed(1) + ' KB' : n + ' B';
+
+  /* ---------- progress + nav ---------- */
+  const progress = $('progressBar');
+  const navAnchors = Array.from(document.querySelectorAll('#navLinks a'));
+  const sections = navAnchors.map((a) => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  function updateProgress() {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+    if (progress) progress.style.transform = 'scaleX(' + ratio.toFixed(4) + ')';
+    let current = sections[0];
+    for (const sec of sections) {
+      if (sec.getBoundingClientRect().top <= 140) current = sec;
+    }
+    navAnchors.forEach((a) => a.classList.toggle('active', current && a.getAttribute('href') === '#' + current.id));
+  }
+  window.addEventListener('scroll', updateProgress, { passive: true });
+  window.addEventListener('resize', updateProgress);
+  updateProgress();
+
+  /* ---------- deterministic helpers ---------- */
+  function hash32(s) {
+    let h = 2166136261;
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+  function md5(str) {
+    const bytes = new TextEncoder().encode(str);
+    const bitLen = bytes.length * 8;
+    const total = (((bytes.length + 8) >> 6) + 1) * 64;
+    const buf = new Uint8Array(total);
+    buf.set(bytes); buf[bytes.length] = 0x80;
+    const view = new DataView(buf.buffer);
+    view.setUint32(total - 8, bitLen >>> 0, true);
+    view.setUint32(total - 4, Math.floor(bitLen / 4294967296), true);
+    const K = [];
+    for (let i = 0; i < 64; i++) K[i] = Math.floor(Math.abs(Math.sin(i + 1)) * 4294967296) >>> 0;
+    const S = [7,12,17,22,7,12,17,22,7,12,17,22,7,12,17,22,5,9,14,20,5,9,14,20,5,9,14,20,5,9,14,20,4,11,16,23,4,11,16,23,4,11,16,23,4,11,16,23,6,10,15,21,6,10,15,21,6,10,15,21,6,10,15,21];
+    let a0 = 0x67452301, b0 = 0xefcdab89, c0 = 0x98badcfe, d0 = 0x10325476;
+    const rotl = (x, n) => ((x << n) | (x >>> (32 - n))) >>> 0;
+    for (let off = 0; off < total; off += 64) {
+      const M = [];
+      for (let j = 0; j < 16; j++) M[j] = view.getUint32(off + j * 4, true);
+      let A = a0, B = b0, C = c0, D = d0;
+      for (let i = 0; i < 64; i++) {
+        let F, g;
+        if (i < 16) { F = (B & C) | ((~B) & D); g = i; }
+        else if (i < 32) { F = (D & B) | ((~D) & C); g = (5 * i + 1) % 16; }
+        else if (i < 48) { F = B ^ C ^ D; g = (3 * i + 5) % 16; }
+        else { F = C ^ (B | (~D)); g = (7 * i) % 16; }
+        const sum = (A + F + K[i] + M[g]) >>> 0;
+        A = D; D = C; C = B;
+        B = (B + rotl(sum, S[i])) >>> 0;
+      }
+      a0 = (a0 + A) >>> 0; b0 = (b0 + B) >>> 0; c0 = (c0 + C) >>> 0; d0 = (d0 + D) >>> 0;
+    }
+    const le = (x) => [x & 255, (x >>> 8) & 255, (x >>> 16) & 255, (x >>> 24) & 255].map((v) => v.toString(16).padStart(2, '0')).join('');
+    return le(a0) + le(b0) + le(c0) + le(d0);
+  }
+
+  /* =========================================================
+     LAB 1 · LSM sandbox
+  ========================================================= */
+  const KEYS = ['user:1001','user:1002','user:1003','user:1004','user:1005','user:1006','user:1007','user:1008','user:1009','user:1010','user:1011','user:1012'];
+  let lsm = null;
+  let sstId = 0;
+
+  function bloomBits(records) {
+    const bits = new Array(16).fill(0);
+    records.forEach((r) => {
+      for (let i = 0; i < 3; i++) bits[hash32(r.k + '|' + i) % 16] = 1;
+    });
+    return bits;
+  }
+  function bloomMay(table, key) {
+    for (let i = 0; i < 3; i++) {
+      if (!table.bits[hash32(key + '|' + i) % 16]) return false;
+    }
+    return true;
+  }
+  function newLSM() {
+    return { mem: new Map(), wal: [], l0: [], l1: null, seq: 0, logical: 0, physical: 0, walBytes: 0, lastRa: null, lastBloom: {}, compactions: 0, purged: 0 };
+  }
+  function makeRec(k, v, del) {
+    const d = !!del;
+    return { k, v: d ? '' : v, del: d, seq: lsm.seq, size: k.length + (d ? 12 : v.length + 12) };
+  }
+  function addRec(k, v, del) {
+    lsm.seq++;
+    const rec = makeRec(k, v, del);
+    lsm.mem.set(k, rec);
+    lsm.wal.unshift(rec);
+    lsm.walBytes += rec.size;
+    lsm.logical += rec.size;
+    lsm.physical += rec.size;
+    lsm.lastBloom = {};
+    return rec;
+  }
+  function makeSST(records, level) {
+    sstId++;
+    return {
+      id: sstId, level,
+      records: records.slice().sort((a, b) => a.k < b.k ? -1 : a.k > b.k ? 1 : 0),
+      bits: bloomBits(records),
+      bytes: records.reduce((n, r) => n + r.size, 0) + 64
+    };
+  }
+  function flushLSM(silent) {
+    if (!lsm.mem.size) {
+      if (!silent) setLSMResult('<b>FLUSH SKIP</b> · Active MemTable 为空');
+      return false;
+    }
+    const recs = Array.from(lsm.mem.values());
+    const t = makeSST(recs, 'L0');
+    lsm.l0.unshift(t);
+    lsm.physical += t.bytes;
+    lsm.mem.clear();
+    lsm.wal = [];
+    lsm.walBytes = 0;
+    lsm.lastBloom = {};
+    if (!silent) setLSMResult('<b>FLUSH</b> · ' + recs.length + ' 条记录冻结为 L0-' + t.id + '.sst；WAL 可截断');
+    return true;
+  }
+  function compactLSM() {
+    if (!lsm.l0.length && !lsm.l1) {
+      setLSMResult('<b>COMPACTION SKIP</b> · 没有可合并的 L0 / L1 文件');
+      return;
+    }
+    const latest = new Map();
+    const inputs = lsm.l0.concat(lsm.l1 ? [lsm.l1] : []);
+    inputs.forEach((t) => t.records.forEach((r) => {
+      const prev = latest.get(r.k);
+      if (!prev || r.seq > prev.seq) latest.set(r.k, r);
+    }));
+    let purged = 0;
+    const out = [];
+    latest.forEach((r) => {
+      if (r.del) purged++;
+      else out.push(r);
+    });
+    lsm.l0 = [];
+    lsm.l1 = out.length ? makeSST(out, 'L1') : null;
+    if (lsm.l1) lsm.physical += lsm.l1.bytes;
+    lsm.compactions++;
+    lsm.purged += purged;
+    lsm.lastBloom = {};
+    setLSMResult('<b>COMPACTION</b> · 归并 ' + inputs.length + ' 个文件 → L1；回收 ' + purged + ' 条墓碑，保留 ' + out.length + ' 个活跃 key');
+  }
+  function liveAndDisk() {
+    const latest = new Map();
+    const memRecs = Array.from(lsm.mem.values());
+    const l0Recs = lsm.l0.flatMap((t) => t.records);
+    const l1Recs = lsm.l1 ? lsm.l1.records : [];
+    memRecs.concat(l0Recs, l1Recs).forEach((r) => {
+      const prev = latest.get(r.k);
+      if (!prev || r.seq > prev.seq) latest.set(r.k, r);
+    });
+    let live = 0;
+    latest.forEach((r) => { if (!r.del) live += r.size; });
+    const disk = lsm.l0.reduce((n, t) => n + t.bytes, 0) + (lsm.l1 ? lsm.l1.bytes : 0);
+    return { live, disk };
+  }
+  function setLSMResult(html) {
+    const el = $('lsmResult');
+    if (el) el.innerHTML = html;
+  }
+  function walMarkup() {
+    if (!lsm.wal.length) return '<div class="empty-mini">等待第一条写入…</div>';
+    return lsm.wal.slice(0, 8).map((r) =>
+      '<div class="wal-entry ' + (r.del ? 'tomb' : '') + '"><span class="seq">#' + r.seq + '</span><span class="key">' + esc(r.k) + '</span><span class="val">' + (r.del ? 'TOMBSTONE' : esc(r.v)) + '</span></div>'
+    ).join('');
+  }
+  function memMarkup() {
+    if (!lsm.mem.size) return '<div class="empty-mini">内存有序表为空</div>';
+    return Array.from(lsm.mem.values())
+      .sort((a, b) => a.k < b.k ? -1 : 1)
+      .map((r) => '<div class="rec ' + (r.del ? 'tomb' : '') + '"><span class="seq">#' + r.seq + '</span><span class="key">' + esc(r.k) + '</span><span class="val">' + (r.del ? 'TOMBSTONE' : esc(r.v)) + '</span></div>')
+      .join('');
+  }
+  function sstMarkup(t) {
+    const status = lsm.lastBloom[t.id];
+    const badge = status ? '<span class="badge" style="color:' + (status === 'miss' ? 'var(--cyan)' : 'var(--copper)') + '">BF ' + status.toUpperCase() + '</span>' : '<span class="badge">' + fmtBytes(t.bytes) + '</span>';
+    const sample = t.records.slice(0, 6).map((r) => '<span class="' + (r.del ? 'tomb' : '') + '" title="' + esc(r.k + (r.del ? ' · tombstone' : ' = ' + r.v)) + '">' + (r.del ? '× ' : '') + esc(r.k) + '</span>').join('');
+    const more = t.records.length > 6 ? '<span>+' + (t.records.length - 6) + '</span>' : '';
+    const bits = t.bits.map((b) => '<i class="bit ' + (b ? 'on' : '') + '"></i>').join('');
+    return '<div class="sst-card ' + (t.level === 'L1' ? 'l1' : '') + '">' +
+      '<div class="sst-top"><span>' + t.level + '-' + t.id + '.sst <span class="k">· ' + t.records.length + ' rec</span></span>' + badge + '</div>' +
+      '<div class="sst-records">' + sample + more + '</div>' +
+      '<div class="bloom"><span class="blabel">BF</span>' + bits + '</div></div>';
+  }
+  function renderLSM() {
+    $('walList').innerHTML = walMarkup();
+    $('memTable').innerHTML = memMarkup();
+    $('memCount').textContent = lsm.mem.size;
+    $('memBytes').textContent = Array.from(lsm.mem.values()).reduce((n, r) => n + r.size, 0);
+    $('walBytes').textContent = fmtBytes(lsm.walBytes);
+    $('l0List').innerHTML = lsm.l0.length ? lsm.l0.map(sstMarkup).join('') : '<div class="empty-mini">点 Flush 生成 L0</div>';
+    $('l1List').innerHTML = lsm.l1 ? sstMarkup(lsm.l1) : '<div class="empty-mini">点 Compaction 合并</div>';
+    $('l0Meta').textContent = lsm.l0.length + ' files';
+    $('l1Meta').textContent = (lsm.l1 ? lsm.l1.records.length : 0) + ' keys';
+    $('waVal').textContent = lsm.logical ? (lsm.physical / lsm.logical).toFixed(2) + '×' : '—';
+    $('raVal').textContent = lsm.lastRa === null ? '—' : lsm.lastRa + ' files';
+    const ld = liveAndDisk();
+    $('saVal').textContent = ld.live ? (ld.disk / ld.live).toFixed(2) + '×' : (ld.disk ? '∞' : '—');
+  }
+  function renderTrace(rows) {
+    const box = $('traceBox');
+    box.innerHTML = rows.map((r) => '<div class="trace-row ' + r.cls + '">' + r.text + '</div>').join('');
+  }
+  function getLSM() {
+    const key = ($('queryKey').value || '').trim();
+    if (!key) { setLSMResult('<b>INPUT</b> · 请输入一个 RowKey'); return; }
+    const rows = [];
+    let found = null, source = '', ra = 0, bloomMiss = 0;
+    lsm.lastBloom = {};
+    const mem = lsm.mem.get(key);
+    if (mem) {
+      found = mem; source = 'MemTable';
+      rows.push({ cls: 'hit', text: '<b>MemTable HIT</b> · ' + esc(key) + (mem.del ? ' → TOMBSTONE' : ' → ' + esc(mem.v)) });
+    } else {
+      rows.push({ cls: 'skip', text: '<b>MemTable MISS</b> · 继续探测 L0' });
+      for (const t of lsm.l0) {
+        const maybe = bloomMay(t, key);
+        lsm.lastBloom[t.id] = maybe ? 'maybe' : 'miss';
+        if (!maybe) {
+          bloomMiss++;
+          rows.push({ cls: 'miss', text: '<b>L0-' + t.id + ' Bloom MISS</b> · 跳过整个 HFile' });
+          continue;
+        }
+        ra++;
+        const hit = t.records.find((r) => r.k === key);
+        if (hit) {
+          found = hit; source = 'L0-' + t.id + '.sst';
+          rows.push({ cls: hit.del ? 'tomb' : 'hit', text: '<b>L0-' + t.id + ' Bloom MAYBE → READ</b> · ' + (hit.del ? 'TOMBSTONE' : 'HIT ' + esc(hit.v)) });
+          break;
+        }
+        rows.push({ cls: 'skip', text: '<b>L0-' + t.id + ' false positive</b> · 读取块但未命中' });
+      }
+      if (!found && lsm.l1) {
+        const maybe = bloomMay(lsm.l1, key);
+        lsm.lastBloom[lsm.l1.id] = maybe ? 'maybe' : 'miss';
+        if (!maybe) {
+          bloomMiss++;
+          rows.push({ cls: 'miss', text: '<b>L1-' + lsm.l1.id + ' Bloom MISS</b> · 跳过整个 HFile' });
+        } else {
+          ra++;
+          const hit = lsm.l1.records.find((r) => r.k === key);
+          if (hit) {
+            found = hit; source = 'L1-' + lsm.l1.id + '.sst';
+            rows.push({ cls: hit.del ? 'tomb' : 'hit', text: '<b>L1-' + lsm.l1.id + ' Bloom MAYBE → READ</b> · ' + (hit.del ? 'TOMBSTONE' : 'HIT ' + esc(hit.v)) });
+          } else {
+            rows.push({ cls: 'skip', text: '<b>L1-' + lsm.l1.id + ' false positive</b> · 读取块但未命中' });
+          }
+        }
+      }
+    }
+    lsm.lastRa = ra;
+    if (found) {
+      if (found.del) {
+        rows.push({ cls: 'result', text: '<b>RESULT · DELETED</b> · 墓碑获胜，逻辑上该 key 不存在' });
+        setLSMResult('<b>DELETED</b> · ' + esc(key) + ' 命中墓碑（来源 ' + esc(source) + '）；Compaction 后才物理回收');
+      } else {
+        rows.push({ cls: 'result', text: '<b>RESULT · HIT</b> · ' + esc(source) + ' → ' + esc(found.v) });
+        setLSMResult('<b>HIT</b> · ' + esc(key) + ' = ' + esc(found.v) + ' · 数据文件读取 <b>' + ra + '</b> 次，Bloom 拦截 <b>' + bloomMiss + '</b> 个文件');
+      }
+    } else {
+      rows.push({ cls: 'result', text: '<b>RESULT · NOT FOUND</b> · 所有候选文件均未发现更高版本' });
+      setLSMResult('<b>MISS</b> · ' + esc(key) + ' 不存在 · 文件读取 <b>' + ra + '</b> 次，Bloom 拦截 <b>' + bloomMiss + '</b> 个文件');
+    }
+    lsm.lastQuery = key;
+    renderTrace(rows);
+    renderLSM();
+  }
+  function existingKey() {
+    const set = new Set(KEYS);
+    lsm.l0.forEach((t) => t.records.forEach((r) => set.add(r.k)));
+    if (lsm.l1) lsm.l1.records.forEach((r) => set.add(r.k));
+    if (lsm.mem.size) Array.from(lsm.mem.keys()).forEach((k) => set.add(k));
+    const arr = Array.from(set);
+    return arr[Math.floor(Math.random() * arr.length)] || KEYS[0];
+  }
+  function targetKey() {
+    const q = ($('queryKey').value || '').trim();
+    if (!q) return existingKey();
+    if (lsm.mem.has(q)) return q;
+    if (lsm.l0.some((t) => t.records.some((r) => r.k === q))) return q;
+    if (lsm.l1 && lsm.l1.records.some((r) => r.k === q)) return q;
+    return existingKey();
+  }
+  function randomValue() {
+    return 'v_' + (lsm.seq + 1) + '_' + Math.random().toString(36).slice(2, 6);
+  }
+  function seedLSM() {
+    lsm = newLSM();
+    ['user:1001','user:1002','user:1003'].forEach((k, i) => addRec(k, ['Alice_v1','Bob_v1','Chen_v1'][i], false));
+    flushLSM(true);
+    addRec('user:1004', 'Dora_v1', false);
+    addRec('user:1005', 'Evan_v1', false);
+    flushLSM(true);
+    addRec('user:1001', 'Alice_v2', false);
+    addRec('user:1006', 'Fay_v1', false);
+    lsm.lastBloom = {};
+    setLSMResult('已预置 2 个 L0 文件与 2 条 MemTable 记录。试试覆盖 user:1001，或删除后 Flush / Compaction。');
+  }
+  function bindLSM() {
+    $('lsmPut').addEventListener('click', () => {
+      const k = KEYS[Math.floor(Math.random() * KEYS.length)];
+      addRec(k, randomValue(), false);
+      setLSMResult('<b>PUT</b> · ' + esc(k) + ' 写入 WAL 与 MemTable');
+      renderLSM();
+    });
+    $('lsmUpdate').addEventListener('click', () => {
+      const k = targetKey();
+      addRec(k, randomValue(), false);
+      setLSMResult('<b>UPDATE</b> · ' + esc(k) + ' 追加新版本；旧版本仍可能在 L0/L1');
+      renderLSM();
+    });
+    $('lsmDelete').addEventListener('click', () => {
+      const k = targetKey();
+      addRec(k, '', true);
+      setLSMResult('<b>DELETE</b> · ' + esc(k) + ' 写入墓碑，空间尚未释放');
+      renderLSM();
+    });
+    $('lsmFlush').addEventListener('click', () => { flushLSM(false); renderLSM(); });
+    $('lsmCompact').addEventListener('click', () => { compactLSM(); renderLSM(); });
+    $('lsmGet').addEventListener('click', getLSM);
+    $('queryKey').addEventListener('keydown', (e) => { if (e.key === 'Enter') getLSM(); });
+    $('lsmReset').addEventListener('click', () => {
+      lsm = newLSM(); sstId = 0;
+      setLSMResult('沙箱已重置。随机 Put 数次，然后 Flush。');
+      renderTrace([{ cls: 'skip', text: '空状态：先写入，再观察 WAL / MemTable。' }]);
+      renderLSM();
+    });
+  }
+
+  /* =========================================================
+     LAB 2 · amplification calculator
+  ========================================================= */
+  function bloomFpr(bits) {
+    const b = Math.max(1, bits);
+    const k = Math.max(1, Math.round(b * Math.LN2));
+    return Math.pow(1 - Math.exp(-k / b), k);
+  }
+  function pct(x) { return (x * 100).toFixed(2) + '%'; }
+  function clampPct(x, max) { return Math.max(2, Math.min(100, x / max * 100)); }
+  function updateAmp() {
+    const total = +$('totalData').value;
+    const T = +$('levelT').value;
+    const mem = +$('ampMem').value;
+    const bits = +$('bloomBits').value;
+    const dataMB = total * 1024;
+    const fpr = bloomFpr(bits);
+    const lcsLevels = Math.max(2, Math.ceil(Math.log(dataMB / mem) / Math.log(T)));
+    const stcsLevels = Math.max(2, Math.ceil(Math.log(dataMB / mem) / Math.log(4)));
+    const l0Files = Math.max(2, Math.round(T / 2));
+    const lcsWa = 1 + T * (lcsLevels - 1);
+    const stcsWa = 1 + stcsLevels;
+    const lcsSa = 1 + 1 / (T - 1);
+    const stcsSa = 1.5;
+    const lcsRa = l0Files + Math.max(1, lcsLevels - 1);
+    const stcsRa = 4 * stcsLevels;
+    const lcsExpected = 1 + (lcsRa - 1) * fpr;
+    const stcsExpected = 1 + (stcsRa - 1) * fpr;
+    const lcsPeak = total * (lcsSa + 1 / Math.max(T, 2));
+    const stcsPeak = total * 2;
+    $('totalOut').textContent = total + ' GB';
+    $('tOut').textContent = T;
+    $('memOut').textContent = mem + ' MB';
+    $('bloomOut').textContent = bits;
+    $('stcsWa').textContent = stcsWa.toFixed(1) + '×';
+    $('lcsWa').textContent = lcsWa.toFixed(1) + '×';
+    $('stcsRa').textContent = stcsRa + ' files';
+    $('lcsRa').textContent = lcsRa + ' files';
+    $('stcsSa').textContent = stcsSa.toFixed(2) + '×';
+    $('lcsSa').textContent = lcsSa.toFixed(2) + '×';
+    $('stcsLevels').textContent = stcsLevels + ' tiers';
+    $('lcsLevels').textContent = lcsLevels + ' levels';
+    $('stcsPeak').textContent = stcsPeak.toFixed(0) + ' GB';
+    $('lcsPeak').textContent = lcsPeak.toFixed(0) + ' GB';
+    $('stcsFpr').textContent = pct(fpr);
+    $('lcsFpr').textContent = pct(fpr);
+    $('stcsWaBar').style.width = clampPct(stcsWa, Math.max(50, lcsWa)) + '%';
+    $('lcsWaBar').style.width = clampPct(lcsWa, Math.max(50, lcsWa)) + '%';
+    $('stcsRaBar').style.width = clampPct(stcsRa, Math.max(40, lcsRa, stcsRa)) + '%';
+    $('lcsRaBar').style.width = clampPct(lcsRa, Math.max(40, lcsRa, stcsRa)) + '%';
+    $('stcsSaBar').style.width = clampPct(stcsSa, 2.4) + '%';
+    $('lcsSaBar').style.width = clampPct(lcsSa, 2.4) + '%';
+    $('stcsRa').title = 'Bloom 后期望数据读 ≈ ' + stcsExpected.toFixed(2);
+    $('lcsRa').title = 'Bloom 后期望数据读 ≈ ' + lcsExpected.toFixed(2);
+    $('stcsRa').closest('.metric-line').querySelector('.desc').textContent = 'run 探测 ' + stcsRa + ' 个；Bloom 后期望读取 ≈ ' + stcsExpected.toFixed(2);
+    $('lcsRa').closest('.metric-line').querySelector('.desc').textContent = '候选文件 ' + lcsRa + ' 个；Bloom 后期望读取 ≈ ' + lcsExpected.toFixed(2);
+    const verdict = $('ampVerdict');
+    if (stcsWa * 2 < lcsWa) {
+      verdict.innerHTML = '<b>偏向 STCS</b><span>WA 明显更低，但候选 run 更多、空间峰值更高。若业务能接受扫描抖动与峰值盘，写密集场景更合适。</span>';
+    } else {
+      verdict.innerHTML = '<b>偏向 LCS</b><span>读路径更可预测，空间放大更低；代价是写放大随 T 与层数增长。点查和空间敏感场景优先。</span>';
+    }
+    verdict.style.borderColor = stcsWa * 2 < lcsWa ? 'rgba(240,140,66,.18)' : 'rgba(56,189,248,.18)';
+  }
+  function bindAmp() {
+    ['totalData','levelT','ampMem','bloomBits'].forEach((id) => $(id).addEventListener('input', updateAmp));
+    updateAmp();
+  }
+
+  /* =========================================================
+     LAB 3 · RowKey distribution
+  ========================================================= */
+  const SITES = [
+    { tld: 'com', host: 'example' }, { tld: 'com', host: 'acme' },
+    { tld: 'net', host: 'freenet' }, { tld: 'io', host: 'stream' },
+    { tld: 'de', host: 'spiegel' }, { tld: 'se', host: 'spotify' },
+    { tld: 'ch', host: 'swiss' }, { tld: 'au', host: 'abc' },
+    { tld: 'ru', host: 'yandex' }
+  ];
+  const STRATEGY_META = {
+    timestamp: {
+      label: '单调时间戳', scan: [1,5,4,5],
+      text: '时间戳单调递增，所有新写入集中到键空间末端的 Region。按时间范围扫描最自然，但横向扩展失效。'
+    },
+    rawurl: {
+      label: '原始 URL', scan: [5,1,3,4],
+      text: '所有 URL 以 https://www. 开头，字典序前缀几乎相同。同站前缀扫描很好，写入却集中在一个 Region。'
+    },
+    reverse: {
+      label: '反转域名 URL', scan: [5,1,3,4],
+      text: 'com.example.www/path 把域名层级反转：跨站点按 TLD/域名分散，同站点仍可按 com.example.www/ 前缀 Scan。单一超热域名仍需加盐。'
+    },
+    salt: {
+      label: 'MD5 前缀加盐', scan: [1,1,2,5],
+      text: 'MD5 哈希前缀把写入均匀打散到 8 个 Region；点查可以重算盐值，但原本的前缀/时间范围扫描会退化为跨 Region scatter-gather。'
+    }
+  };
+  let rowStrategy = 'timestamp';
+  let rowSeed = 0;
+
+  function regionOf(key) {
+    let h = 2166136261;
+    for (let i = 0; i < 2 && i < key.length; i++) {
+      h ^= key.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0) % 8;
+  }
+  function makeRowKeys(strategy) {
+    const keys = [];
+    for (let i = 0; i < 1000; i++) {
+      const site = SITES[(i + rowSeed) % SITES.length];
+      const path = '/article/2026/' + String((i * 37 + rowSeed * 11) % 10000).padStart(4, '0') + '/detail';
+      let key;
+      if (strategy === 'timestamp') {
+        key = '20261202T' + String(235959 - (i % 86400)).padStart(6, '0') + '_' + String(i).padStart(4, '0');
+      } else if (strategy === 'rawurl') {
+        key = 'https://www.' + site.host + '.' + site.tld + path;
+      } else {
+        const reversed = site.tld + '.' + site.host + '.www' + path;
+        key = strategy === 'reverse' ? reversed : md5(reversed).slice(0, 8) + '_' + reversed;
+      }
+      keys.push(key);
+    }
+    return keys;
+  }
+  function renderScan(id, rating, textId) {
+    const el = $(id);
+    let html = '';
+    for (let i = 0; i < 5; i++) {
+      const on = i < rating;
+      html += '<i class="' + (on ? (rating <= 2 ? 'on warn' : 'on') : '') + '"></i>';
+    }
+    el.innerHTML = html;
+    $(textId).textContent = rating + ' / 5';
+  }
+  function renderRowkey() {
+    const keys = makeRowKeys(rowStrategy);
+    const counts = new Array(8).fill(0);
+    keys.forEach((k) => counts[regionOf(k)]++);
+    const max = Math.max.apply(null, counts);
+    const avg = keys.length / 8;
+    const skew = max / avg;
+    const overloaded = counts.filter((c) => c > avg * 1.5).length;
+    const hot = counts.indexOf(max);
+    const chart = $('regionChart');
+    chart.innerHTML = counts.map((c, i) => {
+      const over = c > avg * 1.5;
+      return '<div class="region-col ' + (over ? 'over' : '') + '">' +
+        '<span class="region-count">' + c + '</span>' +
+        '<div class="region-bar ' + (over ? 'over' : '') + '" style="height:' + Math.max(2, c / max * 86) + '%" title="Region ' + i + ': ' + c + ' writes"></div>' +
+        '<span class="region-name">R' + i + '</span></div>';
+    }).join('');
+    $('skewVal').textContent = skew.toFixed(2) + '×';
+    $('skewVal').className = 'v ' + (skew > 1.5 ? 'bad' : 'ok');
+    $('hotVal').textContent = 'R' + hot + ' · ' + max;
+    $('hotVal').className = 'v ' + (skew > 1.5 ? 'bad' : 'ok');
+    $('overVal').textContent = overloaded + ' / 8';
+    $('overVal').className = 'v ' + (overloaded ? 'bad' : 'ok');
+    $('rowkeySamples').innerHTML = [0, 3, 7].map((i) =>
+      '<div class="rowkey-example"><span>sample ' + (i + 1) + '</span><code title="' + esc(keys[i]) + '">' + esc(keys[i]) + '</code></div>'
+    ).join('');
+    $('strategyExplain').innerHTML = '<strong>' + STRATEGY_META[rowStrategy].label + '：</strong>' + STRATEGY_META[rowStrategy].text;
+    const scan = STRATEGY_META[rowStrategy].scan;
+    renderScan('siteScan', scan[0], 'siteScanText');
+    renderScan('timeScan', scan[1], 'timeScanText');
+    renderScan('fullScan', scan[2], 'fullScanText');
+    renderScan('pointScan', scan[3], 'pointScanText');
+  }
+  function bindRowkey() {
+    document.querySelectorAll('.strategy-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.strategy-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        rowStrategy = btn.getAttribute('data-strategy');
+        renderRowkey();
+      });
+    });
+    $('rowkeyReroll').addEventListener('click', () => { rowSeed++; renderRowkey(); });
+    renderRowkey();
+  }
+
+  /* ---------- boot ---------- */
+  seedLSM();
+  bindLSM();
+  renderLSM();
+  renderTrace([{ cls: 'skip', text: '预置完成：先点 GET 查询 user:1001，观察 MemTable 与 L0 的探测顺序。' }]);
+  bindAmp();
+  bindRowkey();
+})();
+</script>
+</body>
+</html>
+</body>
+</html>

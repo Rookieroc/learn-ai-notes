@@ -1,0 +1,2391 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YARN × Kubernetes · 集群资源调度的底层账本</title>
+<meta name="description" content="从多资源装箱、排队论到 YARN RM/NM/AM/Container、Capacity/Fair/DRF、Kubernetes requests/limits/QoS、GPU 与 DRA，讲透集群调度的取舍与线上坑。">
+<style>
+:root{
+  --bg:#070b12;
+  --panel:#0f1621;
+  --panel-2:#151f2d;
+  --panel-3:#0b1119;
+  --line:rgba(226,232,240,.10);
+  --line-strong:rgba(226,232,240,.18);
+  --text:#e9eff7;
+  --muted:#9aaabf;
+  --dim:#68798e;
+  --amber:#f5a524;
+  --amber-2:#ffc45c;
+  --amber-soft:rgba(245,165,36,.12);
+  --azure:#5b8cff;
+  --azure-2:#9bb8ff;
+  --azure-soft:rgba(91,140,255,.12);
+  --mint:#2dd4bf;
+  --mint-soft:rgba(45,212,191,.10);
+  --rose:#fb7185;
+  --rose-soft:rgba(251,113,133,.13);
+  --violet:#a78bfa;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --radius:16px;
+  --max:1180px;
+  --shadow:0 24px 70px rgba(0,0,0,.42);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:86px}
+body{
+  margin:0;min-width:320px;color:var(--text);
+  background:
+    radial-gradient(1100px 640px at 88% -8%,rgba(245,165,36,.10),transparent 62%),
+    radial-gradient(900px 560px at -8% 18%,rgba(91,140,255,.07),transparent 60%),
+    radial-gradient(720px 520px at 52% 104%,rgba(45,212,191,.04),transparent 66%),
+    var(--bg);
+  font-family:var(--sans);font-size:16px;line-height:1.75;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:
+    linear-gradient(rgba(226,232,240,.018) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(226,232,240,.018) 1px,transparent 1px);
+  background-size:52px 52px;
+  mask-image:linear-gradient(to bottom,rgba(0,0,0,.72),transparent 82%);
+}
+a{color:var(--azure);text-decoration:none}
+a:hover{text-decoration:underline}
+::selection{background:rgba(245,165,36,.28);color:#fff}
+button,input,select{font:inherit}
+button{cursor:pointer}
+code,kbd,pre{font-family:var(--mono)}
+code{font-size:.88em;color:#ffd79a;background:rgba(245,165,36,.08);border:1px solid rgba(245,165,36,.13);border-radius:5px;padding:1px 5px}
+pre{
+  margin:16px 0;padding:18px 20px;overflow:auto;background:#080c11;
+  border:1px solid var(--line);border-radius:12px;color:#c9d6e5;
+  font-size:12.5px;line-height:1.7;tab-size:2;
+}
+pre code{background:none;border:0;padding:0;color:inherit;font-size:inherit}
+.c-kw{color:#f5a524}.c-str{color:#a7e8c2}.c-num{color:#8bd3ff}.c-com{color:#66778a}.c-fn{color:#ffd28f}.c-tag{color:#8fb1ff}
+
+.progress{position:fixed;inset:0 0 auto 0;height:3px;z-index:100;background:rgba(255,255,255,.035)}
+.progress span{display:block;height:100%;width:100%;transform:scaleX(0);transform-origin:0 50%;background:linear-gradient(90deg,var(--amber),#ffe0a3 46%,var(--azure));box-shadow:0 0 18px rgba(245,165,36,.5)}
+.site-nav{
+  position:sticky;top:0;z-index:80;background:rgba(7,11,18,.84);
+  border-bottom:1px solid var(--line);backdrop-filter:blur(16px) saturate(1.2);
+  -webkit-backdrop-filter:blur(16px) saturate(1.2);
+}
+.nav-inner{max-width:var(--max);margin:0 auto;padding:0 24px;height:58px;display:flex;align-items:center;gap:24px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--text);flex:0 0 auto;text-decoration:none}
+.brand:hover{text-decoration:none}
+.brand-mark{
+  width:31px;height:31px;border-radius:9px;display:grid;place-items:center;
+  background:linear-gradient(145deg,rgba(245,165,36,.22),rgba(91,140,255,.12));
+  border:1px solid rgba(245,165,36,.34);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 24px rgba(245,165,36,.09);
+}
+.brand-mark svg{width:18px;height:18px}
+.brand-text{font-family:var(--mono);font-size:11px;letter-spacing:.13em;line-height:1.2;color:#cfdae7}
+.brand-text small{display:block;font-size:8.5px;letter-spacing:.18em;color:var(--dim);margin-top:2px}
+.nav-links{display:flex;align-items:center;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1;justify-content:flex-end}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-links a{color:var(--muted);font-size:12.5px;white-space:nowrap;padding:7px 10px;border-radius:7px;border:1px solid transparent;text-decoration:none;transition:.2s ease}
+.nav-links a:hover{color:var(--text);background:rgba(255,255,255,.035);text-decoration:none}
+.nav-links a.active{color:var(--amber-2);background:var(--amber-soft);border-color:rgba(245,165,36,.18)}
+.nav-status{display:flex;align-items:center;gap:7px;font-family:var(--mono);font-size:10px;color:var(--dim);white-space:nowrap;flex:0 0 auto}
+.status-dot{width:6px;height:6px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 4px rgba(45,212,191,.09);animation:pulse 2.8s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.55;transform:scale(.9)}50%{opacity:1;transform:scale(1.1)}}
+
+.wrap{max-width:var(--max);margin:0 auto;padding:0 24px;position:relative;z-index:1}
+.hero{padding:72px 0 34px;position:relative;overflow:hidden}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(340px,.8fr);gap:56px;align-items:center}
+.kicker{display:flex;align-items:center;gap:10px;margin-bottom:20px;font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;color:var(--amber);text-transform:uppercase}
+.kicker::before{content:"";width:28px;height:1px;background:linear-gradient(90deg,var(--amber),transparent)}
+.hero h1{margin:0 0 22px;font-size:clamp(37px,4.5vw,58px);font-weight:740;letter-spacing:-.045em;line-height:1.06;text-wrap:balance}
+.hero h1 .accent{color:transparent;background:linear-gradient(100deg,var(--amber) 6%,#ffe2ab 46%,var(--azure-2) 96%);-webkit-background-clip:text;background-clip:text}
+.hero h1 .slash{color:var(--dim);font-weight:300;padding:0 .06em}
+.hero-desc{max-width:660px;margin:0 0 26px;color:#b8c5d4;font-size:16.5px;line-height:1.9}
+.hero-desc strong{color:var(--text);font-weight:600}
+.hero-chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.02);font-family:var(--mono);font-size:10.5px;color:var(--muted)}
+.chip i{width:5px;height:5px;border-radius:50%;background:var(--azure);display:block;font-style:normal}
+.chip.warm i{background:var(--amber)}
+.chip.ok i{background:var(--mint)}
+
+.engine-card{
+  position:relative;border:1px solid var(--line-strong);border-radius:22px;
+  background:linear-gradient(155deg,rgba(21,31,45,.96),rgba(9,14,21,.98));
+  box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.045);overflow:hidden;
+}
+.engine-card::after{content:"";position:absolute;width:280px;height:280px;border-radius:50%;right:-110px;top:-140px;background:radial-gradient(circle,rgba(245,165,36,.16),transparent 65%);pointer-events:none}
+.engine-top{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:9.5px;letter-spacing:.13em;color:var(--dim)}
+.engine-lights{display:flex;gap:5px}
+.engine-lights i{width:5px;height:5px;border-radius:50%;background:#334253;display:block}
+.engine-lights i:first-child{background:var(--amber)}
+.engine-body{padding:18px 18px 16px}
+.scope{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:14px}
+.scope-label{font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:var(--dim)}
+.scope-value{font-family:var(--mono);font-size:22px;color:var(--mint);letter-spacing:-.04em}
+.scope-sub{font-family:var(--mono);font-size:9px;color:var(--dim);margin-top:2px}
+.engine-spark{display:flex;align-items:flex-end;gap:3px;height:25px;margin-top:4px}
+.engine-spark span{width:3px;border-radius:1px;background:linear-gradient(to top,rgba(245,165,36,.13),var(--amber));opacity:.82}
+.queue-list{display:flex;flex-direction:column;gap:8px}
+.qrow{display:grid;grid-template-columns:48px 1fr 40px;align-items:center;gap:8px;font-family:var(--mono);font-size:8.5px;color:var(--dim)}
+.qrow b{font-weight:500;color:var(--muted);letter-spacing:.04em}
+.qtrack{height:8px;border-radius:99px;background:rgba(226,232,240,.06);overflow:hidden;border:1px solid rgba(226,232,240,.05)}
+.qfill{height:100%;border-radius:99px;transition:width .4s ease}
+.qrow.amber .qfill{background:linear-gradient(90deg,rgba(245,165,36,.35),var(--amber))}
+.qrow.azure .qfill{background:linear-gradient(90deg,rgba(91,140,255,.3),var(--azure))}
+.qrow.mint .qfill{background:linear-gradient(90deg,rgba(45,212,191,.28),var(--mint))}
+.qrow .qnum{text-align:right;color:var(--dim)}
+.engine-divider{height:1px;background:var(--line);margin:15px 0 12px}
+.engine-foot{display:flex;justify-content:space-between;gap:8px;font-family:var(--mono);font-size:8.5px;color:var(--dim)}
+.engine-foot span{display:flex;align-items:center;gap:5px}
+.engine-foot i{display:block;width:4px;height:4px;border-radius:50%;background:var(--mint)}
+
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:40px}
+.metric{border:1px solid var(--line);background:linear-gradient(160deg,rgba(21,31,45,.68),rgba(15,22,33,.52));border-radius:13px;padding:15px 17px}
+.metric .label{font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:var(--dim);text-transform:uppercase;margin-bottom:7px}
+.metric .value{font-family:var(--mono);font-size:22px;line-height:1;letter-spacing:-.045em;color:var(--text)}
+.metric .value.amber{color:var(--amber-2)}.metric .value.azure{color:var(--azure-2)}.metric .value.mint{color:var(--mint)}
+.metric .note{font-size:11px;color:var(--dim);margin-top:7px;line-height:1.5}
+
+.section{padding:70px 0;border-top:1px solid var(--line)}
+.section-head{display:grid;grid-template-columns:120px minmax(0,1fr);gap:18px;margin-bottom:34px}
+.section-no{font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--amber);padding-top:11px;border-top:1px solid rgba(245,165,36,.35)}
+.section-head h2{margin:0 0 10px;font-size:clamp(28px,3.3vw,41px);line-height:1.18;letter-spacing:-.035em;font-weight:700;text-wrap:balance}
+.section-head p{margin:0;max-width:800px;color:var(--muted);font-size:14.5px;line-height:1.8}
+.section-head .en{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.16em;color:var(--dim);margin-bottom:9px;text-transform:uppercase}
+h3{font-size:19px;line-height:1.4;margin:0 0 12px;letter-spacing:-.015em;font-weight:640}
+h4{font-size:14px;letter-spacing:.01em;margin:20px 0 8px;color:#d6e1ed}
+p{margin:0 0 14px}
+.lede{font-size:16px;color:#b6c4d4;line-height:1.9}
+.muted{color:var(--muted)}.dim{color:var(--dim)}.mono{font-family:var(--mono)}
+.amber{color:var(--amber-2)}.azure{color:var(--azure-2)}.mint{color:var(--mint)}.rose{color:var(--rose)}
+.small{font-size:12.5px}
+.two-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.two-col>*,.three-col>*,.ops-grid>*,.sched-grid>*,.calc-grid>*,.side-stack>*{min-width:0}
+.three-col{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.card{background:linear-gradient(160deg,rgba(21,31,45,.62),rgba(11,17,25,.72));border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+.card.tint-amber{background:linear-gradient(155deg,rgba(245,165,36,.075),rgba(15,22,33,.82));border-color:rgba(245,165,36,.18)}
+.card.tint-azure{background:linear-gradient(155deg,rgba(91,140,255,.07),rgba(15,22,33,.82));border-color:rgba(91,140,255,.17)}
+.card.tint-rose{background:linear-gradient(155deg,rgba(251,113,133,.075),rgba(15,22,33,.82));border-color:rgba(251,113,133,.2)}
+.card.tint-mint{background:linear-gradient(155deg,rgba(45,212,191,.065),rgba(15,22,33,.82));border-color:rgba(45,212,191,.16)}
+.card p:last-child{margin-bottom:0}
+.card-kicker{font-family:var(--mono);font-size:9px;letter-spacing:.13em;color:var(--dim);text-transform:uppercase;margin-bottom:9px}
+.card h3{margin-top:0}
+.callout{position:relative;border:1px solid var(--line);border-left:2px solid var(--amber);border-radius:0 11px 11px 0;background:rgba(245,165,36,.055);padding:15px 18px;margin:20px 0;color:#cdd8e5;font-size:14px;line-height:1.75}
+.callout.azure{border-left-color:var(--azure);background:rgba(91,140,255,.045)}
+.callout.rose{border-left-color:var(--rose);background:rgba(251,113,133,.055)}
+.callout.mint{border-left-color:var(--mint);background:rgba(45,212,191,.045)}
+.callout strong{color:var(--text)}
+.callout .label{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.13em;text-transform:uppercase;color:var(--amber);margin-bottom:3px}
+.callout.azure .label{color:var(--azure-2)}.callout.rose .label{color:var(--rose)}.callout.mint .label{color:var(--mint)}
+.quote{font-size:17px;line-height:1.8;color:#dfe8f2;border-left:2px solid var(--amber);padding:2px 0 2px 18px;margin:22px 0}
+.formula{font-family:var(--mono);background:#0a0f15;border:1px solid var(--line);border-radius:10px;padding:13px 16px;margin:14px 0;color:#c9d9ea;font-size:12.5px;line-height:1.8;overflow-x:auto}
+.formula b{color:var(--amber-2);font-weight:500}
+.formula .op{color:var(--dim)}
+.note-line{font-size:11.5px;color:var(--dim);line-height:1.65;margin-top:8px}
+.tag{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:9px;letter-spacing:.04em;padding:3px 7px;border-radius:4px;border:1px solid var(--line);color:var(--muted);background:rgba(255,255,255,.025);vertical-align:2px}
+.tag.amber{color:var(--amber-2);border-color:rgba(245,165,36,.25);background:var(--amber-soft)}
+.tag.azure{color:var(--azure-2);border-color:rgba(91,140,255,.24);background:var(--azure-soft)}
+.tag.mint{color:var(--mint);border-color:rgba(45,212,191,.22);background:var(--mint-soft)}
+.tag.rose{color:var(--rose);border-color:rgba(251,113,133,.24);background:var(--rose-soft)}
+.list{list-style:none;padding:0;margin:12px 0;display:flex;flex-direction:column;gap:9px}
+.list li{position:relative;padding-left:19px;color:#bdcad9;font-size:13.5px;line-height:1.7}
+.list li::before{content:"";position:absolute;left:2px;top:.66em;width:5px;height:5px;border-radius:1px;background:var(--amber);transform:rotate(45deg)}
+.list.azure li::before{background:var(--azure)}.list.mint li::before{background:var(--mint)}.list.rose li::before{background:var(--rose)}
+.list strong{color:var(--text)}
+.table-wrap{margin:18px 0;border:1px solid var(--line);border-radius:12px;overflow-x:auto;background:rgba(9,14,21,.42)}
+table{width:100%;border-collapse:collapse;min-width:660px;font-size:12.5px;line-height:1.6}
+th{text-align:left;font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);font-weight:500;background:rgba(255,255,255,.025);padding:11px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid rgba(226,232,240,.065);color:#b9c7d6;vertical-align:top}
+tr:last-child td{border-bottom:0}
+td strong{color:var(--text)}
+td.num,th.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+tr:hover td{background:rgba(255,255,255,.018)}
+.diagram{margin:22px 0;border:1px solid var(--line);border-radius:15px;background:
+  radial-gradient(720px 320px at 50% -20%,rgba(91,140,255,.06),transparent 70%),
+  linear-gradient(160deg,rgba(18,26,37,.72),rgba(8,12,18,.86));
+  padding:15px 15px 11px;overflow:hidden}
+.diagram svg{width:100%;height:auto;display:block}
+.figcap{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;padding:9px 3px 1px;font-size:11px;line-height:1.55;color:var(--dim);border-top:1px solid rgba(226,232,240,.06);margin-top:10px}
+.figcap b{color:var(--muted);font-weight:500}
+.dg-text{font-family:var(--sans);fill:#c7d4e2}
+.dg-sub{font-family:var(--mono);fill:#718096}
+.dg-mono{font-family:var(--mono);fill:#9fb0c2}
+.dg-amber{fill:#f5a524}.dg-azure{fill:#5b8cff}.dg-mint{fill:#2dd4bf}.dg-rose{fill:#fb7185}.dg-violet{fill:#a78bfa}
+.dg-box{fill:#131c28;stroke:rgba(226,232,240,.15);stroke-width:1}
+.dg-box-amber{fill:rgba(245,165,36,.085);stroke:rgba(245,165,36,.36);stroke-width:1}
+.dg-box-azure{fill:rgba(91,140,255,.075);stroke:rgba(91,140,255,.32);stroke-width:1}
+.dg-box-mint{fill:rgba(45,212,191,.07);stroke:rgba(45,212,191,.28);stroke-width:1}
+.dg-box-rose{fill:rgba(251,113,133,.07);stroke:rgba(251,113,133,.3);stroke-width:1}
+.dg-box-cool{fill:rgba(91,140,255,.075);stroke:rgba(91,140,255,.32);stroke-width:1}
+.dg-arrow-mint{stroke:#2dd4bf;stroke-width:1.3;fill:none}
+.dg-dash{stroke:rgba(226,232,240,.22);stroke-dasharray:4 5;fill:none}
+.dg-arrow{stroke:#59697b;stroke-width:1.2;fill:none}
+.dg-arrow-hot{stroke:#f5a524;stroke-width:1.4;fill:none}
+.dg-arrow-cool{stroke:#5b8cff;stroke-width:1.3;fill:none}
+.dg-arrow-mint{stroke:#2dd4bf;stroke-width:1.3;fill:none}
+.dg-arrow-rose{stroke:#fb7185;stroke-width:1.35;fill:none;stroke-dasharray:4 4}
+.kv{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px dashed rgba(226,232,240,.08);font-size:12.5px}
+.kv:last-child{border-bottom:0}
+.kv span{color:var(--muted)}.kv b{font-family:var(--mono);font-weight:500;color:var(--text);text-align:right}
+.big-mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.tradeoff{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.tradeoff>div{background:rgba(255,255,255,.02);border:1px solid var(--line);border-radius:10px;padding:12px}
+.tradeoff .t{font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:var(--dim);text-transform:uppercase}
+.tradeoff .v{font-family:var(--mono);font-size:18px;color:var(--amber-2);margin:4px 0 3px}
+.tradeoff .d{font-size:11px;color:var(--muted);line-height:1.55}
+.divider{height:1px;background:var(--line);margin:36px 0}
+.aside-note{font-size:11.5px;color:var(--dim);padding-left:12px;border-left:1px solid var(--line);line-height:1.7}
+.hl{color:#ffd79a}
+footer{padding:34px 0 46px;border-top:1px solid var(--line);color:var(--dim);font-size:11.5px}
+.footer-inner{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;flex-wrap:wrap}
+.footer-brand{font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--muted)}
+.footer-note{max-width:520px;line-height:1.7}
+
+/* interactive labs */
+.lab{border:1px solid var(--line);border-radius:18px;background:linear-gradient(160deg,rgba(21,31,45,.82),rgba(8,13,20,.95));box-shadow:0 18px 50px rgba(0,0,0,.22);overflow:hidden;margin-top:20px}
+.lab-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:18px 20px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.016)}
+.lab-head h3{margin:0 0 4px;font-size:17px}
+.lab-head p{margin:0;color:var(--dim);font-size:11.5px;line-height:1.55}
+.lab-id{font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:var(--amber);border:1px solid rgba(245,165,36,.22);background:var(--amber-soft);border-radius:5px;padding:4px 7px;white-space:nowrap}
+.lab-body{padding:16px 20px 18px}
+.lab-toolbar{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+.btn{appearance:none;border:1px solid var(--line-strong);background:rgba(255,255,255,.035);color:#cbd7e4;border-radius:7px;padding:7px 11px;font-size:11.5px;line-height:1.2;transition:.18s ease;white-space:nowrap}
+.btn:hover{background:rgba(255,255,255,.07);border-color:rgba(226,232,240,.3);color:#fff}
+.btn:active{transform:translateY(1px)}
+.btn.primary{border-color:rgba(245,165,36,.42);background:rgba(245,165,36,.13);color:#ffd08a}
+.btn.primary:hover{background:rgba(245,165,36,.21)}
+.btn.cool{border-color:rgba(91,140,255,.34);background:rgba(91,140,255,.08);color:#bcd2ff}
+.btn.cool:hover{background:rgba(91,140,255,.16)}
+.btn.danger{border-color:rgba(251,113,133,.34);background:rgba(251,113,133,.09);color:#ffb3c0}
+.btn.danger:hover{background:rgba(251,113,133,.17)}
+.btn:focus-visible,.query-input:focus-visible,input[type=range]:focus-visible,select:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.lab-note{font-size:10.5px;color:var(--dim);line-height:1.6;margin:12px 0 0}
+.lab-note strong{color:var(--muted);font-weight:500}
+.query-label{font-family:var(--mono);font-size:8px;letter-spacing:.08em;color:var(--dim);text-transform:uppercase;margin-bottom:5px}
+.strategy-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:13px}
+.strategy-btn{font-size:11px;padding:6px 10px;border-radius:6px;border:1px solid var(--line);background:rgba(255,255,255,.025);color:var(--muted)}
+.strategy-btn:hover{border-color:var(--line-strong);color:var(--text)}
+.strategy-btn.active{border-color:rgba(245,165,36,.42);background:rgba(245,165,36,.12);color:var(--amber-2)}
+.range-controls{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:14px}
+.range-control{border:1px solid var(--line);border-radius:9px;padding:10px 11px;background:rgba(255,255,255,.018)}
+.range-control label{display:flex;justify-content:space-between;gap:8px;font-family:var(--mono);font-size:8.5px;color:var(--muted);margin-bottom:7px}
+.range-control output{color:var(--amber-2);font-size:10px}
+input[type=range]{width:100%;height:3px;appearance:none;background:rgba(226,232,240,.13);border-radius:99px;outline-offset:5px;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:12px;height:12px;border-radius:50%;background:var(--amber);border:2px solid #1a2430;box-shadow:0 0 0 1px var(--amber),0 0 10px rgba(245,165,36,.3)}
+input[type=range]::-moz-range-thumb{width:10px;height:10px;border-radius:50%;background:var(--amber);border:2px solid #1a2430;box-shadow:0 0 0 1px var(--amber)}
+.calc-foot{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.calc-box{border:1px dashed rgba(226,232,240,.13);border-radius:7px;padding:8px 9px;background:rgba(0,0,0,.12)}
+.calc-box .t{font-family:var(--mono);font-size:7.5px;color:var(--dim);text-transform:uppercase;letter-spacing:.06em}
+.calc-box .v{font-family:var(--mono);font-size:13px;color:#dfeaf6;margin-top:2px}
+.calc-box .v small{font-size:8px;color:var(--dim)}
+.verdict{display:flex;gap:8px;align-items:flex-start;margin-top:10px;padding:8px 10px;border-radius:7px;background:rgba(45,212,191,.045);border:1px solid rgba(45,212,191,.13);font-size:10px;color:#a9c7bd;line-height:1.5}
+.verdict b{color:var(--mint);font-weight:500;flex:0 0 auto;white-space:nowrap}
+.verdict.warn{background:rgba(245,165,36,.05);border-color:rgba(245,165,36,.16);color:#d6c39d}
+.verdict.warn b{color:var(--amber-2)}
+.verdict.bad{background:rgba(251,113,133,.055);border-color:rgba(251,113,133,.18);color:#e3b0b9}
+.verdict.bad b{color:var(--rose)}
+.trace{display:flex;flex-direction:column;gap:3px;max-height:190px;overflow:auto;font-family:var(--mono);font-size:9px;line-height:1.5}
+.trace-empty{color:#526173;padding:3px 0}
+.trace-row{padding:4px 6px;border-radius:4px;border-left:1px solid rgba(226,232,240,.12);background:rgba(255,255,255,.018);color:#a7b6c7}
+.trace-row b{font-weight:500;color:#dce8f5}
+.trace-row.amber{border-left-color:rgba(245,165,36,.55);background:rgba(245,165,36,.05);color:#e8c690}
+.trace-row.azure{border-left-color:rgba(91,140,255,.55);background:rgba(91,140,255,.05);color:#a8c1f5}
+.trace-row.mint{border-left-color:rgba(45,212,191,.55);background:rgba(45,212,191,.05);color:#93e7dc}
+.trace-row.bad{border-left-color:var(--rose);background:rgba(251,113,133,.06);color:#f3a6b2}
+.result-strip{min-height:22px;font-family:var(--mono);font-size:9.5px;color:var(--dim);margin-top:7px;line-height:1.5}
+.result-strip b{color:var(--amber-2);font-weight:500}
+
+/* lab 1 scheduler */
+.sched-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,.85fr);gap:14px}
+.user-list{display:flex;flex-direction:column;gap:8px}
+.user-card{border:1px solid var(--line);border-left:3px solid var(--uc,var(--amber));border-radius:9px;background:rgba(255,255,255,.02);padding:10px 12px;--uc:var(--amber)}
+.user-card.b{--uc:var(--azure)}.user-card.c{--uc:var(--mint)}
+.user-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.user-name{font-weight:600;font-size:12.5px;color:#e2ebf6}
+.user-task{font-family:var(--mono);font-size:8.5px;color:var(--dim);margin-top:1px}
+.user-share{font-family:var(--mono);font-size:18px;line-height:1;color:var(--uc);letter-spacing:-.03em}
+.user-share small{font-size:8px;color:var(--dim);letter-spacing:0}
+.user-bars{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:8px}
+.sbar-label{display:flex;justify-content:space-between;font-family:var(--mono);font-size:7.5px;color:var(--dim);margin-bottom:3px}
+.strack{height:4px;background:rgba(226,232,240,.08);border-radius:99px;overflow:hidden}
+.sfill{height:100%;border-radius:99px;background:var(--uc);width:0;transition:width .3s ease}
+.user-meta{display:flex;justify-content:space-between;gap:8px;margin-top:7px;font-family:var(--mono);font-size:8px;color:var(--dim)}
+.side-stack{display:flex;flex-direction:column;gap:10px;min-width:0}
+.lab-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.lab-metric{border:1px solid var(--line);border-radius:8px;padding:8px 9px;background:rgba(255,255,255,.02)}
+.lab-metric .t{font-family:var(--mono);font-size:7.5px;letter-spacing:.08em;color:var(--dim);text-transform:uppercase}
+.lab-metric .v{font-family:var(--mono);font-size:15px;line-height:1.3;color:var(--amber-2);margin-top:2px;font-variant-numeric:tabular-nums}
+.lab-metric .s{font-size:8px;color:var(--dim);line-height:1.35;margin-top:1px}
+.cluster-state{border:1px solid var(--line);border-radius:9px;padding:10px;background:rgba(255,255,255,.02)}
+.cluster-bars{display:flex;flex-direction:column;gap:7px;margin-top:8px}
+.cbar-head{display:flex;justify-content:space-between;font-family:var(--mono);font-size:8px;color:var(--dim);margin-bottom:3px}
+.ctrack{height:6px;border-radius:99px;background:rgba(226,232,240,.08);overflow:hidden}
+.cfill{height:100%;border-radius:99px;width:0;transition:width .3s ease}
+.cfill.cpu{background:linear-gradient(90deg,#b97a12,var(--amber))}
+.cfill.mem{background:linear-gradient(90deg,#2a5bb5,var(--azure))}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-family:var(--mono);font-size:8px;color:var(--dim);margin-top:6px}
+.legend i{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--amber);margin-right:4px}
+.legend .b i{background:var(--azure)}.legend .c i{background:var(--mint)}
+
+/* lab 2 capacity */
+.calc-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:12px}
+.node-visual{border:1px solid var(--line);border-radius:10px;padding:12px;background:rgba(6,10,15,.38)}
+.nv-head{display:flex;justify-content:space-between;gap:8px;font-family:var(--mono);font-size:8.5px;color:var(--dim);margin-bottom:10px}
+.nv-head b{color:var(--muted);font-weight:500}
+.nv-row{display:grid;grid-template-columns:56px 1fr 104px;align-items:center;gap:8px;margin-bottom:8px}
+.nv-label{font-family:var(--mono);font-size:8px;color:var(--dim);letter-spacing:.05em}
+.nv-track{height:13px;border-radius:4px;background:rgba(226,232,240,.06);overflow:hidden;position:relative;border:1px solid rgba(226,232,240,.05)}
+.nv-fill{height:100%;border-radius:3px;transition:width .35s ease}
+.nv-fill.cpu{background:linear-gradient(90deg,#b97a12,var(--amber))}
+.nv-fill.mem{background:linear-gradient(90deg,#2a5bb5,var(--azure))}
+.nv-num{font-family:var(--mono);font-size:8.5px;color:var(--muted);text-align:right;white-space:nowrap}
+.nv-note{font-family:var(--mono);font-size:8px;color:var(--dim);line-height:1.6;margin-top:4px}
+.diag-box{border:1px solid var(--line);border-radius:9px;padding:10px 11px;background:rgba(255,255,255,.018)}
+.diag-box .dt{font-family:var(--mono);font-size:8px;letter-spacing:.08em;color:var(--dim);text-transform:uppercase;margin-bottom:3px}
+.diag-box .dv{font-size:13px;color:#e2ebf6;font-weight:600;margin-bottom:3px}
+.diag-box .dd{font-size:10px;color:var(--muted);line-height:1.55}
+.ratio-flag{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:8.5px;padding:3px 6px;border-radius:4px;border:1px solid var(--line);color:var(--muted);margin-top:4px}
+.ratio-flag.ok{color:var(--mint);border-color:rgba(45,212,191,.22);background:rgba(45,212,191,.05)}
+.ratio-flag.warn{color:var(--amber-2);border-color:rgba(245,165,36,.24);background:rgba(245,165,36,.06)}
+
+/* lab 3 k8s */
+.k8s-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:12px}
+.pod-list{display:flex;flex-direction:column;gap:5px;max-height:230px;overflow:auto;margin-top:8px}
+.pod-list .trace-empty{font-family:var(--mono);font-size:10px;letter-spacing:.04em;color:var(--dim);text-align:center}
+.pod-row{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:rgba(255,255,255,.018);font-family:var(--mono);font-size:8.5px;color:var(--muted)}
+.pod-main b{display:block;font-size:9.5px;color:#dce8f5;font-weight:500}
+.pod-main span{color:var(--dim);font-size:7.5px}
+.pod-qos{font-size:7px;padding:2px 5px;border-radius:3px;white-space:nowrap;letter-spacing:.02em}
+.qos.guar{color:var(--mint);background:rgba(45,212,191,.08);border:1px solid rgba(45,212,191,.22)}
+.qos.burst{color:var(--amber-2);background:rgba(245,165,36,.08);border:1px solid rgba(245,165,36,.22)}
+.qos.best{color:var(--rose);background:rgba(251,113,133,.08);border:1px solid rgba(251,113,133,.22)}
+.pod-remove{border:0;background:none;color:#5b6b7e;font-size:12px;line-height:1;padding:2px 3px}
+.pod-remove:hover{color:var(--rose)}
+.k8s-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:10px}
+.ks-box{border:1px solid var(--line);border-radius:7px;padding:7px 9px;background:rgba(255,255,255,.018)}
+.ks-box .t{font-family:var(--mono);font-size:7px;color:var(--dim);text-transform:uppercase;letter-spacing:.05em}
+.ks-box .v{font-family:var(--mono);font-size:13px;color:var(--text);margin-top:1px}
+.ks-box .v.bad{color:var(--rose)}.ks-box .v.ok{color:var(--mint)}.ks-box .v.warn{color:var(--amber-2)}
+.risk-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.risk-box{border:1px solid var(--line);border-radius:8px;padding:8px 9px;background:rgba(255,255,255,.016)}
+.risk-box .rt{font-family:var(--mono);font-size:7.5px;color:var(--dim);text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px}
+.risk-box .rv{font-size:10.5px;line-height:1.45;color:var(--muted)}
+.risk-box .rv b{color:#e2ebf6;font-weight:500}
+.burst-viz{margin-top:10px;border:1px solid var(--line);border-radius:8px;padding:9px;background:rgba(6,10,15,.35)}
+.burst-title{display:flex;justify-content:space-between;gap:8px;font-family:var(--mono);font-size:8px;color:var(--dim);margin-bottom:6px}
+.burst-title b{color:var(--muted);font-weight:500}
+.burst-bar{display:flex;height:18px;border-radius:4px;overflow:hidden;border:1px solid rgba(226,232,240,.08)}
+.burst-run{background:linear-gradient(90deg,rgba(45,212,191,.55),var(--mint));transition:width .3s}
+.burst-throttle{background:repeating-linear-gradient(45deg,rgba(251,113,133,.18) 0,rgba(251,113,133,.18) 4px,rgba(251,113,133,.38) 4px,rgba(251,113,133,.38) 8px);transition:width .3s}
+.burst-legend{display:flex;gap:10px;font-family:var(--mono);font-size:7.5px;color:var(--dim);margin-top:5px}
+.burst-legend i{display:inline-block;width:7px;height:7px;border-radius:2px;background:var(--mint);margin-right:3px;vertical-align:-1px}
+.burst-legend .t i{background:rgba(251,113,133,.5)}
+
+/* ops */
+.ops-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ops-card{border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.016);padding:16px 17px}
+.ops-card .n{font-family:var(--mono);font-size:9px;color:var(--rose);letter-spacing:.1em;margin-bottom:5px}
+.ops-card h4{margin:0 0 5px;font-size:13.5px}
+.ops-card p{margin:0;font-size:11.5px;line-height:1.65;color:var(--muted)}
+.ops-card code{font-size:9.5px}
+.checklist{display:flex;flex-direction:column;gap:0}
+.check{display:grid;grid-template-columns:19px 1fr;gap:9px;padding:10px 0;border-bottom:1px dashed rgba(226,232,240,.08);font-size:12px;color:var(--muted);line-height:1.6}
+.check:last-child{border-bottom:0}
+.check i{width:14px;height:14px;border:1px solid rgba(45,212,191,.35);border-radius:4px;position:relative;margin-top:4px;background:rgba(45,212,191,.06)}
+.check i::after{content:"";position:absolute;left:3px;top:1px;width:5px;height:8px;border:solid var(--mint);border-width:0 1.5px 1.5px 0;transform:rotate(42deg)}
+.check b{color:#d6e2ee;font-weight:500}
+
+/* recap & refs */
+.recap{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:rgba(255,255,255,.012)}
+.recap details{border-bottom:1px solid var(--line)}
+.recap details:last-child{border-bottom:0}
+.recap summary{cursor:pointer;padding:13px 16px;font-size:13.5px;color:#d5e1ee;list-style:none;display:flex;gap:10px;align-items:flex-start}
+.recap summary::-webkit-details-marker{display:none}
+.recap summary::before{content:"Q";font-family:var(--mono);font-size:9px;color:var(--amber);border:1px solid rgba(245,165,36,.3);border-radius:4px;padding:1px 4px;line-height:1.4;flex:0 0 auto;margin-top:2px}
+.recap details[open] summary{color:var(--amber-2);background:rgba(245,165,36,.035)}
+.recap .answer{padding:0 16px 14px 42px;font-size:12.5px;color:var(--muted);line-height:1.8}
+.recap .answer strong{color:#dfe8f2}
+.refs-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ref-link{display:flex;gap:9px;align-items:flex-start;padding:10px 11px;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.015);font-size:11.5px;line-height:1.55;color:var(--muted)}
+.ref-link:hover{border-color:rgba(91,140,255,.3);text-decoration:none;background:rgba(91,140,255,.04)}
+.ref-link b{display:block;color:#dce8f5;font-weight:500;font-size:12px}
+.ref-link span{font-family:var(--mono);font-size:8.5px;color:var(--dim)}
+
+@media (max-width:980px){
+  .hero-grid{grid-template-columns:1fr;gap:34px}
+  .hero{padding-top:52px}
+  .engine-card{max-width:560px}
+  .metrics{grid-template-columns:repeat(2,1fr)}
+  .sched-grid,.calc-grid,.k8s-grid,.two-col,.ops-grid{grid-template-columns:1fr}
+  .range-controls{grid-template-columns:repeat(2,1fr)}
+  .section-head{grid-template-columns:1fr;gap:5px}
+  .section-no{border-top:0;padding-top:0}
+  .nav-status{display:none}
+  .refs-grid{grid-template-columns:1fr}
+}
+@media (max-width:680px){
+  .wrap,.nav-inner{padding-left:16px;padding-right:16px}
+  .nav-inner{height:53px;gap:12px}
+  .brand-text{display:none}
+  .nav-links{justify-content:flex-start}
+  .nav-links a{font-size:11px;padding:6px 8px}
+  .hero h1{font-size:37px}
+  .kicker{font-size:9px;letter-spacing:.12em}
+  .hero-desc{font-size:14.5px}
+  .metrics{grid-template-columns:1fr 1fr;gap:8px}
+  .metric{padding:12px}
+  .metric .value{font-size:18px}
+  .section{padding:50px 0}
+  .section-head{grid-template-columns:1fr;gap:5px}
+  .section-no{border-top:0;padding-top:0}
+  .three-col,.tradeoff{grid-template-columns:1fr}
+  .calc-foot{grid-template-columns:repeat(3,1fr)}
+  .lab-body{padding:12px}
+  .lab-head{padding:14px;flex-direction:column;gap:8px}
+  .range-controls{grid-template-columns:1fr 1fr}
+  .user-bars{grid-template-columns:1fr}
+  .pod-row{grid-template-columns:1fr auto}
+  .risk-grid{grid-template-columns:1fr}
+  .k8s-summary{grid-template-columns:1fr 1fr}
+  .calc-grid{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+}
+</style>
+</head>
+<body>
+<div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+
+<nav class="site-nav" aria-label="章节导航">
+  <div class="nav-inner">
+    <a class="brand" href="#top" aria-label="回到顶部">
+      <span class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="3.5" y="4" width="17" height="5" rx="1.5" stroke="#f5a524" stroke-width="1.3"/>
+          <rect x="5.5" y="10.5" width="13" height="4.5" rx="1.3" stroke="#5b8cff" stroke-width="1.3"/>
+          <rect x="7.5" y="16.5" width="9" height="4" rx="1.2" stroke="#2dd4bf" stroke-width="1.3"/>
+        </svg>
+      </span>
+      <span class="brand-text">CLUSTER//SCHED<small>YARN × KUBERNETES</small></span>
+    </a>
+    <div class="nav-links" id="navLinks">
+      <a href="#physics">物理账本</a>
+      <a href="#yarn">YARN</a>
+      <a href="#policies">调度策略</a>
+      <a href="#k8s">Kubernetes</a>
+      <a href="#compare">选型</a>
+      <a href="#gpu">GPU / DRA</a>
+      <a href="#lab">互动实验</a>
+      <a href="#ops">生产排障</a>
+      <a href="#recap">回顾</a>
+    </div>
+    <div class="nav-status"><span class="status-dot"></span>ALLOCATING</div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <div class="kicker">Big Data Notes / 05 · Scheduling &amp; Containers</div>
+        <h1>让一万个任务<span class="slash">/</span><br>公平地<span class="accent">挤进</span>同一批机器<br>YARN × Kubernetes</h1>
+        <p class="hero-desc">
+          集群调度的本质不是“分配机器”，而是在<strong>多资源约束、在线到达、租户竞争与故障重试</strong>之间做实时装箱。YARN 用 RM / NM / AM / Container 把批处理变成可运营的共享集群；Kubernetes 用声明式控制循环把容器编排成一台抽象计算机。理解两者的账本与边界，才能既跑得满，又不互相踩踏。
+        </p>
+        <div class="hero-chips">
+          <span class="chip warm"><i></i>RM / NM / AM / Container</span>
+          <span class="chip"><i></i>Capacity / Fair / DRF</span>
+          <span class="chip ok"><i></i>Requests / Limits / QoS</span>
+          <span class="chip"><i></i>GPU / DRA / Gang</span>
+        </div>
+      </div>
+      <aside class="engine-card" aria-label="集群调度遥测示意">
+        <div class="engine-top">
+          <span>SCHEDULER TELEMETRY · CLUSTER 7</span>
+          <span class="engine-lights"><i></i><i></i><i></i></span>
+        </div>
+        <div class="engine-body">
+          <div class="scope">
+            <div>
+              <div class="scope-label">ALLOCATED / SCHEDULABLE</div>
+              <div class="scope-value">82.4<span style="font-size:11px;color:var(--muted)">%</span></div>
+              <div class="scope-sub">200 nodes · 12,800 vCPU · 50 TB</div>
+            </div>
+            <div class="engine-spark" aria-hidden="true">
+              <span style="height:34%"></span><span style="height:47%"></span><span style="height:41%"></span><span style="height:58%"></span><span style="height:52%"></span><span style="height:69%"></span><span style="height:64%"></span><span style="height:81%"></span><span style="height:74%"></span><span style="height:88%"></span><span style="height:83%"></span><span style="height:92%"></span>
+            </div>
+          </div>
+          <div class="queue-list">
+            <div class="qrow amber"><b>PROD</b><div class="qtrack"><div class="qfill" style="width:62%"></div></div><span class="qnum">62%</span></div>
+            <div class="qrow azure"><b>ADHOC</b><div class="qtrack"><div class="qfill" style="width:24%"></div></div><span class="qnum">24%</span></div>
+            <div class="qrow mint"><b>ML</b><div class="qtrack"><div class="qfill" style="width:14%"></div></div><span class="qnum">14%</span></div>
+            <div class="qrow"><b>FREE</b><div class="qtrack"><div class="qfill" style="width:18%;background:rgba(226,232,240,.16)"></div></div><span class="qnum">18%</span></div>
+          </div>
+          <div class="engine-divider"></div>
+          <div class="engine-foot">
+            <span><i></i>NODES 200/200</span>
+            <span>PENDING 148</span>
+            <span>PREEMPT 0</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+    <div class="metrics" aria-label="核心量化指标">
+      <div class="metric"><div class="label">Cluster ledger</div><div class="value amber">12,800 vCPU</div><div class="note">200 × 64c / 256GB；内存与 CPU 的比例决定谁先耗尽</div></div>
+      <div class="metric"><div class="label">Queueing at 90%</div><div class="value azure">9× wait</div><div class="note">M/M/1 下利用率 90% 的平均等待是服务时间的 9 倍</div></div>
+      <div class="metric"><div class="label">CFS period</div><div class="value mint">100 ms</div><div class="note">CPU 配额按周期补充；超限的 Pod 会被节流而不是杀死</div></div>
+      <div class="metric"><div class="label">K8s scale target</div><div class="value">5,000 nodes</div><div class="note">官方规模基线约 15 万 Pod；API Server 与 etcd 常先成为瓶颈</div></div>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="section" id="physics">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="section-no">01 / PRINCIPLES</div>
+      <div>
+        <span class="en">Resource vectors &amp; queueing</span>
+        <h2>调度器在解一道没有标准答案的多维装箱题</h2>
+        <p>把一台机器看成 (vCPU, 内存, GPU, 磁盘, 网络) 的向量，把任务看成同样维度的需求向量。调度就是在线、无未来信息、带租户约束地把需求塞进容量里；它不是一个排序函数，而是一整套关于公平、利用率与尾延迟的交易。</p>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div>
+        <p class="lede">资源不是标量。一个 64 核 / 256 GB 的节点，面对 4c/16GB 的任务能放 16 个（内存先满），面对 8c/8GB 的任务只能放 8 个（CPU 先满）。<strong>同一批机器，换了任务形状，可用容量就变了。</strong>这就是为什么“集群还有 30% CPU”经常是一句幻觉：剩下的 CPU 可能被内存、GPU、端口或本地盘卡住，根本配不出一个可运行的容器。</p>
+        <p>更麻烦的是，任务是<strong>在线到达</strong>的。调度器不知道下一分钟会来什么，也不能为了全局最优把任务挂起十分钟。它必须在毫秒级做出局部决策，同时满足三类目标：租户觉得公平、集群用得满、尾延迟不爆炸。三者天然冲突，所以所有生产调度器都是显式的取舍，而不是某个神奇算法。</p>
+        <div class="callout">
+          <span class="label">核心直觉 / THE SHAPE OF THE PROBLEM</span>
+          多维装箱是 NP-hard；生产系统不比拼“最优解”，而比拼<strong>启发式策略、抢占与隔离机制、可观测性</strong>。调度的质量最终体现在：高优任务能否及时拿到资源、低优任务能否被优雅回收、故障时能否快速重排。
+        </div>
+      </div>
+      <div class="card tint-amber">
+        <div class="card-kicker">Back-of-envelope · 200 节点集群</div>
+        <div class="kv"><span>节点规格</span><b>64 vCPU / 256 GB</b></div>
+        <div class="kv"><span>裸容量</span><b>12,800 vCPU / 50 TB</b></div>
+        <div class="kv"><span>系统与守护进程预留</span><b>8%</b></div>
+        <div class="kv"><span>可调度容量</span><b>≈ 11,776 vCPU / 46 TB</b></div>
+        <div class="kv"><span>Executor 形状</span><b>4c / 24 GB</b></div>
+        <div class="kv"><span>按 CPU 上限</span><b>2,944 个</b></div>
+        <div class="kv"><span>按内存上限</span><b>1,920 个</b></div>
+        <div class="kv"><span>实际搁浅</span><b>≈ 4,096 vCPU</b></div>
+        <p class="note-line">Executor 的 GB/core 是 6，而节点是 4。按 4c/24GB 装箱，内存先耗尽，约 35% 的 vCPU 配不出容器。换成 4c/16GB，可放到 2,880 个，两种资源才接近吃满。</p>
+      </div>
+    </div>
+
+    <div class="diagram" role="img" aria-label="同一集群在三种任务形状下的装箱结果，以及利用率与排队等待的关系曲线">
+      <svg viewBox="0 0 1080 392" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="strandHatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <line x1="0" y1="0" x2="0" y2="6" stroke="rgba(251,113,133,.4)" stroke-width="1"/>
+          </pattern>
+        </defs>
+        <text x="24" y="26" class="dg-mono" font-size="10" letter-spacing="1.5" fill="#f5a524">SAME CLUSTER · THREE JOB SHAPES</text>
+        <text x="24" y="42" class="dg-sub" font-size="8.5">每台节点 64 vCPU / 256 GB；颜色越满不代表越高效，先耗尽的维度才是天花板</text>
+
+        <rect x="24" y="58" width="232" height="234" rx="9" fill="rgba(255,255,255,.012)" stroke="rgba(226,232,240,.08)"/>
+        <text x="38" y="80" class="dg-text" font-size="10.5">NODE A · 8 × 8c/32GB</text>
+        <text x="38" y="95" class="dg-sub" font-size="8">比例 1:4，与节点完全一致</text>
+        <text x="38" y="120" class="dg-sub" font-size="7.5">CPU · 64 / 64</text>
+        <rect x="38" y="126" width="204" height="16" rx="3" fill="rgba(226,232,240,.06)"/>
+        <rect x="38" y="126" width="204" height="16" rx="3" fill="rgba(245,165,36,.75)"/>
+        <text x="38" y="160" class="dg-sub" font-size="7.5">MEM · 256 / 256</text>
+        <rect x="38" y="166" width="204" height="16" rx="3" fill="rgba(226,232,240,.06)"/>
+        <rect x="38" y="166" width="204" height="16" rx="3" fill="rgba(91,140,255,.72)"/>
+        <text x="38" y="205" class="dg-mint" font-size="8.5" font-family="ui-monospace,monospace">无搁浅 · 8 个 Pod</text>
+        <text x="38" y="222" class="dg-sub" font-size="7.5">CPU 与内存同时见底</text>
+        <text x="38" y="240" class="dg-sub" font-size="7.5">这是“形状匹配”的理想情况</text>
+        <rect x="38" y="252" width="88" height="20" rx="3" fill="rgba(45,212,191,.07)" stroke="rgba(45,212,191,.22)"/>
+        <text x="82" y="265" text-anchor="middle" class="dg-mint" font-size="7.5">DOM 100%</text>
+
+        <rect x="272" y="58" width="232" height="234" rx="9" fill="rgba(255,255,255,.012)" stroke="rgba(226,232,240,.08)"/>
+        <text x="286" y="80" class="dg-text" font-size="10.5">NODE B · 8 × 2c/24GB</text>
+        <text x="286" y="95" class="dg-sub" font-size="8">比例 1:12，内存需求过重</text>
+        <text x="286" y="120" class="dg-sub" font-size="7.5">CPU · 16 / 64</text>
+        <rect x="286" y="126" width="204" height="16" rx="3" fill="rgba(226,232,240,.06)"/>
+        <rect x="286" y="126" width="51" height="16" rx="3" fill="rgba(245,165,36,.75)"/>
+        <rect x="337" y="126" width="153" height="16" rx="3" fill="url(#strandHatch)"/>
+        <text x="286" y="160" class="dg-sub" font-size="7.5">MEM · 192 / 256</text>
+        <rect x="286" y="166" width="204" height="16" rx="3" fill="rgba(226,232,240,.06)"/>
+        <rect x="286" y="166" width="153" height="16" rx="3" fill="rgba(91,140,255,.72)"/>
+        <text x="286" y="205" class="dg-rose" font-size="8.5" font-family="ui-monospace,monospace">搁浅 48 vCPU / 64 GB</text>
+        <text x="286" y="222" class="dg-sub" font-size="7.5">CPU 还剩 75%，却配不出 Pod</text>
+        <text x="286" y="240" class="dg-sub" font-size="7.5">“还有 CPU”不等于还能调度</text>
+        <rect x="286" y="252" width="88" height="20" rx="3" fill="rgba(251,113,133,.07)" stroke="rgba(251,113,133,.22)"/>
+        <text x="330" y="265" text-anchor="middle" class="dg-amber" font-size="7.5">DOM 75%</text>
+
+        <rect x="520" y="58" width="232" height="234" rx="9" fill="rgba(255,255,255,.012)" stroke="rgba(226,232,240,.08)"/>
+        <text x="534" y="80" class="dg-text" font-size="10.5">NODE C · 8 × 8c/8GB</text>
+        <text x="534" y="95" class="dg-sub" font-size="8">比例 1:1，CPU 需求过重</text>
+        <text x="534" y="120" class="dg-sub" font-size="7.5">CPU · 64 / 64</text>
+        <rect x="534" y="126" width="204" height="16" rx="3" fill="rgba(226,232,240,.06)"/>
+        <rect x="534" y="126" width="204" height="16" rx="3" fill="rgba(245,165,36,.75)"/>
+        <text x="534" y="160" class="dg-sub" font-size="7.5">MEM · 64 / 256</text>
+        <rect x="534" y="166" width="204" height="16" rx="3" fill="rgba(226,232,240,.06)"/>
+        <rect x="534" y="166" width="51" height="16" rx="3" fill="rgba(91,140,255,.72)"/>
+        <rect x="585" y="166" width="153" height="16" rx="3" fill="url(#strandHatch)"/>
+        <text x="534" y="205" class="dg-rose" font-size="8.5" font-family="ui-monospace,monospace">搁浅 0 vCPU / 192 GB</text>
+        <text x="534" y="222" class="dg-sub" font-size="7.5">内存还剩 75%，却配不出 Pod</text>
+        <text x="534" y="240" class="dg-sub" font-size="7.5">节点规格与任务形状同样重要</text>
+        <rect x="534" y="252" width="88" height="20" rx="3" fill="rgba(251,113,133,.07)" stroke="rgba(251,113,133,.22)"/>
+        <text x="578" y="265" text-anchor="middle" class="dg-rose" font-size="7.5">DOM 100%</text>
+
+        <rect x="790" y="58" width="266" height="272" rx="9" fill="rgba(255,255,255,.012)" stroke="rgba(226,232,240,.08)"/>
+        <text x="806" y="80" class="dg-mono" font-size="9" letter-spacing="1.2" fill="#5b8cff">UTILIZATION → WAIT</text>
+        <text x="806" y="96" class="dg-sub" font-size="7.5">M/M/1 · wait = ρ/(1−ρ) × service</text>
+        <line x1="812" y1="300" x2="1040" y2="300" stroke="rgba(226,232,240,.16)"/>
+        <line x1="812" y1="300" x2="812" y2="108" stroke="rgba(226,232,240,.16)"/>
+        <path d="M812 300 C880 298 940 292 970 278 C985 270 995 258 1004 246 C1012 233 1017 225 1022 200 C1025 180 1026 150 1028 110" class="dg-arrow-cool" stroke-width="1.8"/>
+        <circle cx="970" cy="278" r="3" fill="#5b8cff"/>
+        <circle cx="993" cy="262" r="3" fill="#5b8cff"/>
+        <circle cx="1015" cy="215" r="3" fill="#f5a524"/>
+        <circle cx="1027" cy="120" r="3" fill="#fb7185"/>
+        <text x="918" y="268" class="dg-sub" font-size="7.5">70% → 2.3×</text>
+        <text x="946" y="250" class="dg-sub" font-size="7.5">80% → 4×</text>
+        <text x="966" y="204" class="dg-amber" font-size="8">90% → 9×</text>
+        <text x="976" y="112" class="dg-rose" font-size="8">95% → 19×</text>
+        <text x="812" y="316" class="dg-sub" font-size="7">0</text>
+        <text x="925" y="316" class="dg-sub" font-size="7">50%</text>
+        <text x="993" y="316" class="dg-sub" font-size="7">80%</text>
+        <text x="1030" y="316" class="dg-sub" font-size="7">100%</text>
+        <text x="806" y="338" class="dg-rose" font-size="7.5">排队曲线在 80% 之后变陡</text>
+      </svg>
+      <div class="figcap"><span><b>图 1</b> · 左：同一节点规格面对三种任务形状，搁浅的资源完全不同。右：利用率越高，等待时间非线性增长；90% 的“高效”往往意味着一次重试就雪崩。</span><span class="mono">shape → fit → wait</span></div>
+    </div>
+
+    <div class="two-col">
+      <div class="table-wrap" style="margin-top:0">
+        <table>
+          <thead><tr><th>利用率 ρ</th><th class="num">平均等待 / 服务时间</th><th>生产直觉</th></tr></thead>
+          <tbody>
+            <tr><td class="num">50%</td><td class="num">1×</td><td>很轻松，大量空闲容量</td></tr>
+            <tr><td class="num">70%</td><td class="num">2.3×</td><td>健康区上限，能吸收突发</td></tr>
+            <tr><td class="num">80%</td><td class="num">4×</td><td>抖动开始显现，尾延迟变长</td></tr>
+            <tr><td class="num">90%</td><td class="num">9×</td><td>小事故容易变成排队风暴</td></tr>
+            <tr><td class="num">95%</td><td class="num">19×</td><td>任何重试都会把队列压垮</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <div class="callout azure" style="margin-top:0">
+          <span class="label">为什么不是 100%</span>
+          调度器需要为<strong>突发流量、故障重试、节点维护、数据倾斜</strong>留出缓冲。把 100% 当成目标，等于把每一次 executor 失败、每一次热点重算都变成排队事件。生产集群常把 70%–80% 当作“满载”，不是浪费，而是购买可预测性。
+        </div>
+        <p class="aside-note">M/M/1 是单队列、单服务台、泊松到达的简化模型；真实集群有多个队列、异构任务和批量到达。但“利用率接近饱和时等待时间急剧上升”的曲棍球杆形状是普遍规律。</p>
+      </div>
+    </div>
+
+    <h3 style="margin-top:30px">三个层次的调度：谁决定“放哪”，谁决定“做什么”，谁决定“能不能开始”</h3>
+    <div class="three-col">
+      <div class="card">
+        <div class="card-kicker">Layer 1 · Resource</div>
+        <h3 style="font-size:15px">资源层调度</h3>
+        <p class="small muted">YARN Scheduler / kube-scheduler。只回答“哪个容器放到哪台节点”。它不理解 DAG、stage、checkpoint，只看资源请求、队列、约束与优先级。</p>
+        <p class="note-line">粒度最粗，但决定了全局利用率与隔离。</p>
+      </div>
+      <div class="card">
+        <div class="card-kicker">Layer 2 · Application</div>
+        <h3 style="font-size:15px">应用层调度</h3>
+        <p class="small muted">YARN ApplicationMaster / Spark Driver / Flink JobManager。决定 task 并行度、stage 划分、失败重试、数据本地性偏好，并向资源层申请容器或 Pod。</p>
+        <p class="note-line">它知道业务语义，但不拥有机器。</p>
+      </div>
+      <div class="card">
+        <div class="card-kicker">Layer 3 · Job</div>
+        <h3 style="font-size:15px">作业级调度</h3>
+        <p class="small muted">队列、优先级、Gang Scheduling、Kueue / Volcano。决定“哪些作业有资格同时开始”，避免多作业互相占一半资源后全部卡死。</p>
+        <p class="note-line">AI 训练和大规模 Spark 尤其需要这一层。</p>
+      </div>
+    </div>
+
+    <div class="callout mint" style="margin-top:24px">
+      <span class="label">一句话记住</span>
+      资源层追求<strong>装箱效率</strong>，应用层追求<strong>执行效率</strong>，作业层追求<strong>准入公平</strong>。把三层混在一起谈，就会出现“为什么集群有空闲但我的作业还是 Pending”这类争论。
+    </div>
+  </div>
+</section>
+<section class="section" id="yarn">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="section-no">02 / YARN</div>
+      <div>
+        <span class="en">RM · NM · AM · Container</span>
+        <h2>YARN 把“资源管理”和“应用调度”拆成了两个大脑</h2>
+        <p>ResourceManager 只知道容器、队列和节点，不知道 MapReduce 的 map 与 reduce；ApplicationMaster 知道 DAG，却不拥有机器。这个分权让同一个 RM 能同时跑 MapReduce、Spark、Flink、Tez，而不需要为每种框架修改调度器。</p>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div>
+        <p class="lede">YARN 的核心不是“又一层资源管理器”，而是把集群变成<strong>可被应用租用的容量池</strong>。RM 负责把容量切成 Container 发给应用；应用自己的 AM 决定这些 Container 里跑什么、跑多少、失败了怎么办。资源层与应用层解耦，是 YARN 能成为“大数据操作系统”的根本原因。</p>
+        <p>四个角色各司其职：<strong>ResourceManager</strong> 维护全局资源视图与队列策略；<strong>NodeManager</strong> 是每台节点上的代理，负责启动容器、本地化依赖、上报心跳；<strong>ApplicationMaster</strong> 是每个应用自己的“大脑”，负责申请资源与调度 task；<strong>Container</strong> 是一次资源预留 + 一个受隔离的进程环境，不是虚拟机。</p>
+        <div class="callout">
+          <span class="label">关键分权 / TWO-LEVEL SCHEDULING</span>
+          RM 的调度是<strong>粗粒度</strong>的：把一批容器交给 AM。AM 的调度是<strong>细粒度</strong>的：决定哪个 task 放进哪个容器、是否需要数据本地性、失败后是否重试。集群规模越大，这个分权越重要——RM 不必理解每个框架的 DAG。
+        </div>
+        <div class="list">
+          <li><strong>RM 不监控 task。</strong>它只知道容器是否在跑、资源是否释放；应用进度由 AM 汇报。</li>
+          <li><strong>RM 不直接启动进程。</strong>它只把容器分配给 AM，AM 还要联系对应 NM 启动容器。</li>
+          <li><strong>AM 本身也占容器。</strong>AM 挂了，应用就失去大脑；AM 的资源与重试策略是生产配置的一部分。</li>
+          <li><strong>Container 是预留，不是实时用量。</strong>申请 4c/24GB 就按 4c/24GB 记账，超用由 cgroups 兜底。</li>
+        </div>
+      </div>
+      <div class="card tint-azure">
+        <div class="card-kicker">角色速查 · Who owns what</div>
+        <div class="kv"><span>ResourceManager</span><b>全局容量 / 队列 / 分配</b></div>
+        <div class="kv"><span>ApplicationsManager</span><b>应用生命周期 / AM 启动</b></div>
+        <div class="kv"><span>Scheduler</span><b>纯资源分配 / 不做监控</b></div>
+        <div class="kv"><span>NodeManager</span><b>节点代理 / 容器 / 本地化</b></div>
+        <div class="kv"><span>ApplicationMaster</span><b>应用语义 / task 调度</b></div>
+        <div class="kv"><span>Container</span><b>资源切片 + 进程环境</b></div>
+        <div class="kv"><span>心跳周期</span><b>NM 默认约 1s</b></div>
+        <div class="kv"><span>AM 重试</span><b>默认 2 次尝试</b></div>
+        <p class="note-line">RM 的 Scheduler 是“无状态决策器”的极致：它不跟踪应用进度，只根据队列与资源请求做分配。这样它才能在万级节点上保持吞吐。</p>
+      </div>
+    </div>
+
+    <div class="diagram" role="img" aria-label="YARN 应用提交、AM 启动、资源协商、容器启动与完成的泳道时序图">
+      <svg viewBox="0 0 1080 470" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="yArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#f5a524"/></marker>
+          <marker id="yArrowCool" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#5b8cff"/></marker>
+          <marker id="yArrowMint" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#2dd4bf"/></marker>
+          <marker id="yArrowRose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#fb7185"/></marker>
+        </defs>
+        <rect x="24" y="14" width="146" height="30" rx="6" class="dg-box-azure"/>
+        <text x="97" y="33" text-anchor="middle" class="dg-azure" font-size="9">CLIENT</text>
+        <rect x="196" y="14" width="280" height="30" rx="6" class="dg-box-amber"/>
+        <text x="336" y="33" text-anchor="middle" class="dg-amber" font-size="9">RESOURCEMANAGER · AppManager + Scheduler</text>
+        <rect x="506" y="14" width="190" height="30" rx="6" class="dg-box-mint"/>
+        <text x="601" y="33" text-anchor="middle" class="dg-mint" font-size="9">NODE A · AM</text>
+        <rect x="726" y="14" width="330" height="30" rx="6" class="dg-box-rose"/>
+        <text x="891" y="33" text-anchor="middle" class="dg-rose" font-size="9">NODE B / C · TASK CONTAINERS</text>
+
+        <line x1="182" y1="50" x2="182" y2="430" class="dg-dash"/>
+        <line x1="492" y1="50" x2="492" y2="430" class="dg-dash"/>
+        <line x1="712" y1="50" x2="712" y2="430" class="dg-dash"/>
+
+        <text x="30" y="74" class="dg-sub" font-size="8">① submit app · queue=prod</text>
+        <line x1="140" y1="84" x2="300" y2="84" class="dg-arrow-hot" marker-end="url(#yArrow)"/>
+        <text x="304" y="80" class="dg-amber" font-size="8">ApplicationsManager 接受并持久化</text>
+        <text x="304" y="93" class="dg-sub" font-size="7.5">记录 appId / attempt / queue / AM 资源</text>
+
+        <line x1="420" y1="120" x2="540" y2="120" class="dg-arrow-hot" marker-end="url(#yArrow)"/>
+        <text x="426" y="113" class="dg-sub" font-size="7.5">② allocate AM container</text>
+        <text x="546" y="116" class="dg-mint" font-size="8">③ localize AM jar + launch</text>
+        <text x="546" y="129" class="dg-sub" font-size="7.5">Container 1 · 2c / 4GB</text>
+
+        <line x1="560" y1="162" x2="430" y2="162" class="dg-arrow-mint" marker-end="url(#yArrowMint)"/>
+        <text x="436" y="155" class="dg-sub" font-size="7.5">④ register · heartbeat · attempt 1</text>
+        <text x="746" y="158" class="dg-sub" font-size="7.5">AM 是应用自己的 main()，不是 RM 的守护进程</text>
+
+        <line x1="560" y1="202" x2="430" y2="202" class="dg-arrow-mint" marker-end="url(#yArrowMint)"/>
+        <text x="436" y="195" class="dg-sub" font-size="7.5">⑤ allocate: ask 200 × (4c, 24GB) · release unused</text>
+        <text x="436" y="215" class="dg-sub" font-size="7">ask = 新请求 · release = 退租 · progress = 进度</text>
+
+        <rect x="206" y="226" width="260" height="30" rx="5" class="dg-box-amber"/>
+        <text x="336" y="245" text-anchor="middle" class="dg-amber" font-size="8">Scheduler · Capacity / Fair / DRF · 队列与节点选择</text>
+        <line x1="468" y1="252" x2="560" y2="252" class="dg-arrow-hot" marker-end="url(#yArrow)"/>
+        <text x="566" y="248" class="dg-amber" font-size="8">⑥ containers granted</text>
+        <text x="566" y="261" class="dg-sub" font-size="7.5">NM-B × 120 · NM-C × 80</text>
+
+        <line x1="600" y1="292" x2="760" y2="292" class="dg-arrow-mint" marker-end="url(#yArrowMint)"/>
+        <text x="610" y="285" class="dg-sub" font-size="7.5">⑦ launch task containers</text>
+        <rect x="770" y="278" width="92" height="28" rx="4" class="dg-box-rose"/>
+        <rect x="872" y="278" width="92" height="28" rx="4" class="dg-box-rose"/>
+        <text x="816" y="296" text-anchor="middle" class="dg-rose" font-size="7.5">task 1</text>
+        <text x="918" y="296" text-anchor="middle" class="dg-rose" font-size="7.5">task 2</text>
+        <text x="770" y="322" class="dg-sub" font-size="7">localize jars · env · tokens · cgroups</text>
+
+        <line x1="760" y1="348" x2="600" y2="348" class="dg-arrow-cool" marker-end="url(#yArrowCool)"/>
+        <text x="606" y="341" class="dg-sub" font-size="7.5">⑧ container status · progress · 1s heartbeat</text>
+        <text x="770" y="365" class="dg-sub" font-size="7">NM 只报容器状态；task 成败由 AM 判定</text>
+
+        <line x1="560" y1="392" x2="430" y2="392" class="dg-arrow-mint" marker-end="url(#yArrowMint)"/>
+        <text x="436" y="385" class="dg-sub" font-size="7.5">⑨ finish / release all containers</text>
+        <line x1="420" y1="414" x2="140" y2="414" class="dg-arrow-hot" marker-end="url(#yArrow)"/>
+        <text x="200" y="408" class="dg-sub" font-size="7.5">⑩ final status → client</text>
+
+        <rect x="24" y="438" width="1032" height="24" rx="5" fill="rgba(245,165,36,.05)" stroke="rgba(245,165,36,.14)"/>
+        <text x="38" y="454" class="dg-amber" font-size="8">记住：RM 只“发容器”，AM 才“发任务”。容器是资源合同，不是执行计划。</text>
+      </svg>
+      <div class="figcap"><span><b>图 2</b> · YARN 的两级调度：RM 把容器租给 AM，AM 再把 task 放进容器。RM 的心跳里只有资源与容器状态，没有 DAG。</span><span class="mono">lease → launch → report</span></div>
+    </div>
+
+    <h3>一次分配为什么是“拉”而不是“推”</h3>
+    <p>AM 通过 <code>allocate</code> 心跳把资源请求（ask）、释放（release）和进度（progress）带给 RM；RM 的 Scheduler 在节点心跳或异步事件中做决策，把可分配的容器放在响应里返回。注意：<strong>RM 返回容器，不等于任务已经在跑</strong>。AM 还要拿着容器信息去联系对应 NodeManager，由 NM 本地化依赖、配置 cgroups、启动进程。这条“两段式”路径让 RM 不必直接管理进程，但也意味着 AM 必须自己处理启动失败、节点失联与容器超时。</p>
+    <div class="two-col">
+      <div class="card">
+        <div class="card-kicker">调度器的输入</div>
+        <div class="kv"><span>资源请求</span><b>priority / vcores / memory / locality</b></div>
+        <div class="kv"><span>队列状态</span><b>capacity / used / pending</b></div>
+        <div class="kv"><span>节点状态</span><b>available / labels / health</b></div>
+        <div class="kv"><span>约束</span><b>node label / placement / max AM%</b></div>
+        <p class="note-line">Scheduler 不读应用日志，也不知道 task 是 map 还是 reduce；它只相信 AM 给的资源向量。</p>
+      </div>
+      <div class="card">
+        <div class="card-kicker">调度器的输出</div>
+        <div class="kv"><span>Container</span><b>containerId + node + resource</b></div>
+        <div class="kv"><span>分配粒度</span><b>按最小分配单位向上取整</b></div>
+        <div class="kv"><span>本地性</span><b>NODE / RACK / ANY</b></div>
+        <div class="kv"><span>抢占</span><b>kill 容器，不是迁移容器</b></div>
+        <p class="note-line">YARN 不会“迁移”一个正在运行的容器；抢占或节点故障都意味着进程被杀，由 AM 重新申请、重算。</p>
+      </div>
+    </div>
+
+    <h3 style="margin-top:32px">内存与 vCore：YARN 的资源账本最容易骗人的地方</h3>
+    <p>YARN 的 memory 通常是物理内存配额，vCore 则是<strong>逻辑核</strong>。很多集群为了提升装箱率，会把 <code>yarn.nodemanager.resource.cpu-vcores</code> 设成物理核的 1.5–2 倍，把 CPU 当成可超卖的弹性资源；真正防止进程互相踩踏的是 cgroups 与容器执行器。更关键的是：CapacityScheduler 默认使用 <code>DefaultResourceCalculator</code>，<strong>只按内存调度，完全忽略 vCore</strong>。于是“集群 CPU 打满但内存还有”或“内存满了 CPU 闲着”都可能是配置造成的，而不是负载造成的。</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>旋钮</th><th>作用</th><th>常见误区</th></tr></thead>
+        <tbody>
+          <tr><td><code>yarn.nodemanager.resource.memory-mb</code></td><td>NM 可分配给容器的物理内存总量</td><td>按机器总内存配置，忘了给 OS / NM / 页缓存留余量</td></tr>
+          <tr><td><code>yarn.nodemanager.resource.cpu-vcores</code></td><td>NM 可分配的逻辑 vCore 数</td><td>以为它等于物理核；超配后没有 cgroups 限流会互相抢 CPU</td></tr>
+          <tr><td><code>yarn.scheduler.minimum-allocation-mb</code></td><td>容器内存分配的最小粒度</td><td>小任务按 1GB 取整，几百个容器就浪费出几十 GB</td></tr>
+          <tr><td><code>yarn.scheduler.capacity.resource-calculator</code></td><td>选择内存单维或 DRF 多维计算</td><td>默认 <code>DefaultResourceCalculator</code> 只算内存，CPU 被无视</td></tr>
+          <tr><td><code>maximum-am-resource-percent</code></td><td>队列中 AM 可占用的资源上限</td><td>大量小应用把队列塞满 AM，任务容器反而申请不到</td></tr>
+          <tr><td><code>yarn.resourcemanager.am.max-attempts</code></td><td>AM 最大尝试次数</td><td>AM 反复挂时只看到“重试”，没定位到 driver OOM 或依赖缺失</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout rose">
+      <span class="label">生产高频坑 / AM 把队列吃空</span>
+      一个队列里如果有几百个“提交后长期挂起”的小应用，每个 AM 占 2–4GB，<code>maximum-am-resource-percent</code> 很快被耗尽。现象是：队列显示“有资源”，新应用却一直 <code>ACCEPTED</code>，任务容器也起不来。先看 <code>AppsPending</code>、AM 容器数与队列 AM 资源占比，再决定是限制并发应用数、合并小作业，还是调 AM 配额。
+    </div>
+
+    <div class="two-col">
+      <div class="card" style="padding-bottom:10px">
+        <div class="card-kicker">Spark on YARN · 关键配置</div>
+        <pre><code>spark-submit \
+  <span class="c-kw">--master</span> yarn <span class="c-kw">--deploy-mode</span> cluster \
+  <span class="c-kw">--queue</span> prod.etl \
+  <span class="c-kw">--num-executors</span> <span class="c-num">200</span> \
+  <span class="c-kw">--executor-cores</span> <span class="c-num">4</span> \
+  <span class="c-kw">--executor-memory</span> 20g \
+  <span class="c-kw">--conf</span> spark.executor.memoryOverhead=4g \
+  <span class="c-kw">--conf</span> spark.dynamicAllocation.enabled=true \
+  <span class="c-kw">--conf</span> spark.dynamicAllocation.minExecutors=<span class="c-num">20</span> \
+  <span class="c-kw">--conf</span> spark.dynamicAllocation.maxExecutors=<span class="c-num">400</span> \
+  <span class="c-kw">--conf</span> spark.shuffle.service.enabled=true \
+  etl.jar</code></pre>
+        <p class="note-line">Container 记账 = 20GB heap + 4GB overhead = 24GB。开启动态分配必须同时启用 External Shuffle Service，否则 executor 被回收后 shuffle 文件不可读。</p>
+      </div>
+      <div>
+        <p><strong>动态分配（Dynamic Allocation）</strong>是 YARN 上 Spark 的常态：AM 不再一次性要满 400 个 executor，而是根据 pending task 逐步申请、空闲时释放。它把“资源申请”从作业开始时的静态合同，变成了运行期的连续谈判。代价是：频繁伸缩会带来容器启动、本地化、shuffle 重算的开销；如果 shuffle 数据没有外部化，缩容还会直接丢数据。</p>
+        <p><strong>本地化（Localization）</strong>是另一个常被忽略的瓶颈。每个容器启动前都要从 HDFS 拉取 jar、配置、依赖到本地目录；上千个容器同时冷启动时，NameNode 与 DataNode 会被小文件读打爆。生产上常见的手段是：减少依赖体积、使用 NodeManager 共享缓存、预热镜像或本地目录、避免每个作业都带一份巨大依赖。</p>
+        <div class="callout azure">
+          <span class="label">YARN 的边界</span>
+          YARN 是为<strong>批处理与数据本地性</strong>设计的调度器。它不提供通用服务发现、声明式滚动升级、Ingress、Secret 管理，也不擅长细粒度 Pod 级弹性。让它做它擅长的事；不要因为“已经有一套 Hadoop”就把所有在线服务也塞进去。
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="policies">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="section-no">03 / POLICIES</div>
+      <div>
+        <span class="en">Capacity · Fair · DRF · Preemption</span>
+        <h2>队列是制度，DRF 是分配准则：别把三者混为一谈</h2>
+        <p>CapacityScheduler 与 FairScheduler 是“如何组织队列、保证与抢占”的框架；DRF 是一种多资源公平的分配准则，可以被这两种框架使用。很多集群号称“用了 DRF”，实际仍是内存单维调度——因为计算器没换。</p>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div>
+        <p class="lede"><strong>CapacityScheduler</strong> 像一组有保底额度的部门预算：每个队列有 guaranteed capacity，可以借用空闲容量到 maximum capacity，但别的队列需要回自己的保底时，借出去的部分可能被<strong>抢占</strong>收回。它适合多租户企业集群：生产、adhoc、机器学习各有队列，SLA 清晰。</p>
+        <p><strong>FairScheduler</strong> 更像动态平分：活跃队列按权重公平分享资源，空闲队列不占份额；可以设置 minResources / maxResources 与抢占超时。它适合分析型、交互式、负载波动大的集群。</p>
+        <p><strong>DRF（Dominant Resource Fairness）</strong> 解决的是“CPU 和内存都重要时，怎么算公平”。它看每个用户/队列的<strong>主导资源份额</strong>：CPU 占比与内存占比中较大的那个；每次把下一个任务分给主导份额最小的用户。这样计算密集型用户会多拿 CPU，内存密集型用户会多拿内存，而不是让先到者用一种资源把另一种资源全部锁死。</p>
+      </div>
+      <div class="card tint-mint">
+        <div class="card-kicker">一句话选择</div>
+        <div class="kv"><span>企业多队列、有 SLA</span><b>Capacity + 抢占</b></div>
+        <div class="kv"><span>分析集群、动态份额</span><b>Fair + 权重</b></div>
+        <div class="kv"><span>CPU / 内存都紧张</span><b>DominantResourceCalculator</b></div>
+        <div class="kv"><span>小作业很多</span><b>限制 AM 占比 + 合并</b></div>
+        <div class="kv"><span>大作业互相卡死</span><b>Gang / 队列准入</b></div>
+        <p class="note-line">Capacity 和 Fair 都可以配置 DRF 计算器；DRF 不是第三种调度器，而是“公平”的度量方式。</p>
+      </div>
+    </div>
+
+    <div class="diagram" role="img" aria-label="CapacityScheduler 队列树、保证容量、最大容量与抢占关系示意图">
+      <svg viewBox="0 0 1080 412" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="qArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#59697b"/></marker>
+          <marker id="qArrowRose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#fb7185"/></marker>
+        </defs>
+        <text x="24" y="26" class="dg-mono" font-size="10" letter-spacing="1.4" fill="#f5a524">CAPACITY SCHEDULER · QUEUE TREE</text>
+        <text x="24" y="42" class="dg-sub" font-size="8">capacity = 保底；maximum-capacity = 借用上限；used 超过 capacity 的部分是“借来的”</text>
+
+        <rect x="390" y="58" width="300" height="54" rx="8" class="dg-box"/>
+        <text x="540" y="80" text-anchor="middle" class="dg-text" font-size="11">root · 100%</text>
+        <text x="540" y="97" text-anchor="middle" class="dg-sub" font-size="8">used 94% · free 6% · pending 148</text>
+        <line x1="540" y1="112" x2="540" y2="128" class="dg-arrow" marker-end="url(#qArrow)"/>
+        <line x1="200" y1="128" x2="880" y2="128" class="dg-arrow"/>
+        <line x1="200" y1="128" x2="200" y2="148" class="dg-arrow" marker-end="url(#qArrow)"/>
+        <line x1="540" y1="128" x2="540" y2="148" class="dg-arrow" marker-end="url(#qArrow)"/>
+        <line x1="880" y1="128" x2="880" y2="148" class="dg-arrow" marker-end="url(#qArrow)"/>
+
+        <rect x="50" y="150" width="300" height="92" rx="8" class="dg-box-amber"/>
+        <text x="66" y="170" class="dg-amber" font-size="10.5">prod · 生产批处理</text>
+        <text x="66" y="185" class="dg-sub" font-size="7.5">capacity 50% · max 70% · used 64%</text>
+        <rect x="66" y="194" width="268" height="8" rx="2" fill="rgba(226,232,240,.07)"/>
+        <rect x="66" y="194" width="172" height="8" rx="2" fill="rgba(245,165,36,.7)"/>
+        <line x1="200" y1="190" x2="200" y2="206" stroke="#e9eff7" stroke-width="1.2" stroke-dasharray="2 2"/>
+        <line x1="254" y1="190" x2="254" y2="206" stroke="rgba(226,232,240,.42)" stroke-width="1" stroke-dasharray="2 2"/>
+        <text x="66" y="220" class="dg-sub" font-size="7">白线 50% 保底 · 灰线 70% 上限 · 超出 14% 是借来的</text>
+        <text x="66" y="233" class="dg-amber" font-size="7.5">SLA 队列：允许借用，但可被收回</text>
+
+        <rect x="390" y="150" width="300" height="92" rx="8" class="dg-box-azure"/>
+        <text x="406" y="170" class="dg-azure" font-size="10.5">adhoc · 分析</text>
+        <text x="406" y="185" class="dg-sub" font-size="7.5">capacity 30% · max 50% · used 18%</text>
+        <rect x="406" y="194" width="268" height="8" rx="2" fill="rgba(226,232,240,.07)"/>
+        <rect x="406" y="194" width="48" height="8" rx="2" fill="rgba(91,140,255,.7)"/>
+        <line x1="486" y1="190" x2="486" y2="206" stroke="#e9eff7" stroke-width="1.2" stroke-dasharray="2 2"/>
+        <line x1="568" y1="190" x2="568" y2="206" stroke="rgba(226,232,240,.42)" stroke-width="1" stroke-dasharray="2 2"/>
+        <text x="406" y="220" class="dg-sub" font-size="7">低于保底 30%：新作业有资格要求回收</text>
+        <text x="406" y="233" class="dg-azure" font-size="7.5">需求上升时，可从 prod 的借用容量中抢占</text>
+
+        <rect x="730" y="150" width="300" height="92" rx="8" class="dg-box-mint"/>
+        <text x="746" y="170" class="dg-mint" font-size="10.5">ml · 训练 / 推理</text>
+        <text x="746" y="185" class="dg-sub" font-size="7.5">capacity 20% · max 40% · used 12%</text>
+        <rect x="746" y="194" width="268" height="8" rx="2" fill="rgba(226,232,240,.07)"/>
+        <rect x="746" y="194" width="32" height="8" rx="2" fill="rgba(45,212,191,.7)"/>
+        <line x1="800" y1="190" x2="800" y2="206" stroke="#e9eff7" stroke-width="1.2" stroke-dasharray="2 2"/>
+        <line x1="853" y1="190" x2="853" y2="206" stroke="rgba(226,232,240,.42)" stroke-width="1" stroke-dasharray="2 2"/>
+        <text x="746" y="220" class="dg-sub" font-size="7">GPU 队列仅能访问 GPU 节点标签分区</text>
+        <text x="746" y="233" class="dg-mint" font-size="7.5">node label 把异构资源隔离开</text>
+
+        <path d="M350 178 C368 160 372 160 390 178" class="dg-arrow-rose" marker-end="url(#qArrowRose)"/>
+        <text x="326" y="146" class="dg-rose" font-size="7.5">preempt 12%</text>
+        <text x="330" y="260" class="dg-sub" font-size="7">prod 64% &gt; 保底 50%；adhoc 18% &lt; 保底 30%</text>
+        <text x="330" y="273" class="dg-rose" font-size="7.5">→ 回收 prod 超出保底的 12% 给 adhoc</text>
+
+        <line x1="200" y1="242" x2="200" y2="278" class="dg-arrow" marker-end="url(#qArrow)"/>
+        <line x1="120" y1="278" x2="280" y2="278" class="dg-arrow"/>
+        <line x1="120" y1="278" x2="120" y2="296" class="dg-arrow" marker-end="url(#qArrow)"/>
+        <line x1="280" y1="278" x2="280" y2="296" class="dg-arrow" marker-end="url(#qArrow)"/>
+        <rect x="50" y="298" width="140" height="50" rx="6" class="dg-box"/>
+        <text x="120" y="318" text-anchor="middle" class="dg-text" font-size="8.5">etl</text>
+        <text x="120" y="333" text-anchor="middle" class="dg-sub" font-size="7">weight 60% · used 38%</text>
+        <rect x="210" y="298" width="140" height="50" rx="6" class="dg-box"/>
+        <text x="280" y="318" text-anchor="middle" class="dg-text" font-size="8.5">report</text>
+        <text x="280" y="333" text-anchor="middle" class="dg-sub" font-size="7">weight 40% · used 26%</text>
+
+        <line x1="660" y1="242" x2="660" y2="298" class="dg-arrow" marker-end="url(#qArrow)"/>
+        <line x1="880" y1="242" x2="880" y2="298" class="dg-arrow" marker-end="url(#qArrow)"/>
+        <rect x="390" y="298" width="300" height="50" rx="6" class="dg-box-azure"/>
+        <text x="406" y="317" class="dg-azure" font-size="8.5">adhoc users · analyst-a / analyst-b</text>
+        <text x="406" y="332" class="dg-sub" font-size="7">user-limit-factor 控制单用户可借多少</text>
+
+        <rect x="730" y="298" width="300" height="50" rx="6" class="dg-box-mint"/>
+        <text x="746" y="317" class="dg-mint" font-size="8.5">GPU partition · 16 nodes · label=GPU</text>
+        <text x="746" y="332" class="dg-sub" font-size="7">队列只能落到带标签的节点；宁可隔离，不混跑</text>
+
+        <text x="24" y="382" class="dg-sub" font-size="7.5">抢占不是“实时迁移”：YARN 直接 kill 容器，AM 重算；对长任务要设最小运行时间、AM 保护与优雅退出。</text>
+        <text x="24" y="397" class="dg-sub" font-size="7.5">空闲时借用不触发抢占；只有“有人低于保底、有人高于保底”时才进入回收流程。</text>
+      </svg>
+      <div class="figcap"><span><b>图 3</b> · CapacityScheduler 的队列树：保底、借用上限与抢占。抢占会把“借来的容量”从超用队列收回，代价是杀死正在运行的容器。</span><span class="mono">guarantee → borrow → reclaim</span></div>
+    </div>
+
+    <h3>DRF 的工作过程：每一步只问“谁的主导份额最小”</h3>
+    <p>假设集群有 8 vCPU / 8 GB。用户 A 的任务是计算型 2c/1GB，用户 B 的任务是内存型 1c/3GB。DRF 的分配顺序如下（并列时按确定性顺序打破）：</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>步骤</th><th>选择</th><th>理由</th><th>A 已分配</th><th>B 已分配</th><th>A 主导份额</th><th>B 主导份额</th></tr></thead>
+        <tbody>
+          <tr><td class="num">1</td><td><strong>A</strong></td><td>两者都为 0，按顺序</td><td class="num">2c / 1GB</td><td class="num">0</td><td class="num">25% (CPU)</td><td class="num">0%</td></tr>
+          <tr><td class="num">2</td><td><strong>B</strong></td><td>B 的 0% 更小</td><td class="num">2c / 1GB</td><td class="num">1c / 3GB</td><td class="num">25%</td><td class="num">37.5% (MEM)</td></tr>
+          <tr><td class="num">3</td><td><strong>A</strong></td><td>25% 小于 37.5%</td><td class="num">4c / 2GB</td><td class="num">1c / 3GB</td><td class="num">50%</td><td class="num">37.5%</td></tr>
+          <tr><td class="num">4</td><td><strong>B</strong></td><td>37.5% 小于 50%</td><td class="num">4c / 2GB</td><td class="num">2c / 6GB</td><td class="num">50%</td><td class="num">75%</td></tr>
+          <tr><td class="num">5</td><td><strong>A</strong></td><td>50% 小于 75%</td><td class="num">6c / 3GB</td><td class="num">2c / 6GB</td><td class="num">75%</td><td class="num">75%</td></tr>
+          <tr><td class="num">6</td><td><strong>A</strong></td><td>并列；B 的第 3 个任务内存放不下</td><td class="num">8c / 4GB</td><td class="num">2c / 6GB</td><td class="num">100% (CPU)</td><td class="num">75%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="formula">
+      dominant_share(user) = <b>max</b>(cpu_used / cpu_total, mem_used / mem_total, gpu_used / gpu_total, …)
+      <span class="op">// 每次把下一个任务分给 dominant_share 最小的用户；资源放不下则跳过</span>
+    </div>
+    <p>DRF 的漂亮之处在于：它<strong>不要求资源同质</strong>。计算型用户不会因为内存用得少而“占便宜”，内存型用户也不会因为 CPU 用得少而饿死。最终 CPU 和内存两条资源线会以各自的方式逼近饱和，而不是一条先满、另一条大量搁浅。代价是：DRF 只处理“可分割的静态任务”，对 GPU、端口、本地盘、拓扑亲和等不可加资源，需要扩展成更复杂的约束满足。</p>
+
+    <div class="two-col">
+      <div class="card" style="padding-bottom:10px">
+        <div class="card-kicker">capacity-scheduler.xml · 关键片段</div>
+        <pre><code><span class="c-tag">&lt;property&gt;</span>
+  <span class="c-tag">&lt;name&gt;</span>yarn.scheduler.capacity.root.queues<span class="c-tag">&lt;/name&gt;</span>
+  <span class="c-tag">&lt;value&gt;</span>prod,adhoc,ml<span class="c-tag">&lt;/value&gt;</span>
+<span class="c-tag">&lt;/property&gt;</span>
+<span class="c-tag">&lt;property&gt;</span>
+  <span class="c-tag">&lt;name&gt;</span>yarn.scheduler.capacity.root.prod.capacity<span class="c-tag">&lt;/name&gt;</span>
+  <span class="c-tag">&lt;value&gt;</span>50<span class="c-tag">&lt;/value&gt;</span>
+<span class="c-tag">&lt;/property&gt;</span>
+<span class="c-tag">&lt;property&gt;</span>
+  <span class="c-tag">&lt;name&gt;</span>yarn.scheduler.capacity.root.prod.maximum-capacity<span class="c-tag">&lt;/name&gt;</span>
+  <span class="c-tag">&lt;value&gt;</span>70<span class="c-tag">&lt;/value&gt;</span>
+<span class="c-tag">&lt;/property&gt;</span>
+<span class="c-tag">&lt;property&gt;</span>
+  <span class="c-tag">&lt;name&gt;</span>yarn.scheduler.capacity.resource-calculator<span class="c-tag">&lt;/name&gt;</span>
+  <span class="c-tag">&lt;value&gt;</span>org.apache.hadoop.yarn.util.resource.DominantResourceCalculator<span class="c-tag">&lt;/value&gt;</span>
+<span class="c-tag">&lt;/property&gt;</span>
+<span class="c-tag">&lt;property&gt;</span>
+  <span class="c-tag">&lt;name&gt;</span>yarn.scheduler.capacity.root.prod.maximum-am-resource-percent<span class="c-tag">&lt;/name&gt;</span>
+  <span class="c-tag">&lt;value&gt;</span>0.15<span class="c-tag">&lt;/value&gt;</span>
+<span class="c-tag">&lt;/property&gt;</span></code></pre>
+      </div>
+      <div>
+        <p><strong>抢占的代价要提前设计。</strong>CapacityScheduler 的 <code>ProportionalCapacityPreemptionPolicy</code> 会周期性计算“理想分配”，从超用队列挑容器 kill。被杀的 Spark executor 会丢 shuffle 输出，MapReduce 会重跑 map；如果作业没有 checkpoint 或重试预算，一次“公平”的抢占就可能让关键任务延迟数小时。</p>
+        <div class="callout rose">
+          <span class="label">别把抢占当免费回收</span>
+          对长时间运行、状态昂贵的作业（模型训练、超大 shuffle），要设置<strong>最小运行时间保护、AM 不抢占、优雅退出与 checkpoint</strong>。如果业务 SLA 不允许被抢占，就不要把队列的 maximum-capacity 当成“可以随便借”的承诺——借用是有条件的。
+        </div>
+        <p class="aside-note">FairScheduler 的抢占以“公平份额”为基准，超过公平份额并持续 <code>preemptionTimeout</code> 的容器会被回收。两者实现不同，但本质都是：把“借来的容量”视为可撤销的租约。</p>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>维度</th><th>FIFO</th><th>Capacity</th><th>Fair</th><th>DRF（准则）</th></tr></thead>
+        <tbody>
+          <tr><td><strong>核心问题</strong></td><td>谁先来谁先跑</td><td>部门/队列保底与借用</td><td>活跃用户动态平分</td><td>多资源下谁该拿下一个任务</td></tr>
+          <tr><td><strong>公平单位</strong></td><td>作业顺序</td><td>队列容量</td><td>用户/队列权重</td><td>主导资源份额</td></tr>
+          <tr><td><strong>是否抢占</strong></td><td>无</td><td>有（可配置）</td><td>有（超时触发）</td><td>取决于承载框架</td></tr>
+          <tr><td><strong>适合场景</strong></td><td>专用集群、离线批</td><td>多租户企业、SLA</td><td>分析/交互、负载波动</td><td>CPU 与内存都成瓶颈</td></tr>
+          <tr><td><strong>典型风险</strong></td><td>大作业饿死小作业</td><td>队列配置僵化、抢占风暴</td><td>权重失衡、频繁抢占</td><td>不可加资源仍需额外约束</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+<section class="section" id="k8s">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="section-no">04 / K8S</div>
+      <div>
+        <span class="en">Declarative control plane &amp; pod scheduling</span>
+        <h2>Kubernetes 不“派任务”，它让系统不断逼近你声明的状态</h2>
+        <p>YARN 的 AM 在主动谈判：“我还缺 200 个容器。” Kubernetes 的控制器在声明期望：“这个应用应该有 200 个 Running 的 Pod。” 调度器只负责把 Pending 的 Pod 绑定到节点；kubelet 负责在节点上把它变成进程；控制器负责在失败后补齐差额。</p>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div>
+        <p class="lede"><strong>Pod 是调度的原子单位，不是 Container。</strong>同一个 Pod 里的容器共享网络命名空间、卷与生命周期；调度器按 Pod 内所有容器 requests 的总和判断能否放下。一个 Pod 可以有一个主容器加若干 sidecar，但 sidecar 的内存、CPU、启动顺序都会成为调度与稳定性的变量。</p>
+        <p>Kubernetes 的核心是<strong>控制循环</strong>：API Server 保存期望状态，Controller Manager 持续比较期望与实际并采取动作，Scheduler 给 Pending Pod 选节点，kubelet 在节点上拉镜像、配 CNI/CSI、启动容器并把状态写回。没有“总调度官”在指挥一切，只有一群观察者各自把系统往目标状态推。</p>
+        <div class="callout azure">
+          <span class="label">与 YARN 的根本差异</span>
+          YARN 是<strong>请求-分配</strong>模型：AM 要资源，RM 给容器。K8s 是<strong>声明-协调</strong>模型：你声明副本数与资源，系统负责收敛。前者适合批处理作业的显式资源协商；后者适合长期运行、需要自愈与滚动升级的服务，也适合把批作业包装成 Pod。
+        </div>
+        <div class="list azure">
+          <li><strong>API Server + etcd</strong>：集群唯一事实来源；所有组件通过 watch 感知变化。</li>
+          <li><strong>kube-scheduler</strong>：只做“绑定”，不启动容器；绑定结果写入 Pod 的 nodeName。</li>
+          <li><strong>Controller Manager</strong>：Deployment / Job / StatefulSet 等控制器负责补齐副本、滚动升级。</li>
+          <li><strong>kubelet</strong>：节点代理；把 PodSpec 变成容器，执行探针、资源限制与驱逐。</li>
+        </div>
+      </div>
+      <div class="card tint-azure">
+        <div class="card-kicker">调度流水线 · Scheduling Framework</div>
+        <div class="kv"><span>PreFilter</span><b>预计算 / 快速剪枝</b></div>
+        <div class="kv"><span>Filter</span><b>硬约束：资源、污点、亲和、卷</b></div>
+        <div class="kv"><span>PostFilter</span><b>无解时尝试抢占</b></div>
+        <div class="kv"><span>Score</span><b>软偏好：装箱、镜像、拓扑</b></div>
+        <div class="kv"><span>Reserve / Permit</span><b>预留资源 / 等待协同</b></div>
+        <div class="kv"><span>Bind</span><b>写 nodeName，交给 kubelet</b></div>
+        <p class="note-line">Filter 决定“能不能”，Score 决定“更想不想”。调度器的插件化让云厂商可以在不 fork 核心的情况下加入 GPU、拓扑、网络等约束。</p>
+      </div>
+    </div>
+
+    <div class="diagram" role="img" aria-label="Kubernetes 控制平面与 Pod 调度流水线：API Server、Scheduler、Filter、Score、Bind、kubelet 与 QoS">
+      <svg viewBox="0 0 1080 404" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="kArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#59697b"/></marker>
+          <marker id="kArrowCool" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#5b8cff"/></marker>
+          <marker id="kArrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#f5a524"/></marker>
+          <marker id="kArrowMint" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#2dd4bf"/></marker>
+        </defs>
+        <text x="24" y="22" class="dg-mono" font-size="9" letter-spacing="1.3" fill="#5b8cff">CONTROL PLANE · DECLARATIVE LOOP</text>
+        <rect x="24" y="32" width="164" height="48" rx="6" class="dg-box-azure"/>
+        <text x="106" y="52" text-anchor="middle" class="dg-azure" font-size="8.5">kubectl / controller</text>
+        <text x="106" y="67" text-anchor="middle" class="dg-sub" font-size="7">声明期望状态</text>
+        <rect x="226" y="32" width="210" height="48" rx="6" class="dg-box-amber"/>
+        <text x="331" y="52" text-anchor="middle" class="dg-amber" font-size="8.5">API Server · etcd</text>
+        <text x="331" y="67" text-anchor="middle" class="dg-sub" font-size="7">唯一事实来源 · watch</text>
+        <rect x="474" y="32" width="174" height="48" rx="6" class="dg-box-cool" style="fill:rgba(91,140,255,.075);stroke:rgba(91,140,255,.32)"/>
+        <text x="561" y="52" text-anchor="middle" class="dg-azure" font-size="8.5">kube-scheduler</text>
+        <text x="561" y="67" text-anchor="middle" class="dg-sub" font-size="7">挑选节点 · 只做绑定</text>
+        <rect x="686" y="32" width="156" height="48" rx="6" class="dg-box-mint"/>
+        <text x="764" y="52" text-anchor="middle" class="dg-mint" font-size="8.5">kubelet</text>
+        <text x="764" y="67" text-anchor="middle" class="dg-sub" font-size="7">节点代理 · 生命周期</text>
+        <rect x="880" y="32" width="176" height="48" rx="6" class="dg-box"/>
+        <text x="968" y="52" text-anchor="middle" class="dg-text" font-size="8.5">runtime · CNI · CSI</text>
+        <text x="968" y="67" text-anchor="middle" class="dg-sub" font-size="7">容器 / 网络 / 存储</text>
+        <line x1="188" y1="56" x2="218" y2="56" class="dg-arrow-cool" marker-end="url(#kArrowCool)"/>
+        <text x="474" y="94" class="dg-sub" font-size="7.5">scheduler 只写 bind 结果；kubelet 自行 watch API 上的已绑定 Pod</text>
+        <line x1="436" y1="56" x2="466" y2="56" class="dg-arrow-cool" marker-end="url(#kArrowCool)"/>
+        <line x1="648" y1="56" x2="678" y2="56" class="dg-arrow-cool" marker-end="url(#kArrowCool)"/>
+        <line x1="842" y1="56" x2="872" y2="56" class="dg-arrow" marker-end="url(#kArrow)"/>
+        <path d="M226 80 C210 104 210 120 226 136" class="dg-arrow" marker-end="url(#kArrow)"/>
+        <text x="144" y="112" class="dg-sub" font-size="7">控制器持续 reconcile</text>
+
+        <text x="24" y="132" class="dg-mono" font-size="9" letter-spacing="1.3" fill="#f5a524">SCHEDULING PIPELINE · ONE PENDING POD</text>
+        <rect x="24" y="148" width="140" height="58" rx="6" class="dg-box-rose"/>
+        <text x="94" y="170" text-anchor="middle" class="dg-rose" font-size="8.5">Pending Pod</text>
+        <text x="94" y="185" text-anchor="middle" class="dg-sub" font-size="7">requests: 2c / 8Gi</text>
+        <rect x="188" y="148" width="126" height="58" rx="6" class="dg-box"/>
+        <text x="251" y="170" text-anchor="middle" class="dg-text" font-size="8.5">activeQ</text>
+        <text x="251" y="185" text-anchor="middle" class="dg-sub" font-size="7">优先级排序</text>
+        <line x1="164" y1="177" x2="180" y2="177" class="dg-arrow" marker-end="url(#kArrow)"/>
+        <rect x="340" y="138" width="218" height="80" rx="6" class="dg-box-cool" style="fill:rgba(91,140,255,.06);stroke:rgba(91,140,255,.28)"/>
+        <text x="354" y="154" class="dg-azure" font-size="8.5">Filter · 硬约束</text>
+        <text x="354" y="170" class="dg-sub" font-size="7">NodeResourcesFit · TaintToleration</text>
+        <text x="354" y="183" class="dg-sub" font-size="7">NodeAffinity · VolumeBinding</text>
+        <text x="354" y="196" class="dg-sub" font-size="7">PodAffinity · TopologySpread</text>
+        <text x="354" y="209" class="dg-rose" font-size="7">无解 → PostFilter 尝试抢占</text>
+        <line x1="314" y1="177" x2="332" y2="177" class="dg-arrow-cool" marker-end="url(#kArrowCool)"/>
+        <rect x="584" y="138" width="200" height="80" rx="6" class="dg-box-mint"/>
+        <text x="598" y="154" class="dg-mint" font-size="8.5">Score · 软偏好</text>
+        <text x="598" y="170" class="dg-sub" font-size="7">LeastAllocated / MostAllocated</text>
+        <text x="598" y="183" class="dg-sub" font-size="7">ImageLocality · TopologySpread</text>
+        <text x="598" y="196" class="dg-sub" font-size="7">InterPodAffinity · 自定义插件</text>
+        <text x="598" y="209" class="dg-sub" font-size="7">最高分节点胜出；同分随机</text>
+        <line x1="558" y1="177" x2="576" y2="177" class="dg-arrow-mint" marker-end="url(#kArrowMint)" style="stroke:#2dd4bf;stroke-width:1.3;fill:none"/>
+        <rect x="810" y="148" width="246" height="58" rx="6" class="dg-box-amber"/>
+        <text x="933" y="168" text-anchor="middle" class="dg-amber" font-size="8.5">Bind → Pod.spec.nodeName</text>
+        <text x="933" y="183" text-anchor="middle" class="dg-sub" font-size="7">kubelet watch 到 Pod → 拉镜像 → CNI/CSI → 起容器</text>
+        <text x="933" y="196" text-anchor="middle" class="dg-sub" font-size="7">启动失败由 kubelet 重启 / 控制器补副本</text>
+        <line x1="784" y1="177" x2="802" y2="177" class="dg-arrow-hot" marker-end="url(#kArrowAmber)"/>
+
+        <text x="24" y="252" class="dg-mono" font-size="9" letter-spacing="1.3" fill="#9fb0c2">QOS &amp; EVICTION · 为什么 OOM 先杀它</text>
+        <rect x="24" y="266" width="320" height="62" rx="6" class="dg-box-mint"/>
+        <text x="38" y="284" class="dg-mint" font-size="8.5">Guaranteed</text>
+        <text x="38" y="298" class="dg-sub" font-size="7">requests = limits（CPU 与内存，全部容器）</text>
+        <text x="38" y="311" class="dg-sub" font-size="7">最后被驱逐；适合核心服务、数据库</text>
+        <text x="38" y="323" class="dg-sub" font-size="7">代价：装箱率低，资源形状必须精确</text>
+        <rect x="360" y="266" width="320" height="62" rx="6" class="dg-box-amber"/>
+        <text x="374" y="284" class="dg-amber" font-size="8.5">Burstable</text>
+        <text x="374" y="298" class="dg-sub" font-size="7">至少一个 request，但 requests ≠ limits</text>
+        <text x="374" y="311" class="dg-sub" font-size="7">中间优先级；超 request 的部分可被驱逐</text>
+        <text x="374" y="323" class="dg-sub" font-size="7">最常见；灵活但需要容量规划</text>
+        <rect x="696" y="266" width="360" height="62" rx="6" class="dg-box-rose"/>
+        <text x="710" y="284" class="dg-rose" font-size="8.5">BestEffort</text>
+        <text x="710" y="298" class="dg-sub" font-size="7">完全没有 requests / limits</text>
+        <text x="710" y="311" class="dg-sub" font-size="7">节点压力时第一个被驱逐</text>
+        <text x="710" y="323" class="dg-sub" font-size="7">适合可重跑的离线批、临时任务</text>
+        <text x="24" y="354" class="dg-sub" font-size="7.5">驱逐顺序：BestEffort → 超出 requests 的 Burstable → Guaranteed；kubelet 还按 usage-above-request 排序。</text>
+        <text x="24" y="369" class="dg-sub" font-size="7.5">CPU 是 compressible：超 limit 被节流；内存是 incompressible：超 limit 触发 cgroup OOM kill。</text>
+        <rect x="24" y="380" width="1032" height="16" rx="4" fill="rgba(91,140,255,.05)" stroke="rgba(91,140,255,.12)"/>
+        <text x="38" y="392" class="dg-azure" font-size="7.5">requests 决定“放不放得下”与相对权重；limits 决定“最多能用多少”。两者不是同一件事。</text>
+      </svg>
+      <div class="figcap"><span><b>图 4</b> · K8s 调度流水线：Filter 做硬约束筛选，Score 做软偏好排序，Bind 后由 kubelet 落地；QoS 决定节点压力下谁先被驱逐。</span><span class="mono">filter → score → bind → run</span></div>
+    </div>
+
+    <h3>requests 与 limits：一个管“能不能进来”，一个管“最多用多少”</h3>
+    <p><strong>requests</strong> 是调度契约：调度器只把 Pod 放到“剩余可分配资源 ≥ requests 总和”的节点上；它同时也是 cgroup 权重的依据（CPU 的 <code>cpu.weight</code>）和驱逐排序的基准。<strong>limits</strong> 是运行期上限：CPU 超限会被 CFS 配额节流，内存超限会被 cgroup OOM killer 杀死。请求小、限制大，可以提高装箱率，但会把“资源争抢”推迟到运行期；请求等于限制，隔离更确定，但节点上容易出现“看起来还有很多资源，却谁也放不进去”的碎片。</p>
+    <div class="two-col">
+      <div class="card tint-amber">
+        <div class="card-kicker">CPU limit · 节流不是限速，是时间片断供</div>
+        <p class="small" style="margin-bottom:0">cgroup v2 用 <code>cpu.max = quota period</code> 控制 CPU。默认周期 100ms；一个 limit=1 核的容器，每个周期最多消耗 100ms CPU 时间。如果它在周期开始用 4 个线程满载，25ms 就把额度用完，剩下 75ms 被<strong>完全冻结</strong>。平均利用率看起来是 1 核，但请求延迟会出现锯齿。Java 服务把 limit 设得贴近平均负载，P99 往往比不设 limit 还差。</p>
+      </div>
+      <div class="card tint-rose">
+        <div class="card-kicker">Memory limit · 超了不是变慢，是被杀</div>
+        <p class="small" style="margin-bottom:0">内存不可压缩。容器 RSS（堆、元空间、线程栈、直接内存、页缓存）超过 <code>memory.max</code> 时，内核在该 cgroup 内触发 OOM kill。JVM 容器化后虽然能识别 cgroup 限额，但堆外内存、Netty direct buffer、Page Cache 仍可能把容器顶爆。把 limit 设成“堆大小 + 一点余量”是最常见的 OOMKilled 来源。</p>
+      </div>
+    </div>
+    <div class="callout">
+      <span class="label">工程建议 / 先 requests，后 limits</span>
+      对延迟敏感的服务：把 <strong>requests 设成稳态需求</strong>，CPU limit 要么不设、要么留足突发空间；内存 limit 必须覆盖<strong>堆 + 堆外 + 页缓存 + 安全余量</strong>。对批处理：requests 可以贴近实际，limits 适度放宽，但必须接受节点过载时的驱逐与重跑。
+    </div>
+
+    <div class="two-col">
+      <div class="card" style="padding-bottom:10px">
+        <div class="card-kicker">Pod spec · requests / limits / 拓扑打散</div>
+        <pre><code><span class="c-kw">apiVersion</span>: v1
+<span class="c-kw">kind</span>: Pod
+<span class="c-kw">metadata</span>:
+  <span class="c-kw">name</span>: etl-worker
+<span class="c-kw">spec</span>:
+  <span class="c-kw">priorityClassName</span>: batch-high
+  <span class="c-kw">containers</span>:
+  - <span class="c-kw">name</span>: worker
+    <span class="c-kw">image</span>: registry/etl:1.4
+    <span class="c-kw">resources</span>:
+      <span class="c-kw">requests</span>: { cpu: <span class="c-str">"2"</span>, memory: <span class="c-str">"8Gi"</span> }
+      <span class="c-kw">limits</span>:   { cpu: <span class="c-str">"4"</span>, memory: <span class="c-str">"12Gi"</span> }
+  <span class="c-kw">topologySpreadConstraints</span>:
+  - <span class="c-kw">maxSkew</span>: 1
+    <span class="c-kw">topologyKey</span>: topology.kubernetes.io/zone
+    <span class="c-kw">whenUnsatisfiable</span>: ScheduleAnyway
+    <span class="c-kw">labelSelector</span>:
+      <span class="c-kw">matchLabels</span>: { app: etl-worker }</code></pre>
+      </div>
+      <div>
+        <p><strong>QoS 不是标签，是 requests 与 limits 的推导结果。</strong>Guaranteed 要求每个容器的 CPU 与内存都设置 requests 且等于 limits；只要有一个容器不满足，整个 Pod 就是 Burstable。BestEffort 则是一个 requests/limits 都没设。QoS 决定了节点内存压力下的驱逐顺序，也影响调度器对 Pod 的“可压缩性”判断。</p>
+        <p><strong>拓扑打散与亲和性</strong>是 K8s 比 YARN 更强的部分：<code>topologySpreadConstraints</code> 可以按 zone / hostname 均匀分布 Pod，<code>podAntiAffinity</code> 可以避免同一服务的副本挤在一台机器。但这些都是调度期的软/硬约束，不能替代应用层的机架感知——K8s 默认不知道“机架”和“交换机”，除非你给节点打上 topology 标签。</p>
+        <div class="callout azure">
+          <span class="label">K8s 不知道你的 DAG</span>
+          K8s 调度的是 Pod，不是 Spark stage，也不是 Flink checkpoint。Spark Driver 仍然在 Pod 里做应用级调度；Flink JobManager 仍然决定 task 分布。K8s 只负责“这些 Pod 放在哪、能不能活”。需要 gang scheduling 时，必须引入 Volcano / Kueue 等作业级调度器。
+        </div>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>QoS</th><th>判定条件</th><th>驱逐优先级</th><th>典型用途</th><th>风险</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Guaranteed</strong></td><td>所有容器 CPU/内存 requests = limits，且非 0</td><td>最后</td><td>核心服务、数据库、延迟敏感任务</td><td>装箱率低；资源规格必须精确</td></tr>
+          <tr><td><strong>Burstable</strong></td><td>至少一个 request，但不满足 Guaranteed</td><td>中间；按超出 request 的程度排序</td><td>大多数在线服务、批处理 Pod</td><td>节点超卖时可能被驱逐或节流</td></tr>
+          <tr><td><strong>BestEffort</strong></td><td>没有任何 requests / limits</td><td>最先</td><td>可重跑的离线任务、临时调试</td><td>完全靠节点空闲；生产慎用</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout mint">
+      <span class="label">规模与瓶颈</span>
+      Kubernetes 官方规模基线约 <strong>5,000 节点 / 150,000 Pod</strong>；再往上，API Server 的 watch 流量、etcd 写入、调度插件复杂度与网络控制面通常先于计算资源成为瓶颈。大规模集群会做调度器分片、多调度器、节点池隔离与 API 限流。YARN 则通过 RM HA 与 Federation 扩展，逻辑不同，但都绕不开“控制面是分布式系统”这件事。
+    </div>
+  </div>
+</section>
+
+<section class="section" id="compare">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="section-no">05 / COMPARE</div>
+      <div>
+        <span class="en">Spark &amp; Flink on both worlds</span>
+        <h2>把 Spark / Flink 放上去：差别不在“能不能跑”，而在启动、弹性与治理</h2>
+        <p>YARN 的强项是 HDFS 数据本地性与成熟的批处理队列；K8s 的强项是镜像化交付、声明式运维、细粒度弹性与云上资源池。真正的选型往往由数据在哪、团队会什么、故障时谁来兜底决定，而不是由调度算法本身决定。</p>
+      </div>
+    </div>
+
+    <div class="diagram" role="img" aria-label="Spark on YARN 与 Spark on Kubernetes 的部署拓扑对比">
+      <svg viewBox="0 0 1080 386" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="cArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#59697b"/></marker>
+          <marker id="cArrowA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#f5a524"/></marker>
+          <marker id="cArrowC" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#5b8cff"/></marker>
+          <marker id="cArrowMint" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#2dd4bf"/></marker>
+        </defs>
+        <text x="24" y="26" class="dg-mono" font-size="10" letter-spacing="1.4" fill="#f5a524">SPARK ON YARN</text>
+        <text x="552" y="26" class="dg-mono" font-size="10" letter-spacing="1.4" fill="#5b8cff">SPARK ON KUBERNETES</text>
+        <line x1="540" y1="14" x2="540" y2="370" stroke="rgba(226,232,240,.08)"/>
+
+        <rect x="24" y="42" width="102" height="44" rx="6" class="dg-box-azure"/>
+        <text x="75" y="61" text-anchor="middle" class="dg-azure" font-size="8">spark-submit</text>
+        <text x="75" y="75" text-anchor="middle" class="dg-sub" font-size="7">client</text>
+        <rect x="156" y="42" width="130" height="44" rx="6" class="dg-box-amber"/>
+        <text x="221" y="61" text-anchor="middle" class="dg-amber" font-size="8">RM · queue prod</text>
+        <text x="221" y="75" text-anchor="middle" class="dg-sub" font-size="7">allocate AM container</text>
+        <rect x="316" y="42" width="196" height="44" rx="6" class="dg-box-mint"/>
+        <text x="414" y="61" text-anchor="middle" class="dg-mint" font-size="8">AM = Spark Driver</text>
+        <text x="414" y="75" text-anchor="middle" class="dg-sub" font-size="7">cluster mode · 2c/4GB</text>
+        <line x1="126" y1="64" x2="148" y2="64" class="dg-arrow" marker-end="url(#cArrow)"/>
+        <line x1="286" y1="64" x2="308" y2="64" class="dg-arrow-hot" marker-end="url(#cArrowA)"/>
+
+        <rect x="156" y="122" width="356" height="58" rx="6" class="dg-box"/>
+        <text x="334" y="143" text-anchor="middle" class="dg-text" font-size="8.5">Executors · YARN Containers</text>
+        <text x="334" y="158" text-anchor="middle" class="dg-sub" font-size="7">NODE_LOCAL 优先 · 失败由 AM 重新申请</text>
+        <text x="334" y="171" text-anchor="middle" class="dg-sub" font-size="7">4c / 24GB × N · 动态分配可伸缩</text>
+        <line x1="414" y1="86" x2="414" y2="114" class="dg-arrow-mint" marker-end="url(#cArrowMint)" style="stroke:#2dd4bf;stroke-width:1.3;fill:none"/>
+
+        <rect x="24" y="122" width="102" height="58" rx="6" class="dg-box-rose"/>
+        <text x="75" y="142" text-anchor="middle" class="dg-rose" font-size="8">Shuffle</text>
+        <text x="75" y="155" text-anchor="middle" class="dg-sub" font-size="7">External Shuffle</text>
+        <text x="75" y="168" text-anchor="middle" class="dg-sub" font-size="7">Service on NM</text>
+        <line x1="126" y1="151" x2="148" y2="151" class="dg-arrow" marker-end="url(#cArrow)"/>
+
+        <rect x="156" y="214" width="356" height="52" rx="6" class="dg-box"/>
+        <text x="334" y="234" text-anchor="middle" class="dg-text" font-size="8.5">HDFS · 数据与计算同集群</text>
+        <text x="334" y="249" text-anchor="middle" class="dg-sub" font-size="7">调度器可优先把 executor 放到有副本的节点</text>
+        <line x1="334" y1="180" x2="334" y2="206" class="dg-arrow" marker-end="url(#cArrow)"/>
+        <text x="24" y="296" class="dg-amber" font-size="7.5">优点：数据本地性、成熟队列、on-prem 生态</text>
+        <text x="24" y="310" class="dg-sub" font-size="7">代价：节点静态、镜像/依赖分发弱、弹性依赖预留</text>
+        <text x="24" y="324" class="dg-sub" font-size="7">启动：容器本地化 + JVM 启动，通常秒级</text>
+
+        <rect x="552" y="42" width="112" height="44" rx="6" class="dg-box-azure"/>
+        <text x="608" y="61" text-anchor="middle" class="dg-azure" font-size="8">spark-submit</text>
+        <text x="608" y="75" text-anchor="middle" class="dg-sub" font-size="7">k8s:// API</text>
+        <rect x="694" y="42" width="140" height="44" rx="6" class="dg-box-amber"/>
+        <text x="764" y="61" text-anchor="middle" class="dg-amber" font-size="8">API Server</text>
+        <text x="764" y="75" text-anchor="middle" class="dg-sub" font-size="7">create driver Pod</text>
+        <rect x="864" y="42" width="192" height="44" rx="6" class="dg-box-mint"/>
+        <text x="960" y="61" text-anchor="middle" class="dg-mint" font-size="8">Driver Pod</text>
+        <text x="960" y="75" text-anchor="middle" class="dg-sub" font-size="7">cluster mode · SA / RBAC</text>
+        <line x1="664" y1="64" x2="686" y2="64" class="dg-arrow" marker-end="url(#cArrow)"/>
+        <line x1="834" y1="64" x2="856" y2="64" class="dg-arrow-hot" marker-end="url(#cArrowA)"/>
+
+        <rect x="694" y="122" width="362" height="58" rx="6" class="dg-box-cool" style="fill:rgba(91,140,255,.06);stroke:rgba(91,140,255,.28)"/>
+        <text x="875" y="143" text-anchor="middle" class="dg-azure" font-size="8.5">Executor Pods · 动态创建 / 删除</text>
+        <text x="875" y="158" text-anchor="middle" class="dg-sub" font-size="7">requests/limits 决定调度与 cgroup 上限</text>
+        <text x="875" y="171" text-anchor="middle" class="dg-sub" font-size="7">shuffle 数据默认在 Pod 本地，需 tracking / 远端 shuffle</text>
+        <line x1="960" y1="86" x2="960" y2="114" class="dg-arrow-cool" marker-end="url(#cArrowC)"/>
+
+        <rect x="552" y="122" width="112" height="58" rx="6" class="dg-box-rose"/>
+        <text x="608" y="142" text-anchor="middle" class="dg-rose" font-size="8">Shuffle</text>
+        <text x="608" y="155" text-anchor="middle" class="dg-sub" font-size="7">shuffle tracking</text>
+        <text x="608" y="168" text-anchor="middle" class="dg-sub" font-size="7">或远端 shuffle</text>
+        <line x1="664" y1="151" x2="686" y2="151" class="dg-arrow" marker-end="url(#cArrow)"/>
+
+        <rect x="694" y="214" width="362" height="52" rx="6" class="dg-box"/>
+        <text x="875" y="234" text-anchor="middle" class="dg-text" font-size="8.5">S3 / OSS / HDFS 远端</text>
+        <text x="875" y="249" text-anchor="middle" class="dg-sub" font-size="7">没有 HDFS 块本地性；对象存储成为数据引力中心</text>
+        <line x1="875" y1="180" x2="875" y2="206" class="dg-arrow" marker-end="url(#cArrow)"/>
+        <text x="552" y="296" class="dg-azure" font-size="7.5">优点：弹性、镜像交付、声明式运维、云上资源池</text>
+        <text x="552" y="310" class="dg-sub" font-size="7">代价：冷启动慢、需要 gang/queue、网络与存储治理</text>
+        <text x="552" y="324" class="dg-sub" font-size="7">启动：拉镜像 + CNI + 调度，常见数十秒到数分钟</text>
+
+        <rect x="24" y="342" width="1032" height="26" rx="5" fill="rgba(245,165,36,.04)" stroke="rgba(245,165,36,.12)"/>
+        <text x="38" y="359" class="dg-amber" font-size="7.5">选型第一问不是“哪个先进”，而是“数据在哪里、团队能运维什么、故障时谁负责”。</text>
+      </svg>
+      <div class="figcap"><span><b>图 5</b> · 同一份 Spark 作业在 YARN 与 K8s 上的拓扑差异：YARN 把 Driver 放在 AM、把数据本地性当一等公民；K8s 把 Driver 与 Executor 都变成 Pod，弹性和交付更顺滑，但冷启动与 shuffle 持久化要额外设计。</span><span class="mono" style="white-space:nowrap;flex-shrink:0">AM ↔ POD · 本地性 ↔ 弹性</span></div>
+    </div>
+
+    <div class="two-col">
+      <div>
+        <h3>Spark on YARN：把数据本地性用到极致</h3>
+        <p>YARN cluster 模式下，Spark Driver 跑在 ApplicationMaster 里，Executor 是 YARN Container。AM 会根据 task 的输入分片向 RM 申请带本地性偏好的容器：优先 NODE_LOCAL，其次 RACK_LOCAL，最后 ANY。只要 HDFS 副本与计算同集群，调度器就有机会把 task 放到数据所在节点，减少跨机架网络。</p>
+        <p>动态分配依赖 External Shuffle Service：executor 被回收后，它写出的 shuffle 文件仍由 NM 上的 ESS 提供读取，后续 stage 才能继续。没有 ESS 就缩容，等于主动丢 shuffle，stage 会重算甚至失败。</p>
+        <h3 style="margin-top:26px">Spark on K8s：把作业变成一组 Pod</h3>
+        <p>cluster 模式下 Driver 本身就是一个 Pod，Executor 是动态创建/删除的 Pod。没有 NodeManager，也没有 HDFS 块本地性；调度器只能根据节点资源、亲和性与拓扑标签做决策。对象存储（S3/OSS）通常取代 HDFS，数据本地性让位于“计算靠近对象存储网关/缓存层”。</p>
+        <p>动态分配在 K8s 上要格外小心：executor Pod 删除后本地 shuffle 数据随之消失。Spark 3.x 常用 <strong>shuffle tracking</strong> 来跟踪 shuffle 依赖、延迟回收仍被需要的 executor；也可以使用远端 shuffle 服务。无论哪种，都比 YARN 的 ESS 更需要显式配置与验证。</p>
+      </div>
+      <div>
+        <div class="card" style="padding-bottom:10px">
+          <div class="card-kicker">spark-submit · Kubernetes</div>
+          <pre><code>spark-submit \
+  <span class="c-kw">--master</span> k8s://https://k8s-api:6443 \
+  <span class="c-kw">--deploy-mode</span> cluster \
+  <span class="c-kw">--name</span> etl-daily \
+  <span class="c-kw">--conf</span> spark.kubernetes.namespace=data-prod \
+  <span class="c-kw">--conf</span> spark.kubernetes.authenticate.driver.serviceAccountName=spark \
+  <span class="c-kw">--conf</span> spark.kubernetes.container.image=registry/spark:3.5 \
+  <span class="c-kw">--conf</span> spark.executor.instances=<span class="c-num">100</span> \
+  <span class="c-kw">--conf</span> spark.executor.cores=<span class="c-num">4</span> \
+  <span class="c-kw">--conf</span> spark.executor.memory=20g \
+  <span class="c-kw">--conf</span> spark.executor.memoryOverhead=4g \
+  <span class="c-kw">--conf</span> spark.dynamicAllocation.enabled=true \
+  <span class="c-kw">--conf</span> spark.dynamicAllocation.shuffleTracking.enabled=true \
+  <span class="c-kw">--conf</span> spark.dynamicAllocation.minExecutors=<span class="c-num">10</span> \
+  <span class="c-kw">--conf</span> spark.dynamicAllocation.maxExecutors=<span class="c-num">300</span> \
+  local:///opt/spark/jobs/etl.py</code></pre>
+          <p class="note-line">K8s 上 Executor 的 requests/limits 由 Spark 配置映射；namespace、ServiceAccount、镜像仓库凭证、PVC/对象存储访问都要提前治理。</p>
+        </div>
+        <div class="card" style="margin-top:12px;padding-bottom:10px">
+          <div class="card-kicker">Flink Kubernetes Operator · 片段</div>
+          <pre><code><span class="c-kw">apiVersion</span>: flink.apache.org/v1beta1
+<span class="c-kw">kind</span>: FlinkDeployment
+<span class="c-kw">metadata</span>: { name: realtime-etl }
+<span class="c-kw">spec</span>:
+  <span class="c-kw">image</span>: registry/flink:1.19
+  <span class="c-kw">flinkVersion</span>: v1_19
+  <span class="c-kw">jobManager</span>: { resource: { cpu: 2, memory: "4Gi" } }
+  <span class="c-kw">taskManager</span>: { resource: { cpu: 4, memory: "16Gi" } }
+  <span class="c-kw">job</span>:
+    <span class="c-kw">jarURI</span>: local:///opt/flink/usrlib/job.jar
+    <span class="c-kw">parallelism</span>: 32
+    <span class="c-kw">upgradeMode</span>: savepoint</code></pre>
+          <p class="note-line">Operator 负责 JobManager / TaskManager 的创建、savepoint、升级与 HA；Flink 的有状态特性要求 checkpoint 存到远端对象存储，而不是 Pod 本地盘。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>维度</th><th>Spark / Flink on YARN</th><th>Spark / Flink on Kubernetes</th><th>真正的影响</th></tr></thead>
+        <tbody>
+          <tr><td><strong>资源模型</strong></td><td>Container（vcore + memory）</td><td>Pod（requests / limits + QoS）</td><td>K8s 的 requests/limits 更细，但更容易出现节流/OOM 配置问题</td></tr>
+          <tr><td><strong>调度粒度</strong></td><td>AM 申请容器；RM 按队列分配</td><td>Driver/Controller 创建 Pod；scheduler 绑定</td><td>YARN 应用级协商更直接；K8s 需要额外作业级调度</td></tr>
+          <tr><td><strong>数据本地性</strong></td><td>HDFS 块本地性、机架感知</td><td>无原生 HDFS 本地性；依赖对象存储/缓存</td><td>数据在哪，往往比调度器算法更能决定性能</td></tr>
+          <tr><td><strong>弹性</strong></td><td>动态分配 + 预留节点；扩容靠集群</td><td>CA / Karpenter + 动态分配；分钟级节点弹性</td><td>K8s 更适合云上潮汐负载；冷启动是代价</td></tr>
+          <tr><td><strong>启动时间</strong></td><td>容器本地化 + JVM，通常秒级</td><td>拉镜像 + CNI/CSI + 调度，数十秒到数分钟</td><td>短作业在 K8s 上可能“启动比计算久”</td></tr>
+          <tr><td><strong>隔离</strong></td><td>cgroups / LinuxContainerExecutor / Docker</td><td>namespace + cgroups + 网络策略</td><td>两者都不是强安全边界；多租户不可信代码需 VM 级隔离</td></tr>
+          <tr><td><strong>多租户</strong></td><td>队列、ACL、Capacity/Fair、节点标签</td><td>Namespace、ResourceQuota、RBAC、NetworkPolicy</td><td>YARN 队列语义更贴近数据团队；K8s 权限模型更通用</td></tr>
+          <tr><td><strong>运维</strong></td><td>Hadoop 生态成熟；升级重、组件多</td><td>声明式、GitOps、可观测生态强；组件更多</td><td>团队已有平台能力决定一半选型</td></tr>
+          <tr><td><strong>成本</strong></td><td>固定集群，利用率靠容量规划</td><td>按需/Spot + 自动缩容，账单更细</td><td>K8s 省的是“闲置”，不是“单位算力”</td></tr>
+          <tr><td><strong>最适合</strong></td><td>HDFS 上的稳定批处理、强 SLA 队列</td><td>云原生、对象存储、弹性/多框架混部</td><td>混合架构很常见：YARN 跑存量，K8s 跑增量</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout mint">
+      <span class="label">选型建议 / 不站队，站约束</span>
+      如果数据在 HDFS、团队已有 Hadoop 运维、作业以稳定批处理为主，YARN 仍然是低风险选择；如果数据在对象存储、需要按需弹性、希望用同一套平台跑 Spark/Flink/在线服务/GPU 任务，K8s 更合适。最怕的是“把 K8s 当成更便宜的 YARN”或“把 YARN 当成通用容器平台”——两者的抽象层次不同，硬套会把各自的短板放大。
+    </div>
+  </div>
+</section>
+<section class="section" id="gpu">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="section-no">06 / GPU</div>
+      <div>
+        <span class="en">GPU · DRA · Gang scheduling · Topology</span>
+        <h2>AI 集群的调度单位，从“核”变成了“拓扑”</h2>
+        <p>一张 A100 不是 1/8 个标量 CPU：它有型号、显存、NVLink 域、MIG 切片和驱动约束。一个 8 卡训练作业要的不是“8 个 GPU 计数”，而是<strong>同一个 NVLink 域里同时可用的 8 张卡</strong>。这就是为什么 AI 集群需要 DRA、gang scheduling 与队列准入。</p>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div>
+        <p class="lede">传统的 <code>nvidia.com/gpu: 1</code> 是设备插件暴露的<strong>整数计数</strong>：调度器只知道“这张节点还有 3 张卡”，不知道卡型号、显存、是否在同一 NVLink 域、能否做 MIG 切片。对单卡推理够用；对 8 卡训练，碎片化的“4 + 4”无法拼成一个作业，调度器却可能以为资源充足。</p>
+        <p><strong>Gang scheduling</strong> 解决另一半问题：一个训练作业的所有 Pod 必须同时被准入，否则先起来的 worker 会占着 GPU 等最后一个兄弟，既浪费资源又可能互相死锁。Volcano 用 PodGroup 的 <code>minMember</code> 做 all-or-nothing；Kueue 用 ClusterQueue 做配额、借用与排队。K8s 原生调度器只保证单个 Pod 能放下，不保证一组 Pod 能同时放下。</p>
+        <div class="callout rose">
+          <span class="label">经典死锁 / PARTIAL ALLOCATION</span>
+          集群剩 12 张 GPU。作业 A 需要 8 张、作业 B 需要 8 张，两个作业各先起了 4 个 worker；每个都以为还能拿到剩下 4 张，但剩下 4 张被对方占着。<strong>谁都跑不完，谁都不释放。</strong> gang scheduling 的价值不是“更公平”，而是消灭这种部分分配死锁。
+        </div>
+      </div>
+      <div class="card tint-rose">
+        <div class="card-kicker">100 张 A100 的成本账</div>
+        <div class="kv"><span>GPU 小时 / 月</span><b>100 × 730 = 73,000</b></div>
+        <div class="kv"><span>单价（示例）</span><b>$2 / GPU·h</b></div>
+        <div class="kv"><span>满载月成本</span><b>$146,000</b></div>
+        <div class="kv"><span>70% 利用率闲置</span><b>$43,800 / 月</b></div>
+        <div class="kv"><span>90% 利用率闲置</span><b>$14,600 / 月</b></div>
+        <div class="kv"><span>差额</span><b>≈ $29,000 / 月</b></div>
+        <p class="note-line">有效 GPU 成本 = 单价 / 利用率。把 70% 提到 90%，不是省 20% 的卡，而是把闲置账单砍掉三分之二。价格随云厂商/代际/合约大幅变化，这里只做数量级演示。</p>
+      </div>
+    </div>
+
+    <div class="diagram" role="img" aria-label="AI 作业经过 Kueue 队列、Volcano Gang 调度、DRA 资源声明后绑定到 GPU 节点池的流程图">
+      <svg viewBox="0 0 1080 420" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="gArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#59697b"/></marker>
+          <marker id="gArrowA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#f5a524"/></marker>
+          <marker id="gArrowM" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#2dd4bf"/></marker>
+          <marker id="gArrowR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#fb7185"/></marker>
+        </defs>
+        <text x="24" y="24" class="dg-mono" font-size="9" letter-spacing="1.3" fill="#fb7185">AI JOB · ADMISSION → GANG → DRA → BIND</text>
+        <rect x="24" y="38" width="150" height="58" rx="6" class="dg-box-rose"/>
+        <text x="99" y="59" text-anchor="middle" class="dg-rose" font-size="8.5">Training Job</text>
+        <text x="99" y="73" text-anchor="middle" class="dg-sub" font-size="7">8 × A100 · 同 NVLink</text>
+        <text x="99" y="86" text-anchor="middle" class="dg-sub" font-size="7">driver + 8 workers</text>
+        <rect x="194" y="38" width="180" height="58" rx="6" class="dg-box-amber"/>
+        <text x="284" y="59" text-anchor="middle" class="dg-amber" font-size="8.5">Kueue · ClusterQueue</text>
+        <text x="284" y="73" text-anchor="middle" class="dg-sub" font-size="7">配额 / 借用 / 队列公平</text>
+        <text x="284" y="86" text-anchor="middle" class="dg-sub" font-size="7">配额不足则排队，不占资源</text>
+        <rect x="394" y="38" width="190" height="58" rx="6" class="dg-box-azure"/>
+        <text x="489" y="59" text-anchor="middle" class="dg-azure" font-size="8.5">Volcano · PodGroup</text>
+        <text x="489" y="73" text-anchor="middle" class="dg-sub" font-size="7">minMember = 9 · gang</text>
+        <text x="489" y="86" text-anchor="middle" class="dg-sub" font-size="7">要么全起，要么全等</text>
+        <rect x="604" y="38" width="220" height="58" rx="6" class="dg-box-mint"/>
+        <text x="714" y="59" text-anchor="middle" class="dg-mint" font-size="8.5">DRA · ResourceClaim</text>
+        <text x="714" y="73" text-anchor="middle" class="dg-sub" font-size="7">8 × GPU · 同 NVLink 域</text>
+        <text x="714" y="86" text-anchor="middle" class="dg-sub" font-size="7">DeviceClass / ResourceSlice 属性</text>
+        <rect x="844" y="38" width="212" height="58" rx="6" class="dg-box"/>
+        <text x="950" y="59" text-anchor="middle" class="dg-text" font-size="8.5">Bind → GPU Node Pool</text>
+        <text x="950" y="73" text-anchor="middle" class="dg-sub" font-size="7">taint / label / topology</text>
+        <text x="950" y="86" text-anchor="middle" class="dg-sub" font-size="7">全部满足才绑定</text>
+        <line x1="174" y1="67" x2="186" y2="67" class="dg-arrow" marker-end="url(#gArrow)"/>
+        <line x1="374" y1="67" x2="386" y2="67" class="dg-arrow" marker-end="url(#gArrow)"/>
+        <line x1="584" y1="67" x2="596" y2="67" class="dg-arrow" marker-end="url(#gArrowA)"/>
+        <line x1="824" y1="67" x2="836" y2="67" class="dg-arrow" marker-end="url(#gArrowM)"/>
+        <path d="M950 96 L950 128 L660 128 L660 162" class="dg-arrow-cool" marker-end="url(#gArrowM)" style="stroke:#2dd4bf;stroke-width:1.3;fill:none"/>
+        <text x="714" y="116" class="dg-sub" font-size="7.5">DRA 让“同 NVLink 域”成为调度约束，而不是应用启动后的惊喜</text>
+
+        <text x="24" y="158" class="dg-mono" font-size="9" letter-spacing="1.3" fill="#9fb0c2">GPU NODE POOL · 4 NODES × 8 A100 · label=gpu-a100 · taint=dedicated</text>
+        <rect x="50" y="170" width="220" height="132" rx="7" class="dg-box"/>
+        <text x="64" y="189" class="dg-text" font-size="8.5">gpu-node-01</text>
+        <text x="182" y="189" class="dg-sub" font-size="7">8 / 8 used · job A</text>
+        <g>
+          <rect x="68" y="200" width="40" height="22" rx="3" class="dg-box-amber"/><rect x="114" y="200" width="40" height="22" rx="3" class="dg-box-amber"/><rect x="160" y="200" width="40" height="22" rx="3" class="dg-box-amber"/><rect x="206" y="200" width="40" height="22" rx="3" class="dg-box-amber"/>
+          <rect x="68" y="226" width="40" height="22" rx="3" class="dg-box-amber"/><rect x="114" y="226" width="40" height="22" rx="3" class="dg-box-amber"/><rect x="160" y="226" width="40" height="22" rx="3" class="dg-box-amber"/><rect x="206" y="226" width="40" height="22" rx="3" class="dg-box-amber"/>
+        </g>
+        <text x="64" y="270" class="dg-amber" font-size="7">NVLink domain 0 · 8 卡满载</text>
+        <text x="64" y="284" class="dg-sub" font-size="7">新 8 卡作业无法放入</text>
+
+        <rect x="300" y="170" width="220" height="132" rx="7" class="dg-box"/>
+        <text x="314" y="189" class="dg-text" font-size="8.5">gpu-node-02</text>
+        <text x="432" y="189" class="dg-sub" font-size="7">4 / 8 used · fragmented</text>
+        <g>
+          <rect x="318" y="200" width="40" height="22" rx="3" class="dg-box-amber"/><rect x="364" y="200" width="40" height="22" rx="3" class="dg-box-amber"/><rect x="410" y="200" width="40" height="22" rx="3" class="dg-box"/><rect x="456" y="200" width="40" height="22" rx="3" class="dg-box"/>
+          <rect x="318" y="226" width="40" height="22" rx="3" class="dg-box-amber"/><rect x="364" y="226" width="40" height="22" rx="3" class="dg-box-amber"/><rect x="410" y="226" width="40" height="22" rx="3" class="dg-box"/><rect x="456" y="226" width="40" height="22" rx="3" class="dg-box"/>
+        </g>
+        <text x="314" y="270" class="dg-rose" font-size="7">剩 4 卡碎片，组不成 8 卡</text>
+        <text x="314" y="284" class="dg-sub" font-size="7">整数计数看到“还有 4 张”</text>
+
+        <rect x="550" y="170" width="220" height="132" rx="7" class="dg-box-mint"/>
+        <text x="564" y="189" class="dg-mint" font-size="8.5">gpu-node-03</text>
+        <text x="682" y="189" class="dg-mint" font-size="7">0 / 8 used · candidate</text>
+        <g>
+          <rect x="568" y="200" width="40" height="22" rx="3" class="dg-box"/><rect x="614" y="200" width="40" height="22" rx="3" class="dg-box"/><rect x="660" y="200" width="40" height="22" rx="3" class="dg-box"/><rect x="706" y="200" width="40" height="22" rx="3" class="dg-box"/>
+          <rect x="568" y="226" width="40" height="22" rx="3" class="dg-box"/><rect x="614" y="226" width="40" height="22" rx="3" class="dg-box"/><rect x="660" y="226" width="40" height="22" rx="3" class="dg-box"/><rect x="706" y="226" width="40" height="22" rx="3" class="dg-box"/>
+        </g>
+        <text x="564" y="270" class="dg-mint" font-size="7">8 卡全空闲 · 同一 NVLink</text>
+        <text x="564" y="284" class="dg-sub" font-size="7">gang + DRA 选中此节点</text>
+
+        <rect x="800" y="170" width="256" height="132" rx="7" class="dg-box"/>
+        <text x="814" y="189" class="dg-text" font-size="8.5">gpu-node-04 · MIG</text>
+        <text x="932" y="189" class="dg-sub" font-size="7">7 slices · inference pool</text>
+        <g>
+          <rect x="816" y="200" width="45" height="22" rx="3" class="dg-box-mint"/><rect x="867" y="200" width="45" height="22" rx="3" class="dg-box-mint"/><rect x="918" y="200" width="45" height="22" rx="3" class="dg-box-mint"/><rect x="969" y="200" width="45" height="22" rx="3" class="dg-box"/>
+          <rect x="816" y="226" width="45" height="22" rx="3" class="dg-box-mint"/><rect x="867" y="226" width="45" height="22" rx="3" class="dg-box-mint"/><rect x="918" y="226" width="45" height="22" rx="3" class="dg-box-mint"/><rect x="969" y="226" width="45" height="22" rx="3" class="dg-box"/>
+        </g>
+        <text x="814" y="270" class="dg-mint" font-size="7">MIG 1g.10gb × 7 · 推理/小任务</text>
+        <text x="814" y="284" class="dg-sub" font-size="7">训练作业通常要求整卡，不混部</text>
+
+        <rect x="24" y="322" width="1032" height="30" rx="5" fill="rgba(251,113,133,.045)" stroke="rgba(251,113,133,.14)"/>
+        <text x="38" y="341" class="dg-rose" font-size="7.5">Spot / 抢占回收：先 checkpoint 到对象存储，再重新排队；没有 checkpoint 的 8 卡作业会从头开始。</text>
+        <text x="24" y="372" class="dg-sub" font-size="7.5">DRA 的 DeviceClass 描述“什么设备”，ResourceClaim 描述“我要多少、要什么属性”，ResourceSlice 描述“节点上实际有什么”。</text>
+        <text x="24" y="387" class="dg-sub" font-size="7.5">Kueue 管“能不能进”，Volcano 管“能不能一起进”，DRA 管“进去的是不是对的设备”，scheduler 管“放在哪”。</text>
+      </svg>
+      <div class="figcap"><span><b>图 6</b> · AI 作业的四层准入：队列配额、gang 全量准入、DRA 设备声明、节点拓扑绑定。任何一层缺失，都可能出现“资源够但跑不起来”。</span><span class="mono">quota → gang → claim → bind</span></div>
+    </div>
+
+    <div class="three-col">
+      <div class="card">
+        <div class="card-kicker">Sharing mode 01</div>
+        <h3 style="font-size:15px">整卡独占</h3>
+        <p class="small muted">Device Plugin 暴露 <code>nvidia.com/gpu</code>，一个 Pod 拿一张或多张整卡。隔离最好，调度最简单；缺点是碎片化，小模型/推理会把整卡浪费掉。</p>
+        <p class="note-line">适合：大模型训练、需要稳定显存与带宽的任务。</p>
+      </div>
+      <div class="card">
+        <div class="card-kicker">Sharing mode 02</div>
+        <h3 style="font-size:15px">MIG 硬件切片</h3>
+        <p class="small muted">把 A100/H100 切成固定规格的实例（如 1g.5gb、2g.10gb），每片有独立显存与计算单元。隔离接近整卡，适合推理与小规模微调；切法固定，灵活性有限。</p>
+        <p class="note-line">适合：多模型推理、稳定的小任务混部。</p>
+      </div>
+      <div class="card">
+        <div class="card-kicker">Sharing mode 03</div>
+        <h3 style="font-size:15px">时间片 / 软共享</h3>
+        <p class="small muted">多个 Pod 共享同一张卡，按时间片切换。显存没有硬隔离，邻居可能把卡打爆；适合开发、低负载推理，不适合 SLA 敏感的生产训练。</p>
+        <p class="note-line">适合：Notebook、调试、低优先级批任务。</p>
+      </div>
+    </div>
+
+    <div class="two-col" style="margin-top:18px">
+      <div>
+        <h3>DRA：把设备从“整数”变成“带属性的资源”</h3>
+        <p>Kubernetes 的 Dynamic Resource Allocation（DRA）把设备建模成<strong>可声明、可匹配、可共享</strong>的资源。核心对象包括：<code>DeviceClass</code>（设备类别与驱动）、<code>ResourceClaim</code>（一次具体请求，例如“8 张 A100，要求同一 NVLink 域”）、<code>ResourceSlice</code>（节点上实际暴露的设备与属性）。调度器在绑定前分配 claim，确保 Pod 拿到的设备满足属性约束。</p>
+        <p>这解决了 Device Plugin 的三个硬伤：只能整数计数、无法表达拓扑、难以共享。DRA 的结构化参数在 K8s 1.32 进入 Beta，后续版本逐步稳定；不同发行版与驱动支持程度不同，落地前要确认集群版本、GPU Operator 与设备驱动是否支持。</p>
+      </div>
+      <div>
+        <h3>Gang + 队列：AI 平台的“准入控制”</h3>
+        <p><strong>Kueue</strong> 在 Pod 创建之前做配额准入：LocalQueue 指向 ClusterQueue，ClusterQueue 有 nominalQuota，可以在 cohort 内借用；配额不足的 Workload 保持挂起，不占实际资源。它解决的是“谁能进、能进多少”。</p>
+        <p><strong>Volcano</strong> 在调度阶段做 gang：PodGroup 声明 <code>minMember</code>，只有凑齐足够成员才开始绑定，否则全部等待。它解决的是“能不能一起进”。两者常配合使用：Kueue 管队列与配额，Volcano 管 gang 与装箱。</p>
+        <p class="aside-note">Ray 用户也可以使用 placement groups 表达“这组 actor 必须一起调度”；原理相同：把一组资源需求当成一个原子事务。</p>
+      </div>
+    </div>
+
+    <div class="callout">
+      <span class="label">AI 集群的调度目标变了</span>
+      传统批处理追求“CPU/内存装箱率”；AI 集群追求<strong>有效 GPU 小时</strong>与<strong>作业完成时间</strong>。一张闲置的 A100 比一台闲置的 CPU 节点贵两个数量级；一次 8 卡作业的排队，可能让几十万的投资空转。所以 AI 平台愿意为 gang、拓扑、配额、抢占付出更复杂的调度成本。
+    </div>
+  </div>
+</section>
+
+<section class="section" id="lab">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="section-no">07 / LAB</div>
+      <div>
+        <span class="en">Touch the scheduler</span>
+        <h2>三个可交互实验：把公平、装箱与节流跑出来</h2>
+        <p>不依赖后端，数据只存在浏览器内存里。建议顺序：先用实验 1 比较 FIFO / Capacity / DRF 的分配轨迹，再用实验 2 调整 executor 形状看“搁浅”，最后用实验 3 观察 requests / limits 如何变成 QoS、节流与 OOM 风险。</p>
+      </div>
+    </div>
+
+    <div class="lab" id="schedLab">
+      <div class="lab-head">
+        <div><h3>实验 1 · 多资源调度器：FIFO / Capacity / DRF</h3><p>三个用户各有 10 个待跑任务，集群 32 vCPU / 128 GB。切换策略，逐步分配，观察主导份额与公平性如何变化。</p></div>
+        <span class="lab-id">LAB_01 · ALLOCATOR</span>
+      </div>
+      <div class="lab-body">
+        <div class="strategy-row" role="group" aria-label="选择调度策略">
+          <button type="button" class="strategy-btn" data-policy="fifo">FIFO · 先来先跑</button>
+          <button type="button" class="strategy-btn" data-policy="capacity">Capacity · 队列保底</button>
+          <button type="button" class="strategy-btn active" data-policy="drf">DRF · 主导份额</button>
+          <button type="button" class="btn primary" id="schedStep" style="margin-left:auto">分配一个任务</button>
+          <button type="button" class="btn cool" id="schedRun">自动运行</button>
+          <button type="button" class="btn" id="schedReset">重置</button>
+        </div>
+        <div class="sched-grid">
+          <div>
+            <div class="user-list" id="userList"></div>
+            <div class="legend">
+              <span><i></i>A · 计算型</span>
+              <span class="b"><i></i>B · 内存型</span>
+              <span class="c"><i></i>C · 均衡型</span>
+              <span style="margin-left:auto">CPU 总 32c · 内存总 128GB</span>
+            </div>
+          </div>
+          <div class="side-stack">
+            <div class="lab-metrics">
+              <div class="lab-metric"><div class="t">Allocated</div><div class="v" id="schedTasks">0</div><div class="s">已分配任务</div></div>
+              <div class="lab-metric"><div class="t">Dominant</div><div class="v" id="schedUtil">0%</div><div class="s">集群主导利用率</div></div>
+              <div class="lab-metric"><div class="t">Jain index</div><div class="v" id="schedFair">1.00</div><div class="s">越接近 1 越公平</div></div>
+            </div>
+            <div class="cluster-state">
+              <div class="query-label">Cluster state · 32 vCPU / 128 GB</div>
+              <div class="cluster-bars">
+                <div>
+                  <div class="cbar-head"><span>CPU</span><span id="schedCpuText">0 / 32 c</span></div>
+                  <div class="ctrack"><div class="cfill cpu" id="schedCpuFill"></div></div>
+                </div>
+                <div>
+                  <div class="cbar-head"><span>MEMORY</span><span id="schedMemText">0 / 128 GB</span></div>
+                  <div class="ctrack"><div class="cfill mem" id="schedMemFill"></div></div>
+                </div>
+              </div>
+            </div>
+            <div class="trace" id="schedLog"><div class="trace-empty">选择策略后点“分配一个任务”。</div></div>
+            <p class="lab-note"><strong>观察点：</strong>FIFO 会让第一个用户吃满集群；Capacity 按 50/30/20 的保底比例收敛；DRF 会优先补偿主导份额最低的用户。公平性不是“平均”，而是“每个用户的最大资源占比接近”。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="lab" id="capLab">
+      <div class="lab-head">
+        <div><h3>实验 2 · 集群容量与 Executor 形状计算器</h3><p>调整节点规模、预留、队列份额与 executor 规格，实时看 CPU / 内存谁先耗尽、搁浅多少资源、排队等待如何放大。</p></div>
+        <span class="lab-id">LAB_02 · CAPACITY</span>
+      </div>
+      <div class="lab-body">
+        <div class="range-controls">
+          <div class="range-control"><label>节点数 <output id="capNodesOut">200</output></label><input type="range" id="capNodes" min="10" max="1000" step="10" value="200"></div>
+          <div class="range-control"><label>vCPU / 节点 <output id="capCoresOut">64</output></label><input type="range" id="capCores" min="16" max="128" step="8" value="64"></div>
+          <div class="range-control"><label>内存 GB / 节点 <output id="capMemOut">256</output></label><input type="range" id="capMem" min="64" max="1024" step="32" value="256"></div>
+          <div class="range-control"><label>系统预留 <output id="capReserveOut">8%</output></label><input type="range" id="capReserve" min="0" max="30" step="1" value="8"></div>
+          <div class="range-control"><label>Executor 核数 <output id="capExecCoresOut">4</output></label><input type="range" id="capExecCores" min="1" max="16" step="1" value="4"></div>
+          <div class="range-control"><label>Executor 内存 <output id="capExecMemOut">24 GB</output></label><input type="range" id="capExecMem" min="4" max="64" step="2" value="24"></div>
+          <div class="range-control"><label>队列份额 <output id="capQueueOut">50%</output></label><input type="range" id="capQueue" min="5" max="100" step="5" value="50"></div>
+          <div class="range-control"><label>平均任务时长 <output id="capTaskOut">10 min</output></label><input type="range" id="capTask" min="1" max="60" step="1" value="10"></div>
+        </div>
+        <div class="calc-grid">
+          <div>
+            <div class="node-visual">
+              <div class="nv-head"><b>QUEUE BUDGET · AFTER RESERVE</b><span id="capSched">—</span></div>
+              <div class="nv-row">
+                <span class="nv-label">CPU</span>
+                <div class="nv-track"><div class="nv-fill cpu" id="capCpuFill"></div></div>
+                <span class="nv-num" id="capCpuText">—</span>
+              </div>
+              <div class="nv-row">
+                <span class="nv-label">MEMORY</span>
+                <div class="nv-track"><div class="nv-fill mem" id="capMemFill"></div></div>
+                <span class="nv-num" id="capMemText">—</span>
+              </div>
+              <div class="nv-note" id="capNvNote">—</div>
+            </div>
+            <div class="calc-foot">
+              <div class="calc-box"><div class="t">按 CPU 上限</div><div class="v" id="capByCpu">—</div></div>
+              <div class="calc-box"><div class="t">按内存上限</div><div class="v" id="capByMem">—</div></div>
+              <div class="calc-box"><div class="t">有效 Executor</div><div class="v" id="capEffective">—</div></div>
+            </div>
+            <div class="verdict" id="capVerdict"><b>等待计算</b><span>调节参数观察装箱结果。</span></div>
+          </div>
+          <div class="side-stack">
+            <div class="lab-metrics">
+              <div class="lab-metric"><div class="t">Schedulable</div><div class="v" id="capSchedMetric">—</div><div class="s">保留预留后</div></div>
+              <div class="lab-metric"><div class="t">Queue budget</div><div class="v" id="capQueueMetric">—</div><div class="s">当前队列份额</div></div>
+              <div class="lab-metric"><div class="t">Parallel slots</div><div class="v" id="capSlots">—</div><div class="s">executor × cores</div></div>
+            </div>
+            <div class="diag-box">
+              <div class="dt">Shape diagnosis</div>
+              <div class="dv" id="capShape">—</div>
+              <div class="dd" id="capShapeNote">—</div>
+              <div class="ratio-flag" id="capRatioFlag">—</div>
+            </div>
+            <div class="diag-box">
+              <div class="dt">Queue wait · M/M/1</div>
+              <div class="dv" id="capWait">—</div>
+              <div class="dd" id="capWaitNote">—</div>
+            </div>
+            <p class="lab-note"><strong>口径：</strong>容器内存已包含堆外/overhead；实际 YARN 还会按最小分配单位取整。队列等待用 ρ/(1−ρ) 估算，ρ 是当前装箱后的主导利用率，不代表所有负载都服从泊松到达。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="lab" id="qosLab">
+      <div class="lab-head">
+        <div><h3>实验 3 · Kubernetes requests / limits 与 QoS</h3><p>在 8 vCPU / 32 GB 的节点上添加不同类型的 Pod，观察 requests 如何决定调度、limits 如何放大超卖、QoS 如何决定驱逐顺序，以及 CPU limit 的节流窗口。</p></div>
+        <span class="lab-id">LAB_03 · QOS</span>
+      </div>
+      <div class="lab-body">
+        <div class="strategy-row" role="group" aria-label="添加 Pod">
+          <button type="button" class="strategy-btn" data-pod="guar">+ Guaranteed · 2c/8Gi</button>
+          <button type="button" class="strategy-btn" data-pod="burst">+ Burstable · 0.5–2c / 2–8Gi</button>
+          <button type="button" class="strategy-btn" data-pod="best">+ BestEffort · 无 requests</button>
+          <button type="button" class="strategy-btn" data-pod="java">+ Java 服务 · 1–2c / 4–6Gi</button>
+          <button type="button" class="btn danger" id="qosClear" style="margin-left:auto">清空</button>
+        </div>
+        <div class="result-strip" id="qosMsg">节点可分配：7.5 vCPU / 30 GiB（已扣除系统预留 0.5c / 2GiB）。</div>
+        <div class="k8s-grid">
+          <div>
+            <div class="k8s-summary">
+              <div class="ks-box"><div class="t">Requests</div><div class="v" id="qosReq">0 c / 0 Gi</div></div>
+              <div class="ks-box"><div class="t">Limits</div><div class="v" id="qosLim">0 c / 0 Gi</div></div>
+              <div class="ks-box"><div class="t">Overcommit</div><div class="v" id="qosOver">1.00×</div></div>
+            </div>
+            <div class="node-visual">
+              <div class="nv-head"><b>NODE · ALLOCATABLE 7.5c / 30Gi</b><span id="qosNodeNote">—</span></div>
+              <div class="nv-row">
+                <span class="nv-label">CPU req</span>
+                <div class="nv-track"><div class="nv-fill cpu" id="qosCpuFill"></div></div>
+                <span class="nv-num" id="qosCpuText">—</span>
+              </div>
+              <div class="nv-row">
+                <span class="nv-label">MEM req</span>
+                <div class="nv-track"><div class="nv-fill mem" id="qosMemFill"></div></div>
+                <span class="nv-num" id="qosMemText">—</span>
+              </div>
+              <div class="nv-note" id="qosNvNote">—</div>
+            </div>
+            <div class="pod-list" id="podList"><div class="trace-empty" style="padding:6px 2px">还没有 Pod。添加一个看看。</div></div>
+          </div>
+          <div class="side-stack">
+            <div class="risk-grid">
+              <div class="risk-box"><div class="rt">CPU risk</div><div class="rv" id="qosCpuRisk">—</div></div>
+              <div class="risk-box"><div class="rt">Memory risk</div><div class="rv" id="qosMemRisk">—</div></div>
+              <div class="risk-box"><div class="rt">QoS mix</div><div class="rv" id="qosMix">—</div></div>
+              <div class="risk-box"><div class="rt">Eviction first</div><div class="rv" id="qosEvict">—</div></div>
+            </div>
+            <div class="burst-viz">
+              <div class="burst-title"><span>CPU CFS · 100ms PERIOD</span><span id="qosBurstTitle">—</span></div>
+              <div class="range-controls" style="grid-template-columns:1fr 1fr 1fr;margin-bottom:8px">
+                <div class="range-control"><label>CPU limit <output id="qosLimitOut">1c</output></label><input type="range" id="qosLimit" min="0.5" max="4" step="0.5" value="1"></div>
+                <div class="range-control"><label>突发需求 <output id="qosDemandOut">4c</output></label><input type="range" id="qosDemand" min="1" max="8" step="1" value="4"></div>
+                <div class="range-control"><label>突发时长 <output id="qosBurstOut">100ms</output></label><input type="range" id="qosBurst" min="10" max="100" step="10" value="100"></div>
+              </div>
+              <div class="burst-bar"><div class="burst-run" id="qosRunBar"></div><div class="burst-throttle" id="qosThrottleBar"></div></div>
+              <div class="burst-legend"><span><i></i>运行</span><span class="t"><i></i>被节流</span><span style="margin-left:auto">剩余为 idle</span></div>
+              <div class="nv-note" id="qosBurstText">—</div>
+            </div>
+            <div class="verdict" id="qosVerdict"><b>等待添加 Pod</b><span>先添加一个 Pod，再调节 CPU 突发参数。</span></div>
+            <p class="lab-note"><strong>提示：</strong>requests 决定调度与权重；limits 决定上限。CPU 超 limit 只会被节流，内存超 limit 会 OOM kill。节点压力驱逐时，BestEffort 最先，Guaranteed 最后。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="section" id="ops">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="section-no">08 / OPERATIONS</div>
+      <div>
+        <span class="en">Configs, metrics &amp; field notes</span>
+        <h2>生产排障：把“调度原理”翻译成可观测信号与动作</h2>
+        <p>调度问题很少以“调度器坏了”出现。它通常表现为：作业一直 Pending、任务跑得慢、P99 抖动、容器反复 OOM、节点看似有空却放不下 Pod。下面用六类高发问题，把现象、指标与处置动作串起来。</p>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="card" style="padding-bottom:10px">
+        <div class="card-kicker">Kubernetes · Namespace 配额与默认规格</div>
+        <pre><code><span class="c-kw">apiVersion</span>: v1
+<span class="c-kw">kind</span>: ResourceQuota
+<span class="c-kw">metadata</span>: { name: data-prod-quota, namespace: data-prod }
+<span class="c-kw">spec</span>:
+  <span class="c-kw">hard</span>:
+    requests.cpu: <span class="c-str">"200"</span>
+    requests.memory: 800Gi
+    limits.cpu: <span class="c-str">"400"</span>
+    limits.memory: 1200Gi
+    count/pods: <span class="c-str">"300"</span>
+---
+<span class="c-kw">apiVersion</span>: v1
+<span class="c-kw">kind</span>: LimitRange
+<span class="c-kw">metadata</span>: { name: default-limits, namespace: data-prod }
+<span class="c-kw">spec</span>:
+  <span class="c-kw">limits</span>:
+  - <span class="c-kw">type</span>: Container
+    <span class="c-kw">default</span>: { cpu: <span class="c-str">"2"</span>, memory: <span class="c-str">"8Gi"</span> }
+    <span class="c-kw">defaultRequest</span>: { cpu: <span class="c-str">"1"</span>, memory: <span class="c-str">"4Gi"</span> }</code></pre>
+        <p class="note-line">ResourceQuota 限制 namespace 的总 requests/limits；LimitRange 给未声明资源的 Pod 兜底。没有默认值，BestEffort Pod 会悄悄进入生产。</p>
+      </div>
+      <div class="card" style="padding-bottom:10px">
+        <div class="card-kicker">Kueue · GPU 队列配额</div>
+        <pre><code><span class="c-kw">apiVersion</span>: kueue.x-k8s.io/v1beta1
+<span class="c-kw">kind</span>: ClusterQueue
+<span class="c-kw">metadata</span>: { name: gpu-a100 }
+<span class="c-kw">spec</span>:
+  <span class="c-kw">namespaceSelector</span>: {}
+  <span class="c-kw">resourceGroups</span>:
+  - <span class="c-kw">coveredResources</span>: [<span class="c-str">"cpu"</span>, <span class="c-str">"memory"</span>, <span class="c-str">"nvidia.com/gpu"</span>]
+    <span class="c-kw">flavors</span>:
+    - <span class="c-kw">name</span>: a100-pool
+      <span class="c-kw">resources</span>:
+      - { name: <span class="c-str">"cpu"</span>, nominalQuota: <span class="c-num">512</span> }
+      - { name: <span class="c-str">"memory"</span>, nominalQuota: 2Ti }
+      - { name: <span class="c-str">"nvidia.com/gpu"</span>, nominalQuota: <span class="c-num">64</span> }</code></pre>
+        <p class="note-line">Kueue 在 Pod 创建前做准入；配额不足的 Workload 不占实际资源。它不替代 gang，通常与 Volcano 同用。</p>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>层</th><th>关键指标</th><th>异常信号</th><th>先做什么</th></tr></thead>
+        <tbody>
+          <tr><td><strong>YARN 队列</strong></td><td><code>yarn_queue_pending_containers</code>、used / capacity</td><td>pending 持续高、队列 used 长期贴 maximum</td><td>看是否是队列容量不足、大作业独占，还是 AM 占比过高</td></tr>
+          <tr><td><strong>YARN 应用</strong></td><td><code>AppsPending</code>、AM 容器数 / AM 资源占比</td><td>应用一直 ACCEPTED、任务容器申请不到</td><td>检查 <code>maximum-am-resource-percent</code> 与小作业并发</td></tr>
+          <tr><td><strong>K8s 调度</strong></td><td><code>kube_pod_status_phase{phase="Pending"}</code>、scheduler 失败原因</td><td>Insufficient cpu/memory、untolerated taint、volume 未绑定</td><td>先看 Pod events 与节点 allocatable，再判断是扩容还是改请求</td></tr>
+          <tr><td><strong>K8s CPU</strong></td><td><code>container_cpu_cfs_throttled_periods_total</code> / periods</td><td>节流比例高、P99 抖动但平均 CPU 不高</td><td>检查 CPU limit 是否贴近平均负载；考虑提高/移除 limit</td></tr>
+          <tr><td><strong>K8s 内存</strong></td><td><code>container_memory_working_set_bytes</code>、OOMKilled 重启原因</td><td>RSS 接近 limit、反复 OOMKilled</td><td>区分堆、堆外、页缓存；留足 limit 余量或使用 memory.high</td></tr>
+          <tr><td><strong>K8s 驱逐</strong></td><td><code>kube_pod_status_reason{reason="Evicted"}</code>、节点压力</td><td>BestEffort/Burstable 被批量驱逐</td><td>看 kubelet eviction 阈值、requests 是否严重低报</td></tr>
+          <tr><td><strong>Spark / Flink</strong></td><td>stage retry、fetch failed、checkpoint 时长/失败、executor pending</td><td>缩容后 shuffle 丢失、checkpoint 超时、反压</td><td>检查 shuffle 服务/跟踪、状态后端、资源弹性策略</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 style="margin-top:30px">6 条高发线上排障套路</h3>
+    <div class="ops-grid">
+      <div class="ops-card">
+        <div class="n">CASE 01 · QUEUE STARVATION</div>
+        <h4>大作业一跑，其他队列全排队</h4>
+        <p><b>先看：</b>队列 used / capacity、pending 容器、抢占次数、AM 资源占比。<br><b>动作：</b>用 maximum-capacity 限制借用、开启/调优抢占、把大作业放进独立队列；小作业很多时限制 AM 并发。不要只看“集群总空闲”，要看<strong>该队列可用的保底容量</strong>。</p>
+      </div>
+      <div class="ops-card">
+        <div class="n">CASE 02 · STRANDED CPU</div>
+        <h4>集群显示 35% CPU 空闲，任务却排不上</h4>
+        <p><b>先看：</b>队列计算器是否为 memory-only、executor 的 GB/core 与节点比例、节点上不可分配碎片。<br><b>动作：</b>切换 <code>DominantResourceCalculator</code>、把 executor 调成接近节点比例（如 4c/16GB）、减少超大内存容器。先算形状，再谈扩容。</p>
+      </div>
+      <div class="ops-card">
+        <div class="n">CASE 03 · CPU THROTTLING</div>
+        <h4>K8s 服务 P99 抖动，CPU 平均值却很低</h4>
+        <p><b>先看：</b><code>container_cpu_cfs_throttled_periods_total</code> 比例、CPU limit 与平均使用、JVM 线程数。<br><b>动作：</b>提高或移除 CPU limit（保留 request 作为权重），避免 limit 贴近平均负载；对延迟敏感服务优先保证 request，而不是用 limit 硬卡。</p>
+      </div>
+      <div class="ops-card">
+        <div class="n">CASE 04 · OOMKILLED</div>
+        <h4>Pod 反复 OOMKilled，堆内存看起来没超</h4>
+        <p><b>先看：</b>working set、RSS、JVM NMT（堆、元空间、direct buffer、线程栈）、Page Cache、limit 余量。<br><b>动作：</b>把 limit 设为“堆 + 堆外 + 缓存 + 安全余量”；用 <code>MaxRAMPercentage</code> 让 JVM 感知容器；不要让 limit 等于 heap；考虑 cgroup v2 memory.high 做软限。</p>
+      </div>
+      <div class="ops-card">
+        <div class="n">CASE 05 · AUTOSCALER / SPOT</div>
+        <h4>节点扩缩容反复抖动，Spot 回收导致作业重跑</h4>
+        <p><b>先看：</b>Pending 原因、CA/Karpenter 事件、节点利用率、Spot 中断频率、checkpoint 间隔。<br><b>动作：</b>设置合理的扩容阈值与 consolidation 延迟、用 overprovisioning Pod 预留缓冲、缩短 checkpoint、实现优雅退出与重排队；不要把无状态假设套到有状态训练上。</p>
+      </div>
+      <div class="ops-card">
+        <div class="n">CASE 06 · SHUFFLE LOST</div>
+        <h4>Spark 动态缩容后 stage 重算 / FetchFailed</h4>
+        <p><b>先看：</b>executor 回收时间、shuffle service 是否启用、shuffle tracking、stage retry 与 fetch 失败。<br><b>动作：</b>YARN 启用 External Shuffle Service；K8s 启用 shuffle tracking 或远端 shuffle；配置优雅 decommission，避免在仍有下游依赖时直接杀 executor。</p>
+      </div>
+    </div>
+
+    <div class="two-col" style="margin-top:20px">
+      <div class="card tint-mint">
+        <div class="card-kicker">上线前检查清单</div>
+        <div class="checklist">
+          <div class="check"><i></i><span><b>容量账本：</b>请求总量、队列保底、峰值预留是否算过？CPU 与内存谁先耗尽？</span></div>
+          <div class="check"><i></i><span><b>形状匹配：</b>executor / Pod 的 GB/core 是否接近节点比例？是否留下大量碎片？</span></div>
+          <div class="check"><i></i><span><b>上限与余量：</b>内存 limit 是否覆盖堆外与页缓存？CPU limit 是否会造成节流？</span></div>
+          <div class="check"><i></i><span><b>可撤销性：</b>抢占/驱逐后能否重跑？checkpoint、幂等与重试预算是否就绪？</span></div>
+          <div class="check"><i></i><span><b>可观测性：</b>Pending、throttle、OOM、eviction、shuffle loss 是否有告警与看板？</span></div>
+        </div>
+      </div>
+      <div>
+        <div class="callout rose" style="margin-top:0">
+          <span class="label">排障顺序 / 先分层，再看指标</span>
+          先判断问题在<strong>作业层</strong>（排队/准入）、<strong>资源层</strong>（容量/碎片/抢占）还是<strong>运行层</strong>（节流/OOM/网络）。三层混看，就会把“队列满了”误判成“调度器有 bug”，或者把“CPU limit 太低”误判成“机器不够”。
+        </div>
+        <p class="aside-note">调度的很多故障不是“算法错”，而是<strong>账本错</strong>：requests 低报、limits 高报、队列容量与业务峰值不匹配、节点规格与任务形状不匹配。把这些数字对齐，往往比换调度器更有效。</p>
+      </div>
+    </div>
+
+    <div class="callout" style="margin-top:24px">
+      <span class="label">最后一句话</span>
+      调度的本质是<strong>在约束下做可撤销的承诺</strong>：承诺资源、承诺公平、承诺隔离，同时保留在故障与竞争下收回承诺的能力。YARN 用队列与容器做承诺，K8s 用声明式控制循环与 QoS 做承诺，AI 平台用 gang 与 DRA 做承诺。理解承诺的边界，才知道什么时候该扩容、什么时候该改形状、什么时候该承认“这不是调度器能解决的”。
+    </div>
+  </div>
+</section>
+
+<section class="section" id="recap">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="section-no">09 / RECAP</div>
+      <div>
+        <span class="en">Self-check &amp; further reading</span>
+        <h2>八个自测问题：确认你真正理解了取舍</h2>
+        <p>能复述概念不等于会做决策。下面每个问题都对应一个生产判断；先自己想，再展开答案。</p>
+      </div>
+    </div>
+
+    <div class="recap">
+      <details>
+        <summary>为什么生产集群常把 70%–80% 当作“满载”，而不是追求 100%？</summary>
+        <div class="answer">因为排队等待随利用率非线性上升。M/M/1 下等待倍率约为 ρ/(1−ρ)：80% 是 4 倍，90% 是 9 倍，95% 是 19 倍。集群还需要吸收突发、故障重试、节点维护与数据倾斜。把 100% 当目标，等于把每一次重试都变成排队风暴；70%–80% 是在为可预测性付费。</div>
+      </details>
+      <details>
+        <summary>YARN 的 ResourceManager Scheduler 不做什么？</summary>
+        <div class="answer">它不跟踪应用 DAG、不监控 task 进度、不直接启动容器、不迁移运行中的容器。它只根据队列、资源请求、节点状态做“把容器分配给哪个应用/节点”的决策；task 级调度由 ApplicationMaster 负责。这个分权是 YARN 能支撑多种计算框架的关键。</div>
+      </details>
+      <details>
+        <summary>CapacityScheduler、FairScheduler 与 DRF 是什么关系？</summary>
+        <div class="answer">Capacity 和 Fair 是<strong>队列/公平框架</strong>：前者强调队列保底与借用，后者强调活跃用户动态平分。DRF 是<strong>多资源公平的分配准则</strong>，可以被两者使用（通过 DominantResourceCalculator）。说“用了 DRF”时，要确认计算器真的切到了多维，否则默认可能仍是内存单维。</div>
+      </details>
+      <details>
+        <summary>为什么 DRF 看“主导份额”，而不是分别把 CPU 和内存平均分？</summary>
+        <div class="answer">因为任务对资源的需求形状不同。如果分别平均分，计算型用户会把内存份额浪费掉，内存型用户会把 CPU 份额浪费掉，最终两种资源都无法充分利用。DRF 用“CPU 占比与内存占比中较大的那个”衡量一个用户占用的稀缺度，优先补偿主导份额最低的用户，从而同时逼近两种资源的有效利用。</div>
+      </details>
+      <details>
+        <summary>K8s 的 requests 和 limits 分别控制什么？</summary>
+        <div class="answer">requests 决定调度器“放不放得下”，同时作为 cgroup 权重、QoS 与驱逐排序的依据；limits 决定运行期上限：CPU 超限被 CFS 节流，内存超限被 cgroup OOM kill。requests 小、limits 大能提高装箱率，但把争抢推迟到运行期；requests=limits 隔离更确定，但容易碎片化。</div>
+      </details>
+      <details>
+        <summary>为什么 CPU 超 limit 只是变慢，内存超 limit 却会被杀？</summary>
+        <div class="answer">CPU 是可压缩资源：cgroup 用配额按 100ms 周期补充，超限的容器在周期剩余时间里得不到 CPU 时间，但进程还在，等下一个周期继续跑。内存是不可压缩资源：超过 memory.max 后内核无法“欠着”内存，只能在 cgroup 内触发 OOM killer 杀进程。前者表现为节流与尾延迟，后者表现为 OOMKilled 与重启。</div>
+      </details>
+      <details>
+        <summary>Spark 选 YARN 还是 K8s，最关键的三个判断是什么？</summary>
+        <div class="answer">第一，数据在哪里：HDFS 同集群时 YARN 的本地性仍然有价值；对象存储时 K8s 更自然。第二，团队能运维什么：已有 Hadoop 体系与队列治理，YARN 风险低；已有 K8s 平台与 GitOps，K8s 更顺。第三，负载形态：稳定批处理与强 SLA 队列偏 YARN；潮汐弹性、多框架混部、GPU/在线服务共池偏 K8s。调度算法本身通常不是决定因素。</div>
+      </details>
+      <details>
+        <summary>Gang scheduling 解决什么问题？为什么 AI 训练特别需要它？</summary>
+        <div class="answer">它保证一组 Pod 要么全部准入、要么全部等待，避免“部分分配”死锁：两个 8 卡作业各占 4 卡互相等待，谁都跑不完。AI 训练通常要求同一 NVLink 域内的多卡同时可用，且 worker 之间需要同步；少一张卡就可能无法启动或长时间空转。K8s 原生调度器只保证单 Pod 可调度，gang 需要 Volcano/Kueue 等作业级调度器。</div>
+      </details>
+    </div>
+
+    <h3 style="margin-top:34px">延伸阅读</h3>
+    <div class="refs-grid">
+      <a class="ref-link" href="https://www.usenix.org/conference/nsdi11/technical-sessions/presentation/ghodsi" target="_blank" rel="noopener"><span>PAPER</span><div><b>Dominant Resource Fairness</b><span>Ghodsi et al., NSDI 2011 · 多资源公平的原始论文</span></div></a>
+      <a class="ref-link" href="https://dl.acm.org/doi/10.1145/2523616.2523633" target="_blank" rel="noopener"><span>PAPER</span><div><b>Apache Hadoop YARN: Yet Another Resource Negotiator</b><span>Vavilapalli et al., SoCC 2013 · YARN 设计动机与架构</span></div></a>
+      <a class="ref-link" href="https://hadoop.apache.org/docs/stable/hadoop-yarn/hadoop-yarn-site/CapacityScheduler.html" target="_blank" rel="noopener"><span>DOCS</span><div><b>Hadoop CapacityScheduler</b><span>队列、容量、抢占、节点标签的官方配置</span></div></a>
+      <a class="ref-link" href="https://hadoop.apache.org/docs/stable/hadoop-yarn/hadoop-yarn-site/FairScheduler.html" target="_blank" rel="noopener"><span>DOCS</span><div><b>Hadoop FairScheduler</b><span>公平份额、权重、min/max resources 与抢占</span></div></a>
+      <a class="ref-link" href="https://kubernetes.io/docs/concepts/scheduling-eviction/scheduling-framework/" target="_blank" rel="noopener"><span>DOCS</span><div><b>Kubernetes Scheduling Framework</b><span>Filter / Score / Reserve / Bind 的插件生命周期</span></div></a>
+      <a class="ref-link" href="https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/" target="_blank" rel="noopener"><span>DOCS</span><div><b>Kubernetes Resource Management</b><span>requests、limits、QoS 与 cgroup 行为</span></div></a>
+      <a class="ref-link" href="https://kubernetes.io/docs/concepts/scheduling-eviction/dynamic-resource-allocation/" target="_blank" rel="noopener"><span>DOCS</span><div><b>Kubernetes Dynamic Resource Allocation</b><span>DRA 的 DeviceClass / ResourceClaim / ResourceSlice</span></div></a>
+      <a class="ref-link" href="https://volcano.sh/" target="_blank" rel="noopener"><span>PROJECT</span><div><b>Volcano</b><span>批处理与 AI 的 gang scheduling、队列与装箱</span></div></a>
+      <a class="ref-link" href="https://kueue.sigs.k8s.io/" target="_blank" rel="noopener"><span>PROJECT</span><div><b>Kueue</b><span>Kubernetes 原生作业队列、配额与借用</span></div></a>
+      <a class="ref-link" href="https://spark.apache.org/docs/latest/running-on-kubernetes.html" target="_blank" rel="noopener"><span>DOCS</span><div><b>Running Spark on Kubernetes</b><span>Driver/Executor Pod、动态分配与 shuffle tracking</span></div></a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap footer-inner">
+    <div>
+      <div class="footer-brand">BIG DATA NOTES / 05 · YARN × KUBERNETES</div>
+      <div style="margin-top:6px">集群调度控制台 · 零外部依赖 · 离线可读</div>
+    </div>
+    <div class="footer-note">本文中的容量、延迟与成本数字为数量级参考，取决于硬件、版本、云厂商、网络与业务负载。互动实验用于建立直觉，不替代生产压测与容量规划。</div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const fmt = (n) => Number(n).toLocaleString('en-US');
+  const pct = (x) => Math.round(x * 100) + '%';
+  const fmtMem = (n) => n >= 1024 ? (n / 1024).toFixed(1) + 'T' : Math.round(n) + 'G';
+
+  /* ---------- progress + nav ---------- */
+  const progress = $('progressBar');
+  const navAnchors = Array.from(document.querySelectorAll('#navLinks a'));
+  const sections = navAnchors.map((a) => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  function updateProgress() {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+    if (progress) progress.style.transform = 'scaleX(' + ratio.toFixed(4) + ')';
+    let current = sections[0];
+    for (const sec of sections) {
+      if (sec.getBoundingClientRect().top <= 140) current = sec;
+    }
+    navAnchors.forEach((a) => a.classList.toggle('active', current && a.getAttribute('href') === '#' + current.id));
+  }
+  window.addEventListener('scroll', updateProgress, { passive: true });
+  window.addEventListener('resize', updateProgress);
+  updateProgress();
+
+  /* ---------- lab 1: schedulers ---------- */
+  const CAP = { cpu: 32, mem: 128 };
+  const USERS = [
+    { id: 'a', name: 'A · 计算型', shape: '4c / 8GB', task: { cpu: 4, mem: 8 }, quota: 0.5, cls: 'a' },
+    { id: 'b', name: 'B · 内存型', shape: '2c / 16GB', task: { cpu: 2, mem: 16 }, quota: 0.3, cls: 'b' },
+    { id: 'c', name: 'C · 均衡型', shape: '4c / 16GB', task: { cpu: 4, mem: 16 }, quota: 0.2, cls: 'c' }
+  ];
+  let policy = 'drf';
+  let schedState = null;
+  let schedLogs = [];
+  let runTimer = null;
+
+  function policyName() {
+    return policy === 'fifo' ? 'FIFO' : policy === 'capacity' ? 'Capacity' : 'DRF';
+  }
+  function dom(u) {
+    return Math.max(u.alloc.cpu / CAP.cpu, u.alloc.mem / CAP.mem);
+  }
+  function fits(u) {
+    return u.alloc.cpu + u.task.cpu <= CAP.cpu && u.alloc.mem + u.task.mem <= CAP.mem;
+  }
+  function totalCpu() {
+    return schedState.reduce((s, u) => s + u.alloc.cpu, 0);
+  }
+  function totalMem() {
+    return schedState.reduce((s, u) => s + u.alloc.mem, 0);
+  }
+  function addSchedLog(cls, text) {
+    schedLogs.unshift({ cls: cls, text: text });
+    schedLogs = schedLogs.slice(0, 8);
+  }
+  function stopRun() {
+    if (runTimer) { clearInterval(runTimer); runTimer = null; }
+    const btn = $('schedRun');
+    if (btn) btn.textContent = '自动运行';
+  }
+  function initSched() {
+    stopRun();
+    schedState = USERS.map((u) => ({
+      id: u.id, name: u.name, shape: u.shape, task: u.task, quota: u.quota, cls: u.cls,
+      alloc: { cpu: 0, mem: 0 }, tasks: 0, pending: 10
+    }));
+    schedLogs = [];
+    renderSched();
+  }
+  function chooseUser() {
+    const cands = schedState.filter((u) => u.pending > 0 && fits(u));
+    if (!cands.length) return null;
+    if (policy === 'fifo') return cands[0];
+    if (policy === 'capacity') {
+      return cands.slice().sort((a, b) => (dom(a) / a.quota) - (dom(b) / b.quota))[0];
+    }
+    return cands.slice().sort((a, b) => dom(a) - dom(b))[0];
+  }
+  function stepSched(silent) {
+    const u = chooseUser();
+    if (!u) {
+      if (!silent) addSchedLog('bad', '没有用户能放下下一个任务：集群已满或只剩碎片。');
+      renderSched();
+      return false;
+    }
+    u.tasks += 1;
+    u.pending -= 1;
+    u.alloc.cpu += u.task.cpu;
+    u.alloc.mem += u.task.mem;
+    addSchedLog(u.cls, policyName() + ' → ' + u.name + ' · ' + u.shape +
+      ' · 主导份额 ' + pct(dom(u)) + ' · 剩余 ' + (CAP.cpu - totalCpu()) + 'c / ' +
+      (CAP.mem - totalMem()) + 'GB');
+    renderSched();
+    return true;
+  }
+  function renderSched() {
+    if (!schedState) return;
+    $('userList').innerHTML = schedState.map((u) => {
+      const cpuPct = u.alloc.cpu / CAP.cpu * 100;
+      const memPct = u.alloc.mem / CAP.mem * 100;
+      return '<div class="user-card ' + u.cls + '">' +
+        '<div class="user-top"><div><div class="user-name">' + u.name + '</div>' +
+        '<div class="user-task">' + u.shape + ' · 保底 ' + (u.quota * 100) + '%</div></div>' +
+        '<div class="user-share">' + pct(dom(u)) + '<small> DOM</small></div></div>' +
+        '<div class="user-bars">' +
+        '<div><div class="sbar-label"><span>CPU</span><span>' + u.alloc.cpu + ' / ' + CAP.cpu + 'c</span></div>' +
+        '<div class="strack"><div class="sfill" style="width:' + cpuPct.toFixed(1) + '%"></div></div></div>' +
+        '<div><div class="sbar-label"><span>MEM</span><span>' + u.alloc.mem + ' / ' + CAP.mem + 'GB</span></div>' +
+        '<div class="strack"><div class="sfill" style="width:' + memPct.toFixed(1) + '%;opacity:.72"></div></div></div>' +
+        '</div>' +
+        '<div class="user-meta"><span>' + u.tasks + ' 已分配 · ' + u.pending + ' 待跑</span>' +
+        '<span>CPU ' + pct(u.alloc.cpu / CAP.cpu) + ' · MEM ' + pct(u.alloc.mem / CAP.mem) + '</span></div>' +
+        '</div>';
+    }).join('');
+
+    const usedCpu = totalCpu();
+    const usedMem = totalMem();
+    const shares = schedState.map(dom);
+    const sum = shares.reduce((a, b) => a + b, 0);
+    const sq = shares.reduce((a, b) => a + b * b, 0);
+    const jain = sum > 0 ? (sum * sum) / (shares.length * sq) : 1;
+    const util = Math.max(usedCpu / CAP.cpu, usedMem / CAP.mem);
+
+    $('schedTasks').textContent = schedState.reduce((s, u) => s + u.tasks, 0);
+    $('schedUtil').textContent = pct(util);
+    $('schedFair').textContent = jain.toFixed(2);
+    $('schedFair').style.color = jain > 0.9 ? 'var(--mint)' : jain > 0.7 ? 'var(--amber-2)' : 'var(--rose)';
+    $('schedCpuText').textContent = usedCpu + ' / ' + CAP.cpu + ' c';
+    $('schedMemText').textContent = usedMem + ' / ' + CAP.mem + ' GB';
+    $('schedCpuFill').style.width = (usedCpu / CAP.cpu * 100).toFixed(1) + '%';
+    $('schedMemFill').style.width = (usedMem / CAP.mem * 100).toFixed(1) + '%';
+
+    $('schedLog').innerHTML = schedLogs.length
+      ? schedLogs.map((l) => '<div class="trace-row ' + l.cls + '">' + l.text + '</div>').join('')
+      : '<div class="trace-empty">选择策略后点“分配一个任务”。</div>';
+  }
+
+  document.querySelectorAll('[data-policy]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-policy]').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      policy = btn.getAttribute('data-policy');
+      initSched();
+      addSchedLog('azure', '策略切换为 ' + policyName() + '，集群已重置。');
+      renderSched();
+    });
+  });
+  $('schedStep').addEventListener('click', () => stepSched(false));
+  $('schedReset').addEventListener('click', initSched);
+  $('schedRun').addEventListener('click', () => {
+    if (runTimer) { stopRun(); return; }
+    $('schedRun').textContent = '停止';
+    let n = 0;
+    runTimer = setInterval(() => {
+      const ok = stepSched(true);
+      n += 1;
+      if (!ok) { stopRun(); addSchedLog('bad', '自动运行停止：没有可分配的资源。'); renderSched(); return; }
+      if (n >= 60) { stopRun(); }
+    }, 320);
+  });
+  initSched();
+
+  /* ---------- lab 2: capacity ---------- */
+  function renderCap() {
+    const nodes = parseFloat($('capNodes').value);
+    const cores = parseFloat($('capCores').value);
+    const mem = parseFloat($('capMem').value);
+    const reserve = parseFloat($('capReserve').value);
+    const execCores = parseFloat($('capExecCores').value);
+    const execMem = parseFloat($('capExecMem').value);
+    const queue = parseFloat($('capQueue').value);
+    const taskMin = parseFloat($('capTask').value);
+
+    $('capNodesOut').textContent = nodes;
+    $('capCoresOut').textContent = cores;
+    $('capMemOut').textContent = mem;
+    $('capReserveOut').textContent = reserve + '%';
+    $('capExecCoresOut').textContent = execCores;
+    $('capExecMemOut').textContent = execMem + ' GB';
+    $('capQueueOut').textContent = queue + '%';
+    $('capTaskOut').textContent = taskMin + ' min';
+
+    const totalCpu = nodes * cores;
+    const totalMem = nodes * mem;
+    const schedCpu = totalCpu * (1 - reserve / 100);
+    const schedMem = totalMem * (1 - reserve / 100);
+    const qCpu = schedCpu * queue / 100;
+    const qMem = schedMem * queue / 100;
+    const byCpu = Math.floor(qCpu / execCores);
+    const byMem = Math.floor(qMem / execMem);
+    const eff = Math.min(byCpu, byMem);
+    const usedCpu = eff * execCores;
+    const usedMem = eff * execMem;
+    const cpuShare = qCpu > 0 ? usedCpu / qCpu : 0;
+    const memShare = qMem > 0 ? usedMem / qMem : 0;
+    const dominant = Math.max(cpuShare, memShare);
+    const strandedCpu = Math.max(0, qCpu - usedCpu);
+    const strandedMem = Math.max(0, qMem - usedMem);
+    const nodeRatio = mem / cores;
+    const execRatio = execMem / execCores;
+    const ratioDiff = Math.abs(execRatio - nodeRatio) / nodeRatio;
+
+    $('capSched').textContent = fmt(Math.round(schedCpu)) + ' c / ' + fmtMem(schedMem);
+    $('capCpuText').textContent = fmt(Math.round(usedCpu)) + ' / ' + fmt(Math.round(qCpu)) + ' c';
+    $('capMemText').textContent = fmtMem(Math.round(usedMem)) + ' / ' + fmtMem(Math.round(qMem));
+    $('capCpuFill').style.width = (cpuShare * 100).toFixed(1) + '%';
+    $('capMemFill').style.width = (memShare * 100).toFixed(1) + '%';
+    $('capNvNote').textContent = '队列预算 ' + fmt(Math.round(qCpu)) + 'c / ' + fmt(Math.round(qMem)) +
+      'GB；已用 ' + fmt(Math.round(usedCpu)) + 'c / ' + fmt(Math.round(usedMem)) +
+      'GB；搁浅 ' + fmt(Math.round(strandedCpu)) + 'c / ' + fmt(Math.round(strandedMem)) + 'GB。';
+    $('capByCpu').textContent = fmt(byCpu) + ' 个';
+    $('capByMem').textContent = fmt(byMem) + ' 个';
+    $('capEffective').textContent = fmt(eff) + ' 个';
+    $('capSchedMetric').textContent = fmt(Math.round(schedCpu)) + 'c / ' + fmtMem(schedMem);
+    $('capQueueMetric').textContent = fmt(Math.round(qCpu)) + 'c / ' + fmtMem(qMem);
+    $('capSlots').textContent = fmt(eff * execCores);
+
+    const memBound = byMem < byCpu;
+    const cpuBound = byCpu < byMem;
+    const strandedPct = memBound ? (qCpu > 0 ? strandedCpu / qCpu : 0) : (qMem > 0 ? strandedMem / qMem : 0);
+    const rec = Math.round(execCores * nodeRatio);
+    $('capShape').textContent = memBound ? '内存先耗尽' : cpuBound ? 'CPU 先耗尽' : '两种资源同时耗尽';
+    $('capShapeNote').textContent = '节点比例 ' + nodeRatio.toFixed(1) + ' GB/core；executor 比例 ' +
+      execRatio.toFixed(1) + ' GB/core。' +
+      (ratioDiff <= 0.15 ? '形状接近，碎片较少。' : '形状偏差，考虑把 executor 内存调到约 ' + rec + 'GB。');
+    const flag = $('capRatioFlag');
+    flag.className = 'ratio-flag ' + (ratioDiff <= 0.15 ? 'ok' : 'warn');
+    flag.textContent = ratioDiff <= 0.15 ? 'SHAPE MATCH' : 'SHAPE MISMATCH · ' + Math.round(ratioDiff * 100) + '%';
+
+    const verdict = $('capVerdict');
+    if (ratioDiff <= 0.15) {
+      verdict.className = 'verdict';
+      verdict.innerHTML = '<b>形状匹配</b><span>CPU 与内存接近同时耗尽；' + fmt(eff) +
+        ' 个 executor 提供 ' + fmt(eff * execCores) + ' 个并行 slot。仍需为突发与故障留出余量。</span>';
+    } else if (memBound) {
+      verdict.className = 'verdict ' + (strandedPct > 0.3 ? 'bad' : 'warn');
+      verdict.innerHTML = '<b>内存先耗尽</b><span>CPU 还剩 ' + fmt(Math.round(strandedCpu)) +
+        ' 核配不出容器。按节点比例，' + execCores + 'c 建议配约 ' + rec + 'GB；当前 ' + execMem +
+        'GB，导致约 ' + Math.round(strandedPct * 100) + '% 的 CPU 预算搁浅。</span>';
+    } else {
+      verdict.className = 'verdict ' + (strandedPct > 0.3 ? 'bad' : 'warn');
+      verdict.innerHTML = '<b>CPU 先耗尽</b><span>内存还剩 ' + fmt(Math.round(strandedMem)) +
+        'GB 配不出容器。按节点比例，' + execCores + 'c 建议配约 ' + rec + 'GB；当前 ' + execMem +
+        'GB，导致约 ' + Math.round(strandedPct * 100) + '% 的内存预算搁浅。</span>';
+    }
+
+    const rho = Math.min(dominant, 0.999);
+    const mult = rho / (1 - rho);
+    const wait = mult * taskMin;
+    const waitEl = $('capWait');
+    if (dominant >= 0.98) {
+      waitEl.textContent = '≥ 50×';
+      waitEl.style.color = 'var(--rose)';
+      $('capWaitNote').textContent = '装箱后利用率 ' + pct(dominant) + '：队列接近饱和，任何重试都会造成长等待。';
+    } else if (dominant < 0.001) {
+      waitEl.textContent = '0×';
+      waitEl.style.color = 'var(--mint)';
+      $('capWaitNote').textContent = '当前没有可用 executor，先调整规格或容量。';
+    } else {
+      waitEl.textContent = mult.toFixed(1) + '×';
+      waitEl.style.color = dominant > 0.9 ? 'var(--rose)' : dominant > 0.8 ? 'var(--amber-2)' : 'var(--mint)';
+      $('capWaitNote').textContent = '装箱后利用率 ' + pct(dominant) + ' → 平均等待约 ' +
+        wait.toFixed(1) + ' 分钟（任务均值 ' + taskMin + ' 分钟）。';
+    }
+  }
+  ['capNodes', 'capCores', 'capMem', 'capReserve', 'capExecCores', 'capExecMem', 'capQueue', 'capTask']
+    .forEach((id) => $(id).addEventListener('input', renderCap));
+  renderCap();
+
+  /* ---------- lab 3: k8s qos ---------- */
+  const ALLOC = { cpu: 7.5, mem: 30 };
+  const POD_TYPES = {
+    guar: { name: 'Guaranteed', cpuReq: 2, cpuLim: 2, memReq: 8, memLim: 8, cls: 'guar' },
+    burst: { name: 'Burstable', cpuReq: 0.5, cpuLim: 2, memReq: 2, memLim: 8, cls: 'burst' },
+    best: { name: 'BestEffort', cpuReq: 0, cpuLim: 0, memReq: 0, memLim: 0, cls: 'best' },
+    java: { name: 'Java 服务', cpuReq: 1, cpuLim: 2, memReq: 4, memLim: 6, cls: 'burst' }
+  };
+  let pods = [];
+  let podSeq = 0;
+
+  function sumPods() {
+    return pods.reduce((a, p) => ({
+      reqCpu: a.reqCpu + p.cpuReq,
+      reqMem: a.reqMem + p.memReq,
+      limCpu: a.limCpu + p.cpuLim,
+      limMem: a.limMem + p.memLim
+    }), { reqCpu: 0, reqMem: 0, limCpu: 0, limMem: 0 });
+  }
+  function qosLabel(cls) {
+    return cls === 'guar' ? 'Guaranteed' : cls === 'best' ? 'BestEffort' : 'Burstable';
+  }
+  function addPod(type) {
+    const t = POD_TYPES[type];
+    const s = sumPods();
+    if (s.reqCpu + t.cpuReq > ALLOC.cpu + 1e-9 || s.reqMem + t.memReq > ALLOC.mem + 1e-9) {
+      $('qosMsg').innerHTML = '<b style="color:var(--rose)">Pending</b> · 加上这个 Pod 后 requests 超出可分配资源，调度器不会绑定它。先移除其他 Pod 或降低 requests。';
+      return;
+    }
+    podSeq += 1;
+    pods.push({ id: podSeq, name: t.name, cpuReq: t.cpuReq, cpuLim: t.cpuLim, memReq: t.memReq, memLim: t.memLim, cls: t.cls });
+    $('qosMsg').innerHTML = '已添加 <b>' + t.name + '</b> · Pod #' + podSeq + '。requests 仍可放入节点。';
+    renderQos();
+  }
+  function renderQos() {
+    const s = sumPods();
+    const overCpu = s.limCpu / ALLOC.cpu;
+    const overMem = s.limMem / ALLOC.mem;
+    const over = Math.max(overCpu, overMem);
+    const cpuShare = s.reqCpu / ALLOC.cpu;
+    const memShare = s.reqMem / ALLOC.mem;
+
+    $('qosReq').textContent = s.reqCpu.toFixed(1) + ' c / ' + s.reqMem + ' Gi';
+    $('qosLim').textContent = s.limCpu.toFixed(1) + ' c / ' + s.limMem + ' Gi';
+    $('qosOver').textContent = over.toFixed(2) + '×';
+    $('qosOver').className = 'v ' + (over > 1.2 ? 'bad' : over > 1 ? 'warn' : 'ok');
+    $('qosCpuFill').style.width = (cpuShare * 100).toFixed(1) + '%';
+    $('qosMemFill').style.width = (memShare * 100).toFixed(1) + '%';
+    $('qosCpuText').textContent = s.reqCpu.toFixed(1) + ' / ' + ALLOC.cpu + ' c';
+    $('qosMemText').textContent = s.reqMem + ' / ' + ALLOC.mem + ' Gi';
+    $('qosNodeNote').textContent = pods.length + ' pods · limits ' + over.toFixed(2) + '× allocatable';
+    $('qosNvNote').textContent = 'requests 决定调度：剩余 ' + (ALLOC.cpu - s.reqCpu).toFixed(1) +
+      'c / ' + (ALLOC.mem - s.reqMem) + 'Gi；limits 总和是可超卖上限，不是调度依据。';
+
+    $('podList').innerHTML = pods.length ? pods.map((p) =>
+      '<div class="pod-row">' +
+      '<div class="pod-main"><b>' + p.name + ' #' + p.id + '</b>' +
+      '<span>req ' + p.cpuReq + 'c/' + p.memReq + 'Gi · lim ' + p.cpuLim + 'c/' + p.memLim + 'Gi</span></div>' +
+      '<span class="pod-qos ' + p.cls + '">' + qosLabel(p.cls) + '</span>' +
+      '<button type="button" class="pod-remove" data-id="' + p.id + '" aria-label="移除 Pod">×</button>' +
+      '</div>'
+    ).join('') : '<div class="trace-empty" style="padding:6px 2px">还没有 Pod。添加一个看看。</div>';
+
+    const g = pods.filter((p) => p.cls === 'guar').length;
+    const b = pods.filter((p) => p.cls === 'burst').length;
+    const be = pods.filter((p) => p.cls === 'best').length;
+    $('qosMix').innerHTML = 'G <b>' + g + '</b> · B <b>' + b + '</b> · BE <b>' + be + '</b>';
+
+    const first = pods.find((p) => p.cls === 'best') ||
+      pods.find((p) => p.cls === 'burst' && p.memLim > p.memReq) ||
+      pods.find((p) => p.cls === 'burst') ||
+      pods.find((p) => p.cls === 'guar');
+    $('qosEvict').innerHTML = first ? '<b>' + first.name + ' #' + first.id + '</b><br>' + qosLabel(first.cls) +
+      ' · 先被驱逐' : '— 还没有 Pod';
+
+    $('qosCpuRisk').innerHTML = overCpu > 1.2
+      ? '<b>高</b>：limits ' + s.limCpu.toFixed(1) + 'c > allocatable ' + ALLOC.cpu +
+        'c。节点可超卖，但每个容器仍受自身 limit 的 CFS 节流。'
+      : '<b>可控</b>：limits ' + s.limCpu.toFixed(1) + 'c / ' + ALLOC.cpu + 'c。关注单 Pod 的 limit 是否低于突发需求。';
+    $('qosMemRisk').innerHTML = be > 0
+      ? '<b>有 BestEffort</b>：无 requests/limits，节点压力时最先被驱逐；不能承载不可重跑任务。'
+      : overMem > 1.2
+        ? '<b>高</b>：limits ' + s.limMem + 'Gi > allocatable ' + ALLOC.mem +
+          'Gi。所有 Pod 同时逼近 limit 时，节点会 OOM/驱逐。'
+        : '<b>可控</b>：limits ' + s.limMem + 'Gi / ' + ALLOC.mem + 'Gi。仍需确认每个 Java/缓存型 Pod 的堆外余量。';
+
+    const verdict = $('qosVerdict');
+    if (!pods.length) {
+      verdict.className = 'verdict';
+      verdict.innerHTML = '<b>等待添加 Pod</b><span>先添加一个 Pod，再调节 CPU 突发参数。</span>';
+    } else if (be > 0) {
+      verdict.className = 'verdict warn';
+      verdict.innerHTML = '<b>存在 BestEffort</b><span>调度上总能放下（requests=0），但节点内存压力时它第一个被驱逐。生产 namespace 建议用 LimitRange 设置默认 requests/limits。</span>';
+    } else if (overMem > 1.2) {
+      verdict.className = 'verdict bad';
+      verdict.innerHTML = '<b>内存超卖明显</b><span>limits 总和是可承诺上限的 ' + overMem.toFixed(2) +
+        ' 倍；节点一旦压力，kubelet 会按 QoS 与 usage-above-request 驱逐 Pod。核心服务请用 Guaranteed。</span>';
+    } else if (over > 1.05) {
+      verdict.className = 'verdict warn';
+      verdict.innerHTML = '<b>存在超卖</b><span>最大超卖 ' + over.toFixed(2) +
+        ' 倍。超卖本身不致命，但需要监控 working set、驱逐与 OOM；不要把它当成“免费容量”。</span>';
+    } else {
+      verdict.className = 'verdict';
+      verdict.innerHTML = '<b>配额安全</b><span>requests/limits 在可分配范围内。下一步检查 CPU limit 的节流窗口与内存堆外余量。</span>';
+    }
+  }
+  function renderBurst() {
+    const limit = parseFloat($('qosLimit').value);
+    const demand = parseFloat($('qosDemand').value);
+    const burstMs = parseFloat($('qosBurst').value);
+    $('qosLimitOut').textContent = limit + 'c';
+    $('qosDemandOut').textContent = demand + 'c';
+    $('qosBurstOut').textContent = burstMs + 'ms';
+
+    const quota = limit * 100;
+    const runMs = Math.min(burstMs, quota / demand);
+    const throttleMs = Math.max(0, burstMs - runMs);
+    const effective = Math.min(quota, demand * burstMs) / 100;
+    $('qosRunBar').style.width = runMs.toFixed(1) + '%';
+    $('qosThrottleBar').style.width = throttleMs.toFixed(1) + '%';
+    $('qosBurstTitle').textContent = 'limit ' + limit + 'c · 需求 ' + demand + 'c';
+    $('qosBurstText').innerHTML = '配额 <b>' + quota.toFixed(0) + 'ms</b> CPU / 100ms；本周期需求 ' +
+      (demand * burstMs).toFixed(0) + 'ms。运行 ' + runMs.toFixed(0) + 'ms，被节流 ' +
+      throttleMs.toFixed(0) + 'ms，平均可用 <b>' + effective.toFixed(1) + 'c</b>。' +
+      (throttleMs > 0 ? ' 突发越猛，节流窗口越长，P99 越容易抖。' : ' 当前 limit 足以覆盖突发。');
+  }
+  document.querySelectorAll('[data-pod]').forEach((btn) => {
+    btn.addEventListener('click', () => addPod(btn.getAttribute('data-pod')));
+  });
+  $('podList').addEventListener('click', (e) => {
+    const btn = e.target.closest('.pod-remove');
+    if (!btn) return;
+    const id = Number(btn.getAttribute('data-id'));
+    pods = pods.filter((p) => p.id !== id);
+    $('qosMsg').innerHTML = '已移除 Pod #' + id + '。';
+    renderQos();
+  });
+  $('qosClear').addEventListener('click', () => {
+    pods = [];
+    $('qosMsg').textContent = '节点可分配：7.5 vCPU / 30 GiB（已扣除系统预留 0.5c / 2GiB）。';
+    renderQos();
+  });
+  ['qosLimit', 'qosDemand', 'qosBurst'].forEach((id) => $(id).addEventListener('input', renderBurst));
+  renderQos();
+  renderBurst();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1485 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HDFS 与云上对象存储：大数据存储基石的演进与权衡</title>
+<style>
+  :root {
+    --bg: #0d0f13;
+    --bg-grid: rgba(72, 184, 216, 0.045);
+    --surface: #13171f;
+    --surface-2: #191f2a;
+    --surface-3: #1f2634;
+    --border: rgba(237, 232, 223, 0.10);
+    --border-strong: rgba(237, 232, 223, 0.20);
+    --amber: #e8834a;
+    --amber-dim: rgba(232, 131, 74, 0.15);
+    --blue: #48b8d8;
+    --blue-dim: rgba(72, 184, 216, 0.14);
+    --green: #52d198;
+    --green-dim: rgba(82, 209, 152, 0.14);
+    --red: #e85d68;
+    --red-dim: rgba(232, 93, 104, 0.15);
+    --text: #ede8df;
+    --text-2: #b4bcc8;
+    --text-3: #7d8797;
+    --mono: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    --sans: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 16px; line-height: 1.75; }
+  body {
+    background-color: var(--bg);
+    background-image:
+      linear-gradient(to right, var(--bg-grid) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--bg-grid) 1px, transparent 1px);
+    background-size: 40px 40px;
+    color: var(--text);
+    overflow-x: hidden;
+  }
+  .progress-bar {
+    position: fixed; top: 0; left: 0; height: 3px; width: 0%; z-index: 1000;
+    background: linear-gradient(90deg, var(--amber), var(--blue), var(--green));
+    transition: width 0.08s linear;
+  }
+  .top-nav {
+    position: sticky; top: 0; z-index: 900;
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    background: rgba(13, 15, 19, 0.86);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-inner {
+    max-width: 1180px; margin: 0 auto; padding: 0 24px;
+    display: flex; align-items: center; justify-content: space-between; height: 56px; gap: 16px;
+  }
+  .nav-brand {
+    font-family: var(--mono); font-size: 0.82rem; font-weight: 700;
+    letter-spacing: 0.06em; color: var(--amber); white-space: nowrap;
+    display: flex; align-items: center; gap: 8px; text-decoration: none;
+  }
+  .nav-brand .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); }
+  .nav-links {
+    display: flex; align-items: center; gap: 4px; overflow-x: auto; scrollbar-width: none;
+  }
+  .nav-links::-webkit-scrollbar { display: none; }
+  .nav-links a {
+    color: var(--text-3); text-decoration: none; font-size: 0.82rem; font-weight: 500;
+    padding: 6px 11px; border-radius: 6px; white-space: nowrap; transition: all 0.2s;
+  }
+  .nav-links a:hover { color: var(--text); background: rgba(255,255,255,0.04); }
+  .nav-links a.active { color: var(--amber); background: var(--amber-dim); }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px 96px; }
+  .hero {
+    padding: 56px 0 42px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 52px;
+  }
+  .hero-kicker {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: var(--mono); font-size: 0.76rem; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--blue); background: var(--blue-dim); border: 1px solid rgba(72, 184, 216, 0.28);
+    padding: 4px 12px; border-radius: 999px; margin-bottom: 18px;
+  }
+  .hero h1 {
+    font-size: clamp(1.9rem, 3.6vw, 2.85rem); line-height: 1.22; font-weight: 800;
+    letter-spacing: -0.02em; margin-bottom: 18px; color: var(--text);
+  }
+  .hero h1 span.accent { color: var(--amber); }
+  .hero-sub {
+    font-size: 1.06rem; color: var(--text-2); max-width: 780px; margin-bottom: 28px;
+  }
+  .hero-meta {
+    display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 32px;
+  }
+  .chip {
+    font-family: var(--mono); font-size: 0.76rem; color: var(--text-2);
+    background: var(--surface); border: 1px solid var(--border);
+    padding: 5px 11px; border-radius: 6px;
+  }
+  .chip strong { color: var(--green); font-weight: 600; }
+  .diagram-card {
+    background: linear-gradient(180deg, rgba(25, 31, 42, 0.88), rgba(19, 23, 31, 0.96));
+    border: 1px solid var(--border-strong); border-radius: var(--radius);
+    padding: 20px; margin: 26px 0; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+  }
+  .diagram-caption {
+    margin-top: 12px; font-size: 0.84rem; color: var(--text-3);
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    border-top: 1px dashed var(--border); padding-top: 10px;
+  }
+  .diagram-caption code { color: var(--blue); font-family: var(--mono); font-size: 0.78rem; }
+  section.chapter {
+    margin-bottom: 68px; scroll-margin-top: 76px;
+  }
+  .chapter-head {
+    display: flex; align-items: baseline; gap: 14px; margin-bottom: 20px;
+    border-bottom: 1px solid var(--border); padding-bottom: 12px;
+  }
+  .chapter-num {
+    font-family: var(--mono); font-size: 0.84rem; font-weight: 700;
+    color: var(--amber); background: var(--amber-dim);
+    border: 1px solid rgba(232, 131, 74, 0.35);
+    padding: 3px 10px; border-radius: 6px; flex-shrink: 0;
+  }
+  .chapter h2 { font-size: 1.58rem; font-weight: 750; color: var(--text); letter-spacing: -0.01em; }
+  h3 { font-size: 1.15rem; font-weight: 700; color: var(--text); margin: 28px 0 12px; display: flex; align-items: center; gap: 8px; }
+  h3::before { content: ""; width: 4px; height: 16px; border-radius: 2px; background: var(--blue); display: inline-block; }
+  p { margin-bottom: 14px; color: var(--text-2); }
+  strong { color: var(--text); font-weight: 650; }
+  code {
+    font-family: var(--mono); font-size: 0.86em; color: var(--blue);
+    background: rgba(72, 184, 216, 0.10); padding: 2px 6px; border-radius: 4px;
+  }
+  ul, ol { margin: 0 0 16px 22px; color: var(--text-2); }
+  li { margin-bottom: 7px; }
+  .callout {
+    background: var(--surface); border: 1px solid var(--border);
+    border-left: 3px solid var(--amber); border-radius: var(--radius-sm);
+    padding: 16px 18px; margin: 20px 0;
+  }
+  .callout.blue { border-left-color: var(--blue); }
+  .callout.green { border-left-color: var(--green); }
+  .callout.red { border-left-color: var(--red); background: rgba(232, 93, 104, 0.06); }
+  .callout-title {
+    font-size: 0.86rem; font-weight: 700; letter-spacing: 0.03em; margin-bottom: 6px;
+    color: var(--amber); font-family: var(--mono); text-transform: uppercase;
+  }
+  .callout.blue .callout-title { color: var(--blue); }
+  .callout.green .callout-title { color: var(--green); }
+  .callout.red .callout-title { color: var(--red); }
+  .formula-box {
+    background: #10141c; border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+    padding: 16px 20px; margin: 18px 0; font-family: var(--mono); font-size: 0.9rem;
+    color: var(--text); overflow-x: auto; line-height: 1.85;
+  }
+  .formula-box .hl-a { color: var(--amber); font-weight: 700; }
+  .formula-box .hl-b { color: var(--blue); font-weight: 700; }
+  .formula-box .hl-g { color: var(--green); font-weight: 700; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin: 20px 0; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 20px 0; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 18px 20px;
+  }
+  .card h4 { font-size: 0.98rem; color: var(--text); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+  .badge {
+    font-family: var(--mono); font-size: 0.7rem; padding: 2px 8px; border-radius: 999px;
+    border: 1px solid var(--border); color: var(--text-2);
+  }
+  .badge.amber { color: var(--amber); border-color: rgba(232,131,74,0.4); background: var(--amber-dim); }
+  .badge.blue { color: var(--blue); border-color: rgba(72,184,216,0.4); background: var(--blue-dim); }
+  .badge.green { color: var(--green); border-color: rgba(82,209,152,0.4); background: var(--green-dim); }
+  .badge.red { color: var(--red); border-color: rgba(232,93,104,0.4); background: var(--red-dim); }
+  .table-wrap { overflow-x: auto; margin: 20px 0; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; background: var(--surface); }
+  th, td { padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { background: var(--surface-2); color: var(--text); font-weight: 650; font-size: 0.82rem; font-family: var(--mono); letter-spacing: 0.03em; }
+  tr:last-child td { border-bottom: none; }
+  td { color: var(--text-2); }
+  pre {
+    background: #0b0e14; border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+    padding: 16px 18px; overflow-x: auto; font-family: var(--mono); font-size: 0.82rem;
+    line-height: 1.65; color: #d9e1ec; margin: 16px 0;
+  }
+  pre .c { color: #6c788a; }
+  pre .k { color: var(--blue); }
+  pre .v { color: var(--green); }
+  pre .s { color: var(--amber); }
+  .lab {
+    background: linear-gradient(180deg, rgba(25, 31, 42, 0.94), rgba(16, 20, 28, 0.98));
+    border: 1px solid rgba(72, 184, 216, 0.34); border-radius: var(--radius);
+    padding: 22px; margin: 28px 0; box-shadow: 0 14px 36px rgba(0, 0, 0, 0.32);
+  }
+  .lab-header {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+  }
+  .lab-title { font-size: 1.04rem; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 10px; }
+  .lab-tag {
+    font-family: var(--mono); font-size: 0.72rem; font-weight: 700; color: #0d0f13;
+    background: var(--amber); padding: 2px 8px; border-radius: 4px; letter-spacing: 0.05em;
+  }
+  .lab-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 18px; }
+  .ctrl { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px 14px; }
+  .ctrl label { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-2); margin-bottom: 8px; }
+  .ctrl label strong { font-family: var(--mono); color: var(--amber); }
+  .ctrl input[type="range"] { width: 100%; accent-color: var(--amber); cursor: pointer; }
+  .ctrl select {
+    width: 100%; background: var(--surface-2); color: var(--text); border: 1px solid var(--border-strong);
+    border-radius: 6px; padding: 6px 8px; font-family: var(--mono); font-size: 0.82rem;
+  }
+  .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .metric {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px 14px;
+  }
+  .metric .m-label { font-size: 0.75rem; color: var(--text-3); font-family: var(--mono); margin-bottom: 4px; }
+  .metric .m-val { font-size: 1.24rem; font-weight: 750; font-family: var(--mono); color: var(--text); }
+  .metric .m-sub { font-size: 0.75rem; color: var(--text-3); margin-top: 3px; }
+  .metric.ok .m-val { color: var(--green); }
+  .metric.warn .m-val { color: var(--amber); }
+  .metric.bad .m-val { color: var(--red); }
+  .bar-track { height: 10px; background: var(--surface-3); border-radius: 999px; overflow: hidden; margin-top: 8px; }
+  .bar-fill { height: 100%; width: 0%; border-radius: 999px; transition: width 0.25s ease, background 0.25s ease; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .btn {
+    background: var(--surface-2); color: var(--text); border: 1px solid var(--border-strong);
+    padding: 7px 14px; border-radius: 6px; font-size: 0.82rem; font-family: var(--mono);
+    cursor: pointer; transition: all 0.15s;
+  }
+  .btn:hover { border-color: var(--blue); color: var(--blue); }
+  .btn.active, .btn.primary { background: var(--amber-dim); border-color: var(--amber); color: var(--amber); }
+  .btn.green { background: var(--green-dim); border-color: var(--green); color: var(--green); }
+  .sim-stage {
+    background: #0b0e14; border: 1px solid var(--border); border-radius: var(--radius-sm);
+    padding: 16px; font-family: var(--mono); font-size: 0.8rem; min-height: 185px;
+  }
+  .sim-log { max-height: 150px; overflow-y: auto; margin-top: 12px; border-top: 1px dashed var(--border); padding-top: 10px; line-height: 1.65; }
+  .sim-log div { color: var(--text-2); }
+  .sim-log .t-ok { color: var(--green); }
+  .sim-log .t-warn { color: var(--amber); }
+  .sim-log .t-err { color: var(--red); }
+  .sim-log .t-info { color: var(--blue); }
+  footer {
+    border-top: 1px solid var(--border); padding: 32px 0 48px; color: var(--text-3);
+    font-size: 0.84rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+  }
+  @media (max-width: 820px) {
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    .nav-brand span.sub-hide { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="progress-bar" id="progressBar"></div>
+<nav class="top-nav">
+  <div class="nav-inner">
+    <a class="nav-brand" href="#top"><span class="dot"></span>STORAGE BLUEPRINT <span class="sub-hide">// HDFS &rarr; S3</span></a>
+    <div class="nav-links" id="tocLinks">
+      <a href="#ch1">01 128MB 块物理</a>
+      <a href="#ch2">02 NameNode 与小文件</a>
+      <a href="#ch3">03 三副本与纠删码</a>
+      <a href="#ch4">04 NameNode HA</a>
+      <a href="#ch5">05 对象存储四大冲击</a>
+      <a href="#ch6">06 架构选型</a>
+    </div>
+  </div>
+</nav>
+
+<main class="wrap" id="top">
+  <header class="hero">
+    <div class="hero-kicker">BIG DATA STORAGE ARCHITECTURE &bull; FIRST PRINCIPLES</div>
+    <h1>HDFS 与云上对象存储：<br><span class="accent">从 128MB 机械磁盘块</span>到<span style="color:var(--blue)">存算分离云端对象桶</span></h1>
+    <p class="hero-sub">
+      为什么 HDFS 默认将文件切成 128MB 巨型 Block？为什么 1 亿个 10KB 小文件能直接打爆 128GB 内存的 NameNode？当数据湖迁往 S3/OSS，原本 O(1) 的目录 <code>rename()</code> 为何变成 Spark 作业的灾难？本文用物理公式、字节账本、容错状态机与三个交互实验，彻底打通大数据存储底座。
+    </p>
+    <div class="hero-meta">
+      <div class="chip">物理约束：<strong>1% 寻址开销法则</strong></div>
+      <div class="chip">元数据瓶颈：<strong>~150B / Object (JVM Heap)</strong></div>
+      <div class="chip">容错代价：<strong>3× 副本 vs 1.5× RS-6-3 EC</strong></div>
+      <div class="chip">云端重构：<strong>Magic Committer &amp; Iceberg</strong></div>
+    </div>
+
+    <div class="diagram-card">
+      <svg viewBox="0 0 980 280" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="从 HDFS 存算一体 128MB Block 到云上对象存储存算分离的架构演进图">
+        <defs>
+          <marker id="arrAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#e8834a"/>
+          </marker>
+          <marker id="arrBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#48b8d8"/>
+          </marker>
+          <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#52d198"/>
+          </marker>
+        </defs>
+        <!-- Left Era: HDFS -->
+        <rect x="16" y="16" width="420" height="248" rx="10" fill="#13171f" stroke="#e8834a" stroke-opacity="0.45" stroke-width="1.2"/>
+        <text x="34" y="42" fill="#e8834a" font-family="monospace" font-size="12" font-weight="700">ERA I // HDFS 存算一体时代 (Data Locality)</text>
+        <!-- NameNode box -->
+        <rect x="34" y="58" width="384" height="54" rx="7" fill="#1b2230" stroke="#e8834a" stroke-opacity="0.6"/>
+        <text x="48" y="80" fill="#ede8df" font-family="monospace" font-size="12" font-weight="700">NameNode (JVM Heap 元数据目录树)</text>
+        <text x="48" y="99" fill="#9aa4b2" font-family="monospace" font-size="10.5">/warehouse/part-0.parquet &rarr; [blk_101, blk_102] | O(1) rename</text>
+        <!-- DataNode + Compute co-located -->
+        <rect x="34" y="138" width="118" height="108" rx="7" fill="#161d28" stroke="#48b8d8" stroke-opacity="0.5"/>
+        <text x="45" y="158" fill="#48b8d8" font-family="monospace" font-size="11" font-weight="700">Node 1 (Rack A)</text>
+        <rect x="44" y="168" width="98" height="24" rx="4" fill="rgba(82,209,152,0.16)" stroke="#52d198" stroke-opacity="0.6"/>
+        <text x="53" y="184" fill="#52d198" font-family="monospace" font-size="10">Spark Executor</text>
+        <rect x="44" y="198" width="98" height="38" rx="4" fill="rgba(232,131,74,0.16)" stroke="#e8834a" stroke-opacity="0.6"/>
+        <text x="54" y="215" fill="#ede8df" font-family="monospace" font-size="10">blk_101 (128MB)</text>
+        <text x="54" y="229" fill="#b4bcc8" font-family="monospace" font-size="9">Local HDD Read</text>
+
+        <rect x="167" y="138" width="118" height="108" rx="7" fill="#161d28" stroke="#48b8d8" stroke-opacity="0.5"/>
+        <text x="178" y="158" fill="#48b8d8" font-family="monospace" font-size="11" font-weight="700">Node 2 (Rack B)</text>
+        <rect x="177" y="168" width="98" height="24" rx="4" fill="rgba(82,209,152,0.16)" stroke="#52d198" stroke-opacity="0.6"/>
+        <text x="186" y="184" fill="#52d198" font-family="monospace" font-size="10">Spark Executor</text>
+        <rect x="177" y="198" width="98" height="38" rx="4" fill="rgba(232,131,74,0.16)" stroke="#e8834a" stroke-opacity="0.6"/>
+        <text x="187" y="215" fill="#ede8df" font-family="monospace" font-size="10">blk_101 (Rep 2)</text>
+        <text x="187" y="229" fill="#b4bcc8" font-family="monospace" font-size="9">Cross-Rack Sync</text>
+
+        <rect x="300" y="138" width="118" height="108" rx="7" fill="#161d28" stroke="#48b8d8" stroke-opacity="0.5"/>
+        <text x="311" y="158" fill="#48b8d8" font-family="monospace" font-size="11" font-weight="700">Node 3 (Rack B)</text>
+        <rect x="310" y="168" width="98" height="24" rx="4" fill="rgba(82,209,152,0.16)" stroke="#52d198" stroke-opacity="0.6"/>
+        <text x="319" y="184" fill="#52d198" font-family="monospace" font-size="10">Spark Executor</text>
+        <rect x="310" y="198" width="98" height="38" rx="4" fill="rgba(232,131,74,0.16)" stroke="#e8834a" stroke-opacity="0.6"/>
+        <text x="320" y="215" fill="#ede8df" font-family="monospace" font-size="10">blk_101 (Rep 3)</text>
+        <text x="320" y="229" fill="#b4bcc8" font-family="monospace" font-size="9">Same-Rack Copy</text>
+
+        <line x1="93" y1="112" x2="93" y2="136" stroke="#e8834a" stroke-width="1.3" stroke-dasharray="3 3" marker-end="url(#arrAmber)"/>
+        <line x1="226" y1="112" x2="226" y2="136" stroke="#e8834a" stroke-width="1.3" stroke-dasharray="3 3" marker-end="url(#arrAmber)"/>
+        <line x1="359" y1="112" x2="359" y2="136" stroke="#e8834a" stroke-width="1.3" stroke-dasharray="3 3" marker-end="url(#arrAmber)"/>
+
+        <!-- Center Transition -->
+        <line x1="446" y1="140" x2="526" y2="140" stroke="#48b8d8" stroke-width="2" marker-end="url(#arrBlue)"/>
+        <text x="486" y="122" text-anchor="middle" fill="#48b8d8" font-family="monospace" font-size="10" font-weight="700">100GbE</text>
+        <text x="486" y="160" text-anchor="middle" fill="#9aa4b2" font-family="monospace" font-size="9.5">存算分离</text>
+        <text x="486" y="174" text-anchor="middle" fill="#9aa4b2" font-family="monospace" font-size="9.5">弹性扩缩</text>
+
+        <!-- Right Era: Cloud Object Storage -->
+        <rect x="538" y="16" width="426" height="248" rx="10" fill="#13171f" stroke="#48b8d8" stroke-opacity="0.5" stroke-width="1.2"/>
+        <text x="556" y="42" fill="#48b8d8" font-family="monospace" font-size="12" font-weight="700">ERA II // 云上对象存储 S3 / OSS (Disaggregated)</text>
+        <!-- Compute Cluster -->
+        <rect x="556" y="58" width="390" height="58" rx="7" fill="rgba(82,209,152,0.09)" stroke="#52d198" stroke-opacity="0.55"/>
+        <text x="570" y="79" fill="#52d198" font-family="monospace" font-size="11.5" font-weight="700">无状态弹性计算集群 (Spark / Ray / Presto / GPU Pod)</text>
+        <text x="570" y="99" fill="#b4bcc8" font-family="monospace" font-size="10">本地 NVMe 只做热缓存 &bull; 谓词下推按 Range GET 读取列块</text>
+
+        <line x1="650" y1="116" x2="650" y2="146" stroke="#52d198" stroke-width="1.5" marker-end="url(#arrGreen)"/>
+        <line x1="750" y1="146" x2="750" y2="116" stroke="#48b8d8" stroke-width="1.5" marker-end="url(#arrBlue)"/>
+        <line x1="850" y1="116" x2="850" y2="146" stroke="#52d198" stroke-width="1.5" marker-end="url(#arrGreen)"/>
+        <text x="750" y="136" text-anchor="middle" fill="#ede8df" font-family="monospace" font-size="9.5">REST HTTP / Multipart PUT / Range GET (25-100 Gbps)</text>
+
+        <!-- Object Bucket -->
+        <rect x="556" y="150" width="390" height="96" rx="7" fill="#171f2c" stroke="#48b8d8" stroke-opacity="0.7"/>
+        <text x="570" y="172" fill="#ede8df" font-family="monospace" font-size="11.5" font-weight="700">扁平 KV 对象桶 (s3://ai-corpus-lake/)</text>
+        <text x="570" y="191" fill="#9aa4b2" font-family="monospace" font-size="10">无真实目录树 &bull; 写完即不可变 &bull; 后台自动跨 AZ 纠删码</text>
+        <rect x="570" y="203" width="114" height="30" rx="4" fill="rgba(72,184,216,0.16)" stroke="#48b8d8" stroke-opacity="0.5"/>
+        <text x="578" y="222" fill="#48b8d8" font-family="monospace" font-size="9.5">key: a3f/001.pqt</text>
+        <rect x="694" y="203" width="114" height="30" rx="4" fill="rgba(72,184,216,0.16)" stroke="#48b8d8" stroke-opacity="0.5"/>
+        <text x="702" y="222" fill="#48b8d8" font-family="monospace" font-size="9.5">key: 7c1/002.pqt</text>
+        <rect x="818" y="203" width="114" height="30" rx="4" fill="rgba(232,131,74,0.16)" stroke="#e8834a" stroke-opacity="0.55"/>
+        <text x="826" y="222" fill="#e8834a" font-family="monospace" font-size="9.5">Iceberg Metadata</text>
+      </svg>
+      <div class="diagram-caption">
+        <span>图 0-1：大数据存储底座的范式转移——从“移动计算到 128MB 本地块”到“高速网络 + 扁平 KV 对象桶 + 表格式元数据接管事务”</span>
+        <code>HDFS POSIX-like Tree &rarr; S3 Flat KV + Table Format</code>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== CHAPTER 1 ==================== -->
+  <section class="chapter" id="ch1">
+    <div class="chapter-head">
+      <span class="chapter-num">CHAPTER 01</span>
+      <h2>为什么 Block 默认 128MB：机械物理与并行度账本</h2>
+    </div>
+    <p>
+      在 Linux ext4/XFS 上，文件系统块（Block）通常是 <code>4 KB</code>；而在 HDFS 2.x/3.x 中，默认 Block 大小暴涨了 <strong>32,768 倍</strong>，达到 <code>128 MB</code>（生产大集群常配至 <code>256 MB</code>）。这不是拍脑袋的常数，而是由机械硬盘（HDD）物理定律、NameNode 内存容量与分布式任务并行度三方博弈出的最优解。
+    </p>
+
+    <h3>1.1 1% 寻址开销法则：把磁头时间让给顺序吞吐</h3>
+    <p>
+      读取一块磁盘数据的总耗时分为两部分：<strong>机械寻道 + 旋转延迟（Seek Time, T<sub>seek</sub>）</strong> 与 <strong>连续数据传输时间（Transfer Time, T<sub>xfer</sub>）</strong>。传统 7200 RPM 企业级 SATA/SAS 硬盘的平均寻道时间约为 <code>10 ms</code>，顺序读写带宽约为 <code>100 MB/s</code>（现代磁盘可达 150–200 MB/s）。HDFS 的设计目标是让随机寻道开销占总读取时间的比例控制在 <strong>1% 左右</strong>：
+    </p>
+    <div class="formula-box">
+      <span class="hl-b">Seek Overhead Ratio</span> = T_seek / (T_seek + B / R) &approx; T_seek &middot; R / B &le; <span class="hl-a">1%</span><br>
+      &rArr; <span class="hl-g">B_min</span> &ge; 100 &times; T_seek &times; R = 100 &times; 0.01 s &times; 100 MB/s = <span class="hl-a">100 MB</span> &rArr; 向上取 2 的幂次 &rarr; <span class="hl-g">128 MB</span>
+    </div>
+    <p>
+      如果带宽提升至 <code>200 MB/s</code>，同样维持 1% 寻址比，理想块大小便推升至 <code>200 MB</code> &rarr; 取整 <code>256 MB</code>。反过来看，若把 Block 设成 <code>1 MB</code>，每读 10 ms 数据就要浪费 10 ms 寻道，磁盘有效吞吐瞬间腰斩至 50%，且元数据量暴增 128 倍。
+    </p>
+
+    <h3>1.2 为什么不能无限放大到 4GB？并行度与失败重算的硬约束</h3>
+    <p>
+      既然 Block 越大寻址比例越低、NameNode 内存越省，为何不直接设成 <code>4 GB</code>？原因在于 <strong>InputSplit 并行度</strong>与<strong>尾部容错成本</strong>：
+    </p>
+    <ul>
+      <li><strong>任务并发下界：</strong>在 MapReduce / Spark 读未压缩文本或可切分 Parquet/ORC 时，默认以 1 个 Block 映射 1 个 Task（或按 <code>maxPartitionBytes</code> 切分）。一份 10 GB 的输入文件，128 MB 块可铺满约 80 个并发核心；若块为 4 GB，最多只能起 3 个 Task，整个集群 95% 的 CPU 都在空转。</li>
+      <li><strong>失败重试与数据倾斜：</strong>单个 Task 若处理 4 GB 数据，一旦中途被抢占或网络闪断，重算与网络重传代价巨大；同时机架平衡（Balancer）搬迁一个 4 GB 块会持续打满单盘带宽数十秒。</li>
+    </ul>
+
+    <div class="callout green">
+      <div class="callout-title">高频误区澄清：10 MB 文件放进 128 MB Block 会浪费 118 MB 磁盘吗？</div>
+      <strong>绝对不会浪费磁盘物理空间，但会完整消耗 1 个 NameNode 元数据槽位！</strong><br>
+      HDFS 的 <code>dfs.blocksize = 128MB</code> 定义的是单块<strong>上限（Ceiling）</strong>而非预分配定长空间。一个 10 MB 文件在底层 DataNode 本地文件系统（ext4/XFS）上只占 10 MB（三副本共 30 MB 物理盘）；但在 NameNode 内存中，它依然要占用 1 个 <code>INodeFile</code> + 1 个 <code>BlockInfo</code>（约 300 字节），与一个 128 MB 大文件耗费的元数据几乎一模一样。
+    </div>
+
+    <!-- INTERACTIVE LAB 1 -->
+    <div class="lab" id="lab1">
+      <div class="lab-header">
+        <div class="lab-title"><span class="lab-tag">LAB 01</span> Block 大小与物理开销权衡计算器</div>
+        <span style="font-size:0.78rem;color:var(--text-3);font-family:var(--mono);">调节硬盘参数与数据集规模，实时观察 1% 寻址阈值与并发数</span>
+      </div>
+      <div class="lab-controls">
+        <div class="ctrl">
+          <label>Block 大小 <strong id="l1BlockVal">128 MB</strong></label>
+          <input type="range" id="l1Block" min="0" max="6" step="1" value="3">
+        </div>
+        <div class="ctrl">
+          <label>磁盘顺序吞吐 <strong id="l1RateVal">150 MB/s</strong></label>
+          <input type="range" id="l1Rate" min="80" max="300" step="10" value="150">
+        </div>
+        <div class="ctrl">
+          <label>磁盘寻道延迟 <strong id="l1SeekVal">10 ms</strong></label>
+          <input type="range" id="l1Seek" min="1" max="20" step="1" value="10">
+        </div>
+        <div class="ctrl">
+          <label>单表总数据量 <strong id="l1DataVal">20 GB</strong></label>
+          <input type="range" id="l1Data" min="2" max="200" step="2" value="20">
+        </div>
+      </div>
+      <div class="metrics-grid">
+        <div class="metric" id="l1SeekCard">
+          <div class="m-label">SEEK OVERHEAD</div>
+          <div class="m-val" id="l1SeekPct">--</div>
+          <div class="m-sub" id="l1SeekNote">目标 &le; 1.0%</div>
+        </div>
+        <div class="metric">
+          <div class="m-label">EFFECTIVE THROUGHPUT</div>
+          <div class="m-val" id="l1EffRate">--</div>
+          <div class="m-sub">扣除寻道后的有效带宽</div>
+        </div>
+        <div class="metric" id="l1TaskCard">
+          <div class="m-label">DEFAULT SPLIT TASKS</div>
+          <div class="m-val" id="l1Tasks">--</div>
+          <div class="m-sub" id="l1TaskNote">并发度评估</div>
+        </div>
+        <div class="metric">
+          <div class="m-label">NN METADATA COST</div>
+          <div class="m-val" id="l1Meta">--</div>
+          <div class="m-sub">仅计 BlockInfo (3副本)</div>
+        </div>
+      </div>
+      <div id="l1Advice" class="callout blue" style="margin:0;">
+        <div class="callout-title">工程诊断结论</div>
+        <span id="l1AdviceText">正在计算最优区间...</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== CHAPTER 2 ==================== -->
+  <section class="chapter" id="ch2">
+    <div class="chapter-head">
+      <span class="chapter-num">CHAPTER 02</span>
+      <h2>NameNode 内存账本与“小文件诅咒”</h2>
+    </div>
+    <p>
+      HDFS 为了支撑每秒数万次文件定位请求，将整个文件系统的<strong>命名空间目录树（Namespace）</strong>与<strong>文件 &rarr; Block 映射表</strong>全量常驻在 NameNode 的 JVM 堆内存中（而 Block &rarr; DataNode 的物理位置映射不落盘，由 DataNode 启动后通过 BlockReport 汇报并在内存中重建）。这种单机全内存架构带来了极致的元数据延迟，却也埋下了大数据运维第一号杀手：<strong>小文件诅咒（Small File Problem）</strong>。
+    </p>
+
+    <h3>2.1 精确到字节的 JVM 堆账本</h3>
+    <p>在开启 64 位压缩指针（CompressedOops，堆 &lt; 32GB）或标准 64 位引用（大内存堆 &ge; 64GB）的典型 NameNode 中，每个对象在堆内的大致开销遵循业界经典经验值 <strong>~150 Bytes / Object</strong>（含 Java 对象头、指针、哈希槽开销）：</p>
+    <div class="formula-box">
+      1 个目录 (INodeDirectory) &approx; <span class="hl-b">150 Bytes</span><br>
+      1 个单块文件 = 1 INodeFile (150 B) + 1 BlockInfo (150 B) + 3 副本存储索引 (&approx; 72–100 B) &approx; <span class="hl-a">350–400 Bytes</span><br>
+      <span class="hl-g">极端场景算账：</span>1 亿个 10 KB 小文件（总物理数据仅 <strong>1 TB</strong>！）<br>
+      &rArr; 需 1 亿个 INodeFile + 1 亿个 BlockInfo &approx; 2 亿个核心对象 &rArr; 内存占用 <span class="hl-a">35 GB ~ 45 GB</span>（含 GC 预留需配 <strong>64~96 GB JVM 堆</strong>）<br>
+      <span class="hl-b">反观大文件：</span>同样 1 TB 数据写成 8,192 个 128 MB 文件 &rArr; 元数据仅占 <span class="hl-g">~3.2 MB</span>（相差 <strong>12,000 倍</strong>）！
+    </div>
+    <p>
+      更致命的是，当 JVM 堆超过 <code>64 GB</code> 且堆积数亿个小对象时，CMS/G1 Full GC 的 Stop-The-World 停顿可达数十秒，直接触发 ZKFC 心跳超时与 Active/Standby 脑裂切换，甚至导致集群雪崩重启（重启加载亿级 FSImage 与全量 BlockReport 耗时可达半小时以上）。
+    </p>
+
+    <div class="diagram-card">
+      <svg viewBox="0 0 980 265" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="NameNode JVM 内存结构与小文件堆爆炸对比图">
+        <rect x="14" y="14" width="540" height="236" rx="9" fill="#13171f" stroke="#e8834a" stroke-opacity="0.45"/>
+        <text x="30" y="38" fill="#e8834a" font-family="monospace" font-size="12" font-weight="700">NameNode JVM Heap (FSNamesystem 内存结构)</text>
+
+        <rect x="30" y="54" width="150" height="178" rx="6" fill="#19202d" stroke="#48b8d8" stroke-opacity="0.5"/>
+        <text x="42" y="75" fill="#48b8d8" font-family="monospace" font-size="11" font-weight="700">FSDirectory 树</text>
+        <text x="42" y="96" fill="#ede8df" font-family="monospace" font-size="10">/data/web/</text>
+        <text x="48" y="114" fill="#b4bcc8" font-family="monospace" font-size="9.5">&boxur; part-001 (INode)</text>
+        <text x="48" y="132" fill="#b4bcc8" font-family="monospace" font-size="9.5">&boxur; part-002 (INode)</text>
+        <text x="48" y="150" fill="#e8834a" font-family="monospace" font-size="9.5">&boxur; ... 100M files</text>
+        <text x="42" y="182" fill="#7d8797" font-family="monospace" font-size="9">持久化到 FSImage</text>
+        <text x="42" y="198" fill="#7d8797" font-family="monospace" font-size="9">+ EditLog 增量流</text>
+        <text x="42" y="218" fill="#e8834a" font-family="monospace" font-size="9.5">~150B / INode</text>
+
+        <rect x="202" y="54" width="160" height="178" rx="6" fill="#19202d" stroke="#e8834a" stroke-opacity="0.55"/>
+        <text x="214" y="75" fill="#e8834a" font-family="monospace" font-size="11" font-weight="700">BlocksMap (Hash)</text>
+        <rect x="214" y="88" width="136" height="32" rx="4" fill="rgba(232,131,74,0.14)"/>
+        <text x="222" y="108" fill="#ede8df" font-family="monospace" font-size="9.5">blk_1001 &rarr; [DN1,2,3]</text>
+        <rect x="214" y="128" width="136" height="32" rx="4" fill="rgba(232,131,74,0.14)"/>
+        <text x="222" y="148" fill="#ede8df" font-family="monospace" font-size="9.5">blk_1002 &rarr; [DN2,4,5]</text>
+        <text x="214" y="182" fill="#7d8797" font-family="monospace" font-size="9">不写入 FSImage！</text>
+        <text x="214" y="198" fill="#7d8797" font-family="monospace" font-size="9">由 DN 心跳动态重建</text>
+        <text x="214" y="218" fill="#e8834a" font-family="monospace" font-size="9.5">~200-250B / Block</text>
+
+        <rect x="384" y="54" width="154" height="178" rx="6" fill="#19202d" stroke="#52d198" stroke-opacity="0.5"/>
+        <text x="396" y="75" fill="#52d198" font-family="monospace" font-size="11" font-weight="700">DatanodeManager</text>
+        <text x="396" y="100" fill="#b4bcc8" font-family="monospace" font-size="9.5">DN1: 80TB / Rack1</text>
+        <text x="396" y="118" fill="#b4bcc8" font-family="monospace" font-size="9.5">DN2: 80TB / Rack2</text>
+        <text x="396" y="136" fill="#b4bcc8" font-family="monospace" font-size="9.5">DN3: 80TB / Rack2</text>
+        <text x="396" y="164" fill="#52d198" font-family="monospace" font-size="9">每 3s 心跳保活</text>
+        <text x="396" y="180" fill="#52d198" font-family="monospace" font-size="9">定期全量 BlockReport</text>
+        <text x="396" y="218" fill="#e85d68" font-family="monospace" font-size="9.5">亿级块 &rarr; 报告风暴</text>
+
+        <line x1="180" y1="115" x2="200" y2="115" stroke="#48b8d8" stroke-width="1.5" marker-end="url(#arrBlue)"/>
+        <line x1="362" y1="115" x2="382" y2="115" stroke="#52d198" stroke-width="1.5" marker-end="url(#arrGreen)"/>
+
+        <!-- Right panel: 1TB comparison -->
+        <rect x="572" y="14" width="394" height="236" rx="9" fill="#13171f" stroke="#48b8d8" stroke-opacity="0.45"/>
+        <text x="588" y="38" fill="#48b8d8" font-family="monospace" font-size="12" font-weight="700">同样存储 1 TB 物理数据的元数据悬殊</text>
+
+        <text x="588" y="72" fill="#e85d68" font-family="monospace" font-size="11" font-weight="700">方案 A：1 亿个 10 KB 碎片文件（爬虫/单图直存）</text>
+        <rect x="588" y="82" width="360" height="24" rx="4" fill="#23171b" stroke="#e85d68" stroke-opacity="0.6"/>
+        <rect x="588" y="82" width="342" height="24" rx="4" fill="rgba(232,93,104,0.65)"/>
+        <text x="600" y="98" fill="#ffffff" font-family="monospace" font-size="10.5" font-weight="700">NameNode 堆内存: ~38 GB (GC 悬崖/极易 OOM)</text>
+
+        <text x="588" y="136" fill="#e8834a" font-family="monospace" font-size="11" font-weight="700">方案 B：100 万个 1 MB 中小文件（未合并流式落盘）</text>
+        <rect x="588" y="146" width="360" height="24" rx="4" fill="#1b202b" stroke="#e8834a" stroke-opacity="0.5"/>
+        <rect x="588" y="146" width="46" height="24" rx="4" fill="rgba(232,131,74,0.75)"/>
+        <text x="642" y="162" fill="#ede8df" font-family="monospace" font-size="10">NameNode 堆内存: ~380 MB（Task 调度偏慢）</text>
+
+        <text x="588" y="200" fill="#52d198" font-family="monospace" font-size="11" font-weight="700">方案 C：4,096 个 256 MB Parquet / WARC / WebDataset</text>
+        <rect x="588" y="210" width="360" height="24" rx="4" fill="#15221e" stroke="#52d198" stroke-opacity="0.5"/>
+        <rect x="588" y="210" width="6" height="24" rx="2" fill="#52d198"/>
+        <text x="604" y="226" fill="#52d198" font-family="monospace" font-size="10.5" font-weight="700">NameNode 堆内存: ~1.6 MB（吞吐与并发最优）</text>
+      </svg>
+      <div class="diagram-caption">
+        <span>图 2-1：NameNode 内存三维数据结构（FSDirectory / BlocksMap / DatanodeManager）与 1 TB 数据在不同文件粒度下的内存爆炸对比</span>
+        <code>1 Block &ne; 128MB Disk, 1 File &ge; 350B RAM</code>
+      </div>
+    </div>
+
+    <h3>2.2 小文件治理的四层工程武器库（含 AI 语料打包实战）</h3>
+    <div class="grid-2">
+      <div class="card">
+        <h4>1. 写入端与计算引擎治理 <span class="badge green">首选</span></h4>
+        <p style="font-size:0.9rem;margin-bottom:0;">
+          在 Spark 3.x 中开启 <strong>AQE 自动合并分区</strong>（<code>spark.sql.adaptive.coalescePartitions.enabled=true</code>），写出前配合 <code>repartition</code> 或 Iceberg/Delta 的定期 <code>rewrite_data_files</code> Compaction，将目标文件大小锚定在 <code>128–512 MB</code>。
+        </p>
+      </div>
+      <div class="card">
+        <h4>2. 归档与底层命名空间扩展 <span class="badge blue">存量/超大集群</span></h4>
+        <p style="font-size:0.9rem;margin-bottom:0;">
+          老集群冷数据可用 <strong>HAR（Hadoop Archive）</strong> 打包成少量大文件+索引；单 NameNode 破 3 亿对象瓶颈时上 <strong>HDFS Federation</strong> 水平拆分多个 Namespace；新一代 <strong>Apache Ozone</strong> 则用 RocksDB 持久化元数据，彻底打破 JVM 堆上限，支撑百亿级对象。
+        </p>
+      </div>
+      <div class="card" style="grid-column: 1 / -1; border-color: rgba(232,131,74,0.35);">
+        <h4>3. AI 数据质量与多模态语料工程的黄金打包格式 <span class="badge amber">AI CORPUS BEST PRACTICE</span></h4>
+        <p style="font-size:0.9rem;margin-bottom:0;">
+          在大模型预训练与网页/图文质量清洗管线中，切忌将数亿张 JPG 或数亿条网页 JSON 逐条直存 HDFS/S3！行业标准是将它们按 <strong>128 MB ~ 512 MB</strong> 分片打包为顺序容器：
+          &bull; <strong>结构化/文本语料：</strong>打包为 <strong>256 MB Parquet</strong>（列存 + Zstd 压缩 + RowGroup 统计信息，Spark/Ray Data 清洗与过滤极快）；
+          &bull; <strong>原始网页快照：</strong>沿用 Common Crawl 的 <strong>WARC / WET</strong> 分片（单卷 ~1 GB 压缩包，记录 HTTP 头与正文）；
+          &bull; <strong>多模态图文/视频训练：</strong>打包为 <strong>WebDataset（.tar 分片，每片 256 MB–1 GB）</strong> 或 MosaicML <strong>MDS</strong>，GPU 训练节点以纯顺序流读取，避免随机小文件 IOPS 饿死昂贵的 H100/A100。
+        </p>
+      </div>
+    </div>
+
+    <!-- INTERACTIVE LAB 2 -->
+    <div class="lab" id="lab2">
+      <div class="lab-header">
+        <div class="lab-title"><span class="lab-tag">LAB 02</span> NameNode 内存账本 &amp; 小文件诅咒模拟器</div>
+        <div class="btn-row" style="margin:0;">
+          <button class="btn" type="button" data-preset="disaster">预设：1亿×10KB 灾难</button>
+          <button class="btn" type="button" data-preset="parquet">预设：256MB Parquet 规范</button>
+          <button class="btn" type="button" data-preset="mixed">预设：3千万×512KB 日志</button>
+        </div>
+      </div>
+      <div class="lab-controls">
+        <div class="ctrl">
+          <label>文件总数 <strong id="l2FilesVal">100,000,000</strong></label>
+          <input type="range" id="l2Files" min="3" max="8.5" step="0.1" value="8">
+        </div>
+        <div class="ctrl">
+          <label>平均单文件大小 <strong id="l2SizeVal">10 KB</strong></label>
+          <input type="range" id="l2Size" min="0" max="6" step="1" value="1">
+        </div>
+        <div class="ctrl">
+          <label>目录总数 <strong id="l2DirsVal">500,000</strong></label>
+          <input type="range" id="l2Dirs" min="2" max="7" step="0.2" value="5.7">
+        </div>
+        <div class="ctrl">
+          <label>NameNode 堆上限 <strong id="l2HeapVal">64 GB</strong></label>
+          <select id="l2Heap">
+            <option value="16">16 GB (小型集群)</option>
+            <option value="32">32 GB (CompressedOops 上限)</option>
+            <option value="64" selected>64 GB (中型生产)</option>
+            <option value="128">128 GB (大型集群极限)</option>
+            <option value="256">256 GB (超大型 / GC 风险区)</option>
+          </select>
+        </div>
+      </div>
+      <div class="metrics-grid">
+        <div class="metric">
+          <div class="m-label">TOTAL LOGICAL DATA</div>
+          <div class="m-val" id="l2Data">--</div>
+          <div class="m-sub" id="l2Disk">三副本物理占用: --</div>
+        </div>
+        <div class="metric">
+          <div class="m-label">TOTAL BLOCKS</div>
+          <div class="m-val" id="l2Blocks">--</div>
+          <div class="m-sub">含文件与块对象总数</div>
+        </div>
+        <div class="metric" id="l2RamCard">
+          <div class="m-label">NN HEAP REQUIRED</div>
+          <div class="m-val" id="l2Ram">--</div>
+          <div class="m-sub" id="l2RamPct">堆占用率 --</div>
+        </div>
+        <div class="metric" id="l2HealthCard">
+          <div class="m-label">CLUSTER STATUS</div>
+          <div class="m-val" id="l2Status">--</div>
+          <div class="m-sub" id="l2GcNote">GC / 重启风险评估</div>
+        </div>
+      </div>
+      <div style="font-size:0.78rem;color:var(--text-3);font-family:var(--mono);display:flex;justify-content:space-between;">
+        <span>JVM Heap 水位计（安全线 &lt; 65%，告警线 80%）</span>
+        <span id="l2BarText">0%</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill" id="l2Bar"></div></div>
+    </div>
+  </section>
+  <!-- ==================== CHAPTER 3 ==================== -->
+  <section class="chapter" id="ch3">
+    <div class="chapter-head">
+      <span class="chapter-num">CHAPTER 03</span>
+      <h2>三副本机架感知、写入流水线与纠删码（EC）</h2>
+    </div>
+    <p>
+      HDFS 的立身之本是在廉价商用硬件（Commodity Hardware）上提供金融级数据持久性：磁盘坏道、单机宕机、整机架交换机断电都是常态而非异常。HDFS 给出两套互补的容错机制：热数据用<strong>机架感知三副本 + 链式写入流水线</strong>，温冷数据用 <strong>HDFS 3.x Reed-Solomon 纠删码（Erasure Coding）</strong>。
+    </p>
+
+    <h3>3.1 机架感知（Rack Awareness）副本放置策略</h3>
+    <p>如果把 3 个副本都放在同一个机架，机架顶交换机（ToR Switch）宕机或电源跳闸就会丢数据；如果把 3 个副本分散到 3 个不同机架，写入时要跨越 2 次稀缺的核心交换机（Core Switch）带宽。HDFS 默认的机架放置算法在<strong>可靠性</strong>与<strong>跨机架网络带宽</strong>之间切出了极其优雅的折中：</p>
+    <ul>
+      <li><strong>第 1 副本：</strong>若客户端本身就在集群某 DataNode 上，直接写本地节点（零网络开销）；若在集群外，则随机选一个负载适中的 DataNode。</li>
+      <li><strong>第 2 副本：</strong>强制放置在与第 1 副本<strong>不同的远程机架</strong>的节点上（抵御整个机架故障，仅跨 1 次核心交换机）。</li>
+      <li><strong>第 3 副本：</strong>放在与<strong>第 2 副本同一机架</strong>的不同节点上（利用机架内低延迟局域网快速完成二次复制，无需再跨核心交换机）。</li>
+    </ul>
+
+    <h3>3.2 64KB Packet 链式写入流水线与 CRC32 校验</h3>
+    <p>
+      客户端不会攒满整个 128 MB 块再发送，也不是自己同时向 3 台 DataNode 并发写三份（那会把客户端网卡撑爆）。实际写入以 <strong>Packet（默认 64 KB）</strong> 为传输单元，每个 Packet 内部切成多个 <strong>512 B Chunk</strong> 并附带 <strong>4 B CRC32C 校验和</strong>，组成 <code>Client &rarr; DN1 &rarr; DN2 &rarr; DN3</code> 的<strong>全双工流水线（Pipeline）</strong>：
+    </p>
+
+    <div class="diagram-card">
+      <svg viewBox="0 0 980 285" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="HDFS 机架感知三副本与 64KB Packet 链式写入流水线架构图">
+        <!-- Rack A -->
+        <rect x="20" y="18" width="408" height="248" rx="9" fill="#13171f" stroke="#48b8d8" stroke-opacity="0.45"/>
+        <text x="36" y="42" fill="#48b8d8" font-family="monospace" font-size="11.5" font-weight="700">RACK A (ToR Switch A)</text>
+
+        <rect x="36" y="64" width="146" height="176" rx="7" fill="#1a2230" stroke="#e8834a" stroke-opacity="0.7"/>
+        <text x="48" y="86" fill="#e8834a" font-family="monospace" font-size="11.5" font-weight="700">DFSClient</text>
+        <text x="48" y="106" fill="#b4bcc8" font-family="monospace" font-size="9.5">1.切分 64KB Packet</text>
+        <text x="48" y="122" fill="#b4bcc8" font-family="monospace" font-size="9.5">  (512B Chunk+4B CRC)</text>
+        <rect x="48" y="136" width="122" height="28" rx="4" fill="rgba(232,131,74,0.16)" stroke="#e8834a" stroke-opacity="0.55"/>
+        <text x="56" y="154" fill="#ede8df" font-family="monospace" font-size="9.5">dataQueue (待发)</text>
+        <rect x="48" y="172" width="122" height="28" rx="4" fill="rgba(82,209,152,0.14)" stroke="#52d198" stroke-opacity="0.55"/>
+        <text x="56" y="190" fill="#52d198" font-family="monospace" font-size="9.5">ackQueue (等ACK)</text>
+        <text x="48" y="222" fill="#7d8797" font-family="monospace" font-size="9">GS = 1001 (初始代数)</text>
+
+        <rect x="248" y="64" width="162" height="176" rx="7" fill="#19202d" stroke="#48b8d8" stroke-opacity="0.65"/>
+        <text x="260" y="86" fill="#ede8df" font-family="monospace" font-size="11.5" font-weight="700">DN 1 (Replica 1)</text>
+        <text x="260" y="106" fill="#52d198" font-family="monospace" font-size="9.5">与 Client 同机/同机架</text>
+        <text x="260" y="126" fill="#b4bcc8" font-family="monospace" font-size="9.5">&bull; 收 Packet 写本地盘</text>
+        <text x="260" y="144" fill="#b4bcc8" font-family="monospace" font-size="9.5">&bull; 同步转发给 DN 2</text>
+        <text x="260" y="162" fill="#b4bcc8" font-family="monospace" font-size="9.5">&bull; 收 DN2 ACK 后回传</text>
+        <rect x="260" y="182" width="138" height="44" rx="4" fill="#10151e" stroke="#48b8d8" stroke-opacity="0.4"/>
+        <text x="270" y="200" fill="#48b8d8" font-family="monospace" font-size="9.5">blk_42_1001.meta</text>
+        <text x="270" y="216" fill="#9aa4b2" font-family="monospace" font-size="9">CRC32C 校验通过</text>
+
+        <!-- Core Switch Divider -->
+        <line x1="472" y1="22" x2="472" y2="266" stroke="#e8834a" stroke-opacity="0.4" stroke-dasharray="5 5"/>
+        <rect x="436" y="24" width="72" height="24" rx="4" fill="#231c18" stroke="#e8834a" stroke-opacity="0.6"/>
+        <text x="472" y="40" text-anchor="middle" fill="#e8834a" font-family="monospace" font-size="9.5" font-weight="700">跨机架×1</text>
+
+        <!-- Rack B -->
+        <rect x="516" y="18" width="444" height="248" rx="9" fill="#13171f" stroke="#52d198" stroke-opacity="0.45"/>
+        <text x="532" y="42" fill="#52d198" font-family="monospace" font-size="11.5" font-weight="700">RACK B (ToR Switch B — 异地机架容灾)</text>
+
+        <rect x="534" y="64" width="174" height="176" rx="7" fill="#19202d" stroke="#52d198" stroke-opacity="0.65"/>
+        <text x="546" y="86" fill="#ede8df" font-family="monospace" font-size="11.5" font-weight="700">DN 2 (Replica 2)</text>
+        <text x="546" y="106" fill="#e8834a" font-family="monospace" font-size="9.5">跨核心交换机落地</text>
+        <text x="546" y="126" fill="#b4bcc8" font-family="monospace" font-size="9.5">&bull; 接收 64KB Packet</text>
+        <text x="546" y="144" fill="#b4bcc8" font-family="monospace" font-size="9.5">&bull; 写盘并机架内转发 DN3</text>
+        <text x="546" y="162" fill="#b4bcc8" font-family="monospace" font-size="9.5">&bull; 等 DN3 ACK + 本地落盘</text>
+        <rect x="546" y="182" width="150" height="44" rx="4" fill="#10151e" stroke="#52d198" stroke-opacity="0.4"/>
+        <text x="556" y="200" fill="#52d198" font-family="monospace" font-size="9.5">blk_42_1001.meta</text>
+        <text x="556" y="216" fill="#9aa4b2" font-family="monospace" font-size="9">CRC32C 校验通过</text>
+
+        <rect x="772" y="64" width="172" height="176" rx="7" fill="#19202d" stroke="#52d198" stroke-opacity="0.65"/>
+        <text x="784" y="86" fill="#ede8df" font-family="monospace" font-size="11.5" font-weight="700">DN 3 (Replica 3)</text>
+        <text x="784" y="106" fill="#52d198" font-family="monospace" font-size="9.5">与 DN2 同机架 (低延迟)</text>
+        <text x="784" y="126" fill="#b4bcc8" font-family="monospace" font-size="9.5">&bull; 流水线末端节点</text>
+        <text x="784" y="144" fill="#b4bcc8" font-family="monospace" font-size="9.5">&bull; 校验 CRC 并写本地盘</text>
+        <text x="784" y="162" fill="#b4bcc8" font-family="monospace" font-size="9.5">&bull; 最先发出上游 ACK</text>
+        <rect x="784" y="182" width="148" height="44" rx="4" fill="#10151e" stroke="#52d198" stroke-opacity="0.4"/>
+        <text x="794" y="200" fill="#52d198" font-family="monospace" font-size="9.5">blk_42_1001.meta</text>
+        <text x="794" y="216" fill="#9aa4b2" font-family="monospace" font-size="9">ACK seq#108 &rarr; DN2</text>
+
+        <!-- Data arrows (amber) -->
+        <line x1="182" y1="112" x2="246" y2="112" stroke="#e8834a" stroke-width="2" marker-end="url(#arrAmber)"/>
+        <text x="214" y="104" text-anchor="middle" fill="#e8834a" font-family="monospace" font-size="9">64KB Pkt</text>
+        <line x1="410" y1="112" x2="532" y2="112" stroke="#e8834a" stroke-width="2" marker-end="url(#arrAmber)"/>
+        <text x="472" y="104" text-anchor="middle" fill="#e8834a" font-family="monospace" font-size="9">TCP Stream</text>
+        <line x1="708" y1="112" x2="770" y2="112" stroke="#e8834a" stroke-width="2" marker-end="url(#arrAmber)"/>
+        <text x="739" y="104" text-anchor="middle" fill="#e8834a" font-family="monospace" font-size="9">Same Rack</text>
+
+        <!-- ACK arrows (green, reverse) -->
+        <line x1="772" y1="158" x2="710" y2="158" stroke="#52d198" stroke-width="1.8" stroke-dasharray="4 2" marker-end="url(#arrGreen)"/>
+        <text x="741" y="173" text-anchor="middle" fill="#52d198" font-family="monospace" font-size="9">ACK</text>
+        <line x1="534" y1="158" x2="412" y2="158" stroke="#52d198" stroke-width="1.8" stroke-dasharray="4 2" marker-end="url(#arrGreen)"/>
+        <text x="472" y="173" text-anchor="middle" fill="#52d198" font-family="monospace" font-size="9">Upstream ACK</text>
+        <line x1="248" y1="158" x2="184" y2="158" stroke="#52d198" stroke-width="1.8" stroke-dasharray="4 2" marker-end="url(#arrGreen)"/>
+        <text x="216" y="173" text-anchor="middle" fill="#52d198" font-family="monospace" font-size="9">Pop ackQueue</text>
+      </svg>
+      <div class="diagram-caption">
+        <span>图 3-1：HDFS 机架感知三副本放置（跨机架仅 1 次）与 64KB Packet 流水线写/反向 ACK 机制</span>
+        <code>Pipeline: Client &rarr; DN1(RackA) &rarr; DN2(RackB) &rarr; DN3(RackB)</code>
+      </div>
+    </div>
+
+    <h3>3.3 流水线中途宕机怎么办？Generation Stamp 故障自愈</h3>
+    <p>
+      如果在写到第 50 MB 时 <code>DN2</code> 突然断电，客户端 <code>ackQueue</code> 收不到回复并超时，HDFS 会触发精密的<strong>流水线恢复（Pipeline Recovery）</strong>协议：
+    </p>
+    <ol>
+      <li><strong>关闭旧管道并回卷队列：</strong>客户端关闭失效流水线，把 <code>ackQueue</code> 中尚未确认的 Packet 重新压回 <code>dataQueue</code> 头部，确保零丢包。</li>
+      <li><strong>升级 Generation Stamp（时间戳代数）：</strong>客户端请求 NameNode 为该 Block 分配一个<strong>新的更大的 Generation Stamp</strong>（如 <code>1001 &rarr; 1002</code>），同步给存活节点 <code>DN1</code>、<code>DN3</code>，并将它们已写数据截断对齐到一致的最小长度。</li>
+      <li><strong>隔离坏节点并续写：</strong>将 <code>DN2</code> 移出流水线（若配置了 <code>dfs.client.block.write.replace-datanode-on-failure</code>，NameNode 会挑一台健康的 <code>DN4</code> 补入并同步已有前缀），继续流式写入。</li>
+      <li><strong>后台清理过时残块：</strong>日后当 <code>DN2</code> 重启上线汇报 <code>blk_42_1001</code> 时，NameNode 发现其代数 <code>1001 &lt; 1002</code>，立刻下发删除指令，彻底杜绝“幽灵旧块”污染数据。</li>
+    </ol>
+
+    <h3>3.4 纠删码（Erasure Coding）：把 3× 存储成本腰斩至 1.5×</h3>
+    <p>
+      三副本意味着每存 1 PB 有效数据要买 3 PB 裸盘（200% 存储膨胀），在 EB 级温冷数据场景下成本极其高昂。HDFS 3.0 引入了基于 <strong>Reed-Solomon（里德-所罗门）码</strong>的条带化纠删码（默认策略 <code>RS-6-3-1024k</code>）：将逻辑文件切分成 6 个数据单元（每条带 1 MB），通过伽罗瓦域矩阵运算生成 3 个校验单元，分散写入 <strong>9 个不同 DataNode（最好跨机架）</strong>。任意丢失 &le; 3 个节点都能通过矩阵逆运算完整还原数据！
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>维度</th>
+            <th>3× 副本 (Replication)</th>
+            <th>RS-6-3-1024k 纠删码 (EC)</th>
+            <th>RS-10-4-1024k 纠删码 (EC)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>存储放大倍率</strong></td>
+            <td><span class="badge red">3.00× (200% 额外开销)</span></td>
+            <td><span class="badge green">1.50× (50% 额外开销)</span></td>
+            <td><span class="badge green">1.40× (40% 额外开销)</span></td>
+          </tr>
+          <tr>
+            <td><strong>最大可容忍坏盘/节点</strong></td>
+            <td>2 个同时失效</td>
+            <td><strong>3 个</strong>同时失效（可靠性更高）</td>
+            <td><strong>4 个</strong>同时失效</td>
+          </tr>
+          <tr>
+            <td><strong>最小机架/节点要求</strong></td>
+            <td>3 节点 / 2 机架</td>
+            <td>至少 9 节点（推荐 &ge; 9 机架或 3 机架×3 节点）</td>
+            <td>至少 14 节点</td>
+          </tr>
+          <tr>
+            <td><strong>数据本地性 (Locality)</strong></td>
+            <td>极佳（单节点含完整 128MB 块）</td>
+            <td><strong>丧失单机本地性</strong>（读 1 条带需并发拉取 6 个节点）</td>
+            <td>丧失单机本地性（拉取 10 节点）</td>
+          </tr>
+          <tr>
+            <td><strong>坏盘重建网络放大</strong></td>
+            <td><strong>1×</strong>（直接找 1 个健康副本拷贝）</td>
+            <td><strong>6×</strong>（需跨网读 6 份健康块 + CPU 解码重建 1 份）</td>
+            <td><strong>10×</strong>（重建流量极高，需限制重建速率）</td>
+          </tr>
+          <tr>
+            <td><strong>典型适用场景</strong></td>
+            <td>热数据、频繁小文件追加、低延迟交互查询</td>
+            <td><strong>冷/温归档数据</strong>、大体积 Parquet/WARC 语料库</td>
+            <td>超大集群冷存储、合规审计长期归档</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout blue">
+      <div class="callout-title">工程提醒：千万别给小文件目录开 EC！</div>
+      在 <code>RS-6-3-1024k</code> 下，如果写入一个仅 500 KB 的小文件，它无法填满 6 个数据条带（只写了 1 个数据块 + 3 个 500 KB 校验块），实际存储膨胀反而变成 <strong>4.0×</strong>，比三副本还费空间！EC 只应按目录策略开启在平均文件 &ge; 64 MB 的大文件温冷目录上。
+    </div>
+  </section>
+  <!-- ==================== CHAPTER 4 ==================== -->
+  <section class="chapter" id="ch4">
+    <div class="chapter-head">
+      <span class="chapter-num">CHAPTER 04</span>
+      <h2>NameNode HA：EditLog、FSImage 与 QJM 高可用状态机</h2>
+    </div>
+    <p>
+      既然整个 HDFS 的目录树和块映射都压在 NameNode 内存里，如果这台机器主板烧毁，整座 PB 级数据仓库瞬间变砖。HDFS 的持久化与高可用设计，本质上是经典数据库 <strong>WAL（Write-Ahead Log）+ Checkpoint 快照 + Raft/Paxos 类法定人数复制（QJM）</strong>的工程结晶。
+    </p>
+
+    <h3>4.1 持久化双文件与破除 SecondaryNameNode 百年误区</h3>
+    <ul>
+      <li><strong>FSImage（全量快照）：</strong>某一时刻命名空间目录树的序列化镜像，不含 Block 所在的 DataNode 位置。</li>
+      <li><strong>EditLog（增量操作日志）：</strong>所有变更操作（create / mkdir / rename / delete / addBlock）在修改内存之前必须先顺序追加并 <code>fsync</code> 落盘到 EditLog。若 EditLog 无限膨胀，NameNode 重启回放可能需要数小时。</li>
+    </ul>
+    <div class="callout red">
+      <div class="callout-title">破除最大误区：SecondaryNameNode 根本不是 NameNode 的热备！</div>
+      在早期 Hadoop 1.x 非 HA 架构中，<code>SecondaryNameNode</code>（缩写常被误解为“备用 NameNode”）唯一的职责是<strong>定期帮忙做 Checkpoint 合并</strong>：它把旧 <code>FSImage</code> 和滚动出的 <code>EditLog</code> 拉到自己机器上，在内存中合并生成新的 <code>FSImage.ckpt</code> 再传回主 NameNode，防止主节点做大合并时内存翻倍 OOM。它<strong>没有实时 EditLog，也不接收 DataNode 心跳</strong>，主节点一挂它完全无法顶上！在现代 HDFS HA 架构中，Checkpoint 工作已由真正的 <strong>Standby NameNode</strong> 接管，不再部署 SecondaryNameNode。
+    </div>
+
+    <h3>4.2 QJM（Quorum Journal Manager）+ ZKFC + DataNode 双上报全景</h3>
+    <p>现代生产级 HDFS HA 由四大机制协同保证<strong>零数据丢失、秒级故障切换、严防双主脑裂（Split-Brain）</strong>：</p>
+    <ol>
+      <li><strong>共享日志层 QJM（奇数个 JournalNode，通常 3 或 5 台）：</strong>Active NameNode 每次写入 EditLog 时，必须同时发给所有 JournalNode，收到 <strong>多数派（Quorum = N/2 + 1）</strong>确认才算提交成功。Standby NameNode 持续从 JournalNode 拉取（Tail）最新 EditLog 并实时回放到自己的内存目录树，保持与 Active 毫秒级同步。</li>
+      <li><strong>DataNode 双重汇报（Dual BlockReport）：</strong>为了做到秒级切换而无需重新扫描百万级块，所有 DataNode 必须<strong>同时向 Active 和 Standby 发送心跳与 BlockReport</strong>。因此 Standby 内存中同时拥有最新的命名空间与最新的块物理位置！</li>
+      <li><strong>ZKFC（ZooKeeper Failover Controller）自动选主：</strong>每台 NameNode 旁驻留一个 ZKFC 守护进程，监控本地健康度并在 ZooKeeper 上抢注临时锁节点（ActiveStandbyElectorLock）。一旦 Active 宕机或长时间 Full GC 失联，临时节点过期，Standby 侧 ZKFC 立即抢锁并晋升为 Active。</li>
+      <li><strong>隔离机制（Fencing）严防脑裂：</strong>如果旧 Active 只是发生 40 秒长 GC 或网络分区（并未真死），苏醒后可能继续写 EditLog 造成元数据撕裂。HDFS 采用<strong>双保险隔离</strong>：ZKFC 切换前先尝试 <code>sshfence</code> 强杀旧主进程；即便网络全断杀不掉，JournalNode 会在底层用递增的 <strong>Epoch Number（任期号）</strong>直接拒绝所有旧任期号 Active 的写请求（QJM 协议级自带 Fencing！）。</li>
+    </ol>
+
+    <div class="diagram-card">
+      <svg viewBox="0 0 980 305" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="HDFS NameNode HA QJM ZKFC 与 DataNode 双上报全景架构图">
+        <!-- Active NN -->
+        <rect x="24" y="20" width="270" height="122" rx="8" fill="#171f2c" stroke="#e8834a" stroke-width="1.6"/>
+        <text x="40" y="43" fill="#e8834a" font-family="monospace" font-size="12" font-weight="700">Active NameNode (Epoch 5)</text>
+        <text x="40" y="63" fill="#ede8df" font-family="monospace" font-size="10">&bull; 唯一处理读写 RPC 请求</text>
+        <text x="40" y="80" fill="#b4bcc8" font-family="monospace" font-size="10">&bull; 写 EditLog &rarr; QJM (Quorum Ack)</text>
+        <rect x="40" y="94" width="238" height="34" rx="5" fill="rgba(232,131,74,0.14)" stroke="#e8834a" stroke-opacity="0.5"/>
+        <text x="52" y="115" fill="#e8834a" font-family="monospace" font-size="10">ZKFC-1 &harr; 健康探测 / 持 ZK 临时锁</text>
+
+        <!-- Standby NN -->
+        <rect x="686" y="20" width="270" height="122" rx="8" fill="#171f2c" stroke="#48b8d8" stroke-width="1.6"/>
+        <text x="702" y="43" fill="#48b8d8" font-family="monospace" font-size="12" font-weight="700">Standby NameNode (Hot Ready)</text>
+        <text x="702" y="63" fill="#ede8df" font-family="monospace" font-size="10">&bull; 实时 Tail QJM 回放内存树</text>
+        <text x="702" y="80" fill="#b4bcc8" font-family="monospace" font-size="10">&bull; 承担定期 Checkpoint 合并 FSImage</text>
+        <rect x="702" y="94" width="238" height="34" rx="5" fill="rgba(72,184,216,0.14)" stroke="#48b8d8" stroke-opacity="0.5"/>
+        <text x="714" y="115" fill="#48b8d8" font-family="monospace" font-size="10">ZKFC-2 &harr; 监听锁失效 / 触发 Fencing</text>
+
+        <!-- Center ZooKeeper -->
+        <rect x="356" y="18" width="268" height="58" rx="7" fill="#14201c" stroke="#52d198" stroke-opacity="0.65"/>
+        <text x="490" y="40" text-anchor="middle" fill="#52d198" font-family="monospace" font-size="11.5" font-weight="700">ZooKeeper Quorum (3/5 节点)</text>
+        <text x="490" y="60" text-anchor="middle" fill="#b4bcc8" font-family="monospace" font-size="9.5">/hadoop-ha/ns1/ActiveStandbyElectorLock</text>
+
+        <!-- Center QJM -->
+        <rect x="336" y="98" width="308" height="84" rx="8" fill="#1b1c26" stroke="#e8834a" stroke-opacity="0.6"/>
+        <text x="490" y="120" text-anchor="middle" fill="#ede8df" font-family="monospace" font-size="11.5" font-weight="700">QJM (Quorum Journal Manager)</text>
+        <rect x="352" y="132" width="82" height="36" rx="4" fill="#11151d" stroke="#e8834a" stroke-opacity="0.5"/>
+        <text x="393" y="154" text-anchor="middle" fill="#e8834a" font-family="monospace" font-size="10">JN 1</text>
+        <rect x="449" y="132" width="82" height="36" rx="4" fill="#11151d" stroke="#e8834a" stroke-opacity="0.5"/>
+        <text x="490" y="154" text-anchor="middle" fill="#e8834a" font-family="monospace" font-size="10">JN 2</text>
+        <rect x="546" y="132" width="82" height="36" rx="4" fill="#11151d" stroke="#e8834a" stroke-opacity="0.5"/>
+        <text x="587" y="154" text-anchor="middle" fill="#e8834a" font-family="monospace" font-size="10">JN 3</text>
+
+        <!-- Arrows Top -->
+        <line x1="294" y1="52" x2="354" y2="48" stroke="#52d198" stroke-width="1.5" marker-end="url(#arrGreen)"/>
+        <line x1="686" y1="52" x2="626" y2="48" stroke="#52d198" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrGreen)"/>
+        <line x1="294" y1="128" x2="334" y2="136" stroke="#e8834a" stroke-width="2" marker-end="url(#arrAmber)"/>
+        <text x="312" y="122" text-anchor="middle" fill="#e8834a" font-family="monospace" font-size="8.5">Write</text>
+        <line x1="644" y1="136" x2="684" y2="128" stroke="#48b8d8" stroke-width="2" marker-end="url(#arrBlue)"/>
+        <text x="666" y="122" text-anchor="middle" fill="#48b8d8" font-family="monospace" font-size="8.5">Tail</text>
+
+        <!-- DataNodes Bottom -->
+        <rect x="64" y="220" width="852" height="68" rx="8" fill="#13171f" stroke="#52d198" stroke-opacity="0.45"/>
+        <text x="490" y="242" text-anchor="middle" fill="#52d198" font-family="monospace" font-size="11.5" font-weight="700">DataNode 集群（心跳 &amp; BlockReport 同时双发 Active + Standby）</text>
+        <rect x="92" y="252" width="160" height="24" rx="4" fill="#1b2230" stroke="#48b8d8" stroke-opacity="0.4"/>
+        <text x="172" y="268" text-anchor="middle" fill="#ede8df" font-family="monospace" font-size="10">DataNode 01</text>
+        <rect x="292" y="252" width="160" height="24" rx="4" fill="#1b2230" stroke="#48b8d8" stroke-opacity="0.4"/>
+        <text x="372" y="268" text-anchor="middle" fill="#ede8df" font-family="monospace" font-size="10">DataNode 02</text>
+        <rect x="528" y="252" width="160" height="24" rx="4" fill="#1b2230" stroke="#48b8d8" stroke-opacity="0.4"/>
+        <text x="608" y="268" text-anchor="middle" fill="#ede8df" font-family="monospace" font-size="10">DataNode 03</text>
+        <rect x="728" y="252" width="160" height="24" rx="4" fill="#1b2230" stroke="#48b8d8" stroke-opacity="0.4"/>
+        <text x="808" y="268" text-anchor="middle" fill="#ede8df" font-family="monospace" font-size="10">DataNode ...N</text>
+
+        <!-- Dual Report Lines -->
+        <line x1="190" y1="220" x2="155" y2="146" stroke="#52d198" stroke-width="1.5" marker-end="url(#arrGreen)"/>
+        <line x1="250" y1="220" x2="770" y2="146" stroke="#48b8d8" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arrBlue)"/>
+        <line x1="790" y1="220" x2="825" y2="146" stroke="#48b8d8" stroke-width="1.5" marker-end="url(#arrBlue)"/>
+        <line x1="730" y1="220" x2="210" y2="146" stroke="#52d198" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arrGreen)"/>
+      </svg>
+      <div class="diagram-caption">
+        <span>图 4-1：HDFS HA 生产全貌——QJM 多数派写日志 + Epoch 协议级隔离 + DataNode 双上报消除切换冷启动</span>
+        <code>HA Failover &lt; 5s &bull; RPO = 0</code>
+      </div>
+    </div>
+
+    <h3>4.3 最小关键配置片段（HA 块参数与目录级纠删码）</h3>
+    <div class="grid-2">
+      <div>
+<pre><span class="c">&lt;!-- hdfs-site.xml 核心块与 HA QJM 配置 --&gt;</span>
+<span class="k">&lt;property&gt;</span>
+  <span class="k">&lt;name&gt;</span>dfs.blocksize<span class="k">&lt;/name&gt;</span>
+  <span class="v">&lt;value&gt;134217728&lt;/value&gt;</span> <span class="c">&lt;!-- 128 MB --&gt;</span>
+<span class="k">&lt;/property&gt;</span>
+<span class="k">&lt;property&gt;</span>
+  <span class="k">&lt;name&gt;</span>dfs.namenode.shared.edits.dir<span class="k">&lt;/name&gt;</span>
+  <span class="s">&lt;value&gt;qjournal://jn1:8485;jn2:8485;jn3:8485/ns1&lt;/value&gt;</span>
+<span class="k">&lt;/property&gt;</span>
+<span class="k">&lt;property&gt;</span>
+  <span class="k">&lt;name&gt;</span>dfs.ha.fencing.methods<span class="k">&lt;/name&gt;</span>
+  <span class="s">&lt;value&gt;sshfence&#10;shell(/bin/true)&lt;/value&gt;</span>
+<span class="k">&lt;/property&gt;</span></pre>
+      </div>
+      <div>
+<pre><span class="c"># HDFS 3.x 为冷语料归档目录开启 RS-6-3 纠删码</span>
+<span class="k">hdfs</span> ec -enablePolicy -policy <span class="s">RS-6-3-1024k</span>
+<span class="k">hdfs</span> dfs -mkdir -p <span class="v">/lake/archive/commoncrawl_warc</span>
+<span class="k">hdfs</span> ec -setPolicy \
+  -path <span class="v">/lake/archive/commoncrawl_warc</span> \
+  -policy <span class="s">RS-6-3-1024k</span>
+
+<span class="c"># 验证目录生效策略与文件块副本/条带分布</span>
+<span class="k">hdfs</span> ec -getPolicy -path <span class="v">/lake/archive/commoncrawl_warc</span>
+<span class="k">hdfs</span> fsck <span class="v">/lake/archive/commoncrawl_warc</span> -files -blocks</pre>
+      </div>
+    </div>
+  </section>
+  <!-- ==================== CHAPTER 5 ==================== -->
+  <section class="chapter" id="ch5">
+    <div class="chapter-head">
+      <span class="chapter-num">CHAPTER 05</span>
+      <h2>存算分离与云上对象存储（S3/OSS）的四大冲击</h2>
+    </div>
+    <p>
+      当数据量迈向数十 PB、算力需求呈现剧烈波峰波谷（例如白天跑 BI、夜间拉起千卡 GPU 清洗预训练语料），HDFS <strong>存算紧耦合</strong>的死穴暴露无遗：存储满了必须买带 CPU 的机器，算力不够扩容后磁盘又大量闲置。于是云原生大数据全面转向<strong>存算分离：无状态计算集群 + 云端对象存储（AWS S3 / 阿里云 OSS / 火山 TOS / GCS）</strong>。
+    </p>
+    <p>
+      但对象存储<strong>不是</strong>“无限大的分布式 HDFS”！底层数据结构从<strong>层次化目录树</strong>变成<strong>扁平 Key-Value 哈希桶</strong>，给传统大数据引擎带来了四次颠覆性冲击。
+    </p>
+
+    <h3>5.1 冲击一：O(1) vs O(N) Rename 灾难与 S3A Magic Committer / Iceberg</h3>
+    <p>
+      在传统 MapReduce/Spark 写入协议（<code>FileOutputCommitter</code>）中，所有 Task 先把结果写进临时目录 <code>_temporary/0/task_xxx/</code>，全部成功后再由 Driver 执行一次目录 <code>rename()</code> 将其“原子发布”到正式目录，避免任务失败留下脏数据。
+    </p>
+    <ul>
+      <li><strong>在 HDFS 上：</strong>目录是真实存在的 INode 指针，<code>rename("/tmp", "/prod")</code> 只需改一次 NameNode 内存指针，时间复杂度 <strong>O(1)</strong>，耗时 <code>&lt; 2 ms</code> 且具备强原子性。</li>
+      <li><strong>在 S3/OSS 上：</strong>根本没有真实目录！<code>/prod/dt=2026-12-01/part-0.parquet</code> 仅仅是一个带斜杠的字符串 Key。模拟目录 <code>rename()</code> 必须拆解为：<code>LIST</code> 枚举所有对象 &rarr; 对每个对象发起服务端 <strong>COPY（读取并重写整份数据）</strong> &rarr; 再逐个 <strong>DELETE</strong> 源对象！复杂度恶化为 <strong>O(N &times; DataSize)</strong>。一次产出 20,000 个文件的作业，光 Commit 阶段就能卡死数十分钟，且中途失败会留下半成品脏目录！</li>
+    </ul>
+
+    <div class="diagram-card">
+      <svg viewBox="0 0 980 245" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="HDFS O(1) 指针改名与 S3 O(N) COPY+DELETE 及 Magic Committer/Iceberg 对比图">
+        <!-- Left HDFS -->
+        <rect x="16" y="16" width="290" height="212" rx="8" fill="#13171f" stroke="#52d198" stroke-opacity="0.5"/>
+        <text x="32" y="40" fill="#52d198" font-family="monospace" font-size="11.5" font-weight="700">1. HDFS rename() — O(1)</text>
+        <rect x="32" y="56" width="258" height="44" rx="5" fill="#192320" stroke="#52d198" stroke-opacity="0.4"/>
+        <text x="44" y="75" fill="#ede8df" font-family="monospace" font-size="10">INode("/_tmp") &rarr; INode("/prod")</text>
+        <text x="44" y="91" fill="#52d198" font-family="monospace" font-size="9.5">仅修改 NameNode 内存父指针</text>
+        <text x="32" y="124" fill="#b4bcc8" font-family="monospace" font-size="9.5">&bull; 0 字节物理数据搬运</text>
+        <text x="32" y="143" fill="#b4bcc8" font-family="monospace" font-size="9.5">&bull; 原子可见，耗时 ~1-5 ms</text>
+        <text x="32" y="162" fill="#b4bcc8" font-family="monospace" font-size="9.5">&bull; 10万文件依旧瞬间完成</text>
+        <rect x="32" y="182" width="258" height="32" rx="4" fill="rgba(82,209,152,0.14)"/>
+        <text x="161" y="202" text-anchor="middle" fill="#52d198" font-family="monospace" font-size="10" font-weight="700">延迟: &lt; 5 ms | 流量: 0 GB</text>
+
+        <!-- Middle S3 Naive -->
+        <rect x="328" y="16" width="308" height="212" rx="8" fill="#13171f" stroke="#e85d68" stroke-opacity="0.6"/>
+        <text x="344" y="40" fill="#e85d68" font-family="monospace" font-size="11.5" font-weight="700">2. S3 传统 Rename — O(N) 灾难</text>
+        <rect x="344" y="56" width="276" height="58" rx="5" fill="#24161a" stroke="#e85d68" stroke-opacity="0.5"/>
+        <text x="356" y="75" fill="#ede8df" font-family="monospace" font-size="9.8">Step1: LIST _tmp/* (分页枚举)</text>
+        <text x="356" y="90" fill="#e85d68" font-family="monospace" font-size="9.8">Step2: N &times; COPY _tmp/i &rarr; prod/i</text>
+        <text x="356" y="105" fill="#e8834a" font-family="monospace" font-size="9.8">Step3: N &times; DELETE _tmp/i</text>
+        <text x="344" y="134" fill="#b4bcc8" font-family="monospace" font-size="9.5">&bull; 100% 物理字节重拷贝，极慢</text>
+        <text x="344" y="152" fill="#b4bcc8" font-family="monospace" font-size="9.5">&bull; 非原子：中途失败留脏数据</text>
+        <text x="344" y="170" fill="#b4bcc8" font-family="monospace" font-size="9.5">&bull; 触发 S3 503 SlowDown 限流</text>
+        <rect x="344" y="182" width="276" height="32" rx="4" fill="rgba(232,93,104,0.16)"/>
+        <text x="482" y="202" text-anchor="middle" fill="#e85d68" font-family="monospace" font-size="10" font-weight="700">延迟: 数十分钟 | 流量: 2× 全量</text>
+
+        <!-- Right S3 Solution -->
+        <rect x="658" y="16" width="306" height="212" rx="8" fill="#13171f" stroke="#48b8d8" stroke-opacity="0.65"/>
+        <text x="674" y="40" fill="#48b8d8" font-family="monospace" font-size="11.5" font-weight="700">3. 现代解法：零 Rename 提交</text>
+        <rect x="674" y="56" width="274" height="58" rx="5" fill="#14202b" stroke="#48b8d8" stroke-opacity="0.5"/>
+        <text x="686" y="75" fill="#48b8d8" font-family="monospace" font-size="9.8" font-weight="700">S3A Magic Committer:</text>
+        <text x="686" y="90" fill="#b4bcc8" font-family="monospace" font-size="9.2">Multipart 直写目标 Key，暂不 Complete；</text>
+        <text x="686" y="105" fill="#b4bcc8" font-family="monospace" font-size="9.2">Job 提交时仅发轻量 CompleteMPU 请求</text>
+        <rect x="674" y="122" width="274" height="52" rx="5" fill="#18221e" stroke="#52d198" stroke-opacity="0.5"/>
+        <text x="686" y="140" fill="#52d198" font-family="monospace" font-size="9.8" font-weight="700">Lakehouse (Iceberg / Delta):</text>
+        <text x="686" y="155" fill="#b4bcc8" font-family="monospace" font-size="9.2">数据文件直写 UUID Key，最后用 Catalog</text>
+        <text x="686" y="168" fill="#b4bcc8" font-family="monospace" font-size="9.2">CAS 原子切换 Snapshot JSON 指针！</text>
+        <rect x="674" y="182" width="274" height="32" rx="4" fill="rgba(72,184,216,0.16)"/>
+        <text x="811" y="202" text-anchor="middle" fill="#48b8d8" font-family="monospace" font-size="10" font-weight="700">零物理拷贝 &bull; 真 ACID 快照隔离</text>
+      </svg>
+      <div class="diagram-caption">
+        <span>图 5-1：对象存储上的 Rename 陷阱及其两大现代根治方案（S3A Magic Committer 与 Iceberg/Delta 表格式）</span>
+        <code>No Rename on S3 &rarr; Multipart Commit or Snapshot CAS</code>
+      </div>
+    </div>
+
+    <h3>5.2 冲击二：一致性语义演进（从 S3Guard 到 2020 强一致与 Conditional Put）</h3>
+    <p>
+      在 2020 年 12 月以前，AWS S3 仅对新对象提供 Read-After-Write 一致性，对<strong>覆盖写（Overwrite PUT）和 LIST 目录枚举</strong>则是最终一致的——这导致 Spark 刚写完分区紧接着 <code>LIST</code> 读取时可能漏掉文件，业内被迫引入基于 DynamoDB 的外挂元数据层（如 <strong>S3Guard</strong>）。
+    </p>
+    <p>
+      如今局势已彻底改写：<strong>2020 年 12 月起 AWS S3（及主流 OSS/GCS）已默认提供全局强读写一致性（Strong Read-After-Write Consistency）</strong>，S3Guard 成为历史。更进一步，<strong>2024 年 AWS S3 补齐了原生 Conditional Writes（<code>If-None-Match: *</code> / <code>If-Match: ETag</code>）</strong>，使得 Delta Lake、Apache Iceberg 甚至无需借助外置 DynamoDB 锁服务，直接靠对象存储原生的条件写入就能实现无锁乐观并发控制（OCC）！
+    </p>
+
+    <h3>5.3 冲击三：数据本地性（Data Locality）为何从“铁律”变成“历史”？</h3>
+    <p>
+      2006 年 HDFS 诞生时，机房普遍是 <code>1 Gbps</code> 以太网（125 MB/s），且核心交换机存在严重收敛比，因此“移动计算比移动数据便宜”是铁律。而今天：
+    </p>
+    <ul>
+      <li><strong>网络反超本地盘：</strong>现代云端 VPC 普遍具备 <code>25–100 Gbps</code>（3–12.5 GB/s）无阻塞 Clos 网络，单网卡吞吐是单块 HDD（0.15 GB/s）的数十倍！</li>
+      <li><strong>本地 NVMe 转为纯缓存层：</strong>计算节点（如 Spark/Trino/StarRocks/Alluxio/JuiceFS）不再承担持久化副本责任，而是用廉价高速本地 NVMe SSD 缓存热 Parquet 文件，节点可随时按分钟弹起或销毁（Spot 实例降本 70%）。</li>
+      <li><strong>列存 + 谓词下推压缩有效传输量：</strong>借助 Parquet/ORC 的 Footer 元数据与 HTTP <code>Range GET</code>，计算引擎只拉取查询命中的列与 RowGroup，实际跨网传输量常降至原始数据的 5%–15%。</li>
+    </ul>
+
+    <h3>5.4 冲击四：云上前缀限流与隐形 API 成本账本</h3>
+    <div class="grid-2">
+      <div class="card">
+        <h4>503 SlowDown 前缀限流陷阱 <span class="badge amber">HOT PREFIX</span></h4>
+        <p style="font-size:0.9rem;margin-bottom:0;">
+          S3 单前缀基准配额为 <strong>3,500 PUT/DELETE RPS</strong> 与 <strong>5,500 GET/HEAD RPS</strong>。如果千核 Spark 作业把所有文件按单调时间戳（如 <code>/logs/20261202/part-0001</code>）猛灌同一前缀，触发分区自动分裂前就会狂报 <code>HTTP 503 SlowDown</code>。最佳实践：在 Iceberg 中开启 <code>write.object-storage.enabled=true</code>，在路径前注入 <strong>4~8 位随机哈希前缀</strong>打散热分区。
+        </p>
+      </div>
+      <div class="card">
+        <h4>别忽视 API 请求费与跨区流量费 <span class="badge red">FINOPS</span></h4>
+        <p style="font-size:0.9rem;margin-bottom:0;">
+          S3 标准存储仅约 <code>$0.023 / GB·月</code>，看似白菜价；但若写入 1 亿个小文件，仅 <code>PUT</code> 请求费（$0.005 / 1,000 次）就要白花 <strong>$500</strong>，全表 <code>LIST + GET</code> 扫描一遍又是一笔巨款！更要死守 <strong>VPC Gateway Endpoint 同 Region 同 AZ 访问</strong>，严防走公网 NAT 网关产生高达 <code>$0.045–0.09 / GB</code> 的天价流量账单。
+        </p>
+      </div>
+    </div>
+
+    <h3>5.5 生产最小配置：Spark S3A Magic Committer 与原生 Conditional Put</h3>
+    <div class="grid-2">
+      <div>
+<pre><span class="c"># Spark 3.x 写入 S3 零 Rename 必备配置</span>
+spark.hadoop.fs.s3a.committer.name=<span class="s">magic</span>
+spark.hadoop.fs.s3a.committer.magic.enabled=<span class="v">true</span>
+spark.hadoop.mapreduce.outputcommitter.factory.scheme.s3a=\
+  <span class="s">org.apache.hadoop.fs.s3a.commit.S3ACommitterFactory</span>
+spark.sql.sources.commitProtocolClass=\
+  <span class="s">org.apache.spark.internal.io.cloud.PathOutputCommitProtocol</span>
+spark.sql.parquet.output.committer.class=\
+  <span class="s">org.apache.spark.internal.io.cloud.BindingParquetOutputCommitter</span></pre>
+      </div>
+      <div>
+<pre><span class="c"># S3 原生条件写入 (Conditional Put)：防并发覆盖元数据</span>
+<span class="k">aws</span> s3api put-object \
+  --bucket <span class="v">ai-corpus-lake</span> \
+  --key <span class="v">warehouse/table_a/metadata/v42.metadata.json</span> \
+  --body <span class="s">v42.metadata.json</span> \
+  --if-none-match <span class="s">"*"</span>
+<span class="c"># 若 v42 已被另一并发写入抢先提交，S3 直接返回</span>
+<span class="c"># HTTP 412 PreconditionFailed，无需外部分布式锁！</span></pre>
+      </div>
+    </div>
+
+    <!-- INTERACTIVE LAB 3 -->
+    <div class="lab" id="lab3">
+      <div class="lab-header">
+        <div class="lab-title"><span class="lab-tag">LAB 03</span> 双模式交互沙盒：Rename 灾难对比 &amp; 写入流水线故障自愈</div>
+        <div class="btn-row" style="margin:0;">
+          <button class="btn active" type="button" id="l3ModeRename">模式 A：HDFS vs S3 Rename 对比</button>
+          <button class="btn" type="button" id="l3ModePipe">模式 B：HDFS 流水线宕机自愈</button>
+        </div>
+      </div>
+
+      <!-- Mode A -->
+      <div id="l3PanelRename">
+        <div class="lab-controls">
+          <div class="ctrl">
+            <label>提交文件数 <strong id="l3FilesVal">10,000 个</strong></label>
+            <input type="range" id="l3Files" min="500" max="50000" step="500" value="10000">
+          </div>
+          <div class="ctrl">
+            <label>平均文件大小 <strong id="l3AvgVal">128 MB</strong></label>
+            <input type="range" id="l3Avg" min="8" max="512" step="8" value="128">
+          </div>
+          <div class="ctrl">
+            <label>提交模式 <strong id="l3ProtoVal">对比全部方案</strong></label>
+            <select id="l3Proto">
+              <option value="all">三方案同屏对比</option>
+              <option value="fail">模拟 Commit 到 60% 时 Driver 崩溃</option>
+            </select>
+          </div>
+        </div>
+        <div class="metrics-grid">
+          <div class="metric ok">
+            <div class="m-label">HDFS RENAME (O(1))</div>
+            <div class="m-val" id="l3HdfsTime">3 ms</div>
+            <div class="m-sub" id="l3HdfsSub">0 字节拷贝 | 原子切换</div>
+          </div>
+          <div class="metric bad">
+            <div class="m-label">S3 传统 RENAME (O(N))</div>
+            <div class="m-val" id="l3S3OldTime">--</div>
+            <div class="m-sub" id="l3S3OldSub">COPY + DELETE 风暴</div>
+          </div>
+          <div class="metric ok">
+            <div class="m-label">S3A MAGIC / ICEBERG</div>
+            <div class="m-val" id="l3S3NewTime">--</div>
+            <div class="m-sub" id="l3S3NewSub">零物理拷贝 | 强原子性</div>
+          </div>
+        </div>
+        <div class="sim-stage" id="l3RenameLog"></div>
+      </div>
+
+      <!-- Mode B -->
+      <div id="l3PanelPipe" style="display:none;">
+        <div class="btn-row">
+          <button class="btn primary" type="button" id="pipeStart">1. 启动 64KB 流水线写 (GS=1001)</button>
+          <button class="btn" type="button" id="pipeKillDn2">2. 注入故障：击落 DN2 (Rack B)</button>
+          <button class="btn green" type="button" id="pipeRecover">3. 触发 GS 升级恢复 &amp; 补节点 DN4</button>
+          <button class="btn" type="button" id="pipeReset">重置状态机</button>
+        </div>
+        <div class="sim-stage">
+          <div id="pipeNodes" style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px;"></div>
+          <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-3);">
+            <span id="pipeGsLabel">当前 Generation Stamp: 1001 | 队列状态: 空闲</span>
+            <span id="pipePctLabel">已确认进度: 0 / 128 MB</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill" id="pipeBar" style="background:var(--green);"></div></div>
+          <div class="sim-log" id="pipeLog"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== CHAPTER 6 ==================== -->
+  <section class="chapter" id="ch6">
+    <div class="chapter-head">
+      <span class="chapter-num">CHAPTER 06</span>
+      <h2>架构选型决策卡片：什么时候留守 HDFS，什么时候拥抱对象存储？</h2>
+    </div>
+    <p>
+      存储底座没有绝对的“银弹”，选型核心取决于<strong>硬件资产形态、网络拓扑、算力弹性需求以及读写修改语义</strong>。以下是面向数据平台与 AI 语料架构师的实战选型速查卡：
+    </p>
+    <div class="grid-3">
+      <div class="card" style="border-top: 3px solid var(--amber);">
+        <h4>坚守 HDFS / Ozone <span class="badge amber">IDC 自建机房</span></h4>
+        <ul style="font-size:0.88rem;margin-bottom:0;">
+          <li>拥有大量存量自建高密 HDD 物理机，机房东西向跨机架带宽受限；</li>
+          <li>历史重度依赖原生 POSIX 目录 <code>rename</code>、<code>append</code> 追加写或 HBase 强绑 HDFS 短路本地读（Short-Circuit Read）；</li>
+          <li>需极低网络延迟的离线批处理集群（冷数据配合目录级 RS-6-3 EC 降本 50%）；超 3 亿文件时平滑升级 <strong>Apache Ozone</strong>。</li>
+        </ul>
+      </div>
+      <div class="card" style="border-top: 3px solid var(--blue);">
+        <h4>全栈云上对象存储 <span class="badge blue">云原生 / AI 训练</span></h4>
+        <ul style="font-size:0.88rem;margin-bottom:0;">
+          <li>公有云或拥有 25–100GbE 高速网络的私有云，算力潮汐明显（需要按需拉起 Spot Spark 集群或千卡 GPU 池）；</li>
+          <li><strong>大模型语料湖标配：</strong>S3/OSS + <strong>256MB Parquet / WebDataset</strong> + <strong>Apache Iceberg</strong> 管理快照与 ACID 变更；</li>
+          <li>热点读取叠加计算节点本地 NVMe 缓存或 Alluxio / JuiceFS 加速层，彻底告别容量焦虑与人工 Balance。</li>
+        </ul>
+      </div>
+      <div class="card" style="border-top: 3px solid var(--green);">
+        <h4>混合过渡 / 湖仓一体 <span class="badge green">渐进演进</span></h4>
+        <ul style="font-size:0.88rem;margin-bottom:0;">
+          <li>核心热数仓与 HBase 留在本地 HDFS，通过 <strong>DistCp / Iceberg Catalog</strong> 将超过 30 天的历史分区与冷归档定时下沉至对象存储低频/归档层；</li>
+          <li>所有新建 Spark/Flink/Ray 清洗链路统一面向 <strong>Iceberg / Delta 表格式</strong>编程，屏蔽底层 <code>hdfs://</code> 与 <code>s3a://</code> 差异；</li>
+          <li>无论哪套底座，死守<strong>单文件 128–512 MB 黄金红线</strong>，杜绝小文件诅咒。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>大数据基石系列 &bull; 存储底座专题：HDFS 与云上对象存储</span>
+    <span>面向数据工程与 AI 语料架构的底层原理参考</span>
+  </footer>
+</main>
+<script>
+(function () {
+  "use strict";
+
+  // 1. Reading Progress Bar & Sticky TOC Active State
+  const progressBar = document.getElementById("progressBar");
+  const tocLinks = Array.from(document.querySelectorAll("#tocLinks a"));
+  const sections = tocLinks.map(a => document.querySelector(a.getAttribute("href"))).filter(Boolean);
+
+  function updateScroll() {
+    const scrollTop = window.scrollY || document.documentElement.scrollTop;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+    progressBar.style.width = pct.toFixed(1) + "%";
+
+    let currentId = sections[0] ? sections[0].id : "";
+    for (const sec of sections) {
+      if (sec.getBoundingClientRect().top <= 120) {
+        currentId = sec.id;
+      }
+    }
+    tocLinks.forEach(a => {
+      a.classList.toggle("active", a.getAttribute("href") === "#" + currentId);
+    });
+  }
+  window.addEventListener("scroll", updateScroll, { passive: true });
+  updateScroll();
+
+  function fmtBytes(bytes) {
+    if (bytes < 1024) return bytes.toFixed(0) + " B";
+    if (bytes < 1024 ** 2) return (bytes / 1024).toFixed(1) + " KB";
+    if (bytes < 1024 ** 3) return (bytes / 1024 ** 2).toFixed(1) + " MB";
+    if (bytes < 1024 ** 4) return (bytes / 1024 ** 3).toFixed(2) + " GB";
+    if (bytes < 1024 ** 5) return (bytes / 1024 ** 4).toFixed(2) + " TB";
+    return (bytes / 1024 ** 5).toFixed(2) + " PB";
+  }
+
+  // 2. LAB 1: Block Size & Physical Tradeoff Calculator
+  const blockSteps = [1, 16, 64, 128, 256, 512, 2048];
+  const l1Block = document.getElementById("l1Block");
+  const l1Rate = document.getElementById("l1Rate");
+  const l1Seek = document.getElementById("l1Seek");
+  const l1Data = document.getElementById("l1Data");
+
+  function renderLab1() {
+    const blkMB = blockSteps[Number(l1Block.value)];
+    const rate = Number(l1Rate.value);
+    const seekMs = Number(l1Seek.value);
+    const dataGB = Number(l1Data.value);
+
+    document.getElementById("l1BlockVal").textContent = blkMB >= 1024 ? (blkMB / 1024) + " GB" : blkMB + " MB";
+    document.getElementById("l1RateVal").textContent = rate + " MB/s";
+    document.getElementById("l1SeekVal").textContent = seekMs + " ms";
+    document.getElementById("l1DataVal").textContent = dataGB + " GB";
+
+    const seekSec = seekMs / 1000;
+    const xferSec = blkMB / rate;
+    const seekRatio = (seekSec / (seekSec + xferSec)) * 100;
+    const effRate = blkMB / (seekSec + xferSec);
+    const numBlocks = Math.max(1, Math.ceil((dataGB * 1024) / blkMB));
+    const nnBytes = numBlocks * 250; // BlockInfo + 3 replicas approx
+
+    document.getElementById("l1SeekPct").textContent = seekRatio.toFixed(2) + "%";
+    document.getElementById("l1EffRate").textContent = effRate.toFixed(1) + " MB/s";
+    document.getElementById("l1Tasks").textContent = numBlocks.toLocaleString() + " Tasks";
+    document.getElementById("l1Meta").textContent = fmtBytes(nnBytes);
+
+    const seekCard = document.getElementById("l1SeekCard");
+    const taskCard = document.getElementById("l1TaskCard");
+    seekCard.className = "metric " + (seekRatio <= 1.2 ? "ok" : seekRatio <= 4 ? "warn" : "bad");
+    taskCard.className = "metric " + (numBlocks >= 16 && numBlocks <= 2000 ? "ok" : numBlocks < 16 ? "warn" : "bad");
+
+    document.getElementById("l1SeekNote").textContent = seekRatio <= 1.2 ? "符合 <= 1% 寻址黄金线" : "磁头寻道占比偏高";
+    document.getElementById("l1TaskNote").textContent = numBlocks < 16 ? "并发度不足，CPU 易空转" : (numBlocks > 2000 ? "Task 过多，调度开销陡增" : "并发粒度健康");
+
+    let msg = "";
+    if (blkMB < 64) {
+      msg = "块尺寸过小（" + blkMB + "MB）：寻道占比飙升至 " + seekRatio.toFixed(2) + "%，磁盘有效带宽跌至 " + effRate.toFixed(1) + " MB/s，且会产生 " + numBlocks.toLocaleString() + " 个块对象消耗 NameNode 堆内存。";
+    } else if (blkMB > 512) {
+      msg = "块尺寸过大（" + (blkMB / 1024) + "GB）：虽然寻道开销极低（" + seekRatio.toFixed(2) + "%），但 " + dataGB + "GB 数据仅拆出 " + numBlocks + " 个并行任务，集群算力严重吃不满，且单 Task 失败重算代价极高。";
+    } else {
+      msg = "黄金甜蜜区（" + blkMB + "MB）：寻道开销仅 " + seekRatio.toFixed(2) + "%，磁盘保持 " + ((effRate / rate) * 100).toFixed(1) + "% 顺序带宽，同时提供 " + numBlocks.toLocaleString() + " 路健康并发。";
+    }
+    document.getElementById("l1AdviceText").textContent = msg;
+  }
+  [l1Block, l1Rate, l1Seek, l1Data].forEach(el => el.addEventListener("input", renderLab1));
+  renderLab1();
+
+  // 3. LAB 2: NameNode Memory Ledger & Small File Simulator
+  const sizeStepsKB = [1, 10, 128, 1024, 32768, 131072, 262144];
+  const sizeLabels = ["1 KB", "10 KB", "128 KB", "1 MB", "32 MB", "128 MB", "256 MB"];
+  const l2Files = document.getElementById("l2Files");
+  const l2Size = document.getElementById("l2Size");
+  const l2Dirs = document.getElementById("l2Dirs");
+  const l2Heap = document.getElementById("l2Heap");
+
+  function renderLab2() {
+    const files = Math.round(Math.pow(10, Number(l2Files.value)));
+    const sizeIdx = Number(l2Size.value);
+    const fileKB = sizeStepsKB[sizeIdx];
+    const dirs = Math.round(Math.pow(10, Number(l2Dirs.value)));
+    const heapGB = Number(l2Heap.value);
+
+    document.getElementById("l2FilesVal").textContent = files.toLocaleString();
+    document.getElementById("l2SizeVal").textContent = sizeLabels[sizeIdx];
+    document.getElementById("l2DirsVal").textContent = dirs.toLocaleString();
+    document.getElementById("l2HeapVal").textContent = heapGB + " GB";
+
+    const blockSizeKB = 128 * 1024;
+    const blocksPerFile = Math.max(1, Math.ceil(fileKB / blockSizeKB));
+    const totalBlocks = files * blocksPerFile;
+    const logicalBytes = files * fileKB * 1024;
+
+    // 150B per INodeFile/INodeDir, ~230B per BlockInfo (3 replicas); +12% if heap > 32GB (no CompressedOops)
+    const oopFactor = heapGB > 32 ? 1.15 : 1.0;
+    const ramBytes = ((dirs * 150) + (files * 150) + (totalBlocks * 230)) * oopFactor;
+    const ramGB = ramBytes / (1024 ** 3);
+    const pct = (ramGB / heapGB) * 100;
+
+    document.getElementById("l2Data").textContent = fmtBytes(logicalBytes);
+    document.getElementById("l2Disk").textContent = "三副本物理占用: " + fmtBytes(logicalBytes * 3);
+    document.getElementById("l2Blocks").textContent = totalBlocks.toLocaleString();
+    document.getElementById("l2Ram").textContent = fmtBytes(ramBytes);
+    document.getElementById("l2RamPct").textContent = "占 JVM 堆上限 " + pct.toFixed(1) + "%";
+
+    const ramCard = document.getElementById("l2RamCard");
+    const healthCard = document.getElementById("l2HealthCard");
+    const bar = document.getElementById("l2Bar");
+    bar.style.width = Math.min(100, pct).toFixed(1) + "%";
+    document.getElementById("l2BarText").textContent = pct.toFixed(1) + "% (" + ramGB.toFixed(2) + " / " + heapGB + " GB)";
+
+    if (pct >= 90) {
+      ramCard.className = "metric bad";
+      healthCard.className = "metric bad";
+      bar.style.background = "var(--red)";
+      document.getElementById("l2Status").textContent = "OOM 崩溃边缘";
+      document.getElementById("l2GcNote").textContent = "Full GC 频繁停顿，随时脑裂宕机！";
+    } else if (pct >= 65) {
+      ramCard.className = "metric warn";
+      healthCard.className = "metric warn";
+      bar.style.background = "var(--amber)";
+      document.getElementById("l2Status").textContent = "高危预警";
+      document.getElementById("l2GcNote").textContent = "建议立即合并小文件或上 Federation/Ozone";
+    } else {
+      ramCard.className = "metric ok";
+      healthCard.className = "metric ok";
+      bar.style.background = "var(--green)";
+      document.getElementById("l2Status").textContent = "健康稳定";
+      document.getElementById("l2GcNote").textContent = oopFactor > 1 ? "堆>32GB 未享指针压缩，仍有余量" : "元数据密度健康，GC 停顿低";
+    }
+  }
+  [l2Files, l2Size, l2Dirs, l2Heap].forEach(el => el.addEventListener("input", renderLab2));
+  document.querySelectorAll("#lab2 [data-preset]").forEach(btn => {
+    btn.addEventListener("click", function () {
+      const p = btn.getAttribute("data-preset");
+      if (p === "disaster") { l2Files.value = 8.0; l2Size.value = 1; l2Dirs.value = 5.7; l2Heap.value = "64"; }
+      if (p === "parquet")  { l2Files.value = 4.6; l2Size.value = 6; l2Dirs.value = 3.0; l2Heap.value = "32"; }
+      if (p === "mixed")    { l2Files.value = 7.5; l2Size.value = 2; l2Dirs.value = 5.0; l2Heap.value = "32"; }
+      renderLab2();
+    });
+  });
+  renderLab2();
+
+  // 4. LAB 3: Dual Mode (Mode A: Rename Compare, Mode B: Pipeline Failure Recovery)
+  const btnModeRename = document.getElementById("l3ModeRename");
+  const btnModePipe = document.getElementById("l3ModePipe");
+  const panelRename = document.getElementById("l3PanelRename");
+  const panelPipe = document.getElementById("l3PanelPipe");
+
+  btnModeRename.addEventListener("click", function () {
+    btnModeRename.classList.add("active"); btnModePipe.classList.remove("active");
+    panelRename.style.display = "block"; panelPipe.style.display = "none";
+  });
+  btnModePipe.addEventListener("click", function () {
+    btnModePipe.classList.add("active"); btnModeRename.classList.remove("active");
+    panelPipe.style.display = "block"; panelRename.style.display = "none";
+  });
+
+  // Mode A logic
+  const l3Files = document.getElementById("l3Files");
+  const l3Avg = document.getElementById("l3Avg");
+  const l3Proto = document.getElementById("l3Proto");
+
+  function renderLab3Rename() {
+    const n = Number(l3Files.value);
+    const avgMB = Number(l3Avg.value);
+    const mode = l3Proto.value;
+    const totalGB = (n * avgMB) / 1024;
+
+    document.getElementById("l3FilesVal").textContent = n.toLocaleString() + " 个";
+    document.getElementById("l3AvgVal").textContent = avgMB + " MB";
+    document.getElementById("l3ProtoVal").textContent = mode === "fail" ? "注入 60% 崩溃" : "对比全部方案";
+
+    // S3 naive rename: LIST + N*COPY (~120MB/s per thread, assume 16 threads => ~1.9GB/s + 50ms RPC overhead) + DELETE
+    const copySec = (totalGB * 1024) / (16 * 110) + (n / 16) * 0.045;
+    const magicSec = Math.max(0.8, (n / 64) * 0.035);
+    const icebergSec = 0.12; // single metadata JSON CAS swap
+
+    const fmtSec = s => s >= 60 ? (s / 60).toFixed(1) + " min" : s.toFixed(1) + " s";
+    document.getElementById("l3HdfsTime").textContent = "3 ms";
+    document.getElementById("l3S3OldTime").textContent = fmtSec(copySec);
+    document.getElementById("l3S3OldSub").textContent = "重拷贝 " + totalGB.toFixed(0) + " GB | API 调用 " + (n * 2 + Math.ceil(n / 1000)).toLocaleString() + " 次";
+    document.getElementById("l3S3NewTime").textContent = fmtSec(magicSec) + " / " + (icebergSec * 1000).toFixed(0) + " ms";
+    document.getElementById("l3S3NewSub").textContent = "Magic CompleteMPU vs Iceberg Snapshot CAS";
+
+    const logBox = document.getElementById("l3RenameLog");
+    if (mode === "all") {
+      logBox.innerHTML =
+        '<div style="color:var(--green)">[HDFS]  rename("/_tmp_job42", "/prod/dt=20261202") &rarr; NameNode 改 1 个指针，耗时 3 ms，0 字节搬运。</div>' +
+        '<div style="color:var(--red);margin-top:6px;">[S3 旧] LIST 枚举 ' + n.toLocaleString() + ' 个 Key &rarr; 触发 ' + n.toLocaleString() + ' 次服务端 COPY (' + totalGB.toFixed(1) + ' GB 物理重写) + ' + n.toLocaleString() + ' 次 DELETE，总计约 ' + fmtSec(copySec) + '，并发过高直接触发 HTTP 503 SlowDown！</div>' +
+        '<div style="color:var(--blue);margin-top:6px;">[S3A Magic] Task 已通过 MultipartUpload 将 ' + totalGB.toFixed(1) + ' GB 直接落到最终 Key，Commit 仅发 ' + n.toLocaleString() + ' 个轻量 CompleteMultipartUpload（耗时 ~' + fmtSec(magicSec) + '，0 字节重拷贝）。</div>' +
+        '<div style="color:var(--amber);margin-top:6px;">[Iceberg] Task 直写随机哈希 UUID 文件，Driver 仅执行 1 次 Catalog CAS（或 S3 If-None-Match）切换快照指针，耗时 ~120 ms，彻底与文件数解耦！</div>';
+    } else {
+      const done = Math.round(n * 0.6);
+      logBox.innerHTML =
+        '<div style="color:var(--red);font-weight:700;">[故障注入] Driver 在 Commit 执行到 60%（第 ' + done.toLocaleString() + ' 个文件）时突发 OOM 崩溃！</div>' +
+        '<div style="color:var(--green);margin-top:6px;">&bull; HDFS rename：崩溃发生在原子指针交换之前或之后，下游要么看到完整旧数据，要么看到完整新数据，绝无中间态。</div>' +
+        '<div style="color:var(--red);margin-top:6px;">&bull; S3 传统 Rename：灾难发生！目标目录已混入 ' + done.toLocaleString() + ' 个不完整文件，源 _tmp 残留 ' + (n - done).toLocaleString() + ' 个文件，下游定时任务立刻读到“半拉子”脏数据！</div>' +
+        '<div style="color:var(--blue);margin-top:6px;">&bull; Iceberg 表格式：Snapshot 指针尚未切换，下游查询完全隔离不受影响；后续通过 expire_snapshots / remove_orphan_files 异步清理孤儿文件即可。</div>';
+    }
+  }
+  [l3Files, l3Avg, l3Proto].forEach(el => el.addEventListener("input", renderLab3Rename));
+  renderLab3Rename();
+
+  // Mode B logic: HDFS Pipeline Recovery State Machine
+  const pipeState = { step: 0, gs: 1001, mb: 0, dn2Dead: false, dn4Joined: false, timer: null };
+  const pipeNodesEl = document.getElementById("pipeNodes");
+  const pipeLogEl = document.getElementById("pipeLog");
+  const pipeBarEl = document.getElementById("pipeBar");
+  const pipeGsEl = document.getElementById("pipeGsLabel");
+  const pipePctEl = document.getElementById("pipePctLabel");
+
+  function appendPipeLog(cls, text) {
+    const d = document.createElement("div");
+    d.className = cls;
+    d.textContent = text;
+    pipeLogEl.appendChild(d);
+    pipeLogEl.scrollTop = pipeLogEl.scrollHeight;
+  }
+
+  function renderPipeNodes() {
+    const nodes = [
+      { name: "DFSClient", sub: "Rack A | GS=" + pipeState.gs, status: "active", color: "var(--amber)" },
+      { name: "DN1 (Rep 1)", sub: "Rack A | 本地盘", status: pipeState.mb > 0 ? "writing" : "idle", color: "var(--blue)" },
+      pipeState.dn4Joined
+        ? { name: "DN4 (补位 Rep 2)", sub: "Rack B | 已同步 GS=" + pipeState.gs, status: "recovered", color: "var(--green)" }
+        : { name: "DN2 (Rep 2)", sub: pipeState.dn2Dead ? "Rack B | 宕机/超时!" : "Rack B | 跨机架首跳", status: pipeState.dn2Dead ? "dead" : "writing", color: pipeState.dn2Dead ? "var(--red)" : "var(--green)" },
+      { name: "DN3 (Rep 3)", sub: "Rack B | 末端发 ACK", status: "writing", color: "var(--green)" }
+    ];
+    pipeNodesEl.innerHTML = nodes.map(n =>
+      '<div style="background:#13171f;border:1px solid ' + n.color + ';border-radius:6px;padding:10px;">' +
+      '<div style="color:' + n.color + ';font-weight:700;font-size:0.82rem;">' + n.name + '</div>' +
+      '<div style="color:var(--text-3);font-size:0.72rem;margin-top:4px;">' + n.sub + '</div>' +
+      '</div>'
+    ).join("");
+    const pct = Math.min(100, (pipeState.mb / 128) * 100);
+    pipeBarEl.style.width = pct.toFixed(0) + "%";
+    pipeBarEl.style.background = pipeState.dn2Dead && !pipeState.dn4Joined ? "var(--red)" : "var(--green)";
+    pipePctEl.textContent = "已确认进度: " + pipeState.mb + " / 128 MB";
+  }
+
+  function resetPipe() {
+    if (pipeState.timer) { clearInterval(pipeState.timer); pipeState.timer = null; }
+    pipeState.step = 0; pipeState.gs = 1001; pipeState.mb = 0; pipeState.dn2Dead = false; pipeState.dn4Joined = false;
+    pipeLogEl.innerHTML = "";
+    pipeGsEl.textContent = "当前 Generation Stamp: 1001 | 队列状态: 空闲";
+    appendPipeLog("t-info", "[INIT] 就绪。点击按钮 1 启动 64KB Packet 流水线写入模拟。");
+    renderPipeNodes();
+  }
+
+  document.getElementById("pipeStart").addEventListener("click", function () {
+    if (pipeState.step >= 1) return;
+    pipeState.step = 1;
+    pipeState.mb = 56;
+    pipeGsEl.textContent = "当前 Generation Stamp: 1001 | dataQueue -> ackQueue 正常流转";
+    appendPipeLog("t-ok", "[WRITE] 建立流水线 Client -> DN1(RackA) -> DN2(RackB) -> DN3(RackB)，GS=1001。");
+    appendPipeLog("t-info", "[STREAM] 已连续写入 896 个 64KB Packet（56 MB），CRC32C 校验全部通过，反向 ACK 正常。");
+    appendPipeLog("t-warn", "[NEXT] 现在可以点击按钮 2，模拟写入中途 DN2 突然断电！");
+    renderPipeNodes();
+  });
+
+  document.getElementById("pipeKillDn2").addEventListener("click", function () {
+    if (pipeState.step !== 1) {
+      appendPipeLog("t-warn", "[提示] 请先点击按钮 1 启动写入流水线。");
+      return;
+    }
+    pipeState.step = 2;
+    pipeState.dn2Dead = true;
+    pipeGsEl.textContent = "当前 Generation Stamp: 1001 | ackQueue 超时！暂停发送并回卷未确认包";
+    appendPipeLog("t-err", "[FAULT] DN2 (Rack B) 网卡断连！Packet #897~#904 滞留 ackQueue 等待超时。");
+    appendPipeLog("t-warn", "[ROLLBACK] 客户端立即关闭旧 TCP 管道，将 ackQueue 中 8 个未确认 Packet 压回 dataQueue 头部（保证 0 丢包）。");
+    renderPipeNodes();
+  });
+
+  document.getElementById("pipeRecover").addEventListener("click", function () {
+    if (pipeState.step !== 2) {
+      appendPipeLog("t-warn", "[提示] 请先依次执行按钮 1 和按钮 2 注入故障。");
+      return;
+    }
+    pipeState.step = 3;
+    pipeState.gs = 1002;
+    pipeState.dn4Joined = true;
+    pipeState.mb = 128;
+    pipeGsEl.textContent = "当前 Generation Stamp: 1002 | 流水线自愈完成，Block 已 Close";
+    appendPipeLog("t-info", "[RECOVERY] 向 NameNode 申请新代数 GS: 1001 -> 1002，剔除坏节点 DN2，补入同机架健康节点 DN4。");
+    appendPipeLog("t-info", "[SYNC] 将 DN1/DN3 已有 56 MB 块截断对齐并拷贝至 DN4，全链路更新为 blk_42_1002。");
+    appendPipeLog("t-ok", "[DONE] 重放回卷的 8 个 Packet 并续写至 128 MB，三副本全部落盘！未来 DN2 重启汇报旧块 blk_42_1001 将被 NameNode 自动判定过时并清理。");
+    renderPipeNodes();
+  });
+
+  document.getElementById("pipeReset").addEventListener("click", resetPipe);
+  resetPipe();
+})();
+</script>
+</body>
+</html>
